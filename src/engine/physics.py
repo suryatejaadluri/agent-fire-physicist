@@ -123,6 +123,7 @@ def calculate_exposure(
     wind_speed_kmh: float,
     wind_dir_deg: float,
     slope_degrees: float = 0.0,
+    aspect_degrees: float = None,
     fuel_model: int = 9,
     flame_temp_K: float = 1000.0,
 ) -> dict:
@@ -158,9 +159,22 @@ def calculate_exposure(
     # Spread rate
     spread_rate = rothermel_rate_of_spread(fuel_model, wind_speed_kmh, slope_degrees)
 
-    # Slope risk
-    slope_factor = (2.0 ** (slope_degrees / 10.0)) - 1.0 if slope_degrees > 0 else 0.0
-    slope_score = min(1.0, slope_factor / 3.0)  # normalize: 30 degrees -> ~1.0
+    # Slope risk - directional: upslope aligned with fire direction amplifies risk
+    if slope_degrees > 0 and aspect_degrees is not None:
+        # Aspect is direction the slope faces. If slope faces INTO fire direction,
+        # fire runs uphill = faster spread
+        aspect_alignment = abs(aspect_degrees - wind_dir_deg)
+        if aspect_alignment > 180:
+            aspect_alignment = 360 - aspect_alignment
+        # 0 = slope faces same direction as fire = uphill fire = max amplification
+        # 180 = slope faces against fire = downhill fire = reduced spread
+        alignment_factor = max(0, 1 - (aspect_alignment / 180))
+        effective_slope = slope_degrees * alignment_factor
+    else:
+        effective_slope = slope_degrees
+
+    slope_factor = (2.0 ** (effective_slope / 10.0)) - 1.0 if effective_slope > 0 else 0.0
+    slope_score = min(1.0, slope_factor / 3.0)
 
     # Combined physics score (only for buildings inside or near perimeter)
     if dist_to_edge > 500:  # more than 500m outside - very low risk

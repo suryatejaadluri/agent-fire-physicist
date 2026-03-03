@@ -3,10 +3,12 @@ Combined scoring pipeline.
 Orchestrates the 4-layer reasoning engine to produce final triage scores.
 """
 
+from pathlib import Path
+
 import pandas as pd
 import numpy as np
 
-from src.config import CAMP_FIRE
+from src.config import CAMP_FIRE, EXTERNAL_DIR
 from src.engine.physics import calculate_exposure
 from src.engine.confidence import calculate_confidence
 
@@ -17,6 +19,7 @@ def score_buildings(
     fire_origin: tuple = None,
     wind_speed_kmh: float = None,
     wind_dir_deg: float = None,
+    dem_path: Path = None,
 ) -> pd.DataFrame:
     """
     Score all buildings using the physics engine.
@@ -35,12 +38,36 @@ def score_buildings(
     wind_speed_kmh = wind_speed_kmh or CAMP_FIRE["wind_speed_kmh"]
     wind_dir_deg = wind_dir_deg or CAMP_FIRE["wind_direction_deg"]
 
+    # Try to load DEM for terrain features
+    dem_data = dem_transform = None
+    if dem_path is None:
+        dem_path = EXTERNAL_DIR / "dem" / "paradise_dem_3dep.tif"
+    if dem_path.exists():
+        try:
+            from src.data.fetch_terrain import load_dem, get_slope_aspect
+            dem_data, dem_transform, _ = load_dem(dem_path)
+        except Exception as e:
+            print(f"  Warning: Could not load DEM: {e}")
+
     results = []
     total = len(buildings_df)
 
     for i, (_, row) in enumerate(buildings_df.iterrows()):
         if (i + 1) % 5000 == 0:
             print(f"  Scoring {i + 1}/{total}...")
+
+        # Get terrain data if DEM is available
+        slope = row.get("slope_degrees", 0)
+        aspect = row.get("aspect_degrees", None)
+        if dem_data is not None and slope == 0:
+            try:
+                from src.data.fetch_terrain import get_slope_aspect
+                s, a = get_slope_aspect(row["lat"], row["lon"], dem_data, dem_transform)
+                if not np.isnan(s):
+                    slope = s
+                    aspect = a
+            except Exception:
+                pass
 
         exposure = calculate_exposure(
             building_lon=row["lon"],
@@ -49,7 +76,8 @@ def score_buildings(
             fire_origin=fire_origin,
             wind_speed_kmh=wind_speed_kmh,
             wind_dir_deg=wind_dir_deg,
-            slope_degrees=row.get("slope_degrees", 0),
+            slope_degrees=slope,
+            aspect_degrees=aspect,
             fuel_model=int(row.get("fuel_model", 9)),
         )
 

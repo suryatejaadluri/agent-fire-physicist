@@ -53,6 +53,9 @@ def precision_at_k(scores: np.ndarray, labels: np.ndarray, k_percentages: list =
     if k_percentages is None:
         k_percentages = [10, 20, 30, 50]
 
+    scores = np.asarray(scores).ravel()
+    labels = np.asarray(labels).ravel()
+
     results = {}
     for k in k_percentages:
         threshold_idx = int(len(scores) * (1 - k / 100))
@@ -92,10 +95,14 @@ def evaluate_model(scores: np.ndarray, labels: np.ndarray, model_name: str = "Mo
     print(f"  Survived:  mean={np.mean(survived_scores):.3f}, std={np.std(survived_scores):.3f}")
     print(f"  Separation: {score_sep:.3f}")
 
-    t_stat, p_value = stats.ttest_ind(destroyed_scores, survived_scores)
+    t_result = stats.ttest_ind(destroyed_scores, survived_scores)
+    t_stat = float(np.ravel(t_result.statistic)[0])
+    p_value = float(np.ravel(t_result.pvalue)[0])
     print(f"  T-test p-value: {p_value:.2e}")
 
-    corr, corr_p = stats.spearmanr(scores, labels)
+    corr_result = stats.spearmanr(scores, labels)
+    corr = float(np.ravel(corr_result.statistic)[0])
+    corr_p = float(np.ravel(corr_result.pvalue)[0])
     print(f"  Spearman correlation: {corr:.3f} (p={corr_p:.2e})")
 
     pak = precision_at_k(scores, labels)
