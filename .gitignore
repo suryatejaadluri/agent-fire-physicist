@@ -1,0 +1,43 @@
+# Data files (large, not tracked)
+data/
+*.csv
+*.geojson
+*.geojsonl
+*.tif
+*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Results (regeneratable)
+results/*.html
+results/*.json
+results/*.png
+
+# Jupyter
+.ipynb_checkpoints/
+.claude/
