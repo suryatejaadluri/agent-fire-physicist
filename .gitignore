@@ -41,3 +41,4 @@ results/*.png
 # Jupyter
 .ipynb_checkpoints/
 .claude/
+.claude/worktrees/
