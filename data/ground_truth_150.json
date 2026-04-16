@@ -1,0 +1,1202 @@
+{
+  "0": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "594  VALLEY VIEW DR   PARADISE CA 95969",
+    "objectid": 212506,
+    "year_built": 1989.0,
+    "structure_type": "Single Family Residence Multi Story"
+  },
+  "1": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "1280  WAGSTAFF RD   PARADISE CA 95969",
+    "objectid": 220299,
+    "year_built": 1982.0,
+    "structure_type": "Mobile Home Double Wide"
+  },
+  "2": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "6667  SHAY LN   PARADISE CA 95969",
+    "objectid": 209777,
+    "year_built": 1976.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "3": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "1348  ELLIOTT RD   PARADISE CA 95969",
+    "objectid": 220959,
+    "year_built": 1947.0,
+    "structure_type": "Mobile Home Double Wide"
+  },
+  "4": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "1617  WALNUT LN   PARADISE CA 95969",
+    "objectid": 223425,
+    "year_built": 1973.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "5": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "6674  PENTZ RD   PARADISE CA 95969",
+    "objectid": 207608,
+    "year_built": 1971.0,
+    "structure_type": "Mobile Home Single Wide"
+  },
+  "6": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "5224  EDGEWOOD LN   PARADISE CA 95969",
+    "objectid": 211752,
+    "year_built": 1957.0,
+    "structure_type": "Utility Misc Structure"
+  },
+  "7": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "NULL  NULL    UNKNOWN CA 00000",
+    "objectid": 223553,
+    "year_built": 1947.0,
+    "structure_type": "Utility Misc Structure"
+  },
+  "8": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "5657  CHERRY LN   PARADISE CA 95969",
+    "objectid": 220788,
+    "year_built": 1979.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "9": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "1846  BILLE RD   PARADISE CA 95969",
+    "objectid": 223532,
+    "year_built": 2006.0,
+    "structure_type": "Single Family Residence Multi Story"
+  },
+  "10": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "5953  PENTZ RD   PARADISE CA 95969",
+    "objectid": 206927,
+    "year_built": 1953.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "11": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "5250  TRAFALGAR SQUARE     PARADISE CA 95969",
+    "objectid": 213302,
+    "year_built": 1986.0,
+    "structure_type": "Single Family Residence Multi Story"
+  },
+  "12": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "5403  BLACK OLIVE DR   PARADISE CA 95969",
+    "objectid": 221048,
+    "year_built": 1930.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "13": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "443  LIKENS LN   PARADISE CA 95969",
+    "objectid": 218864,
+    "year_built": 1985.0,
+    "structure_type": "Utility Misc Structure"
+  },
+  "14": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "544  HORSESHOE HILL DR   PARADISE CA 95969",
+    "objectid": 212148,
+    "year_built": 1959.0,
+    "structure_type": "Utility Misc Structure"
+  },
+  "15": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "1812  PAIGE LN   PARADISE CA 95969",
+    "objectid": 205776,
+    "year_built": 1946.0,
+    "structure_type": "Utility Misc Structure"
+  },
+  "16": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "12210  CONCOW RD   CONCOW CA 95965",
+    "objectid": 207772,
+    "year_built": null,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "17": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "1591  HIDDEN HAVEN LN   PARADISE CA 95969",
+    "objectid": 212736,
+    "year_built": 1962.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "18": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "3862  WINDERMERE LN   CONCOW CA 95965",
+    "objectid": 222092,
+    "year_built": 1981.0,
+    "structure_type": "Mobile Home Triple Wide"
+  },
+  "19": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "13617  YANA CT   MAGALIA CA 95954",
+    "objectid": 215976,
+    "year_built": 1981.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "20": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "515  CASA DR   PARADISE CA 95969",
+    "objectid": 214687,
+    "year_built": 1976.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "21": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "1400  KILCREASE CIR   PARADISE CA 95969",
+    "objectid": 222560,
+    "year_built": 1900.0,
+    "structure_type": "Mobile Home Double Wide"
+  },
+  "22": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "   ROYAL CANYON LN   PARADISE CA 95969",
+    "objectid": 213920,
+    "year_built": 1900.0,
+    "structure_type": "Single Family Residence Multi Story"
+  },
+  "23": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "1495  LEAFY LN   PARADISE CA 95969",
+    "objectid": 209368,
+    "year_built": 1959.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "24": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "13709  ANDOVER DR   MAGALIA CA 95954",
+    "objectid": 223840,
+    "year_built": 1978.0,
+    "structure_type": "Mobile Home Double Wide"
+  },
+  "25": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "13989  POTOMAC DR   MAGALIA CA 95954",
+    "objectid": 210910,
+    "year_built": 1984.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "26": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "13935  CASCADE DR   MAGALIA CA 95954",
+    "objectid": 207673,
+    "year_built": 1978.0,
+    "structure_type": "Utility Misc Structure"
+  },
+  "27": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "5322  EDGEWOOD LN   PARADISE CA 95969",
+    "objectid": 212795,
+    "year_built": 1958.0,
+    "structure_type": "Mobile Home Double Wide"
+  },
+  "28": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "1546  BOYDEN LN   PARADISE CA 95969",
+    "objectid": 204672,
+    "year_built": 1949.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "29": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "6674  PENTZ RD   PARADISE CA 95969",
+    "objectid": 207750,
+    "year_built": 1971.0,
+    "structure_type": "Mobile Home Double Wide"
+  },
+  "30": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "6766  INDIAN DR   MAGALIA CA 95954",
+    "objectid": 211710,
+    "year_built": 1978.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "31": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "5656  CATHY LN   PARADISE CA 95969",
+    "objectid": 220689,
+    "year_built": 1990.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "32": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "1594  GREY SQUIRREL TR   PARADISE CA 95969",
+    "objectid": 212754,
+    "year_built": 1970.0,
+    "structure_type": "Utility Misc Structure"
+  },
+  "33": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "1767  WHITAKER RD   PARADISE CA 95969",
+    "objectid": 205895,
+    "year_built": 1976.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "34": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "6685  SUMMERWOOD CT   PARADISE CA 95969",
+    "objectid": 209710,
+    "year_built": 1994.0,
+    "structure_type": "Utility Misc Structure"
+  },
+  "35": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "5254  CALIFORNIA WAY   PARADISE CA 95969",
+    "objectid": 214203,
+    "year_built": 1979.0,
+    "structure_type": "Mobile Home Single Wide"
+  },
+  "36": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "14227  HARVARD CT   MAGALIA CA 95954",
+    "objectid": 213606,
+    "year_built": 1971.0,
+    "structure_type": "Mobile Home Double Wide"
+  },
+  "37": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "6285  OAK WAY   PARADISE CA 95969",
+    "objectid": 222941,
+    "year_built": 1975.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "38": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "5436  CLARK RD   PARADISE CA 95969",
+    "objectid": 214511,
+    "year_built": 1963.0,
+    "structure_type": "Mobile Home Single Wide"
+  },
+  "39": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "1934  CRANDALL WAY   PARADISE CA 95969",
+    "objectid": 208347,
+    "year_built": 1974.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "40": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "6582  ROCKY LN   PARADISE CA 95969",
+    "objectid": 211472,
+    "year_built": 1900.0,
+    "structure_type": "Mobile Home Double Wide"
+  },
+  "41": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "5826  CLARK RD   PARADISE CA 95969",
+    "objectid": 220445,
+    "year_built": 1953.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "42": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "7174  CLARK RD   PARADISE CA 95969",
+    "objectid": 223417,
+    "year_built": 1935.0,
+    "structure_type": "Single Family Residence Multi Story"
+  },
+  "43": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "1476  BILLE RD   PARADISE CA 95969",
+    "objectid": 220928,
+    "year_built": 1940.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "44": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "1052  MAPLE PARK DR   PARADISE CA 95969",
+    "objectid": 206862,
+    "year_built": 1932.0,
+    "structure_type": "Utility Misc Structure"
+  },
+  "45": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "6108  BOWMAN DR   PARADISE CA 95969",
+    "objectid": 208745,
+    "year_built": 1953.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "46": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "4777  PROSPECT LN   PARADISE CA 95969",
+    "objectid": 214743,
+    "year_built": 1994.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "47": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "3806  GRANDA VISTA DR   PARADISE CA 95969",
+    "objectid": 218551,
+    "year_built": 1988.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "48": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "5922  BETTENCOURT LN   PARADISE CA 95969",
+    "objectid": 219515,
+    "year_built": 1949.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "49": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "6242  BREVARD CIR   MAGALIA CA 95954",
+    "objectid": 213875,
+    "year_built": 1978.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "50": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "6478  SIMON WAY   PARADISE CA 95969",
+    "objectid": 206949,
+    "year_built": 1971.0,
+    "structure_type": "Mobile Home Double Wide"
+  },
+  "51": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "1204  ALTA CEDAR LN   PARADISE CA 95969",
+    "objectid": 219763,
+    "year_built": 1978.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "52": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "13767 W PARK DR   MAGALIA CA 95954",
+    "objectid": 210706,
+    "year_built": 1986.0,
+    "structure_type": "Mobile Home Triple Wide"
+  },
+  "53": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "6230  ODESSA CT   MAGALIA CA 95954",
+    "objectid": 206014,
+    "year_built": 1988.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "54": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "13807  ANDOVER DR   MAGALIA CA 95954",
+    "objectid": 223829,
+    "year_built": 1991.0,
+    "structure_type": "Single Family Residence Multi Story"
+  },
+  "55": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "55  TOBIN CT   CONCOW CA 95965",
+    "objectid": 217647,
+    "year_built": 1994.0,
+    "structure_type": "Utility Misc Structure"
+  },
+  "56": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "6483  LONE CEDAR LN   PARADISE CA 95969",
+    "objectid": 206963,
+    "year_built": 1973.0,
+    "structure_type": "Mobile Home Double Wide"
+  },
+  "57": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "3491  NEAL RD   PARADISE CA 95969",
+    "objectid": 217211,
+    "year_built": 1960.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "58": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "5459  PENTZ RD   PARADISE CA 95969",
+    "objectid": 208184,
+    "year_built": 1969.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "59": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "1194  WAGSTAFF RD   PARADISE CA 95969",
+    "objectid": 221579,
+    "year_built": 1946.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "60": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "403  PLANTATION DR   PARADISE CA 95969",
+    "objectid": 216069,
+    "year_built": 1900.0,
+    "structure_type": "Mobile Home Double Wide"
+  },
+  "61": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "1578  NUNNELEY RD   PARADISE CA 95969",
+    "objectid": 223019,
+    "year_built": 1991.0,
+    "structure_type": "Mobile Home Double Wide"
+  },
+  "62": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "708  EDWARDS LN   PARADISE CA 95969",
+    "objectid": 210517,
+    "year_built": 1948.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "63": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "1175  BILLE RD   PARADISE CA 95969",
+    "objectid": 205376,
+    "year_built": 1955.0,
+    "structure_type": "Single Family Residence Multi Story"
+  },
+  "64": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "13381  CONCOW RD   CONCOW CA 95965",
+    "objectid": 214054,
+    "year_built": null,
+    "structure_type": "Utility Misc Structure"
+  },
+  "65": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "7726  SKYWAY     PARADISE CA 95969",
+    "objectid": 205763,
+    "year_built": 1962.0,
+    "structure_type": "Mobile Home Single Wide"
+  },
+  "66": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "6377  OAK WAY   PARADISE CA 95969",
+    "objectid": 221556,
+    "year_built": 1947.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "67": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "12462  GRANITE RIDGE RD   CONCOW CA 95965",
+    "objectid": 217157,
+    "year_built": null,
+    "structure_type": "Utility Misc Structure"
+  },
+  "68": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "639  CASTLE DR   PARADISE CA 95969",
+    "objectid": 210199,
+    "year_built": 1964.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "69": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "6788  CLARK RD   PARADISE CA 95969",
+    "objectid": 220982,
+    "year_built": 1957.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "70": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "6920  CLARK RD   PARADISE CA 95969",
+    "objectid": 219174,
+    "year_built": 1963.0,
+    "structure_type": "Mobile Home Single Wide"
+  },
+  "71": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "5916  PENTZ RD   PARADISE CA 95969",
+    "objectid": 210119,
+    "year_built": 1963.0,
+    "structure_type": "Utility Misc Structure"
+  },
+  "72": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "998  BELLA VISTA AVE   PARADISE CA 95969",
+    "objectid": 213379,
+    "year_built": 1979.0,
+    "structure_type": "Multi Family Residence Single Story"
+  },
+  "73": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "6207  JOPLIN CT   MAGALIA CA 95954",
+    "objectid": 206008,
+    "year_built": 1981.0,
+    "structure_type": "Mobile Home Triple Wide"
+  },
+  "74": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "11791  RIDGERIM RD   CHICO CA 95926",
+    "objectid": 218039,
+    "year_built": 1979.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "75": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "1725  ARANY CT   PARADISE CA 95969",
+    "objectid": 205369,
+    "year_built": 1977.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "76": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "1679  KIMBLE LN   PARADISE CA 95969",
+    "objectid": 223029,
+    "year_built": 1962.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "77": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "5657  RECREATION DR   PARADISE CA 95969",
+    "objectid": 223047,
+    "year_built": 1900.0,
+    "structure_type": "School"
+  },
+  "78": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "627  MORRIS LN   PARADISE CA 95969",
+    "objectid": 215333,
+    "year_built": 1957.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "79": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "14181  CRESTON RD   MAGALIA CA 95954",
+    "objectid": 215729,
+    "year_built": 1976.0,
+    "structure_type": "Utility Misc Structure"
+  },
+  "80": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "6674  PENTZ RD   PARADISE CA 95969",
+    "objectid": 207745,
+    "year_built": 1971.0,
+    "structure_type": "Mobile Home Double Wide"
+  },
+  "81": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "869  CENTRAL PARK DR   PARADISE CA 95969",
+    "objectid": 220914,
+    "year_built": 1957.0,
+    "structure_type": "Utility Misc Structure"
+  },
+  "82": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "5520  LONGVIEW DR   PARADISE CA 95969",
+    "objectid": 219027,
+    "year_built": 1952.0,
+    "structure_type": "Single Family Residence Multi Story"
+  },
+  "83": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "13895 S PARK DR   MAGALIA CA 95954",
+    "objectid": 208649,
+    "year_built": 1973.0,
+    "structure_type": "Utility Misc Structure"
+  },
+  "84": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "1299  FAWNBROOK PL   PARADISE CA 95969",
+    "objectid": 220341,
+    "year_built": 1969.0,
+    "structure_type": "Mobile Home Double Wide"
+  },
+  "85": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "1005  MAPLE PARK DR   PARADISE CA 95969",
+    "objectid": 223756,
+    "year_built": 1946.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "86": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "6300  BREVARD CIR   MAGALIA CA 95954",
+    "objectid": 213864,
+    "year_built": 1980.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "87": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "5265  CALIFORNIA WAY   PARADISE CA 95969",
+    "objectid": 214208,
+    "year_built": 1973.0,
+    "structure_type": "Mobile Home Double Wide"
+  },
+  "88": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "130  COAST RANGE LN   PARADISE CA 95969",
+    "objectid": 217227,
+    "year_built": 1983.0,
+    "structure_type": "Single Family Residence Multi Story"
+  },
+  "89": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "13956  ANDOVER DR   MAGALIA CA 95954",
+    "objectid": 206480,
+    "year_built": 1978.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "90": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "5716  HOLLY LN   PARADISE CA 95969",
+    "objectid": 222620,
+    "year_built": 1970.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "91": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "1208  LOVELY LN   PARADISE CA 95969",
+    "objectid": 220840,
+    "year_built": 1932.0,
+    "structure_type": "Single Family Residence Multi Story"
+  },
+  "92": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "494  ELDREDGE DR   PARADISE CA 95969",
+    "objectid": 218272,
+    "year_built": 1938.0,
+    "structure_type": "Utility Misc Structure"
+  },
+  "93": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "2017  PICNIC LN   PARADISE CA 95969",
+    "objectid": 208039,
+    "year_built": 1970.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "94": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "776  RED HILL WAY   PARADISE CA 95969",
+    "objectid": 207735,
+    "year_built": 1980.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "95": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "6246  JOHNSON DR   PARADISE CA 95969",
+    "objectid": 206179,
+    "year_built": 1963.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "96": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "6644  PARAGALIA WAY   PARADISE CA 95969",
+    "objectid": 217091,
+    "year_built": 1970.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "97": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "6358  GRAHAM RD   PARADISE CA 95969",
+    "objectid": 207428,
+    "year_built": 1942.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "98": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "5610  BUTTE VIEW TE   PARADISE CA 95969",
+    "objectid": 220824,
+    "year_built": 1979.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "99": {
+    "destroyed": 1,
+    "damage_label": "Destroyed (>50%)",
+    "address": "14091  SKYWAY     MAGALIA CA 95954",
+    "objectid": 213733,
+    "year_built": 1974.0,
+    "structure_type": "Mobile Home Double Wide"
+  },
+  "100": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "6137 CENTER ST PARADISE CA 95969",
+    "objectid": 229709,
+    "year_built": 1900.0,
+    "structure_type": "Commercial Building Multi Story"
+  },
+  "101": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "12466 CENTERVILLE RD CHICO CA 95928",
+    "objectid": 231236,
+    "year_built": 1978.0,
+    "structure_type": "Single Family Residence Multi Story"
+  },
+  "102": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "5821 CLARK RD PARADISE CA 95969",
+    "objectid": 229200,
+    "year_built": 2007.0,
+    "structure_type": "Commercial Building Single Story"
+  },
+  "103": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "3342 BAYLEAF LN PARADISE CA 95969",
+    "objectid": 231933,
+    "year_built": 2009.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "104": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "60 VISTA VILLAGE DR PARADISE CA 95969",
+    "objectid": 232401,
+    "year_built": 1985.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "105": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "1062 ELLIOTT RD PARADISE CA 95969",
+    "objectid": 230267,
+    "year_built": 1949.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "106": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "75 LAZY S LN UNIT 1 CHICO CA 95928",
+    "objectid": 232694,
+    "year_built": 2010.0,
+    "structure_type": "Single Family Residence Multi Story"
+  },
+  "107": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "12932 CONCOW RD OROVILLE CA 95965",
+    "objectid": 229541,
+    "year_built": 1987.0,
+    "structure_type": "Single Family Residence Multi Story"
+  },
+  "108": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "4124 PENTZ RD PARADISE CA 95969",
+    "objectid": 231609,
+    "year_built": 2014.0,
+    "structure_type": "Utility Misc Structure"
+  },
+  "109": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "5995 SKYWAY PARADISE CA 95969",
+    "objectid": 230857,
+    "year_built": 1991.0,
+    "structure_type": "Commercial Building Single Story"
+  },
+  "110": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "15 PALOMINO CT CHICO CA 95928",
+    "objectid": 232443,
+    "year_built": 1993.0,
+    "structure_type": "Single Family Residence Multi Story"
+  },
+  "111": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "4846 GAMWOOD LN BUTTE VALLEY CA 95965",
+    "objectid": 231566,
+    "year_built": 1977.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "112": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "6432 GREGORY LN PARADISE CA 95969",
+    "objectid": 231891,
+    "year_built": 1951.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "113": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "547 STILSON CANYON RD CHICO CA 95928",
+    "objectid": 232572,
+    "year_built": 1973.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "114": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "5282 MIRADA LN PARADISE CA 95969",
+    "objectid": 231648,
+    "year_built": 2000.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "115": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "2920 CLARK RD SPC 21A BUTTE VALLEY CA 95965",
+    "objectid": 231366,
+    "year_built": 1980.0,
+    "structure_type": "Mobile Home Double Wide"
+  },
+  "116": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "1630 HENSON RD PARADISE CA 95969",
+    "objectid": 229129,
+    "year_built": 1970.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "117": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "14162 RACINE CIR MAGALIA CA 95954",
+    "objectid": 230551,
+    "year_built": 2002.0,
+    "structure_type": "Mobile Home Triple Wide"
+  },
+  "118": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "5774 WACO LN PARADISE CA 95969",
+    "objectid": 229247,
+    "year_built": 1971.0,
+    "structure_type": "Mobile Home Single Wide"
+  },
+  "119": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "1250 ELLIOTT RD PARADISE CA 95969",
+    "objectid": 229009,
+    "year_built": 1989.0,
+    "structure_type": "Single Family Residence Multi Story"
+  },
+  "120": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "1856 SKYWAY CHICO CA 95928",
+    "objectid": 229991,
+    "year_built": 1962.0,
+    "structure_type": "Commercial Building Single Story"
+  },
+  "121": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "1271 NUNNELEY RD PARADISE CA 95969",
+    "objectid": 228961,
+    "year_built": 1955.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "122": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "6405 SKYWAY PARADISE CA 95969",
+    "objectid": 230031,
+    "year_built": 1900.0,
+    "structure_type": "Commercial Building Single Story"
+  },
+  "123": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "3317 DRY CREEK RD BUTTE VALLEY CA 95965",
+    "objectid": 231628,
+    "year_built": 1860.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "124": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "3976 CLEAR CREEK CEMETERY RD BUTTE VALLEY CA 95965",
+    "objectid": 231504,
+    "year_built": 1970.0,
+    "structure_type": "Agriculture"
+  },
+  "125": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "5080 EDEN RD PARADISE CA 95969",
+    "objectid": 232034,
+    "year_built": 1964.0,
+    "structure_type": "Utility Misc Structure"
+  },
+  "126": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "4800 MESSILLA VALLEY RD OROVILLE CA 95965",
+    "objectid": 231295,
+    "year_built": 2016.0,
+    "structure_type": "Single Family Residence Multi Story"
+  },
+  "127": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "189 LAZY S LN CHICO CA 95928",
+    "objectid": 232693,
+    "year_built": 2002.0,
+    "structure_type": "Utility Misc Structure"
+  },
+  "128": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "6305 VICTORIA CT MAGALIA CA 95954",
+    "objectid": 229847,
+    "year_built": 1977.0,
+    "structure_type": "Single Family Residence Multi Story"
+  },
+  "129": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "1933 PEACH LN PARADISE CA 95969",
+    "objectid": 230021,
+    "year_built": 2013.0,
+    "structure_type": "Commercial Building Single Story"
+  },
+  "130": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "5486 SCOTTWOOD RD PARADISE CA 95969",
+    "objectid": 231958,
+    "year_built": 1947.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "131": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "4605 MEADOWSONG DR PARADISE CA 95969",
+    "objectid": 230874,
+    "year_built": 2003.0,
+    "structure_type": "Mobile Home Single Wide"
+  },
+  "132": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "680 ROE RD PARADISE CA 95969",
+    "objectid": 231675,
+    "year_built": 1945.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "133": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "1220 ELLIOTT RD PARADISE CA 95969",
+    "objectid": 228976,
+    "year_built": 1973.0,
+    "structure_type": "Multi Family Residence Single Story"
+  },
+  "134": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "710 STILSON CANYON RD CHICO CA 95928",
+    "objectid": 232607,
+    "year_built": 1972.0,
+    "structure_type": "Utility Misc Structure"
+  },
+  "135": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "65 LAZY S LN CHICO CA 95928",
+    "objectid": 232696,
+    "year_built": 2000.0,
+    "structure_type": "Single Family Residence Multi Story"
+  },
+  "136": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "nan",
+    "objectid": 230210,
+    "year_built": 1900.0,
+    "structure_type": "Commercial Building Single Story"
+  },
+  "137": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "2542 LAKE HILLS DR BUTTE VALLEY CA 95965",
+    "objectid": 231657,
+    "year_built": 1990.0,
+    "structure_type": "Utility Misc Structure"
+  },
+  "138": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "5620 GRAMERCY PL PARADISE CA 95969",
+    "objectid": 230920,
+    "year_built": 2000.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "139": {
+    "destroyed": 0,
+    "damage_label": "No Damage",
+    "address": "5031 CHASITY CT PARADISE CA 95969",
+    "objectid": 231020,
+    "year_built": 1999.0,
+    "structure_type": "Single Family Residence Multi Story"
+  },
+  "140": {
+    "destroyed": 0,
+    "damage_label": "Affected (>0-10%)",
+    "address": "187  CRYSTAL PINES RD   OROVILLE CA 95965",
+    "objectid": 218326,
+    "year_built": 1975.0,
+    "structure_type": "Utility Misc Structure"
+  },
+  "141": {
+    "destroyed": 0,
+    "damage_label": "Affected (>0-10%)",
+    "address": "6200  LANCASTER DR   PARADISE CA 95969",
+    "objectid": 207121,
+    "year_built": 1960.0,
+    "structure_type": "Utility Misc Structure"
+  },
+  "142": {
+    "destroyed": 0,
+    "damage_label": "Affected (>0-10%)",
+    "address": "6435  GRAHAM RD   PARADISE CA 95969",
+    "objectid": 215839,
+    "year_built": 1958.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "143": {
+    "destroyed": 0,
+    "damage_label": "Affected (>0-10%)",
+    "address": "14112  WYCLIFF WAY   MAGALIA CA 95954",
+    "objectid": 213229,
+    "year_built": 1986.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "144": {
+    "destroyed": 0,
+    "damage_label": "Affected (>0-10%)",
+    "address": "1918  CRANDALL WAY   PARADISE CA 95969",
+    "objectid": 208352,
+    "year_built": 1974.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "145": {
+    "destroyed": 0,
+    "damage_label": "Affected (>0-10%)",
+    "address": "195  GOOD VIEW DR   BUTTE VALLEY CA 95965",
+    "objectid": 215074,
+    "year_built": null,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "146": {
+    "destroyed": 0,
+    "damage_label": "Affected (>0-10%)",
+    "address": "1504  MOON WAY   PARADISE CA 95969",
+    "objectid": 221105,
+    "year_built": 1971.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "147": {
+    "destroyed": 0,
+    "damage_label": "Affected (>0-10%)",
+    "address": "5912  PENTZ RD   PARADISE CA 95969",
+    "objectid": 210117,
+    "year_built": 1968.0,
+    "structure_type": "Single Family Residence Single Story"
+  },
+  "148": {
+    "destroyed": 0,
+    "damage_label": "Minor (10-25%)",
+    "address": "NULL  NULL    UNKNOWN CA 00000",
+    "objectid": 209621,
+    "year_built": null,
+    "structure_type": "Utility Misc Structure"
+  },
+  "149": {
+    "destroyed": 0,
+    "damage_label": "Minor (10-25%)",
+    "address": "6372  OLIVER RD   PARADISE CA 95969",
+    "objectid": 216170,
+    "year_built": 1977.0,
+    "structure_type": "Single Family Residence Single Story"
+  }
+}
