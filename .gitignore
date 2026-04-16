@@ -1,6 +1,11 @@
-# Data files (large, not tracked)
-data/
-*.csv
+# Data files (large, not tracked by default)
+data/*
+!data/test_buildings_10.csv
+!data/test_buildings_150.csv
+!data/ground_truth_150.json
+
+# Large binary / external data (always ignored)
+data/external/
 *.geojson
 *.geojsonl
 *.tif
