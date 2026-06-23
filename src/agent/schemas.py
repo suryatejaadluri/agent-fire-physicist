@@ -203,6 +203,26 @@ TOOL_DEFINITIONS = [
             "required": ["building_id"],
         },
     },
+    {
+        "name": "get_naip_image",
+        "description": (
+            "Check availability of the building's pre-fire NAIP 1m RGB aerial "
+            "crop and return text metadata (media type, byte size, path) for "
+            "the default 100m window. Returns text only — the image bytes are "
+            "supplied to the vision pass separately. Use this to confirm an "
+            "aerial crop exists before relying on visual vulnerability cues."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "building_id": {
+                    "type": "string",
+                    "description": "The building identifier to query.",
+                }
+            },
+            "required": ["building_id"],
+        },
+    },
 ]
 
 

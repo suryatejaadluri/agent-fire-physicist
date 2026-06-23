@@ -29,8 +29,8 @@ from src.agent.evaluator import (
 
 class TestSchemas:
     def test_tool_definitions_count(self):
-        """Should have exactly 10 tool definitions."""
-        assert len(TOOL_DEFINITIONS) == 10
+        """Should have exactly 11 tool definitions (10 physics + NAIP image)."""
+        assert len(TOOL_DEFINITIONS) == 11
 
     def test_tool_definitions_have_required_fields(self):
         for tool in TOOL_DEFINITIONS:
@@ -66,6 +66,7 @@ class TestSchemas:
             "get_cascade_potential",
             "get_fire_zone",
             "get_fixed_formula_score",
+            "get_naip_image",
         }
         assert names == expected
 

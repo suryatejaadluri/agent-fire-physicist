@@ -44,6 +44,11 @@ from src.data.fetch_vegetation import (
 )
 from src.data.fetch_fuel import load_fuel_raster, get_fuel_model_at
 from src.data.fetch_terrain import load_dem
+from src.agent.naip_loader import (
+    load_naip_crop,
+    build_image_block,
+    DEFAULT_SIZE_M,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -120,6 +125,7 @@ class PhysicsToolkit:
             "get_cascade_potential": self._get_cascade,
             "get_fire_zone": self._get_fire_zone,
             "get_fixed_formula_score": self._get_fixed_score,
+            "get_naip_image": self._get_naip_image,
         }
 
     def _get_building(self, building_id: str) -> BuildingRecord:
@@ -519,3 +525,46 @@ class PhysicsToolkit:
                 "cascade": 0.05,
             },
         }
+
+    def _get_naip_image(self, building_id: str) -> dict:
+        """Return text-safe metadata about this building's default NAIP crop.
+
+        The dispatched tool returns text only — the base64 image bytes are NOT
+        emitted here (dispatch() formats dicts as text for the LLM). Vision
+        orchestration uses get_naip_image_block() to obtain the actual block.
+        Always describes the default 100m crop.
+        """
+        # Validate the building is known (consistency with other tools).
+        self._get_building(building_id)
+        loaded = load_naip_crop(building_id, size_m=DEFAULT_SIZE_M)
+        if loaded.get("ok"):
+            return {
+                "building_id": building_id,
+                "available": True,
+                "size_m": loaded["size_m"],
+                "media_type": loaded["media_type"],
+                "size_bytes": loaded["size_bytes"],
+                "path": loaded["path"],
+                "note": (
+                    "Pre-fire NAIP 1m RGB crop available. Image bytes are "
+                    "supplied to the vision pass separately, not in this text."
+                ),
+            }
+        return {
+            "building_id": building_id,
+            "available": False,
+            "size_m": loaded["size_m"],
+            "reason": loaded.get("error", "crop unavailable"),
+            "note": "No usable pre-fire NAIP crop for this building.",
+        }
+
+    def get_naip_image_block(self, building_id: str, size_m=None):
+        """Return an Anthropic vision content block for a building's NAIP crop.
+
+        For later vision orchestration — not part of the dispatched text-tool
+        surface. size_m selects the crop window (defaults to the 100m crop);
+        returns None when the crop is missing or invalid.
+        """
+        # Validate the building is known before reaching for an image.
+        self._get_building(building_id)
+        return build_image_block(building_id, size_m=size_m)
