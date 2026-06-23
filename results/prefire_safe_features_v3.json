@@ -1,0 +1,1086 @@
+{
+  "source": "data/test_buildings_10_features_v3.json",
+  "policy": "pre_fire_safe_default_excludes_event_operational_uncertain_and_post_fire",
+  "records": [
+    {
+      "lon": -121.581466527134,
+      "lat": 39.7621069898791,
+      "address": "5944  KIBLER RD   PARADISE CA 95969",
+      "building_id": 1,
+      "prefire_features": {
+        "terrain": {
+          "elevation_m": 604.9,
+          "slope_degrees": 1.56,
+          "aspect_degrees": 265.7,
+          "terrain_class": "flat"
+        },
+        "vegetation": {
+          "fuel_model_code": 91,
+          "fuel_model_name": "NB1 - Urban/Developed",
+          "spread_rate_m_per_min": 0,
+          "flame_length_m": 0,
+          "ember_generation": "none",
+          "ndvi": 0.7711,
+          "canopy_cover_pct": 43.0
+        },
+        "wind": {
+          "wind_speed_kmh": 35.8,
+          "wind_direction_deg": 54.0
+        },
+        "building": {
+          "year_built": 1950,
+          "code_era": "pre-1997",
+          "structure_type": "Single Family Residence Single Story",
+          "num_stories": null,
+          "sqft": null,
+          "replacement_value": null
+        },
+        "defensible_space": {
+          "ndvi_zone0_5m": 0.7632,
+          "ndvi_zone1_15m": 0.7662,
+          "ndvi_zone2_30m": 0.6893,
+          "ndvi_zone3_100m": 0.6231,
+          "clearance_score": 0.044
+        }
+      },
+      "evaluation": {
+        "damage": "Destroyed (>50%)",
+        "is_destroyed": true
+      },
+      "removed_feature_paths": {
+        "event_operational_only": [
+          "fire_exposure.distance_to_edge_m",
+          "fire_exposure.estimated_exposure_duration_hours",
+          "fire_exposure.exposure_class",
+          "fire_exposure.exposure_note",
+          "fire_exposure.inside_perimeter",
+          "fire_exposure.nearest_perimeter_bearing_deg",
+          "wind.ember_reach_estimate_m",
+          "wind.is_downwind",
+          "wind.wind_alignment_score"
+        ],
+        "post_fire_leakage": [
+          "dins_construction.details.deck_elevated",
+          "dins_construction.details.deck_on_grade",
+          "dins_construction.details.defense_actions",
+          "dins_construction.details.eaves",
+          "dins_construction.details.exterior_siding",
+          "dins_construction.details.fence",
+          "dins_construction.details.patio_carport",
+          "dins_construction.details.vent_screen",
+          "dins_construction.details.window_pane",
+          "dins_construction.field_inspected",
+          "dins_construction.note",
+          "dins_construction.vulnerability_score_raw",
+          "neighbor_quality.destroyed_neighbors_mean_year",
+          "neighbor_quality.survived_neighbors_mean_year",
+          "neighborhood.any_adjacent_destroyed",
+          "neighborhood.destruction_fraction_100m",
+          "neighborhood.neighbors_destroyed_within_100m"
+        ],
+        "uncertain": [
+          "building.construction_material",
+          "building.era_survival_rate",
+          "building.foundation_type",
+          "building.match_distance_m",
+          "building.nsi_match_distance_m",
+          "building.nsi_note",
+          "building.nsi_year_built",
+          "building.vulnerability_score",
+          "neighbor_quality.neighbors_count",
+          "neighbor_quality.neighbors_mean_vulnerability",
+          "neighbor_quality.neighbors_mean_year_built",
+          "neighbor_quality.neighbors_pct_mobile_home",
+          "neighbor_quality.neighbors_pct_post2008",
+          "neighbor_quality.neighbors_pct_pre1997",
+          "neighborhood.mean_distance_5nn_m",
+          "neighborhood.min_separation_m",
+          "neighborhood.neighbors_within_100m",
+          "neighborhood.neighbors_within_10m",
+          "neighborhood.neighbors_within_30m",
+          "neighborhood.position",
+          "nsi_enrichment.construction_material",
+          "nsi_enrichment.foundation_type",
+          "nsi_enrichment.note",
+          "nsi_enrichment.nsi_match_distance_m",
+          "nsi_enrichment.nsi_reliable",
+          "nsi_enrichment.nsi_year_built",
+          "nsi_enrichment.num_stories",
+          "nsi_enrichment.replacement_value",
+          "nsi_enrichment.sqft"
+        ]
+      }
+    },
+    {
+      "lon": -121.636841955606,
+      "lat": 39.7495860476629,
+      "address": "5580  SCHMALE LN   PARADISE CA 95969",
+      "building_id": 2,
+      "prefire_features": {
+        "terrain": {
+          "elevation_m": 486.0,
+          "slope_degrees": 7.35,
+          "aspect_degrees": 333.8,
+          "terrain_class": "slope"
+        },
+        "vegetation": {
+          "fuel_model_code": 186,
+          "fuel_model_name": "TL6 - Moderate Load Broadleaf Litter",
+          "spread_rate_m_per_min": 0.8,
+          "flame_length_m": 0.9,
+          "ember_generation": "medium",
+          "ndvi": 0.1515,
+          "canopy_cover_pct": 62.0
+        },
+        "wind": {
+          "wind_speed_kmh": 35.8,
+          "wind_direction_deg": 54.0
+        },
+        "building": {
+          "year_built": 2018,
+          "code_era": "post-2008",
+          "structure_type": "Single Family Residence Single Story",
+          "num_stories": 1,
+          "sqft": 2447.0,
+          "replacement_value": 215659.0
+        },
+        "defensible_space": {
+          "ndvi_zone0_5m": 0.1515,
+          "ndvi_zone1_15m": 0.1954,
+          "ndvi_zone2_30m": 0.2893,
+          "ndvi_zone3_100m": 0.5634,
+          "clearance_score": 0.783
+        }
+      },
+      "evaluation": {
+        "damage": "Destroyed (>50%)",
+        "is_destroyed": true
+      },
+      "removed_feature_paths": {
+        "event_operational_only": [
+          "fire_exposure.distance_to_edge_m",
+          "fire_exposure.estimated_exposure_duration_hours",
+          "fire_exposure.exposure_class",
+          "fire_exposure.exposure_note",
+          "fire_exposure.inside_perimeter",
+          "fire_exposure.nearest_perimeter_bearing_deg",
+          "wind.ember_reach_estimate_m",
+          "wind.is_downwind",
+          "wind.wind_alignment_score"
+        ],
+        "post_fire_leakage": [
+          "construction_quality.foundation_class",
+          "construction_quality.foundation_note",
+          "construction_quality.material_class",
+          "construction_quality.material_note",
+          "defense_actions.action",
+          "defense_actions.note",
+          "dins_construction.details.deck_elevated",
+          "dins_construction.details.deck_on_grade",
+          "dins_construction.details.defense_actions",
+          "dins_construction.details.eaves",
+          "dins_construction.details.exterior_siding",
+          "dins_construction.details.fence",
+          "dins_construction.details.patio_carport",
+          "dins_construction.details.vent_screen",
+          "dins_construction.details.window_pane",
+          "dins_construction.field_inspected",
+          "dins_construction.note",
+          "dins_construction.vulnerability_score_raw",
+          "neighbor_quality.destroyed_neighbors_mean_year",
+          "neighbor_quality.survived_neighbors_mean_year",
+          "neighborhood.any_adjacent_destroyed",
+          "neighborhood.destruction_fraction_100m",
+          "neighborhood.neighbors_destroyed_within_100m"
+        ],
+        "uncertain": [
+          "building.construction_material",
+          "building.era_survival_rate",
+          "building.foundation_type",
+          "building.match_distance_m",
+          "building.nsi_match_distance_m",
+          "building.nsi_year_built",
+          "building.vulnerability_score",
+          "neighbor_quality.neighbors_count",
+          "neighbor_quality.neighbors_mean_vulnerability",
+          "neighbor_quality.neighbors_mean_year_built",
+          "neighbor_quality.neighbors_pct_mobile_home",
+          "neighbor_quality.neighbors_pct_post2008",
+          "neighbor_quality.neighbors_pct_pre1997",
+          "neighborhood.mean_distance_5nn_m",
+          "neighborhood.min_separation_m",
+          "neighborhood.neighbors_within_100m",
+          "neighborhood.neighbors_within_10m",
+          "neighborhood.neighbors_within_30m",
+          "neighborhood.position",
+          "nsi_enrichment.construction_material",
+          "nsi_enrichment.foundation_type",
+          "nsi_enrichment.nsi_match_distance_m",
+          "nsi_enrichment.nsi_reliable",
+          "nsi_enrichment.nsi_year_built",
+          "nsi_enrichment.num_stories",
+          "nsi_enrichment.replacement_value",
+          "nsi_enrichment.sqft"
+        ]
+      }
+    },
+    {
+      "lon": -121.606347460206,
+      "lat": 39.8175146333577,
+      "address": "6212  CALVARY CT   MAGALIA CA 95954",
+      "building_id": 3,
+      "prefire_features": {
+        "terrain": {
+          "elevation_m": 709.5,
+          "slope_degrees": 4.19,
+          "aspect_degrees": 313.4,
+          "terrain_class": "slope"
+        },
+        "vegetation": {
+          "fuel_model_code": 183,
+          "fuel_model_name": "TL3 - Moderate Load Conifer Litter",
+          "spread_rate_m_per_min": 0.5,
+          "flame_length_m": 0.6,
+          "ember_generation": "medium",
+          "ndvi": 0.7789,
+          "canopy_cover_pct": 68.0
+        },
+        "wind": {
+          "wind_speed_kmh": 35.8,
+          "wind_direction_deg": 54.0
+        },
+        "building": {
+          "year_built": 1973,
+          "code_era": "pre-1997",
+          "structure_type": "Mobile Home Single Wide",
+          "num_stories": 1,
+          "sqft": 1654.0,
+          "replacement_value": 191057.0
+        },
+        "defensible_space": {
+          "ndvi_zone0_5m": 0.7857,
+          "ndvi_zone1_15m": 0.7924,
+          "ndvi_zone2_30m": 0.7677,
+          "ndvi_zone3_100m": 0.708,
+          "clearance_score": 0.014
+        }
+      },
+      "evaluation": {
+        "damage": "Destroyed (>50%)",
+        "is_destroyed": true
+      },
+      "removed_feature_paths": {
+        "event_operational_only": [
+          "fire_exposure.distance_to_edge_m",
+          "fire_exposure.estimated_exposure_duration_hours",
+          "fire_exposure.exposure_class",
+          "fire_exposure.inside_perimeter",
+          "fire_exposure.nearest_perimeter_bearing_deg",
+          "wind.ember_reach_estimate_m",
+          "wind.is_downwind",
+          "wind.wind_alignment_score"
+        ],
+        "post_fire_leakage": [
+          "construction_quality.foundation_class",
+          "construction_quality.foundation_note",
+          "construction_quality.material_class",
+          "construction_quality.material_note",
+          "dins_construction.details.deck_elevated",
+          "dins_construction.details.deck_on_grade",
+          "dins_construction.details.defense_actions",
+          "dins_construction.details.eaves",
+          "dins_construction.details.exterior_siding",
+          "dins_construction.details.fence",
+          "dins_construction.details.patio_carport",
+          "dins_construction.details.propane_tank_distance",
+          "dins_construction.details.vent_screen",
+          "dins_construction.details.window_pane",
+          "dins_construction.field_inspected",
+          "dins_construction.note",
+          "dins_construction.vulnerability_score_raw",
+          "neighbor_quality.destroyed_neighbors_mean_year",
+          "neighbor_quality.survived_neighbors_mean_year",
+          "neighborhood.any_adjacent_destroyed",
+          "neighborhood.destruction_fraction_100m",
+          "neighborhood.neighbors_destroyed_within_100m"
+        ],
+        "uncertain": [
+          "building.construction_material",
+          "building.era_survival_rate",
+          "building.foundation_type",
+          "building.match_distance_m",
+          "building.nsi_match_distance_m",
+          "building.nsi_year_built",
+          "building.vulnerability_score",
+          "neighbor_quality.neighbors_count",
+          "neighbor_quality.neighbors_mean_vulnerability",
+          "neighbor_quality.neighbors_mean_year_built",
+          "neighbor_quality.neighbors_pct_mobile_home",
+          "neighbor_quality.neighbors_pct_post2008",
+          "neighbor_quality.neighbors_pct_pre1997",
+          "neighborhood.mean_distance_5nn_m",
+          "neighborhood.min_separation_m",
+          "neighborhood.neighbors_within_100m",
+          "neighborhood.neighbors_within_10m",
+          "neighborhood.neighbors_within_30m",
+          "neighborhood.position",
+          "nsi_enrichment.construction_material",
+          "nsi_enrichment.foundation_type",
+          "nsi_enrichment.nsi_match_distance_m",
+          "nsi_enrichment.nsi_reliable",
+          "nsi_enrichment.nsi_year_built",
+          "nsi_enrichment.num_stories",
+          "nsi_enrichment.replacement_value",
+          "nsi_enrichment.sqft"
+        ]
+      }
+    },
+    {
+      "lon": -121.466093985376,
+      "lat": 39.6390278156454,
+      "address": "ENCINA GRANDE RD BERRY CREEK CA 95916",
+      "building_id": 4,
+      "prefire_features": {
+        "terrain": {
+          "elevation_m": null,
+          "slope_degrees": null,
+          "aspect_degrees": null,
+          "terrain_class": null,
+          "note": "Location outside DEM coverage"
+        },
+        "vegetation": {
+          "fuel_model_code": null,
+          "fuel_model_name": null,
+          "spread_rate_m_per_min": null,
+          "flame_length_m": null,
+          "ember_generation": null,
+          "note_fuel": "Location outside LANDFIRE coverage",
+          "ndvi": 0.1649,
+          "canopy_cover_pct": null,
+          "note_canopy": "Location outside canopy coverage"
+        },
+        "wind": {
+          "wind_speed_kmh": 35.8,
+          "wind_direction_deg": 54.0
+        },
+        "building": {
+          "year_built": 1900,
+          "code_era": "pre-1997",
+          "structure_type": "Single Family Residence Single Story",
+          "num_stories": 1,
+          "sqft": 704.0,
+          "replacement_value": 96982.0
+        },
+        "defensible_space": {
+          "ndvi_zone0_5m": 0.1649,
+          "ndvi_zone1_15m": 0.2421,
+          "ndvi_zone2_30m": 0.365,
+          "ndvi_zone3_100m": 0.5556,
+          "clearance_score": 0.746
+        }
+      },
+      "evaluation": {
+        "damage": "No Damage",
+        "is_destroyed": false
+      },
+      "removed_feature_paths": {
+        "event_operational_only": [
+          "fire_exposure.distance_to_edge_m",
+          "fire_exposure.inside_perimeter",
+          "fire_exposure.nearest_perimeter_bearing_deg",
+          "wind.ember_reach_estimate_m",
+          "wind.is_downwind",
+          "wind.wind_alignment_score"
+        ],
+        "post_fire_leakage": [
+          "construction_quality.foundation_class",
+          "construction_quality.foundation_note",
+          "construction_quality.material_class",
+          "construction_quality.material_note",
+          "dins_construction.field_inspected",
+          "dins_construction.note",
+          "dins_construction.vulnerability_score_raw",
+          "neighbor_quality.destroyed_neighbors_mean_year",
+          "neighbor_quality.survived_neighbors_mean_year",
+          "neighborhood.any_adjacent_destroyed",
+          "neighborhood.destruction_fraction_100m",
+          "neighborhood.neighbors_destroyed_within_100m"
+        ],
+        "uncertain": [
+          "building.construction_material",
+          "building.era_survival_rate",
+          "building.foundation_type",
+          "building.match_distance_m",
+          "building.nsi_match_distance_m",
+          "building.nsi_year_built",
+          "building.vulnerability_score",
+          "neighbor_quality.neighbors_count",
+          "neighbor_quality.neighbors_mean_vulnerability",
+          "neighbor_quality.neighbors_mean_year_built",
+          "neighbor_quality.neighbors_pct_mobile_home",
+          "neighbor_quality.neighbors_pct_post2008",
+          "neighbor_quality.neighbors_pct_pre1997",
+          "neighbor_quality.note",
+          "neighborhood.mean_distance_5nn_m",
+          "neighborhood.min_separation_m",
+          "neighborhood.neighbors_within_100m",
+          "neighborhood.neighbors_within_10m",
+          "neighborhood.neighbors_within_30m",
+          "neighborhood.position",
+          "nsi_enrichment.construction_material",
+          "nsi_enrichment.foundation_type",
+          "nsi_enrichment.nsi_match_distance_m",
+          "nsi_enrichment.nsi_reliable",
+          "nsi_enrichment.nsi_year_built",
+          "nsi_enrichment.num_stories",
+          "nsi_enrichment.replacement_value",
+          "nsi_enrichment.sqft"
+        ]
+      }
+    },
+    {
+      "lon": -121.647559045592,
+      "lat": 39.7527206630349,
+      "address": "180 REDBUD DR PARADISE CA 95969",
+      "building_id": 5,
+      "prefire_features": {
+        "terrain": {
+          "elevation_m": 446.8,
+          "slope_degrees": 10.72,
+          "aspect_degrees": 157.3,
+          "terrain_class": "slope"
+        },
+        "vegetation": {
+          "fuel_model_code": 102,
+          "fuel_model_name": "GR2 - Low Load Grass",
+          "spread_rate_m_per_min": 4.0,
+          "flame_length_m": 0.6,
+          "ember_generation": "low",
+          "ndvi": 0.3581,
+          "canopy_cover_pct": 15.0
+        },
+        "wind": {
+          "wind_speed_kmh": 35.8,
+          "wind_direction_deg": 54.0
+        },
+        "building": {
+          "year_built": 2017,
+          "code_era": "post-2008",
+          "structure_type": "Single Family Residence Multi Story",
+          "num_stories": 1,
+          "sqft": 3054.0,
+          "replacement_value": 394917.0
+        },
+        "defensible_space": {
+          "ndvi_zone0_5m": 0.2967,
+          "ndvi_zone1_15m": 0.2448,
+          "ndvi_zone2_30m": 0.2405,
+          "ndvi_zone3_100m": 0.3969,
+          "clearance_score": 0.662
+        }
+      },
+      "evaluation": {
+        "damage": "No Damage",
+        "is_destroyed": false
+      },
+      "removed_feature_paths": {
+        "event_operational_only": [
+          "fire_exposure.distance_to_edge_m",
+          "fire_exposure.estimated_exposure_duration_hours",
+          "fire_exposure.exposure_class",
+          "fire_exposure.exposure_note",
+          "fire_exposure.inside_perimeter",
+          "fire_exposure.nearest_perimeter_bearing_deg",
+          "wind.ember_reach_estimate_m",
+          "wind.is_downwind",
+          "wind.wind_alignment_score"
+        ],
+        "post_fire_leakage": [
+          "construction_quality.foundation_class",
+          "construction_quality.foundation_note",
+          "construction_quality.material_class",
+          "construction_quality.material_note",
+          "dins_construction.field_inspected",
+          "dins_construction.note",
+          "dins_construction.vulnerability_score_raw",
+          "neighbor_quality.destroyed_neighbors_mean_year",
+          "neighbor_quality.survived_neighbors_mean_year",
+          "neighborhood.any_adjacent_destroyed",
+          "neighborhood.destruction_fraction_100m",
+          "neighborhood.neighbors_destroyed_within_100m"
+        ],
+        "uncertain": [
+          "building.construction_material",
+          "building.era_survival_rate",
+          "building.foundation_type",
+          "building.match_distance_m",
+          "building.nsi_match_distance_m",
+          "building.nsi_year_built",
+          "building.vulnerability_score",
+          "neighbor_quality.neighbors_count",
+          "neighbor_quality.neighbors_mean_vulnerability",
+          "neighbor_quality.neighbors_mean_year_built",
+          "neighbor_quality.neighbors_pct_mobile_home",
+          "neighbor_quality.neighbors_pct_post2008",
+          "neighbor_quality.neighbors_pct_pre1997",
+          "neighborhood.mean_distance_5nn_m",
+          "neighborhood.min_separation_m",
+          "neighborhood.neighbors_within_100m",
+          "neighborhood.neighbors_within_10m",
+          "neighborhood.neighbors_within_30m",
+          "neighborhood.position",
+          "nsi_enrichment.construction_material",
+          "nsi_enrichment.foundation_type",
+          "nsi_enrichment.nsi_match_distance_m",
+          "nsi_enrichment.nsi_reliable",
+          "nsi_enrichment.nsi_year_built",
+          "nsi_enrichment.num_stories",
+          "nsi_enrichment.replacement_value",
+          "nsi_enrichment.sqft"
+        ]
+      }
+    },
+    {
+      "lon": -121.592847523319,
+      "lat": 39.7634422090347,
+      "address": "1414 POWELL LN PARADISE CA 95969",
+      "building_id": 6,
+      "prefire_features": {
+        "terrain": {
+          "elevation_m": 595.8,
+          "slope_degrees": 5.18,
+          "aspect_degrees": 106.7,
+          "terrain_class": "slope"
+        },
+        "vegetation": {
+          "fuel_model_code": 91,
+          "fuel_model_name": "NB1 - Urban/Developed",
+          "spread_rate_m_per_min": 0,
+          "flame_length_m": 0,
+          "ember_generation": "none",
+          "ndvi": 0.4587,
+          "canopy_cover_pct": 33.0
+        },
+        "wind": {
+          "wind_speed_kmh": 35.8,
+          "wind_direction_deg": 54.0
+        },
+        "building": {
+          "year_built": 1958,
+          "code_era": "pre-1997",
+          "structure_type": "Single Family Residence Single Story",
+          "num_stories": 1,
+          "sqft": 1267.0,
+          "replacement_value": 232674.0
+        },
+        "defensible_space": {
+          "ndvi_zone0_5m": 0.4695,
+          "ndvi_zone1_15m": 0.5448,
+          "ndvi_zone2_30m": 0.5457,
+          "ndvi_zone3_100m": 0.6491,
+          "clearance_score": 0.366
+        }
+      },
+      "evaluation": {
+        "damage": "No Damage",
+        "is_destroyed": false
+      },
+      "removed_feature_paths": {
+        "event_operational_only": [
+          "fire_exposure.distance_to_edge_m",
+          "fire_exposure.estimated_exposure_duration_hours",
+          "fire_exposure.exposure_class",
+          "fire_exposure.exposure_note",
+          "fire_exposure.inside_perimeter",
+          "fire_exposure.nearest_perimeter_bearing_deg",
+          "wind.ember_reach_estimate_m",
+          "wind.is_downwind",
+          "wind.wind_alignment_score"
+        ],
+        "post_fire_leakage": [
+          "construction_quality.foundation_class",
+          "construction_quality.foundation_note",
+          "construction_quality.material_class",
+          "construction_quality.material_note",
+          "dins_construction.field_inspected",
+          "dins_construction.note",
+          "dins_construction.vulnerability_score_raw",
+          "neighbor_quality.destroyed_neighbors_mean_year",
+          "neighbor_quality.survived_neighbors_mean_year",
+          "neighborhood.any_adjacent_destroyed",
+          "neighborhood.destruction_fraction_100m",
+          "neighborhood.neighbors_destroyed_within_100m"
+        ],
+        "uncertain": [
+          "building.construction_material",
+          "building.era_survival_rate",
+          "building.foundation_type",
+          "building.match_distance_m",
+          "building.nsi_match_distance_m",
+          "building.nsi_year_built",
+          "building.vulnerability_score",
+          "neighbor_quality.neighbors_count",
+          "neighbor_quality.neighbors_mean_vulnerability",
+          "neighbor_quality.neighbors_mean_year_built",
+          "neighbor_quality.neighbors_pct_mobile_home",
+          "neighbor_quality.neighbors_pct_post2008",
+          "neighbor_quality.neighbors_pct_pre1997",
+          "neighborhood.mean_distance_5nn_m",
+          "neighborhood.min_separation_m",
+          "neighborhood.neighbors_within_100m",
+          "neighborhood.neighbors_within_10m",
+          "neighborhood.neighbors_within_30m",
+          "neighborhood.position",
+          "nsi_enrichment.construction_material",
+          "nsi_enrichment.foundation_type",
+          "nsi_enrichment.nsi_match_distance_m",
+          "nsi_enrichment.nsi_reliable",
+          "nsi_enrichment.nsi_year_built",
+          "nsi_enrichment.num_stories",
+          "nsi_enrichment.replacement_value",
+          "nsi_enrichment.sqft"
+        ]
+      }
+    },
+    {
+      "lon": -121.758979513038,
+      "lat": 39.7335397357878,
+      "address": "690  STILSON CANYON RD   CHICO CA 95926",
+      "building_id": 7,
+      "prefire_features": {
+        "terrain": {
+          "elevation_m": null,
+          "slope_degrees": null,
+          "aspect_degrees": null,
+          "terrain_class": null,
+          "note": "Location outside DEM coverage"
+        },
+        "vegetation": {
+          "fuel_model_code": 122,
+          "fuel_model_name": "GS2 - Moderate Load Grass-Shrub",
+          "spread_rate_m_per_min": 4.5,
+          "flame_length_m": 0.9,
+          "ember_generation": "medium",
+          "ndvi": 0.2326,
+          "canopy_cover_pct": 12.0
+        },
+        "wind": {
+          "wind_speed_kmh": 35.8,
+          "wind_direction_deg": 54.0
+        },
+        "building": {
+          "year_built": 1980,
+          "code_era": "pre-1997",
+          "structure_type": "Single Family Residence Single Story",
+          "num_stories": null,
+          "sqft": null,
+          "replacement_value": null
+        },
+        "defensible_space": {
+          "ndvi_zone0_5m": 0.2768,
+          "ndvi_zone1_15m": 0.3208,
+          "ndvi_zone2_30m": 0.4733,
+          "ndvi_zone3_100m": 0.5024,
+          "clearance_score": 0.627
+        }
+      },
+      "evaluation": {
+        "damage": "Destroyed (>50%)",
+        "is_destroyed": true
+      },
+      "removed_feature_paths": {
+        "event_operational_only": [
+          "fire_exposure.distance_to_edge_m",
+          "fire_exposure.estimated_exposure_duration_hours",
+          "fire_exposure.exposure_class",
+          "fire_exposure.inside_perimeter",
+          "fire_exposure.nearest_perimeter_bearing_deg",
+          "wildland_exposure.fuel_spread_rate_m_per_min",
+          "wildland_exposure.isolated_in_wildland",
+          "wildland_exposure.note",
+          "wind.ember_reach_estimate_m",
+          "wind.is_downwind",
+          "wind.wind_alignment_score"
+        ],
+        "post_fire_leakage": [
+          "dins_construction.details.deck_elevated",
+          "dins_construction.details.deck_on_grade",
+          "dins_construction.details.defense_actions",
+          "dins_construction.details.eaves",
+          "dins_construction.details.exterior_siding",
+          "dins_construction.details.fence",
+          "dins_construction.details.patio_carport",
+          "dins_construction.details.utility_structure_distance",
+          "dins_construction.details.vent_screen",
+          "dins_construction.details.window_pane",
+          "dins_construction.field_inspected",
+          "dins_construction.note",
+          "dins_construction.vulnerability_score_raw",
+          "neighbor_quality.destroyed_neighbors_mean_year",
+          "neighbor_quality.survived_neighbors_mean_year",
+          "neighborhood.any_adjacent_destroyed",
+          "neighborhood.destruction_fraction_100m",
+          "neighborhood.neighbors_destroyed_within_100m"
+        ],
+        "uncertain": [
+          "building.construction_material",
+          "building.era_survival_rate",
+          "building.foundation_type",
+          "building.match_distance_m",
+          "building.nsi_match_distance_m",
+          "building.nsi_note",
+          "building.nsi_year_built",
+          "building.vulnerability_score",
+          "neighbor_quality.neighbors_count",
+          "neighbor_quality.neighbors_mean_vulnerability",
+          "neighbor_quality.neighbors_mean_year_built",
+          "neighbor_quality.neighbors_pct_mobile_home",
+          "neighbor_quality.neighbors_pct_post2008",
+          "neighbor_quality.neighbors_pct_pre1997",
+          "neighbor_quality.note",
+          "neighborhood.mean_distance_5nn_m",
+          "neighborhood.min_separation_m",
+          "neighborhood.neighbors_within_100m",
+          "neighborhood.neighbors_within_10m",
+          "neighborhood.neighbors_within_30m",
+          "neighborhood.position",
+          "nsi_enrichment.construction_material",
+          "nsi_enrichment.foundation_type",
+          "nsi_enrichment.note",
+          "nsi_enrichment.nsi_match_distance_m",
+          "nsi_enrichment.nsi_reliable",
+          "nsi_enrichment.nsi_year_built",
+          "nsi_enrichment.num_stories",
+          "nsi_enrichment.replacement_value",
+          "nsi_enrichment.sqft"
+        ]
+      }
+    },
+    {
+      "lon": -121.608924795926,
+      "lat": 39.7680216294751,
+      "address": "6092  BOWMAN DR   PARADISE CA 95969",
+      "building_id": 8,
+      "prefire_features": {
+        "terrain": {
+          "elevation_m": 595.9,
+          "slope_degrees": 3.49,
+          "aspect_degrees": 168.5,
+          "terrain_class": "slope"
+        },
+        "vegetation": {
+          "fuel_model_code": 186,
+          "fuel_model_name": "TL6 - Moderate Load Broadleaf Litter",
+          "spread_rate_m_per_min": 0.8,
+          "flame_length_m": 0.9,
+          "ember_generation": "medium",
+          "ndvi": 0.6826,
+          "canopy_cover_pct": 76.0
+        },
+        "wind": {
+          "wind_speed_kmh": 35.8,
+          "wind_direction_deg": 54.0
+        },
+        "building": {
+          "year_built": 1955,
+          "code_era": "pre-1997",
+          "structure_type": "Single Family Residence Single Story",
+          "num_stories": null,
+          "sqft": null,
+          "replacement_value": null
+        },
+        "defensible_space": {
+          "ndvi_zone0_5m": 0.6971,
+          "ndvi_zone1_15m": 0.7228,
+          "ndvi_zone2_30m": 0.7598,
+          "ndvi_zone3_100m": 0.6784,
+          "clearance_score": 0.113
+        }
+      },
+      "evaluation": {
+        "damage": "Destroyed (>50%)",
+        "is_destroyed": true
+      },
+      "removed_feature_paths": {
+        "event_operational_only": [
+          "fire_exposure.distance_to_edge_m",
+          "fire_exposure.estimated_exposure_duration_hours",
+          "fire_exposure.exposure_class",
+          "fire_exposure.exposure_note",
+          "fire_exposure.inside_perimeter",
+          "fire_exposure.nearest_perimeter_bearing_deg",
+          "wind.ember_reach_estimate_m",
+          "wind.is_downwind",
+          "wind.wind_alignment_score"
+        ],
+        "post_fire_leakage": [
+          "dins_construction.details.deck_elevated",
+          "dins_construction.details.deck_on_grade",
+          "dins_construction.details.defense_actions",
+          "dins_construction.details.eaves",
+          "dins_construction.details.exterior_siding",
+          "dins_construction.details.fence",
+          "dins_construction.details.patio_carport",
+          "dins_construction.details.propane_tank_distance",
+          "dins_construction.details.utility_structure_distance",
+          "dins_construction.details.vent_screen",
+          "dins_construction.details.window_pane",
+          "dins_construction.field_inspected",
+          "dins_construction.note",
+          "dins_construction.vulnerability_score_raw",
+          "neighbor_quality.destroyed_neighbors_mean_year",
+          "neighbor_quality.survived_neighbors_mean_year",
+          "neighborhood.any_adjacent_destroyed",
+          "neighborhood.destruction_fraction_100m",
+          "neighborhood.neighbors_destroyed_within_100m"
+        ],
+        "uncertain": [
+          "building.construction_material",
+          "building.era_survival_rate",
+          "building.foundation_type",
+          "building.match_distance_m",
+          "building.nsi_match_distance_m",
+          "building.nsi_note",
+          "building.nsi_year_built",
+          "building.vulnerability_score",
+          "neighbor_quality.neighbors_count",
+          "neighbor_quality.neighbors_mean_vulnerability",
+          "neighbor_quality.neighbors_mean_year_built",
+          "neighbor_quality.neighbors_pct_mobile_home",
+          "neighbor_quality.neighbors_pct_post2008",
+          "neighbor_quality.neighbors_pct_pre1997",
+          "neighborhood.mean_distance_5nn_m",
+          "neighborhood.min_separation_m",
+          "neighborhood.neighbors_within_100m",
+          "neighborhood.neighbors_within_10m",
+          "neighborhood.neighbors_within_30m",
+          "neighborhood.position",
+          "nsi_enrichment.construction_material",
+          "nsi_enrichment.foundation_type",
+          "nsi_enrichment.note",
+          "nsi_enrichment.nsi_match_distance_m",
+          "nsi_enrichment.nsi_reliable",
+          "nsi_enrichment.nsi_year_built",
+          "nsi_enrichment.num_stories",
+          "nsi_enrichment.replacement_value",
+          "nsi_enrichment.sqft"
+        ]
+      }
+    },
+    {
+      "lon": -121.597868579344,
+      "lat": 39.8163046077012,
+      "address": "13953 CARVER DR MAGALIA CA 95954",
+      "building_id": 9,
+      "prefire_features": {
+        "terrain": {
+          "elevation_m": 725.1,
+          "slope_degrees": 2.35,
+          "aspect_degrees": 236.5,
+          "terrain_class": "flat"
+        },
+        "vegetation": {
+          "fuel_model_code": 91,
+          "fuel_model_name": "NB1 - Urban/Developed",
+          "spread_rate_m_per_min": 0,
+          "flame_length_m": 0,
+          "ember_generation": "none",
+          "ndvi": 0.6106,
+          "canopy_cover_pct": 32.0
+        },
+        "wind": {
+          "wind_speed_kmh": 35.8,
+          "wind_direction_deg": 54.0
+        },
+        "building": {
+          "year_built": 2001,
+          "code_era": "1997-2007",
+          "structure_type": "Single Family Residence Single Story",
+          "num_stories": 1,
+          "sqft": 1493.0,
+          "replacement_value": 341127.0
+        },
+        "defensible_space": {
+          "ndvi_zone0_5m": 0.6292,
+          "ndvi_zone1_15m": 0.6197,
+          "ndvi_zone2_30m": 0.5776,
+          "ndvi_zone3_100m": 0.6926,
+          "clearance_score": 0.219
+        }
+      },
+      "evaluation": {
+        "damage": "No Damage",
+        "is_destroyed": false
+      },
+      "removed_feature_paths": {
+        "event_operational_only": [
+          "fire_exposure.distance_to_edge_m",
+          "fire_exposure.estimated_exposure_duration_hours",
+          "fire_exposure.exposure_class",
+          "fire_exposure.inside_perimeter",
+          "fire_exposure.nearest_perimeter_bearing_deg",
+          "wind.ember_reach_estimate_m",
+          "wind.is_downwind",
+          "wind.wind_alignment_score"
+        ],
+        "post_fire_leakage": [
+          "construction_quality.foundation_class",
+          "construction_quality.foundation_note",
+          "construction_quality.material_class",
+          "construction_quality.material_note",
+          "dins_construction.field_inspected",
+          "dins_construction.note",
+          "dins_construction.vulnerability_score_raw",
+          "neighbor_quality.destroyed_neighbors_mean_year",
+          "neighbor_quality.survived_neighbors_mean_year",
+          "neighborhood.any_adjacent_destroyed",
+          "neighborhood.destruction_fraction_100m",
+          "neighborhood.neighbors_destroyed_within_100m"
+        ],
+        "uncertain": [
+          "building.construction_material",
+          "building.era_survival_rate",
+          "building.foundation_type",
+          "building.match_distance_m",
+          "building.nsi_match_distance_m",
+          "building.nsi_year_built",
+          "building.vulnerability_score",
+          "neighbor_quality.neighbors_count",
+          "neighbor_quality.neighbors_mean_vulnerability",
+          "neighbor_quality.neighbors_mean_year_built",
+          "neighbor_quality.neighbors_pct_mobile_home",
+          "neighbor_quality.neighbors_pct_post2008",
+          "neighbor_quality.neighbors_pct_pre1997",
+          "neighborhood.mean_distance_5nn_m",
+          "neighborhood.min_separation_m",
+          "neighborhood.neighbors_within_100m",
+          "neighborhood.neighbors_within_10m",
+          "neighborhood.neighbors_within_30m",
+          "neighborhood.position",
+          "nsi_enrichment.construction_material",
+          "nsi_enrichment.foundation_type",
+          "nsi_enrichment.nsi_match_distance_m",
+          "nsi_enrichment.nsi_reliable",
+          "nsi_enrichment.nsi_year_built",
+          "nsi_enrichment.num_stories",
+          "nsi_enrichment.replacement_value",
+          "nsi_enrichment.sqft"
+        ]
+      }
+    },
+    {
+      "lon": -121.506991277194,
+      "lat": 39.7951675207733,
+      "address": "4012  DANVILLE CIR   CONCOW CA 95965",
+      "building_id": 10,
+      "prefire_features": {
+        "terrain": {
+          "elevation_m": 635.9,
+          "slope_degrees": 4.54,
+          "aspect_degrees": 67.7,
+          "terrain_class": "slope"
+        },
+        "vegetation": {
+          "fuel_model_code": 165,
+          "fuel_model_name": "TU5 - Very High Load Timber-Understory",
+          "spread_rate_m_per_min": 3.5,
+          "flame_length_m": 2.1,
+          "ember_generation": "high",
+          "ndvi": 0.526,
+          "canopy_cover_pct": 31.0
+        },
+        "wind": {
+          "wind_speed_kmh": 35.8,
+          "wind_direction_deg": 54.0
+        },
+        "building": {
+          "year_built": 1987,
+          "code_era": "pre-1997",
+          "structure_type": "Single Family Residence Single Story",
+          "num_stories": null,
+          "sqft": null,
+          "replacement_value": null
+        },
+        "defensible_space": {
+          "ndvi_zone0_5m": 0.5577,
+          "ndvi_zone1_15m": 0.6273,
+          "ndvi_zone2_30m": 0.6867,
+          "ndvi_zone3_100m": 0.6679,
+          "clearance_score": 0.259
+        }
+      },
+      "evaluation": {
+        "damage": "Destroyed (>50%)",
+        "is_destroyed": true
+      },
+      "removed_feature_paths": {
+        "event_operational_only": [
+          "fire_exposure.distance_to_edge_m",
+          "fire_exposure.estimated_exposure_duration_hours",
+          "fire_exposure.exposure_class",
+          "fire_exposure.exposure_note",
+          "fire_exposure.inside_perimeter",
+          "fire_exposure.nearest_perimeter_bearing_deg",
+          "wildland_exposure.fuel_spread_rate_m_per_min",
+          "wildland_exposure.isolated_in_wildland",
+          "wildland_exposure.note",
+          "wind.ember_reach_estimate_m",
+          "wind.is_downwind",
+          "wind.wind_alignment_score"
+        ],
+        "post_fire_leakage": [
+          "dins_construction.details.deck_elevated",
+          "dins_construction.details.deck_on_grade",
+          "dins_construction.details.defense_actions",
+          "dins_construction.details.eaves",
+          "dins_construction.details.exterior_siding",
+          "dins_construction.details.fence",
+          "dins_construction.details.patio_carport",
+          "dins_construction.details.propane_tank_distance",
+          "dins_construction.details.vent_screen",
+          "dins_construction.details.window_pane",
+          "dins_construction.field_inspected",
+          "dins_construction.note",
+          "dins_construction.vulnerability_score_raw",
+          "neighbor_quality.destroyed_neighbors_mean_year",
+          "neighbor_quality.survived_neighbors_mean_year",
+          "neighborhood.any_adjacent_destroyed",
+          "neighborhood.destruction_fraction_100m",
+          "neighborhood.neighbors_destroyed_within_100m"
+        ],
+        "uncertain": [
+          "building.construction_material",
+          "building.era_survival_rate",
+          "building.foundation_type",
+          "building.match_distance_m",
+          "building.nsi_match_distance_m",
+          "building.nsi_note",
+          "building.nsi_year_built",
+          "building.vulnerability_score",
+          "neighbor_quality.neighbors_count",
+          "neighbor_quality.neighbors_mean_vulnerability",
+          "neighbor_quality.neighbors_mean_year_built",
+          "neighbor_quality.neighbors_pct_mobile_home",
+          "neighbor_quality.neighbors_pct_post2008",
+          "neighbor_quality.neighbors_pct_pre1997",
+          "neighbor_quality.note",
+          "neighborhood.mean_distance_5nn_m",
+          "neighborhood.min_separation_m",
+          "neighborhood.neighbors_within_100m",
+          "neighborhood.neighbors_within_10m",
+          "neighborhood.neighbors_within_30m",
+          "neighborhood.position",
+          "nsi_enrichment.construction_material",
+          "nsi_enrichment.foundation_type",
+          "nsi_enrichment.note",
+          "nsi_enrichment.nsi_match_distance_m",
+          "nsi_enrichment.nsi_reliable",
+          "nsi_enrichment.nsi_year_built",
+          "nsi_enrichment.num_stories",
+          "nsi_enrichment.replacement_value",
+          "nsi_enrichment.sqft"
+        ]
+      }
+    }
+  ]
+}
