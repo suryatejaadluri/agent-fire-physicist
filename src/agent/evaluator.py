@@ -138,8 +138,10 @@ def evaluate_single_building(result: dict) -> dict:
                 "total_keywords": len(pattern_info["keywords"]),
             })
 
-    # Score failure identification
-    if len(matched_patterns) >= 2:
+    # Score failure identification. One strongly matched physical failure mode
+    # is enough; some failures are narrow but very clear, such as ember exposure.
+    strong_match = any(p["keyword_hits"] >= 3 for p in matched_patterns)
+    if len(matched_patterns) >= 2 or strong_match:
         failure_id_score = 1.0  # Correct — identified specific failure cause(s)
         failure_id_label = "CORRECT"
     elif len(matched_patterns) == 1:
