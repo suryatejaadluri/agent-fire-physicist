@@ -267,3 +267,271 @@ AGENT_OUTPUT_SCHEMA = {
         "suggested_weights",
     ],
 }
+
+
+# -----------------------------------------------------------------------
+# NAIP zero-shot vulnerability extraction schema (vision pass)
+# -----------------------------------------------------------------------
+#
+# Output contract for a single NAIP 1m RGB crop analyzed zero-shot by a
+# vision model. This describes PRE-FIRE physical vulnerability CUES only —
+# it is NOT a damage/survival prediction and must never reference fire,
+# perimeter, weather, or outcome. Many features are simply not inferable
+# from 1m aerial RGB; the schema makes "unknown" / "not_inferable" first
+# class so the model declares uncertainty instead of guessing.
+#
+# Style mirrors AGENT_OUTPUT_SCHEMA above: a stdlib JSON-schema-style dict
+# (type/properties/required) with the same confidence enum.
+
+# Reused enum values.
+_VISION_CONFIDENCE_ENUM = ["low", "medium", "high"]
+# Shared categorical for cues that frequently can't be read at 1m.
+_VISION_LEVEL_ENUM = ["low", "moderate", "high", "unknown", "not_inferable"]
+
+# The six feature-group keys + the scalar fields, listed once for reuse by
+# both the schema and validate_vision_output.
+VISION_FEATURE_GROUPS = [
+    "defensible_space",
+    "roof",
+    "structure_separation",
+    "vegetation_proximity",
+    "access",
+    "image_quality",
+]
+
+NAIP_VULN_VISION_SCHEMA = {
+    "type": "object",
+    "description": (
+        "Zero-shot extraction of pre-fire physical vulnerability cues from a "
+        "single NAIP 1m RGB crop. Cues only — never a damage or survival "
+        "prediction. Prefer 'unknown'/'not_inferable' over guessing."
+    ),
+    "properties": {
+        "defensible_space": {
+            "type": "object",
+            "description": (
+                "Cleared/managed space immediately around the structure "
+                "(Home Ignition Zone). Read vegetation vs cleared ground."
+            ),
+            "properties": {
+                "rating": {
+                    "type": "string",
+                    "enum": _VISION_LEVEL_ENUM,
+                    "description": (
+                        "Quality of defensible space: 'high' = well cleared, "
+                        "'low' = vegetation abuts structure."
+                    ),
+                },
+                "vegetation_within_5m": {
+                    "type": "string",
+                    "enum": ["none", "sparse", "dense", "unknown", "not_inferable"],
+                    "description": "Apparent vegetation density within ~5m of the structure.",
+                },
+                "notes": {"type": "string", "description": "Free-text observation."},
+            },
+            "required": ["rating"],
+        },
+        "roof": {
+            "type": "object",
+            "description": (
+                "Roof characteristics visible from above. Roof MATERIAL is "
+                "frequently not determinable from 1m RGB — say so explicitly."
+            ),
+            "properties": {
+                "roof_inferable": {
+                    "type": "boolean",
+                    "description": (
+                        "True only if meaningful roof attributes can actually "
+                        "be read from this crop. If False, set fields to "
+                        "'not_inferable'."
+                    ),
+                },
+                "material": {
+                    "type": "string",
+                    "enum": [
+                        "metal",
+                        "tile",
+                        "asphalt_shingle",
+                        "other",
+                        "unknown",
+                        "not_inferable",
+                    ],
+                    "description": (
+                        "Apparent roof material. Use 'not_inferable' when 1m "
+                        "RGB cannot distinguish material (the common case)."
+                    ),
+                },
+                "complexity": {
+                    "type": "string",
+                    "enum": ["simple", "complex", "unknown", "not_inferable"],
+                    "description": (
+                        "Roof geometry complexity (valleys/dormers trap embers)."
+                    ),
+                },
+                "notes": {"type": "string", "description": "Free-text observation."},
+            },
+            "required": ["roof_inferable"],
+        },
+        "structure_separation": {
+            "type": "object",
+            "description": (
+                "Spacing to neighboring structures — structure-to-structure "
+                "ignition is a dominant WUI loss mechanism."
+            ),
+            "properties": {
+                "rating": {
+                    "type": "string",
+                    "enum": _VISION_LEVEL_ENUM,
+                    "description": (
+                        "Separation quality: 'high' = well separated, "
+                        "'low' = closely packed neighbors."
+                    ),
+                },
+                "nearest_structure_m": {
+                    "type": ["number", "null"],
+                    "description": (
+                        "Approximate distance to nearest neighboring structure "
+                        "in meters, or null if not inferable."
+                    ),
+                },
+                "notes": {"type": "string", "description": "Free-text observation."},
+            },
+            "required": ["rating"],
+        },
+        "vegetation_proximity": {
+            "type": "object",
+            "description": "Overhanging canopy / nearby vegetation around the structure.",
+            "properties": {
+                "rating": {
+                    "type": "string",
+                    "enum": _VISION_LEVEL_ENUM,
+                    "description": (
+                        "Vegetation proximity hazard: 'high' = canopy overhangs "
+                        "or abuts the structure."
+                    ),
+                },
+                "overhanging_canopy": {
+                    "type": "string",
+                    "enum": ["yes", "no", "unknown", "not_inferable"],
+                    "description": "Whether tree canopy appears to overhang the roof.",
+                },
+                "notes": {"type": "string", "description": "Free-text observation."},
+            },
+            "required": ["rating"],
+        },
+        "access": {
+            "type": "object",
+            "description": (
+                "Apparent road access / driveway around the structure "
+                "(narrow or absent access hampers defense)."
+            ),
+            "properties": {
+                "rating": {
+                    "type": "string",
+                    "enum": _VISION_LEVEL_ENUM,
+                    "description": "Access quality from visible roads/driveways.",
+                },
+                "notes": {"type": "string", "description": "Free-text observation."},
+            },
+            "required": ["rating"],
+        },
+        "image_quality": {
+            "type": "object",
+            "description": (
+                "Quality/usability of this NAIP crop for extraction "
+                "(shadow, occlusion, cloud, resolution limits)."
+            ),
+            "properties": {
+                "rating": {
+                    "type": "string",
+                    "enum": ["good", "fair", "poor", "unusable"],
+                    "description": "Overall usability of the crop for extraction.",
+                },
+                "occlusion": {
+                    "type": "string",
+                    "enum": ["none", "shadow", "canopy", "cloud", "other", "unknown"],
+                    "description": "Dominant occlusion limiting what is visible.",
+                },
+                "notes": {"type": "string", "description": "Free-text observation."},
+            },
+            "required": ["rating"],
+        },
+        "confidence": {
+            "type": "string",
+            "enum": _VISION_CONFIDENCE_ENUM,
+            "description": "Overall confidence in this extraction.",
+        },
+        "limitations": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": (
+                "What could NOT be determined from this crop and why "
+                "(resolution, shadow, canopy, occlusion). Required — may be "
+                "empty only if genuinely nothing was limiting."
+            ),
+        },
+        "extraction_notes": {
+            "type": "string",
+            "description": (
+                "Optional overall free-text notes about the extraction. "
+                "No fire/outcome content."
+            ),
+        },
+    },
+    "required": VISION_FEATURE_GROUPS + ["confidence", "limitations"],
+}
+
+
+def validate_vision_output(obj) -> list:
+    """Validate a NAIP vision-extraction output dict against the contract.
+
+    Dependency-free (stdlib only). Returns a list of human-readable error
+    strings; an empty list means the object is valid. Designed to be lenient
+    about extra keys but strict about required structure, the confidence enum,
+    the limitations list, and nested feature-group object types.
+    """
+    errors = []
+
+    # Top-level must be a dict — bail early if not, nothing else makes sense.
+    if not isinstance(obj, dict):
+        return [f"output must be a dict, got {type(obj).__name__}"]
+
+    required = NAIP_VULN_VISION_SCHEMA["required"]
+    for key in required:
+        if key not in obj:
+            errors.append(f"missing required key: {key}")
+
+    # confidence enum.
+    if "confidence" in obj and obj["confidence"] not in _VISION_CONFIDENCE_ENUM:
+        errors.append(
+            "confidence must be one of "
+            f"{_VISION_CONFIDENCE_ENUM}, got {obj['confidence']!r}"
+        )
+
+    # limitations must be a list (of strings).
+    if "limitations" in obj:
+        if not isinstance(obj["limitations"], list):
+            errors.append(
+                f"limitations must be a list, got {type(obj['limitations']).__name__}"
+            )
+        else:
+            for i, item in enumerate(obj["limitations"]):
+                if not isinstance(item, str):
+                    errors.append(f"limitations[{i}] must be a string")
+
+    # Each feature group, when present, must be a nested object (dict).
+    for key in VISION_FEATURE_GROUPS:
+        if key in obj and not isinstance(obj[key], dict):
+            errors.append(
+                f"feature group {key!r} must be an object, "
+                f"got {type(obj[key]).__name__}"
+            )
+
+    # extraction_notes, when present, must be a string.
+    if "extraction_notes" in obj and not isinstance(obj["extraction_notes"], str):
+        errors.append(
+            "extraction_notes must be a string, "
+            f"got {type(obj['extraction_notes']).__name__}"
+        )
+
+    return errors
