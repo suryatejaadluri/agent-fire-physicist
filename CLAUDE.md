@@ -28,8 +28,8 @@ CAL FIRE **DINS** (ground-truth damage), NIFC/IRWIN (fire perimeters/progression
 - Don't fabricate metrics. If something can't be validated, say so.
 
 ## Deeper / live context — the vault
-Beyond this repo, the founder's live knowledge vault is on this machine at `~/vault` (fresh, iCloud-synced). When you need domain or strategy context, read the RELEVANT slice — NOT the whole vault (it also holds unrelated personal/content notes):
-- `~/vault/domains/insurance_cat/` — wildfire / GIS / fire-physics domain knowledge, customer discovery, competitive intel.
-- `~/vault/projects/virtual-ai-cat/` — project context, research docs, data-source inventory, experiment notes.
-- `~/vault/personal-os/90-day-roadmap-jun-sep-2026.md` — strategy frame (read before any strategy call).
+Beyond this repo, the founder's live knowledge vault is on this machine at `~/vault-live` (fresh, iCloud-synced). When you need domain or strategy context, read the RELEVANT slice — NOT the whole vault (it also holds unrelated personal/content notes):
+- `~/vault-live/domains/insurance_cat/` — wildfire / GIS / fire-physics domain knowledge, customer discovery, competitive intel.
+- `~/vault-live/projects/virtual-ai-cat/` — project context, research docs, data-source inventory, experiment notes.
+- `~/vault-live/personal-os/90-day-roadmap-jun-sep-2026.md` — strategy frame (read before any strategy call).
 (Files are markdown; iCloud may briefly download a file on first read.)
