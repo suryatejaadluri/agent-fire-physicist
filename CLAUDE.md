@@ -26,3 +26,10 @@ CAL FIRE **DINS** (ground-truth damage), NIFC/IRWIN (fire perimeters/progression
 - Stay in this worktree. Make your changes here, commit to the branch you're on, and report results (metrics + what you did) clearly.
 - If you need broader context (prior experiments, decisions, data details), read `docs/` and `AGENT_EXPERIMENT_LOG.md` — don't guess.
 - Don't fabricate metrics. If something can't be validated, say so.
+
+## Deeper / live context — the vault
+Beyond this repo, the founder's live knowledge vault is on this machine at `~/vault` (fresh, iCloud-synced). When you need domain or strategy context, read the RELEVANT slice — NOT the whole vault (it also holds unrelated personal/content notes):
+- `~/vault/domains/insurance_cat/` — wildfire / GIS / fire-physics domain knowledge, customer discovery, competitive intel.
+- `~/vault/projects/virtual-ai-cat/` — project context, research docs, data-source inventory, experiment notes.
+- `~/vault/personal-os/90-day-roadmap-jun-sep-2026.md` — strategy frame (read before any strategy call).
+(Files are markdown; iCloud may briefly download a file on first read.)
