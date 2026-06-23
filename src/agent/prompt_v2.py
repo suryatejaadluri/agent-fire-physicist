@@ -157,6 +157,102 @@ Call the tools to get real data.
 """
 
 
+_VISUAL_FIELD_LABELS = {
+    "overall_visual_vulnerability": "Overall visual vulnerability",
+    "vulnerability_score": "Visual vulnerability score",
+    "confidence": "Visual evidence confidence",
+    "roof_condition": "Roof condition",
+    "roof_material_visible": "Roof material visible",
+    "siding_condition": "Siding condition",
+    "defensible_space_score": "Defensible space score",
+    "vegetation_contact": "Vegetation contact",
+    "combustible_attachments": "Combustible attachments",
+    "deck_or_fence_exposure": "Deck/fence exposure",
+    "visible_damage_risk": "Visible damage risk",
+    "summary": "Summary",
+    "notes": "Notes",
+}
+
+_VISUAL_FIELD_ORDER = [
+    "summary",
+    "overall_visual_vulnerability",
+    "vulnerability_score",
+    "confidence",
+    "roof_condition",
+    "roof_material_visible",
+    "siding_condition",
+    "defensible_space_score",
+    "vegetation_contact",
+    "combustible_attachments",
+    "deck_or_fence_exposure",
+    "visible_damage_risk",
+    "notes",
+]
+
+_VISUAL_SKIP_FIELDS = {
+    "building_id",
+    "id",
+    "address",
+    "lat",
+    "latitude",
+    "lon",
+    "longitude",
+    "damage",
+    "ground_truth",
+}
+
+
+def _format_visual_value(value) -> str:
+    """Format compact scalar/list visual feature values for prompt display."""
+    if isinstance(value, bool):
+        return "yes" if value else "no"
+    if isinstance(value, float):
+        return "%.3f" % value
+    if isinstance(value, list):
+        if not value:
+            return "none"
+        return ", ".join(str(item) for item in value[:5])
+    if isinstance(value, dict):
+        parts = []
+        for key in sorted(value):
+            if value[key] not in (None, "", []):
+                parts.append("%s=%s" % (key, _format_visual_value(value[key])))
+        return ", ".join(parts[:5])
+    return str(value)
+
+
+def build_visual_vulnerability_context(visual_vulnerability: dict = None) -> str:
+    """
+    Build optional visual vulnerability context.
+
+    The input is intentionally generic so upstream feature generation can evolve.
+    Expected fields are formatted first; any extra compact fields are appended.
+    """
+    if not visual_vulnerability:
+        return ""
+
+    lines = ["### Visual Vulnerability"]
+    emitted = set()
+
+    for key in _VISUAL_FIELD_ORDER:
+        value = visual_vulnerability.get(key)
+        if value in (None, "", []):
+            continue
+        lines.append("- %s: %s" % (_VISUAL_FIELD_LABELS[key], _format_visual_value(value)))
+        emitted.add(key)
+
+    for key in sorted(visual_vulnerability):
+        if key in emitted or key in _VISUAL_SKIP_FIELDS:
+            continue
+        value = visual_vulnerability[key]
+        if value in (None, "", []):
+            continue
+        label = _VISUAL_FIELD_LABELS.get(key, key.replace("_", " ").title())
+        lines.append("- %s: %s" % (label, _format_visual_value(value)))
+
+    return "\n".join(lines) + "\n"
+
+
 def build_fire_context(fire_params: dict = None) -> str:
     """Build the fire event context string for the agent."""
     params = fire_params or CAMP_FIRE
@@ -173,13 +269,17 @@ def build_fire_context(fire_params: dict = None) -> str:
 
 
 def build_building_context(building_id: str, structure_type: str = "",
-                           address: str = "") -> str:
+                           address: str = "",
+                           visual_vulnerability: dict = None) -> str:
     """Build per-building context (non-physics info the agent gets upfront)."""
     ctx = f"## Building Under Analysis: {building_id}\n"
     if structure_type:
         ctx += f"- **Structure type:** {structure_type}\n"
     if address:
         ctx += f"- **Address:** {address}\n"
+    visual_ctx = build_visual_vulnerability_context(visual_vulnerability)
+    if visual_ctx:
+        ctx += "\n" + visual_ctx
     ctx += (
         "\nUse the available tools to gather physics data about this "
         "building's location. Call ALL tools before making your assessment.\n"
@@ -188,11 +288,17 @@ def build_building_context(building_id: str, structure_type: str = "",
 
 
 def build_user_message(building_id: str, structure_type: str = "",
-                       address: str = "", fire_params: dict = None) -> str:
+                       address: str = "", fire_params: dict = None,
+                       visual_vulnerability: dict = None) -> str:
     """Build the complete user message for one building assessment."""
     parts = [
         build_fire_context(fire_params),
-        build_building_context(building_id, structure_type, address),
+        build_building_context(
+            building_id,
+            structure_type,
+            address,
+            visual_vulnerability=visual_vulnerability,
+        ),
         "Analyze this building now. Call all physics tools, then provide "
         "your structured JSON assessment.",
     ]

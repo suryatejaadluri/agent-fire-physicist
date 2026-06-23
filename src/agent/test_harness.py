@@ -28,6 +28,8 @@ import logging
 from datetime import datetime, timezone
 from typing import Optional
 
+from src.agent.prompt_v2 import build_visual_vulnerability_context
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(name)s] %(message)s",
@@ -73,6 +75,39 @@ def load_v3_features():
     return None
 
 
+def load_visual_vulnerability(path: Path):
+    """
+    Load optional visual vulnerability features keyed by building_id.
+
+    Accepts either:
+    - {"1": {...}, "2": {...}}
+    - [{"building_id": 1, ...}, {"building_id": 2, ...}]
+    """
+    with open(path) as f:
+        raw = json.load(f)
+
+    if isinstance(raw, dict):
+        records = raw.get("buildings", raw)
+        if isinstance(records, list):
+            return _index_visual_records(records)
+        return {str(building_id): features for building_id, features in records.items()}
+
+    if isinstance(raw, list):
+        return _index_visual_records(raw)
+
+    raise ValueError("Visual vulnerability JSON must be an object or list")
+
+
+def _index_visual_records(records):
+    indexed = {}
+    for record in records:
+        building_id = record.get("building_id")
+        if building_id is None:
+            raise ValueError("Visual vulnerability record missing building_id")
+        indexed[str(building_id)] = record
+    return indexed
+
+
 def get_dins_construction_details(csv_row):
     """Extract DINS construction details from the test CSV row."""
     details = {}
@@ -110,7 +145,8 @@ def get_dins_construction_details(csv_row):
 
 
 def format_building_prompt(building_features, csv_row, system_prompt,
-                           include_construction=True):
+                           include_construction=True,
+                           visual_vulnerability=None):
     """
     Format a single building's features into a prompt for the agent.
 
@@ -296,6 +332,11 @@ def format_building_prompt(building_features, csv_row, system_prompt,
             lines.append("  %s" % cq.get("foundation_note", ""))
         lines.append("")
 
+    visual_ctx = build_visual_vulnerability_context(visual_vulnerability)
+    if visual_ctx:
+        lines.append(visual_ctx.rstrip())
+        lines.append("")
+
     # Neighborhood
     nbr = features.get("neighborhood", {})
     lines.append("### Neighborhood Context")
@@ -465,6 +506,8 @@ def main():
                         help="Exclude DINS construction details from prompts")
     parser.add_argument("--use-v3", action="store_true",
                         help="Use v3 features if available")
+    parser.add_argument("--visual-vulnerability", type=Path, default=None,
+                        help="Optional JSON file of visual vulnerability features keyed by building_id")
     args = parser.parse_args()
 
     # Load data
@@ -490,14 +533,21 @@ def main():
         system_prompt = SYSTEM_PROMPT
 
     include_construction = not args.no_construction
+    visual_by_building = {}
+    if args.visual_vulnerability:
+        visual_by_building = load_visual_vulnerability(args.visual_vulnerability)
+        logger.info("Loaded visual vulnerability features for %d buildings",
+                    len(visual_by_building))
 
     if args.prompts_only:
         # Format prompts and output as JSON
         prompts = []
         for feat, csv_row in zip(features, csv_buildings):
+            building_id = str(feat["building_id"])
             prompt = format_building_prompt(
                 feat, csv_row, system_prompt,
                 include_construction=include_construction,
+                visual_vulnerability=visual_by_building.get(building_id),
             )
             prompts.append(prompt)
 
@@ -506,6 +556,9 @@ def main():
             "n_buildings": len(prompts),
             "system_prompt": system_prompt,
             "include_construction_details": include_construction,
+            "visual_vulnerability_path": (
+                str(args.visual_vulnerability) if args.visual_vulnerability else None
+            ),
             "buildings": prompts,
         }
 
