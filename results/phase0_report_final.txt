@@ -1,0 +1,145 @@
+======================================================================
+EXPERIMENT REPORT: Phase 0 — Agent-Per-Building Reasoning
+======================================================================
+Date: 2026-04-01T10:52:39.221458+00:00
+Buildings tested: 10
+
+## Dimension 1: Outcome Prediction
+  Accuracy: 100% (10/10)
+
+## Dimension 2: Failure Cause Identification
+  Correct:   8/10
+  Partial:   2/10
+  Incorrect: 0/10
+  Score:     9.0/10
+
+## SUCCESS: YES
+  Criteria: 7+/10 correct failure identification
+
+----------------------------------------------------------------------
+## Per-Building Breakdown
+----------------------------------------------------------------------
+
+### B001 — Ground truth: DESTROYED
+  Error type: false_negative
+  Fixed formula score: 0.4640
+  Agent risk score:    0.8200
+  Agent prediction:    destroyed (CORRECT)
+  Failure ID:          CORRECT (1.0/1.0)
+  Agent top factors:   structural_vulnerability, ember_exposure, direct_flame_zone
+  Agent confidence:    medium
+  Matched patterns:
+    - canopy_interaction_missed: High canopy + ember exposure interaction not captured by additive weights (2/5 keywords)
+    - distance_overweighted: Distance at 35-40% dominates — buildings far from perimeter get low scores even with extreme ember/wind exposure (3/4 keywords)
+    - structural_vulnerability_missing: No structural type modifier — mobile homes get same score as concrete buildings (3/7 keywords)
+
+### B002 — Ground truth: DESTROYED
+  Error type: false_negative
+  Fixed formula score: 0.2269
+  Agent risk score:    0.7200
+  Agent prediction:    destroyed (CORRECT)
+  Failure ID:          CORRECT (1.0/1.0)
+  Agent top factors:   ember_exposure, wind_exposure, downwind_position
+  Agent confidence:    medium
+  Matched patterns:
+    - ember_underweighted: Ember exposure at 5% (inside) or 15% (outside) vs 90% of actual ignitions (3/4 keywords)
+    - distance_overweighted: Distance at 35-40% dominates — buildings far from perimeter get low scores even with extreme ember/wind exposure (3/4 keywords)
+
+### B003 — Ground truth: DESTROYED
+  Error type: false_negative
+  Fixed formula score: 0.3685
+  Agent risk score:    0.7800
+  Agent prediction:    destroyed (CORRECT)
+  Failure ID:          CORRECT (1.0/1.0)
+  Agent top factors:   ember_exposure, radiant_heat, proximity
+  Agent confidence:    medium
+  Matched patterns:
+    - ember_underweighted: Ember exposure at 5% (inside) or 15% (outside) vs 90% of actual ignitions (2/4 keywords)
+    - canopy_interaction_missed: High canopy + ember exposure interaction not captured by additive weights (2/5 keywords)
+    - distance_overweighted: Distance at 35-40% dominates — buildings far from perimeter get low scores even with extreme ember/wind exposure (3/4 keywords)
+
+### B004 — Ground truth: DESTROYED
+  Error type: false_negative
+  Fixed formula score: 0.4900
+  Agent risk score:    0.8000
+  Agent prediction:    destroyed (CORRECT)
+  Failure ID:          CORRECT (1.0/1.0)
+  Agent top factors:   ember_exposure, direct_flame_zone, structural_vulnerability
+  Agent confidence:    medium
+  Matched patterns:
+    - canopy_interaction_missed: High canopy + ember exposure interaction not captured by additive weights (2/5 keywords)
+    - distance_overweighted: Distance at 35-40% dominates — buildings far from perimeter get low scores even with extreme ember/wind exposure (3/4 keywords)
+
+### B005 — Ground truth: DESTROYED
+  Error type: false_negative
+  Fixed formula score: 0.4961
+  Agent risk score:    0.8500
+  Agent prediction:    destroyed (CORRECT)
+  Failure ID:          CORRECT (1.0/1.0)
+  Agent top factors:   structural_vulnerability, ember_exposure, downwind_position
+  Agent confidence:    high
+  Matched patterns:
+    - canopy_interaction_missed: High canopy + ember exposure interaction not captured by additive weights (2/5 keywords)
+    - distance_overweighted: Distance at 35-40% dominates — buildings far from perimeter get low scores even with extreme ember/wind exposure (3/4 keywords)
+    - structural_vulnerability_missing: No structural type modifier — mobile homes get same score as concrete buildings (5/7 keywords)
+
+### B006 — Ground truth: SURVIVED
+  Error type: false_positive
+  Fixed formula score: 0.7984
+  Agent risk score:    0.4500
+  Agent prediction:    survived (CORRECT)
+  Failure ID:          PARTIAL (0.5/1.0)
+  Agent top factors:   structural_fire_resistance, defensible_space, crew_intervention
+  Agent confidence:    low
+  Matched patterns:
+    - survivor_inside_perimeter: Building inside perimeter but survived — defensible space, fire-resistant construction, or local terrain shielding (7/14 keywords)
+
+### B007 — Ground truth: SURVIVED
+  Error type: false_positive
+  Fixed formula score: 0.7062
+  Agent risk score:    0.4000
+  Agent prediction:    survived (CORRECT)
+  Failure ID:          PARTIAL (0.5/1.0)
+  Agent top factors:   perimeter_edge_suppression, local_neighborhood_survival, fire_stopped_here
+  Agent confidence:    low
+  Matched patterns:
+    - suppression_edge: Perimeter edge represents where fire was stopped by suppression, not a fire exposure boundary (5/6 keywords)
+
+### B008 — Ground truth: SURVIVED
+  Error type: false_positive
+  Fixed formula score: 0.7799
+  Agent risk score:    0.4200
+  Agent prediction:    survived (CORRECT)
+  Failure ID:          CORRECT (1.0/1.0)
+  Agent top factors:   hardened_utility_infrastructure, structural_fire_resistance, defensible_space
+  Agent confidence:    low
+  Matched patterns:
+    - survivor_inside_perimeter: Building inside perimeter but survived — defensible space, fire-resistant construction, or local terrain shielding (4/14 keywords)
+    - hardened_infrastructure: Utility/infrastructure structures built from non-combustible materials (concrete, metal) (7/8 keywords)
+
+### B009 — Ground truth: SURVIVED
+  Error type: false_positive
+  Fixed formula score: 0.7763
+  Agent risk score:    0.4300
+  Agent prediction:    survived (CORRECT)
+  Failure ID:          CORRECT (1.0/1.0)
+  Agent top factors:   structural_fire_resistance, wind_directionality_inside, upwind_position
+  Agent confidence:    low
+  Matched patterns:
+    - survivor_inside_perimeter: Building inside perimeter but survived — defensible space, fire-resistant construction, or local terrain shielding (5/14 keywords)
+    - wind_directionality_inside: Upwind position inside perimeter reduces ember/heat flux — formula has 0% wind weight inside (4/6 keywords)
+
+### B010 — Ground truth: SURVIVED
+  Error type: false_positive
+  Fixed formula score: 0.7755
+  Agent risk score:    0.4000
+  Agent prediction:    survived (CORRECT)
+  Failure ID:          CORRECT (1.0/1.0)
+  Agent top factors:   wind_directionality, hardened_utility, structural_fire_resistance
+  Agent confidence:    low
+  Matched patterns:
+    - survivor_inside_perimeter: Building inside perimeter but survived — defensible space, fire-resistant construction, or local terrain shielding (5/14 keywords)
+    - wind_directionality_inside: Upwind position inside perimeter reduces ember/heat flux — formula has 0% wind weight inside (4/6 keywords)
+    - hardened_infrastructure: Utility/infrastructure structures built from non-combustible materials (concrete, metal) (5/8 keywords)
+
+======================================================================
