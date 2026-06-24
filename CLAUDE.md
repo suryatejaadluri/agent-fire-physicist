@@ -33,3 +33,15 @@ Beyond this repo, the founder's live knowledge vault is on this machine at `~/va
 - `~/vault-live/projects/virtual-ai-cat/` — project context, research docs, data-source inventory, experiment notes.
 - `~/vault-live/personal-os/90-day-roadmap-jun-sep-2026.md` — strategy frame (read before any strategy call).
 (Files are markdown; iCloud may briefly download a file on first read.)
+
+## Data access in worktrees — READ THIS BEFORE ANY RUN
+You may be running inside a git worktree where `data/` is ABSENT — the data
+(NAIP crops, test CSVs, rasters) lives only in the main checkout and is
+gitignored, so it does not travel into worktrees. If `data/` is missing or
+empty, create the symlink first, then proceed:
+
+    [ -e data ] || ln -s ~/agent-fire-physicist/data data
+
+All crops live at `data/external/naip/crops_2018_150/` and the test sets at
+`data/processed/`. A "file not found" on a data path almost always means this
+symlink is missing — fix it, do not abandon the task.
