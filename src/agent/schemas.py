@@ -546,6 +546,18 @@ def validate_vision_output(obj) -> list:
                 f"feature group {key!r} must be an object, "
                 f"got {type(obj[key]).__name__}"
             )
+        elif key in obj:
+            group_schema = NAIP_VULN_VISION_SCHEMA["properties"][key]
+            group_obj = obj[key]
+            for nested_key in group_schema.get("required", []):
+                if nested_key not in group_obj:
+                    errors.append(f"missing required key: {key}.{nested_key}")
+            _validate_known_properties(
+                group_obj,
+                group_schema.get("properties", {}),
+                key,
+                errors,
+            )
 
     # extraction_notes, when present, must be a string.
     if "extraction_notes" in obj and not isinstance(obj["extraction_notes"], str):
@@ -555,3 +567,44 @@ def validate_vision_output(obj) -> list:
         )
 
     return errors
+
+
+def _validate_known_properties(obj, properties, prefix, errors):
+    """Validate simple nested schema properties used by the NAIP contract."""
+    for key, value in obj.items():
+        if key not in properties:
+            continue
+        schema = properties[key]
+        allowed = schema.get("enum")
+        if allowed is not None and value not in allowed:
+            errors.append(f"{prefix}.{key} must be one of {allowed}, got {value!r}")
+        expected_type = schema.get("type")
+        if expected_type is not None and not _matches_json_type(value, expected_type):
+            errors.append(
+                f"{prefix}.{key} must be {_type_name(expected_type)}, "
+                f"got {type(value).__name__}"
+            )
+
+
+def _matches_json_type(value, expected_type):
+    if isinstance(expected_type, list):
+        return any(_matches_json_type(value, item) for item in expected_type)
+    if expected_type == "string":
+        return isinstance(value, str)
+    if expected_type == "boolean":
+        return isinstance(value, bool)
+    if expected_type == "number":
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    if expected_type == "null":
+        return value is None
+    if expected_type == "object":
+        return isinstance(value, dict)
+    if expected_type == "array":
+        return isinstance(value, list)
+    return True
+
+
+def _type_name(expected_type):
+    if isinstance(expected_type, list):
+        return " or ".join(str(t) for t in expected_type)
+    return str(expected_type)

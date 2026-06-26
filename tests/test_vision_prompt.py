@@ -143,6 +143,12 @@ class TestValidator:
         errors = validate_vision_output(obj)
         assert any("roof" in e for e in errors)
 
+    def test_feature_group_required_nested_key(self):
+        obj = _valid_output()
+        obj["defensible_space"] = {"notes": "missing rating"}
+        errors = validate_vision_output(obj)
+        assert any("defensible_space.rating" in e for e in errors)
+
     def test_extraction_notes_must_be_string(self):
         obj = _valid_output()
         obj["extraction_notes"] = {"not": "a string"}
