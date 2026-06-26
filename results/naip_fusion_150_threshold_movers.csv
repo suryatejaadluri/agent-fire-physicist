@@ -1,0 +1,3 @@
+building_id,ground_truth,physics_score,fused_risk_score,score_shift,baseline_error_type,fused_error_type,vision_feature_notes
+B124,False,0.4838369857306628,0.5718,0.08796301426933717,true_negative,false_positive,defensible_space=moderate; vegetation=high; overhang=yes; structure_separation=unknown; access=high
+B125,False,0.4814217835302414,0.577,0.09557821646975856,true_negative,false_positive,defensible_space=moderate; vegetation=high; overhang=no; structure_separation=unknown; access=high
