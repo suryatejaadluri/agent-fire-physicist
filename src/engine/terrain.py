@@ -16,7 +16,10 @@ a wind acceleration factor based on terrain class and wind-aspect alignment.
 import math
 
 import numpy as np
-from scipy.ndimage import uniform_filter, generic_filter
+import rasterio
+from scipy.ndimage import uniform_filter
+
+from src.data.raster_utils import lonlat_to_raster_xy
 
 
 def compute_terrain_grid(dem_data: np.ndarray, dem_transform, cell_size_m: float = 30.0) -> dict:
@@ -81,7 +84,6 @@ def compute_terrain_grid(dem_data: np.ndarray, dem_transform, cell_size_m: float
 
     p = dzdx**2 + dzdy**2
     # Avoid division by zero on flat terrain
-    safe_p = np.where(p > 1e-10, p, 1e-10)
     safe_denom = np.where(p > 1e-10, p * np.sqrt(1 + p), 1.0)
 
     profile_curvature = -(
@@ -180,7 +182,11 @@ def classify_terrain(
 
 
 def get_terrain_features_at_point(
-    lat: float, lon: float, terrain_grids: dict, dem_transform
+    lat: float,
+    lon: float,
+    terrain_grids: dict,
+    dem_transform,
+    dem_crs=None,
 ) -> dict:
     """
     Extract all terrain features for a single lat/lon point from precomputed grids.
@@ -192,15 +198,16 @@ def get_terrain_features_at_point(
     terrain_grids : dict
         Output of compute_terrain_grid().
     dem_transform : affine.Affine
-        DEM geotransform (assumes EPSG:4326 for this DEM).
+        DEM geotransform.
+    dem_crs : optional
+        DEM CRS. If projected, lon/lat is reprojected before row/col lookup.
 
     Returns
     -------
     dict of feature values, or dict of NaNs if point is outside DEM bounds.
     """
-    import rasterio
-
-    row, col = rasterio.transform.rowcol(dem_transform, lon, lat)
+    x, y = lonlat_to_raster_xy(lat, lon, dem_crs)
+    row, col = rasterio.transform.rowcol(dem_transform, x, y)
     shape = terrain_grids["slope"].shape
 
     if not (0 <= row < shape[0] and 0 <= col < shape[1]):

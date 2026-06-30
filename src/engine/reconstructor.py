@@ -20,15 +20,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import geopandas as gpd
-from shapely.geometry import Point
-from shapely.ops import nearest_points
 
 from src.config import (
-    DEGREES_TO_METERS,
     HEAT_OF_COMBUSTION,
     FUEL_LOADS_KG_M2,
     FUEL_MODELS,
-    STEFAN_BOLTZMANN,
     HEAT_THRESHOLDS,
 )
 from src.spatial.distance import signed_distance_to_perimeter
@@ -225,10 +221,10 @@ def reconstruct_fire_exposure(
     # ------------------------------------------------------------------
     # Load optional raster data with graceful fallbacks
     # ------------------------------------------------------------------
-    dem_data, dem_transform, terrain_grids = None, None, None
+    dem_data, dem_transform, dem_crs, terrain_grids = None, None, None, None
     if dem_path is not None:
         try:
-            dem_data, dem_transform, _ = load_dem(dem_path)
+            dem_data, dem_transform, dem_crs = load_dem(dem_path)
             terrain_grids = compute_terrain_grid(dem_data, dem_transform)
             logger.info("DEM and terrain grids loaded")
         except Exception as e:
@@ -294,7 +290,9 @@ def reconstruct_fire_exposure(
         terrain_wind_mult = 1.0
 
         if terrain_grids is not None and dem_transform is not None:
-            tf = get_terrain_features_at_point(lat, lon, terrain_grids, dem_transform)
+            tf = get_terrain_features_at_point(
+                lat, lon, terrain_grids, dem_transform, dem_crs
+            )
             if not np.isnan(tf.get("slope", np.nan)):
                 slope_deg = tf["slope"]
                 aspect_deg = tf["aspect"]
@@ -364,9 +362,6 @@ def reconstruct_fire_exposure(
 
         # --- Cascade potential (pre-event only) ---
         cascade_pot = compute_cascade_potential(n_10m, n_30m, bss)
-
-        # --- Wind-terrain factor ---
-        wind_terrain_factor = min(1.0, (terrain_wind_mult - 0.5) / 1.5)
 
         # --- Normalizations for scoring ---
         # Fireline intensity: normalize to [0,1] using log scale

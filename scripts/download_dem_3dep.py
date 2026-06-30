@@ -14,8 +14,6 @@ The 1/9 arc-second (~3m) is NOT available for this tile (n40w122).
 import os
 import sys
 import math
-import shutil
-import tempfile
 from pathlib import Path
 
 try:

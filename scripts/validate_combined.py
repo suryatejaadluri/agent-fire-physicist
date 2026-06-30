@@ -82,7 +82,7 @@ def extract_all_features(dataset, parcels, perimeter, dem_path):
         terrain_feats = []
         for _, row in dataset.iterrows():
             tf = get_terrain_features_at_point(
-                row["centroid_lat"], row["centroid_lon"], terrain_grids, dem_transform
+                row["centroid_lat"], row["centroid_lon"], terrain_grids, dem_transform, dem_crs
             )
             terrain_feats.append(tf)
 
@@ -204,7 +204,7 @@ def evaluate_all(features, labels, zone_mask=None, zone_name="ALL"):
     features = features.select_dtypes(include=[np.number])
 
     # Individual feature correlations
-    print(f"\n--- Individual Feature Correlations ---")
+    print("\n--- Individual Feature Correlations ---")
     correlations = []
     for col in sorted(features.columns):
         vals = pd.to_numeric(features[col], errors="coerce").values
@@ -253,11 +253,6 @@ def evaluate_all(features, labels, zone_mask=None, zone_name="ALL"):
             if valid.sum() > 0 and len(np.unique(scores[valid])) > 1:
                 auc = roc_auc_score(y_test[valid], scores[valid])
                 corr = float(np.ravel(stats.spearmanr(scores[valid], y_test[valid]).statistic)[0])
-                for k in [10, 20, 30]:
-                    thresh_idx = int(len(scores) * (1 - k / 100))
-                    thresh = np.sort(scores)[thresh_idx]
-                    top_k = scores >= thresh
-                    pk = y_test[top_k].mean() if top_k.sum() > 0 else 0
                 paks = {}
                 for k in [10, 20, 30]:
                     thresh_idx = int(len(scores) * (1 - k / 100))

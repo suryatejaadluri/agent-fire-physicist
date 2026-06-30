@@ -12,14 +12,13 @@ from pathlib import Path
 import geopandas as gpd
 import numpy as np
 import pandas as pd
-from scipy import stats
 
 # Ensure project root is importable
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.config import (
-    CAMP_FIRE, RAW_DIR, PROCESSED_DIR, EXTERNAL_DIR, DEGREES_TO_METERS,
+    CAMP_FIRE, RAW_DIR, PROCESSED_DIR, EXTERNAL_DIR,
 )
 from src.spatial.distance import (
     signed_distance_to_perimeter, calculate_wind_exposure,
@@ -28,7 +27,7 @@ from src.engine.physics import ember_transport_probability
 from src.engine.wind import compute_wind_exposure_perimeter
 from src.engine.ember import ember_probability_zones
 from src.validation.parcel_matching import normalize_apn
-from src.validation.metrics import evaluate_model, precision_at_k
+from src.validation.metrics import evaluate_model
 
 
 def load_data():
@@ -172,7 +171,7 @@ def evaluate_full(merged_df, scores):
     labels = merged_df["is_destroyed"].values
 
     print(f"\n{'='*70}")
-    print(f"FULL DATASET EVALUATION")
+    print("FULL DATASET EVALUATION")
     print(f"{'='*70}")
     print(f"Total parcels: {len(labels)}")
     print(f"Destroyed: {labels.sum()} ({labels.mean():.1%} base rate)")

@@ -7,7 +7,6 @@ import urllib.parse
 import time
 import sys
 import os
-import json
 
 osm_dir = "/Users/jarvis-ops/geoai-triage/data/external/osm"
 os.makedirs(osm_dir, exist_ok=True)

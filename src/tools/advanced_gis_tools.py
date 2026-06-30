@@ -16,19 +16,16 @@ Data is cached at module level (mirrors gis_tools.py pattern).
 import math
 import os
 import warnings
-from functools import lru_cache
-from typing import Dict, Optional, Any, Tuple, List
+from typing import Dict, Any
 
 import numpy as np
 import pandas as pd
 import rasterio
 from rasterio.warp import transform as rasterio_transform
 from scipy.spatial import cKDTree
-from shapely.geometry import Point, LineString, shape, mapping
+from shapely.geometry import Point, LineString
 from shapely.ops import nearest_points
 import geopandas as gpd
-import pyproj
-import networkx as nx
 
 warnings.filterwarnings("ignore", category=rasterio.errors.NotGeoreferencedWarning)
 
@@ -301,8 +298,7 @@ def compute_twi(lat: float, lon: float, dem_path: str) -> Dict[str, Any]:
         # Proxy for contributing area: count cells in neighborhood that are higher
         # (they could drain toward this cell)
         higher_cells = np.nansum(arr > center_elev)
-        total_valid = np.nansum(~np.isnan(arr))
-        
+
         # Contributing area proxy = number of higher cells * cell_area
         cell_area = cell_size * cell_size
         contributing_area = max(cell_area, higher_cells * cell_area)
@@ -673,11 +669,7 @@ def compute_distance_to_water(lat: float, lon: float, osm_path: str) -> Dict[str
             
             # Collect node coordinates
             nodes = {}
-            water_ways = []
-            current_way = None
-            current_tags = {}
-            current_nds = []
-            
+
             # Stream-parse for memory efficiency
             for event, elem in ET.iterparse(osm_raw, events=('end',)):
                 if elem.tag == 'node':
@@ -1288,7 +1280,6 @@ def compute_all_advanced_features(lat: float, lon: float,
 # ═══════════════════════════════════════════════════════════════════════
 if __name__ == '__main__':
     import json
-    import sys
     import time
     
     BASE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

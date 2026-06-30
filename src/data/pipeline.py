@@ -2,9 +2,8 @@
 Data pipeline orchestrator: fetches all required data for a fire event.
 """
 
-from pathlib import Path
 
-from src.config import CAMP_FIRE, RAW_DIR, PROCESSED_DIR, EXTERNAL_DIR
+from src.config import CAMP_FIRE, PROCESSED_DIR, EXTERNAL_DIR
 from src.data.fetch_fire_perimeter import fetch_fire_by_name, save_geojson
 from src.data.fetch_buildings import fetch_osm_buildings, fetch_microsoft_buildings
 

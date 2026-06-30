@@ -1,7 +1,6 @@
 """Tests for the physics engine."""
 
 import pytest
-import math
 
 from src.engine.physics import (
     rothermel_rate_of_spread,

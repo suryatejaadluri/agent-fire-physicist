@@ -34,7 +34,6 @@ from src.config import (
     PROJECT_ROOT,
     VEGETATION_PATHS,
     FUEL_LOADS_KG_M2,
-    FUEL_MODELS,
     HEAT_OF_COMBUSTION,
     HEAT_THRESHOLDS,
 )
@@ -42,7 +41,6 @@ from src.validation.ground_truth import load_ground_truth
 from src.validation.metrics import evaluate_model, precision_at_k
 from src.spatial.analysis import load_fire_perimeter
 from src.engine.reconstructor import reconstruct_fire_exposure
-from src.data.fetch_vegetation import vegetation_dryness_score
 
 logger = logging.getLogger(__name__)
 
@@ -138,11 +136,9 @@ def recompute_intensity_score(row, config: str) -> float:
     # Start from the full reconstruction row and override as needed
     fuel_model = row["fuel_model"]
     canopy_pct = row["canopy_cover_pct"]
-    ndvi_val = row["ndvi"]
     spread_rate = row["spread_rate_m_min"]
     dist_to_edge = row["distance_to_edge_m"]
     wind_exp = row["wind_exposure"]
-    terrain_wind_mult = row["terrain_wind_multiplier"]
     n_10m = row.get("n_within_10m", 0)
     if pd.isna(n_10m):
         n_10m = 0
@@ -157,7 +153,6 @@ def recompute_intensity_score(row, config: str) -> float:
     if config == "A":
         fuel_model = 9
         canopy_pct = 30.0
-        ndvi_val = 0.3
         # Recompute spread rate with default fuel model 9
         from src.engine.physics import rothermel_rate_of_spread
         effective_wind = row["effective_wind_speed"]
@@ -175,9 +170,8 @@ def recompute_intensity_score(row, config: str) -> float:
             fuel_model = 9
         if config == "B":
             canopy_pct = 30.0
-            ndvi_val = 0.3
         elif config == "C":
-            ndvi_val = 0.3
+            pass
         # Config D: no canopy/ndvi overrides
 
     # Recompute fireline intensity

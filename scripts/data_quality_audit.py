@@ -298,11 +298,21 @@ def audit_raster_coverage(report: dict) -> list[str]:
             }
 
             # Count parcels outside raster bounds
+            from src.data.raster_utils import lonlat_to_raster_xy
+
+            raster_xy = gt_df.apply(
+                lambda row: lonlat_to_raster_xy(
+                    row["Latitude"], row["Longitude"], src.crs
+                ),
+                axis=1,
+                result_type="expand",
+            )
+            raster_xy.columns = ["x", "y"]
             outside = gt_df[
-                (gt_df["Longitude"] < bounds.left)
-                | (gt_df["Longitude"] > bounds.right)
-                | (gt_df["Latitude"] < bounds.bottom)
-                | (gt_df["Latitude"] > bounds.top)
+                (raster_xy["x"] < bounds.left)
+                | (raster_xy["x"] > bounds.right)
+                | (raster_xy["y"] < bounds.bottom)
+                | (raster_xy["y"] > bounds.top)
             ]
             raster_info["parcels_outside_bounds"] = int(len(outside))
             raster_info["parcels_total"] = int(len(gt_df))
@@ -321,7 +331,8 @@ def audit_raster_coverage(report: dict) -> list[str]:
             fallback_count = 0
             for _, row in sample.iterrows():
                 try:
-                    r, c = rasterio.transform.rowcol(src.transform, row["Longitude"], row["Latitude"])
+                    x, y = lonlat_to_raster_xy(row["Latitude"], row["Longitude"], src.crs)
+                    r, c = rasterio.transform.rowcol(src.transform, x, y)
                     if 0 <= r < src.height and 0 <= c < src.width:
                         val = src.read(1, window=rasterio.windows.Window(c, r, 1, 1))[0, 0]
                         if nodata is not None and val == nodata:
