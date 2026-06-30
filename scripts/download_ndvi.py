@@ -30,7 +30,6 @@ def try_planetary_computer():
     from rasterio.windows import from_bounds
     from rasterio.warp import transform_bounds, reproject, Resampling, calculate_default_transform
     from rasterio.merge import merge
-    from rasterio.transform import from_bounds as transform_from_bounds
     import tempfile
     import os
 
@@ -58,9 +57,6 @@ def try_planetary_computer():
     from collections import defaultdict
     tiles = defaultdict(list)
     for item in items:
-        # Extract tile from the item ID
-        tile_id = item.id.split("_")[-1]  # e.g., T10SEJ -> last part
-        # Actually, let's use the grid:code property or just the tile from ID
         mgrs = item.properties.get("s2:mgrs_tile", "unknown")
         tiles[mgrs].append(item)
 

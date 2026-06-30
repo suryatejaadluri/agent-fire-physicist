@@ -5,8 +5,6 @@ Tests prompt construction, schema validation, evaluation logic,
 and tool dispatch structure. Does NOT require raster data or API key.
 """
 
-import json
-import pytest
 
 from src.agent.schemas import TOOL_DEFINITIONS, AGENT_OUTPUT_SCHEMA
 from src.agent.prompt import (
@@ -34,7 +32,7 @@ class TestSchemas:
 
     def test_tool_definitions_have_required_fields(self):
         for tool in TOOL_DEFINITIONS:
-            assert "name" in tool, f"Tool missing 'name'"
+            assert "name" in tool, "Tool missing 'name'"
             assert "description" in tool, f"Tool {tool.get('name')} missing 'description'"
             assert "input_schema" in tool, f"Tool {tool.get('name')} missing 'input_schema'"
 

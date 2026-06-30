@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import numpy as np
 import pandas as pd
 
-from src.config import CAMP_FIRE, PROCESSED_DIR
+from src.config import PROCESSED_DIR
 from src.spatial.analysis import load_fire_perimeter
 from src.engine.scorer import score_buildings
 from src.validation.metrics import evaluate_model
@@ -62,7 +62,7 @@ def main():
     from scipy import stats as sp_stats
     vuln_corr, vuln_p = sp_stats.spearmanr(vuln, labels)
     print(f"\n{'='*60}")
-    print(f"MODEL: Vulnerability Only (baseline)")
+    print("MODEL: Vulnerability Only (baseline)")
     print(f"{'='*60}")
     print(f"  Spearman correlation: {float(np.ravel(vuln_corr)[0]):.3f}")
     print(f"  Mean destroyed vuln: {vuln[labels == 1].mean():.2f}")

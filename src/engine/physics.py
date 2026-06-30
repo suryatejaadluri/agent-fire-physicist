@@ -10,11 +10,9 @@ Implements:
 
 import math
 
-import numpy as np
 
 from src.config import (
     STEFAN_BOLTZMANN, HEAT_THRESHOLDS, FUEL_MODELS,
-    DEGREES_TO_METERS,
 )
 from src.spatial.distance import (
     signed_distance_to_perimeter, distance_from_origin, calculate_wind_exposure,

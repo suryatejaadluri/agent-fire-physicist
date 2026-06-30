@@ -4,7 +4,6 @@ Distance calculations for spatial analysis.
 
 import math
 
-import numpy as np
 from shapely.geometry import Point
 from shapely.ops import nearest_points
 

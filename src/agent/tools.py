@@ -6,15 +6,14 @@ Tools take building_id and look up coordinates from a pre-loaded registry.
 The LLM never sees raw lat/lon — only computed physics features.
 """
 
-import math
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
 import geopandas as gpd
 
-from src.config import CAMP_FIRE, FUEL_MODELS, HEAT_THRESHOLDS
+from src.config import CAMP_FIRE
 from src.spatial.distance import signed_distance_to_perimeter
 from src.engine.wind import compute_wind_exposure_perimeter
 from src.engine.ember import ember_probability_zones
@@ -28,12 +27,6 @@ from src.engine.reconstructor import (
     classify_fire_zone,
     FIRE_ZONES,
     compute_cascade_potential,
-    byram_fireline_intensity,
-    byram_flame_length,
-)
-from src.engine.physics import (
-    rothermel_rate_of_spread,
-    stefan_boltzmann_heat_flux,
 )
 from src.data.fetch_vegetation import (
     load_canopy_raster,
@@ -42,7 +35,7 @@ from src.data.fetch_vegetation import (
     get_ndvi_at,
     vegetation_dryness_score,
 )
-from src.data.fetch_fuel import load_fuel_raster, get_fuel_model_at
+from src.data.fetch_fuel import load_fuel_raster
 from src.data.fetch_terrain import load_dem
 from src.agent.naip_loader import (
     load_naip_crop,
@@ -391,7 +384,7 @@ class PhysicsToolkit:
         }
 
     def _get_neighborhood(self, building_id: str) -> dict:
-        b = self._get_building(building_id)
+        self._get_building(building_id)
 
         if self._neighborhood_df is not None and building_id in self._neighborhood_df.index:
             row = self._neighborhood_df.loc[building_id]
@@ -436,7 +429,7 @@ class PhysicsToolkit:
         }
 
     def _get_cascade(self, building_id: str) -> dict:
-        b = self._get_building(building_id)
+        self._get_building(building_id)
 
         if self._neighborhood_df is not None and building_id in self._neighborhood_df.index:
             row = self._neighborhood_df.loc[building_id]

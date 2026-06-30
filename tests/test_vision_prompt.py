@@ -6,7 +6,6 @@ invalid cases), prompt rendering, and the no-leakage / roof-inferability
 guarantees. Data-independent: no rasters, no API key.
 """
 
-import pytest
 
 from src.agent.schemas import (
     NAIP_VULN_VISION_SCHEMA,

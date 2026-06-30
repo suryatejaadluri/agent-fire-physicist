@@ -1,0 +1,13 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.11.9, pytest-9.0.2, pluggy-1.6.0
+rootdir: /Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-wildfire-layer0-green-baseline
+configfile: pyproject.toml
+plugins: cov-7.1.0, anyio-4.13.0
+collected 28 items
+
+tests/test_vegetation.py ............                                    [ 42%]
+tests/test_data_quality.py ................                              [100%]
+
+============================== 28 passed in 1.96s ==============================
+
+EXIT_CODE=0

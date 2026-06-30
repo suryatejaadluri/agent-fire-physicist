@@ -21,13 +21,13 @@ import geopandas as gpd
 import rasterio
 from rasterio.transform import rowcol
 
-from src.config import CAMP_FIRE, PROCESSED_DIR, EXTERNAL_DIR, RAW_DIR
+from src.config import CAMP_FIRE, PROCESSED_DIR, EXTERNAL_DIR
 from src.spatial.analysis import load_fire_perimeter
 from src.spatial.distance import signed_distance_to_perimeter
 from src.validation.ground_truth import load_ground_truth
 from src.engine.wind import compute_wind_exposure_perimeter
 from src.engine.ember import ember_probability_zones
-from src.engine.reconstructor import classify_fire_zone, FIRE_ZONES, compute_cascade_potential
+from src.engine.reconstructor import classify_fire_zone, compute_cascade_potential
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -227,13 +227,13 @@ def main():
     logger.info(f"After distance filter: {len(combined)} buildings")
 
     # False negatives: destroyed but low score
-    fn_mask = (combined["score_rank_pct"] < 0.30) & (combined["is_destroyed"] == True)
+    fn_mask = (combined["score_rank_pct"] < 0.30) & combined["is_destroyed"].eq(True)
     fn = combined[fn_mask].copy()
     fn["error_type"] = "false_negative"
     fn["error_magnitude"] = 0.30 - fn["score_rank_pct"]
 
     # False positives: survived but high score
-    fp_mask = (combined["score_rank_pct"] > 0.70) & (combined["is_destroyed"] == False)
+    fp_mask = (combined["score_rank_pct"] > 0.70) & combined["is_destroyed"].eq(False)
     fp = combined[fp_mask].copy()
     fp["error_type"] = "false_positive"
     fp["error_magnitude"] = fp["score_rank_pct"] - 0.70

@@ -8,9 +8,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-import geopandas as gpd
 
-from src.config import CAMP_FIRE, PROCESSED_DIR, EXTERNAL_DIR
+from src.config import PROCESSED_DIR, EXTERNAL_DIR
 from src.spatial.analysis import load_fire_perimeter, analyze_buildings_in_fire
 from src.engine.scorer import score_buildings
 from src.output.triage_report import generate_triage_report

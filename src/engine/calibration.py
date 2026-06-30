@@ -4,7 +4,6 @@ Layer 4: Post-event calibration loop.
 Compares predictions to actual outcomes and adjusts feature weights.
 """
 
-import numpy as np
 import pandas as pd
 
 

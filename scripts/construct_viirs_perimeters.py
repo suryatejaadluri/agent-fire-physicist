@@ -15,13 +15,10 @@ Steps:
 import sys
 import os
 import json
-import math
 import warnings
-import numpy as np
 import pandas as pd
-from shapely.geometry import Point, MultiPoint, mapping
-from shapely.ops import unary_union, nearest_points
-import geopandas as gpd
+from shapely.geometry import Point, mapping
+from shapely.ops import unary_union
 
 warnings.filterwarnings("ignore")
 
@@ -29,7 +26,7 @@ warnings.filterwarnings("ignore")
 BASE = "/Users/jarvis-ops/geoai-triage"
 sys.path.insert(0, os.path.join(BASE, "src/tools"))
 
-from gis_tools import compute_fire_exposure, _load_fire_perimeter, _haversine_m, _bearing_deg
+from gis_tools import compute_fire_exposure, _load_fire_perimeter
 from advanced_gis_tools import (
     compute_fuel_connectivity,
     compute_fire_exposure_angle,
@@ -51,7 +48,7 @@ print("=" * 70)
 viirs = pd.read_csv(VIIRS_PATH)
 print(f"\nTotal VIIRS hotspots: {len(viirs)}")
 print(f"Date range: {viirs['acq_date'].min()} to {viirs['acq_date'].max()}")
-print(f"\nHotspots per timestamp:")
+print("\nHotspots per timestamp:")
 ts_counts = viirs.groupby(['acq_date', 'acq_time']).size().reset_index(name='count')
 ts_counts = ts_counts.sort_values(['acq_date', 'acq_time'])
 for _, row in ts_counts.iterrows():
@@ -202,7 +199,7 @@ print(f"  Buffered union path: {best_buffered_path}")
 # Load the NIFC final perimeter features for comparison
 try:
     nifc_features = json.load(open(os.path.join(BASE, "data/test_buildings_10_features_v3.json")))
-except:
+except Exception:
     nifc_features = None
 
 results = []

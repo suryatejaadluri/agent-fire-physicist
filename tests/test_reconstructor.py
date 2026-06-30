@@ -16,8 +16,6 @@ Validates:
 import re
 from pathlib import Path
 
-import numpy as np
-import pandas as pd
 import pytest
 import geopandas as gpd
 from shapely.geometry import Point, Polygon
@@ -28,9 +26,7 @@ from src.engine.reconstructor import (
     byram_flame_length,
     compute_cascade_potential,
     reconstruct_fire_exposure,
-    FIRE_ZONES,
 )
-from src.config import HEAT_OF_COMBUSTION, FUEL_LOADS_KG_M2, FUEL_MODELS
 
 
 # ---------------------------------------------------------------------------
@@ -150,15 +146,15 @@ class TestByramFirelineIntensity:
         """I = H * w * R for fuel model 9 at known spread rate."""
         # fuel model 9: w = 0.16 kg/m^2
         # spread rate = 10 m/min = 10/60 m/s
-        I = byram_fireline_intensity(9, 10.0)
+        intensity = byram_fireline_intensity(9, 10.0)
         expected = 18000 * 0.16 * (10.0 / 60.0)  # 480 kW/m
-        assert abs(I - expected) < 0.01
+        assert abs(intensity - expected) < 0.01
 
     def test_known_fuel_model_4(self):
         """I = H * w * R for fuel model 4 (chaparral)."""
-        I = byram_fireline_intensity(4, 30.0)
+        intensity = byram_fireline_intensity(4, 30.0)
         expected = 18000 * 1.12 * (30.0 / 60.0)  # 10080 kW/m
-        assert abs(I - expected) < 0.01
+        assert abs(intensity - expected) < 0.01
 
     def test_zero_spread(self):
         """Zero spread rate -> zero intensity."""
@@ -166,9 +162,9 @@ class TestByramFirelineIntensity:
 
     def test_unknown_fuel_model_uses_default(self):
         """Unknown fuel model falls back to default load 0.34 kg/m^2."""
-        I = byram_fireline_intensity(999, 10.0)
+        intensity = byram_fireline_intensity(999, 10.0)
         expected = 18000 * 0.34 * (10.0 / 60.0)
-        assert abs(I - expected) < 0.01
+        assert abs(intensity - expected) < 0.01
 
 
 # ---------------------------------------------------------------------------
@@ -195,10 +191,10 @@ class TestFlameLengthFormula:
     def test_increasing_with_intensity(self):
         """Flame length increases monotonically with intensity."""
         prev = 0.0
-        for I in [100, 500, 1000, 5000, 10000]:
-            L = byram_flame_length(I)
-            assert L > prev
-            prev = L
+        for intensity in [100, 500, 1000, 5000, 10000]:
+            flame_length = byram_flame_length(intensity)
+            assert flame_length > prev
+            prev = flame_length
 
 
 # ---------------------------------------------------------------------------

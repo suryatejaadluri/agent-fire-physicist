@@ -102,8 +102,8 @@ def evaluate_feature_importance(features_df: pd.DataFrame, label_col: str = "is_
         "radiant_heat_kw", "spread_rate_m_min", "vulnerability_score",
     ]]
 
-    destroyed = features_df[features_df[label_col] == True]
-    survived = features_df[features_df[label_col] == False]
+    destroyed = features_df[features_df[label_col].eq(True)]
+    survived = features_df[features_df[label_col].eq(False)]
 
     print(f"\nFeature importance ({len(destroyed)} destroyed, {len(survived)} survived):")
     print("-" * 70)

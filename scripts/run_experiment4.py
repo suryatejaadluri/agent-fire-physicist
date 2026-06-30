@@ -32,7 +32,7 @@ from src.engine.wind import compute_wind_exposure_perimeter
 from src.engine.ember import ember_probability_zones
 from src.engine.reconstructor import classify_fire_zone, compute_cascade_potential
 from src.engine.neighborhood import compute_neighborhood_features
-from src.data.fetch_vegetation import load_canopy_raster, get_canopy_at
+from src.data.fetch_vegetation import get_canopy_at
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -119,8 +119,10 @@ def compute_auc(scores, labels):
         return 0.5
     tpr_prev, fpr_prev, tp, fp, auc = 0.0, 0.0, 0, 0, 0.0
     for i in range(len(labels_sorted)):
-        if labels_sorted[i] == 1: tp += 1
-        else: fp += 1
+        if labels_sorted[i] == 1:
+            tp += 1
+        else:
+            fp += 1
         tpr, fpr = tp / n_pos, fp / n_neg
         auc += (fpr - fpr_prev) * (tpr + tpr_prev) / 2
         tpr_prev, fpr_prev = tpr, fpr
@@ -164,7 +166,7 @@ CONFIGS = {
     "K_sep_only": {
         "description": "4B: Baseline + separation 15% (no vulnerability)",
         "inside": {"distance": 0.25, "canopy": 0.15, "cascade": 0.10, "fireline": 0.10, "heat": 0.10, "ember": 0.05, "separation": 0.15, "wind": 0.10},
-        "outside": {"distance": 0.25, "canopy": 0.15, "ember": 0.15, "heat": 0.05, "wind": 0.10, "cascade": 0.05, "separation": 0.15, "wind": 0.10},
+        "outside": {"distance": 0.25, "canopy": 0.15, "ember": 0.15, "heat": 0.05, "wind": 0.10, "cascade": 0.05, "separation": 0.15},
     },
     "L_vuln15_sep10": {
         "description": "Balanced: vuln 15% + separation 10%, zone-specific edge",
@@ -183,7 +185,8 @@ def main():
     try:
         from src.data.fetch_vegetation import load_canopy_raster
         canopy_data, canopy_tf, canopy_crs = load_canopy_raster(EXTERNAL_DIR / "nlcd" / "tree_canopy_cover.tif")
-    except: pass
+    except Exception:
+        pass
 
     gt_gdf = gpd.GeoDataFrame(gt_df, geometry=gpd.points_from_xy(gt_df.lon, gt_df.lat), crs="EPSG:4326")
     logger.info("Computing neighborhoods...")
@@ -194,7 +197,8 @@ def main():
     logger.info("Computing features...")
     all_features = []
     for i, (idx, row) in enumerate(gt_df.iterrows()):
-        if (i + 1) % 5000 == 0: logger.info(f"  {i+1}/{len(gt_df)}...")
+        if (i + 1) % 5000 == 0:
+            logger.info(f"  {i+1}/{len(gt_df)}...")
         lat, lon = row["lat"], row["lon"]
         dist = signed_distance_to_perimeter(lon, lat, perimeter)
         wind_exp = compute_wind_exposure_perimeter(lon, lat, perimeter, wind_dir)
@@ -203,7 +207,8 @@ def main():
         canopy_pct = 30.0
         if canopy_data is not None:
             canopy_pct = get_canopy_at(lat, lon, canopy_data, canopy_tf, canopy_crs)
-            if canopy_pct < 0: canopy_pct = 30.0
+            if canopy_pct < 0:
+                canopy_pct = 30.0
 
         n_10m = neighborhood_df.loc[idx, "n_within_10m"] if idx in neighborhood_df.index else 0
         n_30m = neighborhood_df.loc[idx, "n_within_30m"] if idx in neighborhood_df.index else 0
@@ -240,7 +245,7 @@ def main():
     # Check separation discrimination
     sep_vals = 1.0 / (1.0 + features_df["mean_dist_5nn"].clip(upper=500).values / 15.0)
     d_sep, s_sep = sep_vals[labels == 1], sep_vals[labels == 0]
-    print(f"\nSeparation score discrimination:")
+    print("\nSeparation score discrimination:")
     print(f"  Destroyed mean: {d_sep.mean():.3f}, Survived mean: {s_sep.mean():.3f}")
     corr, p = stats.spearmanr(sep_vals, labels)
     print(f"  Spearman r: {corr:.4f} (p={p:.2e})")
@@ -273,7 +278,7 @@ def main():
         }
 
     print(f"\n{'='*90}")
-    print(f"EXPERIMENT 4 RESULTS")
+    print("EXPERIMENT 4 RESULTS")
     print(f"{'='*90}")
     print(f"{'Config':<20} {'AUC':>7} {'Edge':>7} {'P@10%':>7} {'P@20%':>7} {'Sep':>7} {'Corr':>7} {'Z1':>7} {'Z2':>7} {'Z3':>7}")
     print(f"{'-'*90}")

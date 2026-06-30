@@ -157,7 +157,7 @@ def run_parcel_matching(
         results[label] = {"apns": len(destroyed_apns), "matched": len(matched), "recall": recall}
 
     # Breakdown by structure type
-    print(f"\n--- Recall by structure type ---")
+    print("\n--- Recall by structure type ---")
     type_results = {}
     for stype in ["Single Family Residence Single Story", "Single Family Residence Multi Story",
                    "Mobile Home Double Wide", "Mobile Home Single Wide",
@@ -170,7 +170,7 @@ def run_parcel_matching(
         type_results[stype] = {"apns": len(apns), "matched": len(matched), "recall": recall}
 
     # Excluding utility structures
-    print(f"\n--- Excluding utility/misc structures ---")
+    print("\n--- Excluding utility/misc structures ---")
     non_utility = gt_df[
         (gt_df["* Damage"] == "Destroyed (>50%)") &
         (gt_df["* Structure Type"] != "Utility Misc Structure")

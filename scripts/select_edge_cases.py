@@ -16,13 +16,12 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import json
 import logging
 
-import numpy as np
 import pandas as pd
 import geopandas as gpd
 
-from src.config import CAMP_FIRE, PROCESSED_DIR, EXTERNAL_DIR, RAW_DIR
+from src.config import CAMP_FIRE, PROCESSED_DIR, EXTERNAL_DIR
 from src.spatial.analysis import load_fire_perimeter
-from src.validation.ground_truth import load_ground_truth, match_predictions_to_ground_truth
+from src.validation.ground_truth import load_ground_truth
 from src.engine.reconstructor import reconstruct_fire_exposure
 
 logging.basicConfig(level=logging.INFO)
@@ -71,24 +70,19 @@ def select_edge_cases(n_false_neg: int = 5, n_false_pos: int = 5) -> list[dict]:
     # ---- Merge results with ground truth ----
     combined = pd.concat([gt_df.reset_index(drop=True), result_df], axis=1)
 
-    # ---- Identify misclassifications ----
-    # Use intensity_score as the formula's prediction
-    scores = combined["intensity_score"].values
-    is_destroyed = combined["is_destroyed"].values
-
     # Rank all buildings by score
     combined["score_rank_pct"] = combined["intensity_score"].rank(pct=True)
 
     # False negatives: low score but actually destroyed
     # (formula ranked them in bottom 30% but they were destroyed)
-    false_neg_mask = (combined["score_rank_pct"] < 0.30) & (combined["is_destroyed"] == True)
+    false_neg_mask = (combined["score_rank_pct"] < 0.30) & combined["is_destroyed"].eq(True)
     false_negatives = combined[false_neg_mask].copy()
     false_negatives["error_type"] = "false_negative"
     false_negatives["error_magnitude"] = 0.30 - false_negatives["score_rank_pct"]
 
     # False positives: high score but actually survived
     # (formula ranked them in top 30% but they had no damage)
-    false_pos_mask = (combined["score_rank_pct"] > 0.70) & (combined["is_destroyed"] == False)
+    false_pos_mask = (combined["score_rank_pct"] > 0.70) & combined["is_destroyed"].eq(False)
     false_positives = combined[false_pos_mask].copy()
     false_positives["error_type"] = "false_positive"
     false_positives["error_magnitude"] = false_positives["score_rank_pct"] - 0.70

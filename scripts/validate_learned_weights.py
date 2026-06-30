@@ -21,14 +21,12 @@ from pathlib import Path
 project_root = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(project_root))
 
-import numpy as np
 
 from src.engine.pattern_learner import (
     prepare_parcel_dataset,
     extract_features,
     learn_weights,
     evaluate_models,
-    FEATURE_COLS,
 )
 
 
@@ -126,7 +124,7 @@ def main():
 
     if edge_results:
         print(f"\n{'Model':<35s} {'AUC':>7s} {'Spearman':>9s} {'P@10%':>7s} {'P@20%':>7s} {'P@30%':>7s}")
-        print(f"  (EDGE ZONE: dist_to_edge in [-1000, +500])")
+        print("  (EDGE ZONE: dist_to_edge in [-1000, +500])")
         print("-" * 70)
         for name, m in edge_results.items():
             pak = m["precision_at_k"]

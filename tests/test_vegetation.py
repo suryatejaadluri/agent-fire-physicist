@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from src.config import FUEL_LOADS_KG_M2, HEAT_OF_COMBUSTION, FUEL_MODELS
+from src.config import FUEL_LOADS_KG_M2, HEAT_OF_COMBUSTION
 from src.data.fetch_vegetation import (
     get_canopy_at,
     get_ndvi_at,
@@ -14,7 +14,7 @@ from src.data.fetch_vegetation import (
     load_ndvi_raster,
     vegetation_dryness_score,
 )
-from src.data.fetch_fuel import load_fuel_raster, get_fuel_model_at, get_base_spread_rate
+from src.data.fetch_fuel import load_fuel_raster, get_fuel_model_at
 
 
 # --- Helpers for mock rasters ---
@@ -73,10 +73,7 @@ def test_fuel_load_lookup():
 
 def test_canopy_cover_range():
     """Canopy cover values are 0-100%, no negative values."""
-    from rasterio.transform import from_bounds
-
     data = np.array([[0, 25, 50], [75, 100, 45]], dtype=np.float32)
-    transform = from_bounds(-121.80, 39.60, -121.45, 39.90, 3, 2)
 
     for r in range(data.shape[0]):
         for c in range(data.shape[1]):
@@ -99,10 +96,7 @@ def test_canopy_cover_out_of_bounds():
 
 def test_ndvi_range():
     """NDVI values in valid range (-1 to 1)."""
-    from rasterio.transform import from_bounds
-
     data = np.array([[-0.1, 0.0, 0.3], [0.5, 0.8, 1.0]], dtype=np.float32)
-    transform = from_bounds(-121.80, 39.60, -121.45, 39.90, 3, 2)
 
     for r in range(data.shape[0]):
         for c in range(data.shape[1]):

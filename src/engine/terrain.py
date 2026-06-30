@@ -16,7 +16,7 @@ a wind acceleration factor based on terrain class and wind-aspect alignment.
 import math
 
 import numpy as np
-from scipy.ndimage import uniform_filter, generic_filter
+from scipy.ndimage import uniform_filter
 
 
 def compute_terrain_grid(dem_data: np.ndarray, dem_transform, cell_size_m: float = 30.0) -> dict:
@@ -81,7 +81,6 @@ def compute_terrain_grid(dem_data: np.ndarray, dem_transform, cell_size_m: float
 
     p = dzdx**2 + dzdy**2
     # Avoid division by zero on flat terrain
-    safe_p = np.where(p > 1e-10, p, 1e-10)
     safe_denom = np.where(p > 1e-10, p * np.sqrt(1 + p), 1.0)
 
     profile_curvature = -(

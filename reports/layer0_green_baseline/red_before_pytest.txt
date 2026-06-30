@@ -1,0 +1,38 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.11.9, pytest-9.0.2, pluggy-1.6.0
+rootdir: /Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-wildfire-layer0-green-baseline
+configfile: pyproject.toml
+testpaths: tests
+plugins: cov-7.1.0, anyio-4.13.0
+collected 158 items / 2 errors
+
+==================================== ERRORS ====================================
+_________________ ERROR collecting tests/test_reconstructor.py _________________
+ImportError while importing test module '/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-wildfire-layer0-green-baseline/tests/test_reconstructor.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../.pyenv/versions/3.11.9/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_reconstructor.py:25: in <module>
+    from src.engine.reconstructor import (
+src/engine/reconstructor.py:47: in <module>
+    from src.data.fetch_fuel import load_fuel_raster, get_fuel_model_at
+E   ModuleNotFoundError: No module named 'src.data'
+__________________ ERROR collecting tests/test_vegetation.py ___________________
+ImportError while importing test module '/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-wildfire-layer0-green-baseline/tests/test_vegetation.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../.pyenv/versions/3.11.9/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_vegetation.py:10: in <module>
+    from src.data.fetch_vegetation import (
+E   ModuleNotFoundError: No module named 'src.data'
+=========================== short test summary info ============================
+ERROR tests/test_reconstructor.py
+ERROR tests/test_vegetation.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!!
+============================== 2 errors in 0.61s ===============================
+
+EXIT_CODE=2

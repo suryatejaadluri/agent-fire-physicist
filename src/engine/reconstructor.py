@@ -20,15 +20,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import geopandas as gpd
-from shapely.geometry import Point
-from shapely.ops import nearest_points
 
 from src.config import (
-    DEGREES_TO_METERS,
     HEAT_OF_COMBUSTION,
     FUEL_LOADS_KG_M2,
     FUEL_MODELS,
-    STEFAN_BOLTZMANN,
     HEAT_THRESHOLDS,
 )
 from src.spatial.distance import signed_distance_to_perimeter
@@ -364,9 +360,6 @@ def reconstruct_fire_exposure(
 
         # --- Cascade potential (pre-event only) ---
         cascade_pot = compute_cascade_potential(n_10m, n_30m, bss)
-
-        # --- Wind-terrain factor ---
-        wind_terrain_factor = min(1.0, (terrain_wind_mult - 0.5) / 1.5)
 
         # --- Normalizations for scoring ---
         # Fireline intensity: normalize to [0,1] using log scale

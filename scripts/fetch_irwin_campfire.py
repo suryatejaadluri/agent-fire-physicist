@@ -12,15 +12,9 @@ Saves raw JSON to data/external/irwin/
 """
 
 import json
-import os
-import sys
-import time
 from pathlib import Path
-from datetime import datetime, timezone
-from urllib.parse import urlencode
 
 import requests
-import pandas as pd
 
 BASE_DIR = Path("/Users/jarvis-ops/geoai-triage")
 OUT_DIR = BASE_DIR / "data" / "external" / "irwin"
@@ -97,7 +91,7 @@ def check_service_exists(url):
         if "error" in data:
             return None
         return data
-    except:
+    except Exception:
         return None
 
 
@@ -129,7 +123,7 @@ def search_camp_fire_irwin():
         # First check if the service exists
         info = check_service_exists(service_url)
         if info is None:
-            print(f"    [SKIP] Service does not exist or is not accessible")
+            print("    [SKIP] Service does not exist or is not accessible")
             continue
 
         layer_name = info.get("name", "Unknown")
@@ -187,7 +181,7 @@ def search_perimeter_data():
 
         info = check_service_exists(service_url)
         if info is None:
-            print(f"    [SKIP] Service does not exist")
+            print("    [SKIP] Service does not exist")
             continue
 
         layer_name = info.get("name", "Unknown")
@@ -231,7 +225,7 @@ def search_sit209():
 
         info = check_service_exists(service_url)
         if info is None:
-            print(f"    [SKIP] Service does not exist")
+            print("    [SKIP] Service does not exist")
             continue
 
         layer_name = info.get("name", "Unknown")
@@ -549,7 +543,7 @@ def try_direct_irwin_endpoints():
         data = resp.json()
         for item in data.get("results", []):
             print(f"\n  NIFC Search: {item.get('title')} -> {item.get('url')}")
-    except:
+    except Exception:
         pass
 
     return results
@@ -578,7 +572,7 @@ def query_geomac_2018():
                 for svc in data.get("services", []):
                     if "geomac" in svc["name"].lower() or "2018" in svc["name"]:
                         print(f"    [CATALOG] {svc['name']}")
-            except:
+            except Exception:
                 pass
             return {}
 
@@ -653,8 +647,8 @@ def main():
         all_data["inform_occurrence"] = inform_results
 
     # Phase 6-7: ArcGIS Online search
-    hub_results = query_nifc_hub_search()
-    online_results = query_arcgis_online_search()
+    query_nifc_hub_search()
+    query_arcgis_online_search()
 
     # Phase 8: ICS-209-PLUS from Figshare
     ics209_files = download_ics209_campfire()

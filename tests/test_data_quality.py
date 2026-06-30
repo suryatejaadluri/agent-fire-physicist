@@ -9,7 +9,6 @@ import numpy as np
 import pandas as pd
 import pytest
 import geopandas as gpd
-from shapely.geometry import Point, box
 
 from src.config import CAMP_FIRE, DAMAGE_LABELS, EXTERNAL_DIR, PROCESSED_DIR, RAW_DIR
 from src.validation.parcel_matching import normalize_apn
