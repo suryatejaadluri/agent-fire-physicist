@@ -1,0 +1,66 @@
+{
+  "status": "pass",
+  "summary": "Inspected 1 dataset(s); found 0 issue(s); skipped 0 check(s).",
+  "datasets": [
+    {
+      "path": "data/processed/camp_fire_layer1_clean/camp_fire_2018_perimeter_layer1.geojson",
+      "kind": "vector",
+      "format": ".geojson",
+      "feature_count": 1,
+      "columns": [
+        "OBJECTID",
+        "agency",
+        "comments",
+        "active",
+        "mapmethod",
+        "datecurrent",
+        "uniquefireidentifier",
+        "fireyear",
+        "incidentname",
+        "pooownerunit",
+        "perimeterdatetime",
+        "gisacres",
+        "complexname",
+        "firecode",
+        "complexparentirwinid",
+        "pooresponsibleunit",
+        "state",
+        "inciwebid",
+        "localincidentidentifier",
+        "irwinid",
+        "incomplex",
+        "complexfirecode",
+        "mergeid",
+        "latest",
+        "shape__Area",
+        "shape__Length",
+        "geometry"
+      ],
+      "crs": "EPSG:4326",
+      "bounds": [
+        -121.7778280088,
+        39.5985853830343,
+        -121.352605161646,
+        39.8978156740333
+      ],
+      "geometry_type_counts": {
+        "MultiPolygon": 1
+      }
+    }
+  ],
+  "findings": [],
+  "checks_run": [
+    "inventory",
+    "crs",
+    "geometry",
+    "topology",
+    "attribute_schema",
+    "raster_metadata",
+    "raster_vector_alignment"
+  ],
+  "checks_skipped": [],
+  "artifacts": {
+    "markdown": "reports/gis_cross_check_audit.md",
+    "json": "reports/gis_cross_check_audit.json"
+  }
+}
