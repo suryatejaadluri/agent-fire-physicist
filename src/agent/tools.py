@@ -6,15 +6,14 @@ Tools take building_id and look up coordinates from a pre-loaded registry.
 The LLM never sees raw lat/lon — only computed physics features.
 """
 
-import math
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
 import geopandas as gpd
 
-from src.config import CAMP_FIRE, FUEL_MODELS, HEAT_THRESHOLDS
+from src.config import CAMP_FIRE
 from src.spatial.distance import signed_distance_to_perimeter
 from src.engine.wind import compute_wind_exposure_perimeter
 from src.engine.ember import ember_probability_zones
@@ -28,12 +27,6 @@ from src.engine.reconstructor import (
     classify_fire_zone,
     FIRE_ZONES,
     compute_cascade_potential,
-    byram_fireline_intensity,
-    byram_flame_length,
-)
-from src.engine.physics import (
-    rothermel_rate_of_spread,
-    stefan_boltzmann_heat_flux,
 )
 from src.data.fetch_vegetation import (
     load_canopy_raster,
@@ -42,7 +35,7 @@ from src.data.fetch_vegetation import (
     get_ndvi_at,
     vegetation_dryness_score,
 )
-from src.data.fetch_fuel import load_fuel_raster, get_fuel_model_at
+from src.data.fetch_fuel import load_fuel_raster
 from src.data.fetch_terrain import load_dem
 
 logger = logging.getLogger(__name__)
@@ -91,6 +84,7 @@ class PhysicsToolkit:
         # Raster data (loaded lazily)
         self._dem_data = None
         self._dem_transform = None
+        self._dem_crs = None
         self._terrain_grids = None
         self._canopy_data = None
         self._canopy_transform = None
@@ -137,7 +131,7 @@ class PhysicsToolkit:
         """Load all raster datasets. Each is optional — graceful fallback."""
         if dem_path:
             try:
-                self._dem_data, self._dem_transform, _ = load_dem(dem_path)
+                self._dem_data, self._dem_transform, self._dem_crs = load_dem(dem_path)
                 self._terrain_grids = compute_terrain_grid(
                     self._dem_data, self._dem_transform
                 )
@@ -236,7 +230,7 @@ class PhysicsToolkit:
 
         if self._terrain_grids is not None and self._dem_transform is not None:
             tf = get_terrain_features_at_point(
-                b.lat, b.lon, self._terrain_grids, self._dem_transform
+                b.lat, b.lon, self._terrain_grids, self._dem_transform, self._dem_crs
             )
             slope = tf.get("slope", 0.0)
             aspect = tf.get("aspect", 0.0)
@@ -365,7 +359,7 @@ class PhysicsToolkit:
         terrain_mult = 1.0
         if self._terrain_grids is not None and self._dem_transform is not None:
             tf = get_terrain_features_at_point(
-                b.lat, b.lon, self._terrain_grids, self._dem_transform,
+                b.lat, b.lon, self._terrain_grids, self._dem_transform, self._dem_crs,
             )
             t_class = tf.get("terrain_class", 4)
             aspect = tf.get("aspect", 0.0)
@@ -385,7 +379,7 @@ class PhysicsToolkit:
         }
 
     def _get_neighborhood(self, building_id: str) -> dict:
-        b = self._get_building(building_id)
+        self._get_building(building_id)
 
         if self._neighborhood_df is not None and building_id in self._neighborhood_df.index:
             row = self._neighborhood_df.loc[building_id]
@@ -430,7 +424,7 @@ class PhysicsToolkit:
         }
 
     def _get_cascade(self, building_id: str) -> dict:
-        b = self._get_building(building_id)
+        self._get_building(building_id)
 
         if self._neighborhood_df is not None and building_id in self._neighborhood_df.index:
             row = self._neighborhood_df.loc[building_id]

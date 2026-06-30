@@ -347,7 +347,7 @@ def main():
     vuln_vals = features_df["structural_vulnerability"].values
     destroyed_vuln = vuln_vals[labels == 1]
     survived_vuln = vuln_vals[labels == 0]
-    print(f"\nVulnerability discrimination:")
+    print("\nVulnerability discrimination:")
     print(f"  Destroyed mean: {destroyed_vuln.mean():.3f}")
     print(f"  Survived mean:  {survived_vuln.mean():.3f}")
     print(f"  Separation:     {destroyed_vuln.mean() - survived_vuln.mean():.3f}")
@@ -396,7 +396,7 @@ def main():
 
     # Print comparison
     print(f"\n{'='*80}")
-    print(f"EXPERIMENT 3 — STRUCTURE TYPE FEATURE RESULTS")
+    print("EXPERIMENT 3 — STRUCTURE TYPE FEATURE RESULTS")
     print(f"{'='*80}")
     print(f"{'Config':<20} {'AUC':>8} {'Edge':>8} {'P@10%':>8} {'P@20%':>8} {'Sep':>8} {'Corr':>8}")
     print(f"{'-'*80}")

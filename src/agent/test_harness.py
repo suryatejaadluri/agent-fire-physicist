@@ -26,7 +26,6 @@ import json
 import csv
 import logging
 from datetime import datetime, timezone
-from typing import Optional
 
 logging.basicConfig(
     level=logging.INFO,

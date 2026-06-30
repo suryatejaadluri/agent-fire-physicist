@@ -7,7 +7,6 @@ Two evaluation dimensions:
    the fixed formula failed for this building?
 """
 
-import json
 import logging
 from datetime import datetime, timezone
 

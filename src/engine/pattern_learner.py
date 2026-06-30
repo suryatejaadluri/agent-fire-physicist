@@ -26,7 +26,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
 from src.config import (
-    RAW_DIR, EXTERNAL_DIR, PROCESSED_DIR, CAMP_FIRE, DAMAGE_LABELS,
+    RAW_DIR, EXTERNAL_DIR, PROCESSED_DIR, DAMAGE_LABELS,
 )
 from src.engine.scorer import score_buildings
 from src.spatial.analysis import load_fire_perimeter
@@ -195,7 +195,6 @@ def learn_weights(
     # --- (a) Logistic Regression ---
     scaler = StandardScaler()
     X_train_s = scaler.fit_transform(X_train)
-    X_test_s = scaler.transform(X_test)
 
     lr = LogisticRegression(max_iter=1000, C=1.0, random_state=random_state)
     lr.fit(X_train_s, y_train)

@@ -39,13 +39,13 @@ def score_buildings(
     wind_dir_deg = wind_dir_deg or CAMP_FIRE["wind_direction_deg"]
 
     # Try to load DEM for terrain features
-    dem_data = dem_transform = None
+    dem_data = dem_transform = dem_crs = None
     if dem_path is None:
         dem_path = EXTERNAL_DIR / "dem" / "paradise_dem_3dep.tif"
     if dem_path.exists():
         try:
             from src.data.fetch_terrain import load_dem, get_slope_aspect
-            dem_data, dem_transform, _ = load_dem(dem_path)
+            dem_data, dem_transform, dem_crs = load_dem(dem_path)
         except Exception as e:
             print(f"  Warning: Could not load DEM: {e}")
 
@@ -62,7 +62,9 @@ def score_buildings(
         if dem_data is not None and slope == 0:
             try:
                 from src.data.fetch_terrain import get_slope_aspect
-                s, a = get_slope_aspect(row["lat"], row["lon"], dem_data, dem_transform)
+                s, a = get_slope_aspect(
+                    row["lat"], row["lon"], dem_data, dem_transform, crs=dem_crs
+                )
                 if not np.isnan(s):
                     slope = s
                     aspect = a

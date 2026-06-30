@@ -15,7 +15,6 @@ from pathlib import Path
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 
-import numpy as np
 import pandas as pd
 import geopandas as gpd
 from scipy import stats
@@ -24,7 +23,7 @@ from src.config import EXTERNAL_DIR, RAW_DIR, PROCESSED_DIR
 from src.engine.neighborhood import compute_neighborhood_features
 from src.engine.cascade import cascade_risk_score
 from src.validation.parcel_matching import normalize_apn
-from src.validation.metrics import precision_at_k, evaluate_model
+from src.validation.metrics import evaluate_model
 
 
 def load_and_prepare_data():
@@ -275,11 +274,11 @@ def run_validation():
         print(f"    Spearman r = {best_feature[1]['spearman']:+.4f}")
 
     if "distance_to_edge" in correlations:
-        print(f"\n  Baseline (distance_to_edge):")
+        print("\n  Baseline (distance_to_edge):")
         print(f"    Spearman r = {correlations['distance_to_edge']['spearman']:+.4f}")
 
     if len(analysis_cascade) > 0:
-        print(f"\n  Cascade K10 destroyed fraction (post-event):")
+        print("\n  Cascade K10 destroyed fraction (post-event):")
         corr_c, _ = stats.spearmanr(
             analysis_cascade["cascade_k10_destroyed_frac"].values,
             analysis_cascade["is_destroyed"].values,

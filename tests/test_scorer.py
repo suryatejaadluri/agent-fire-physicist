@@ -1,6 +1,5 @@
 """Tests for the combined scoring pipeline."""
 
-import pytest
 import pandas as pd
 
 from src.engine.scorer import score_buildings

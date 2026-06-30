@@ -3,7 +3,6 @@ Fetch historical weather data from Open-Meteo ERA5 reanalysis.
 """
 
 import requests
-from datetime import datetime
 
 
 def fetch_era5_weather(lat: float, lon: float, start_date: str, end_date: str) -> dict:

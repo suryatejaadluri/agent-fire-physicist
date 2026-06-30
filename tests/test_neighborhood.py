@@ -1,7 +1,5 @@
 """Tests for neighborhood topology module (src/engine/neighborhood.py)."""
 
-import numpy as np
-import pytest
 import geopandas as gpd
 from shapely.geometry import Point
 from shapely.strtree import STRtree

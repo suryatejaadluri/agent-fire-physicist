@@ -149,10 +149,10 @@ def run_orchestrator(buildings_path: str, output_dir: str, limit: int = None, mo
     if limit:
         df = df.head(limit)
 
-    print(f"=" * 70)
-    print(f"  AGENT FIRE PHYSICIST — Orchestrator")
+    print("=" * 70)
+    print("  AGENT FIRE PHYSICIST — Orchestrator")
     print(f"  Buildings: {len(df)} | Model: {model}")
-    print(f"=" * 70)
+    print("=" * 70)
 
     # Create output directory
     os.makedirs(output_dir, exist_ok=True)
@@ -178,7 +178,7 @@ def run_orchestrator(buildings_path: str, output_dir: str, limit: int = None, mo
         print(f"  Coordinates: ({lat}, {lon})")
 
         # Step 1: Run GIS tools
-        print(f"  Running GIS tools...", end=" ", flush=True)
+        print("  Running GIS tools...", end=" ", flush=True)
         t0 = time.time()
         gis_features = compute_all_features(lat, lon)
         t_gis = time.time() - t0
@@ -235,7 +235,7 @@ def run_orchestrator(buildings_path: str, output_dir: str, limit: int = None, mo
 
     # Summary
     print(f"\n{'=' * 70}")
-    print(f"  RESULTS SUMMARY")
+    print("  RESULTS SUMMARY")
     print(f"{'=' * 70}")
 
     for r in results:

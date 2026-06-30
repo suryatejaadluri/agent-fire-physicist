@@ -7,13 +7,11 @@ then collects the structured assessment.
 
 import json
 import logging
-import os
-from pathlib import Path
 
 from anthropic import Anthropic
 
 from src.agent.prompt import SYSTEM_PROMPT, build_user_message
-from src.agent.schemas import TOOL_DEFINITIONS, AGENT_OUTPUT_SCHEMA
+from src.agent.schemas import TOOL_DEFINITIONS
 from src.agent.tools import PhysicsToolkit, BuildingRecord
 
 logger = logging.getLogger(__name__)

@@ -26,8 +26,6 @@ from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 import geopandas as gpd
-import rasterio
-from rasterio.transform import rowcol
 from scipy import stats
 
 from src.config import CAMP_FIRE, PROCESSED_DIR, EXTERNAL_DIR
@@ -352,7 +350,7 @@ def main():
 
     # Comparison summary
     print(f"\n{'='*70}")
-    print(f"COMPARISON SUMMARY")
+    print("COMPARISON SUMMARY")
     print(f"{'='*70}")
     print(f"{'Config':<20} {'AUC':>8} {'Edge':>8} {'P@10%':>8} {'P@20%':>8} {'Sep':>8}")
     print(f"{'-'*20} {'-'*8} {'-'*8} {'-'*8} {'-'*8} {'-'*8}")

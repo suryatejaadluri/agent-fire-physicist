@@ -1,14 +1,11 @@
 """Advanced terrain feature tests for src/engine/terrain.py."""
 
-import math
 
 import numpy as np
-import pytest
 from rasterio.transform import from_bounds
 
 from src.engine.terrain import (
     TERRAIN_CLASSES,
-    classify_terrain,
     compute_terrain_grid,
     get_terrain_features_at_point,
     wind_acceleration_factor,

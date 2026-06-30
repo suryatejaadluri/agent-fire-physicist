@@ -9,14 +9,12 @@ from pathlib import Path
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-import numpy as np
-import pandas as pd
 
-from src.config import CAMP_FIRE, PROCESSED_DIR, RAW_DIR
+from src.config import PROCESSED_DIR
 from src.spatial.analysis import load_fire_perimeter
 from src.validation.ground_truth import load_ground_truth
 from src.engine.scorer import score_buildings
-from src.validation.metrics import evaluate_model, calculate_precision_recall
+from src.validation.metrics import evaluate_model
 from src.validation.report import generate_validation_report
 
 
