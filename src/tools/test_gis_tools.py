@@ -7,7 +7,6 @@ the DINS dataset — 5 destroyed and 5 surviving — spread across Paradise.
 """
 import os
 import sys
-import json
 import time
 import pandas as pd
 
@@ -21,7 +20,6 @@ from gis_tools import (
     compute_wind_exposure,
     compute_building_vulnerability,
     compute_neighborhood_cascade,
-    compute_all_features,
 )
 
 BASE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

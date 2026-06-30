@@ -70,10 +70,6 @@ def cascade_risk_score(
     any_adjacent_10m = np.full(n, np.nan)
     mean_destroyed_dist = np.full(n, np.nan)
 
-    # Map from valid_idx position to original df index
-    pos_to_orig = {i: idx for i, idx in enumerate(valid_idx)}
-    orig_to_pos = {idx: i for i, idx in enumerate(valid_idx)}
-
     total = len(valid_idx)
     print(f"  Computing cascade risk for {total} parcels (K={k_neighbors})...")
 

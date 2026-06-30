@@ -13,7 +13,6 @@ Data is cached at module level so rasters and dataframes are loaded once.
 import math
 import os
 import warnings
-from functools import lru_cache
 from typing import Dict, Optional, Any
 
 import numpy as np
@@ -21,10 +20,9 @@ import pandas as pd
 import rasterio
 from rasterio.warp import transform as rasterio_transform
 from scipy.spatial import cKDTree
-from shapely.geometry import Point, shape, mapping
+from shapely.geometry import Point
 from shapely.ops import nearest_points
 import geopandas as gpd
-import pyproj
 
 warnings.filterwarnings("ignore", category=rasterio.errors.NotGeoreferencedWarning)
 
@@ -257,8 +255,6 @@ def _load_hrrr_wind(path):
     cache_key = f"hrrr_{path}"
     if cache_key not in _df_cache:
         if os.path.isdir(path):
-            # Look for the analysis CSV in the hrrr directory
-            hrrr_dir = path.replace('camp_fire_weather', '').rstrip('/')
             # Navigate to external/hrrr
             base = os.path.dirname(os.path.dirname(path))  # up from raw/
             hrrr_csv = os.path.join(base, 'external', 'hrrr', 'hrrr_campfire_wind_analysis.csv')

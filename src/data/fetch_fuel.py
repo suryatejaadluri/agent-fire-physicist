@@ -3,18 +3,9 @@
 import numpy as np
 import rasterio
 from rasterio.transform import rowcol
-from pyproj import Transformer
 
-_transformers = {}
-
-
-def _reproject_point(lat, lon, target_crs):
-    crs_key = str(target_crs)
-    if crs_key not in _transformers:
-        _transformers[crs_key] = Transformer.from_crs(
-            "EPSG:4326", target_crs, always_xy=True
-        )
-    return _transformers[crs_key].transform(lon, lat)
+from src.config import FUEL_MODELS, SB40_TO_SPREAD_RATE
+from src.data.raster_utils import lonlat_to_raster_xy
 
 
 def load_fuel_raster(path):
@@ -27,14 +18,20 @@ def load_fuel_raster(path):
 def get_fuel_model_at(lat, lon, data, transform, crs=None):
     """Get fuel model code at a lat/lon point."""
     try:
-        if crs and str(crs) != "EPSG:4326":
-            x, y = _reproject_point(lat, lon, crs)
-        else:
-            x, y = lon, lat
+        x, y = lonlat_to_raster_xy(lat, lon, crs)
         row, col = rowcol(transform, x, y)
         if 0 <= row < data.shape[0] and 0 <= col < data.shape[1]:
-            val = int(data[row, col])
-            return val if val > 0 else 9
-        return 9
+            value = data[row, col]
+            if np.ma.is_masked(value) or not np.isfinite(value):
+                return 0
+            return int(value)
+        return 0
     except Exception:
-        return 9
+        return 0
+
+
+def get_base_spread_rate(fuel_model: int) -> float:
+    """Return the base spread rate for Anderson 13 or SB40 fuel models."""
+    if fuel_model in FUEL_MODELS:
+        return float(FUEL_MODELS[fuel_model][0])
+    return float(SB40_TO_SPREAD_RATE.get(fuel_model, 0.0))

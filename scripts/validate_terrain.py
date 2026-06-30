@@ -26,7 +26,6 @@ from src.engine.terrain import (
     compute_terrain_grid,
     get_terrain_features_at_point,
     wind_acceleration_factor,
-    TERRAIN_CLASSES,
     TERRAIN_CLASS_NAMES,
 )
 from src.validation.parcel_matching import normalize_apn
@@ -121,7 +120,7 @@ def main():
     for _, row in df.iterrows():
         feats = get_terrain_features_at_point(
             row["centroid_lat"], row["centroid_lon"],
-            terrain_grids, dem_transform,
+            terrain_grids, dem_transform, dem_crs,
         )
         feats["wind_accel"] = wind_acceleration_factor(
             feats["terrain_class"], wind_dir, feats["aspect"]
@@ -188,7 +187,7 @@ def main():
         print("\n  SPEARMAN CORRELATIONS — EDGE ZONE")
         _print_correlations(edge_df, numeric_features, indent="  ")
 
-        print(f"\n  DESTRUCTION RATE BY TERRAIN CLASS — EDGE ZONE")
+        print("\n  DESTRUCTION RATE BY TERRAIN CLASS — EDGE ZONE")
         for code in sorted(TERRAIN_CLASS_NAMES.keys()):
             name = TERRAIN_CLASS_NAMES[code]
             subset = edge_df[edge_df["terrain_class"] == code]

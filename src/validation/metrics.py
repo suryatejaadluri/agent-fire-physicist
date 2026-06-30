@@ -17,7 +17,7 @@ def calculate_precision_recall(matched_df, score_col: str = "physics_score") -> 
     Returns:
         Dict with all metrics.
     """
-    matched = matched_df[matched_df["gt_matched"] == True]
+    matched = matched_df[matched_df["gt_matched"]]
 
     if len(matched) == 0:
         return {"error": "No matched predictions"}
@@ -90,7 +90,7 @@ def evaluate_model(scores: np.ndarray, labels: np.ndarray, model_name: str = "Mo
     print(f"Total: {len(scores)}, Destroyed: {len(destroyed_scores)}, Survived: {len(survived_scores)}")
 
     score_sep = np.mean(destroyed_scores) - np.mean(survived_scores)
-    print(f"\nScore distribution:")
+    print("\nScore distribution:")
     print(f"  Destroyed: mean={np.mean(destroyed_scores):.3f}, std={np.std(destroyed_scores):.3f}")
     print(f"  Survived:  mean={np.mean(survived_scores):.3f}, std={np.std(survived_scores):.3f}")
     print(f"  Separation: {score_sep:.3f}")
@@ -106,7 +106,7 @@ def evaluate_model(scores: np.ndarray, labels: np.ndarray, model_name: str = "Mo
     print(f"  Spearman correlation: {corr:.3f} (p={corr_p:.2e})")
 
     pak = precision_at_k(scores, labels)
-    print(f"\nPrecision at top K%:")
+    print("\nPrecision at top K%:")
     for k, v in pak.items():
         print(f"  Top {k}%: {v['precision']:.1%} ({v['destroyed']}/{v['count']})")
 

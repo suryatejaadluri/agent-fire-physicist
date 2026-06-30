@@ -7,7 +7,6 @@ import os
 import sys
 import json
 import time
-import subprocess
 
 # --- Step 0: Download OSM data via curl (single request, no osmnx splitting) ---
 osm_path = "/Users/jarvis-ops/geoai-triage/data/external/osm/camp_fire.osm"
@@ -37,7 +36,7 @@ out body;
     url = "https://overpass-api.de/api/interpreter"
     data = urllib.parse.urlencode({"data": query}).encode()
 
-    print(f"  Sending Overpass query...")
+    print("  Sending Overpass query...")
     sys.stdout.flush()
 
     try:
@@ -262,14 +261,14 @@ for b in buildings:
         if nearest.get("circuity_ratio"):
             print(f"    Circuity ratio: {nearest['circuity_ratio']}x (road vs straight-line)")
     else:
-        print(f"    NO PATH AVAILABLE")
+        print("    NO PATH AVAILABLE")
     print(f"  Stations within 5 min: {stations_within_5min}")
     print(f"  Stations within 10 min: {stations_within_10min}")
     if unreachable > 0:
         no_path_names = [r["station"] for r in station_results if r.get("no_path")]
         print(f"  Unreachable stations ({unreachable}): {', '.join(no_path_names)}")
 
-    print(f"  Top 3 closest:")
+    print("  Top 3 closest:")
     for i, sr in enumerate(station_results[:3]):
         if sr.get("no_path"):
             print(f"    {i+1}. {sr['station']} -- NO PATH")
@@ -317,11 +316,11 @@ all_road_types = {}
 for r in all_results:
     for rt in r["access_road_types"]:
         all_road_types[rt] = all_road_types.get(rt, 0) + 1
-print(f"\nAccess road type distribution:")
+print("\nAccess road type distribution:")
 for rt, count in sorted(all_road_types.items(), key=lambda x: -x[1]):
     print(f"  {rt}: {count} buildings")
 
-print(f"\nCircuity analysis (road distance / straight-line distance):")
+print("\nCircuity analysis (road distance / straight-line distance):")
 for r in all_results:
     nearest_sr = r["all_stations"][0]
     circ = nearest_sr.get("circuity_ratio", "N/A")

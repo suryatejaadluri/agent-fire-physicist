@@ -4,6 +4,8 @@ import numpy as np
 import rasterio
 from rasterio.transform import rowcol
 
+from src.data.raster_utils import lonlat_to_raster_xy
+
 
 def load_dem(path):
     """Load DEM GeoTIFF and return (data, transform, crs)."""
@@ -12,14 +14,31 @@ def load_dem(path):
         return data, src.transform, src.crs
 
 
-def get_slope_aspect(lat, lon, dem_data, dem_transform, cell_size_m=30.0):
+def get_elevation_at(lat, lon, dem_data, dem_transform, crs=None):
+    """Return DEM elevation at a lat/lon point, or NaN outside bounds/nodata."""
+    try:
+        x, y = lonlat_to_raster_xy(lat, lon, crs)
+        row, col = rowcol(dem_transform, x, y)
+        if row < 0 or col < 0 or row >= dem_data.shape[0] or col >= dem_data.shape[1]:
+            return float("nan")
+
+        value = dem_data[row, col]
+        if np.ma.is_masked(value) or not np.isfinite(value):
+            return float("nan")
+        return float(value)
+    except Exception:
+        return float("nan")
+
+
+def get_slope_aspect(lat, lon, dem_data, dem_transform, cell_size_m=30.0, crs=None):
     """
     Compute slope and aspect at a lat/lon point from DEM.
 
     Returns (slope_degrees, aspect_degrees).
     """
     try:
-        row, col = rowcol(dem_transform, lon, lat)
+        x, y = lonlat_to_raster_xy(lat, lon, crs)
+        row, col = rowcol(dem_transform, x, y)
         if row < 1 or row >= dem_data.shape[0] - 1:
             return 0.0, 0.0
         if col < 1 or col >= dem_data.shape[1] - 1:

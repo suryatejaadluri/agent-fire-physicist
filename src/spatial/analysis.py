@@ -7,9 +7,8 @@ import json
 from pathlib import Path
 
 import geopandas as gpd
-from shapely.geometry import Point, shape, mapping
+from shapely.geometry import shape
 
-from src.config import PROCESSED_DIR
 
 
 def load_fire_perimeter(filepath: Path):

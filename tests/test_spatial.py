@@ -5,7 +5,6 @@ import pytest
 from src.spatial.distance import (
     haversine_distance,
     signed_distance_to_perimeter,
-    distance_from_origin,
     calculate_wind_exposure,
 )
 
