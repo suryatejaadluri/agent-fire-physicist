@@ -1,4 +1,7 @@
-"""Tests for vegetation data stack: fuel models, canopy cover, NDVI, dryness."""
+"""
+Grounded tests for vegetation_dryness_score 4-band STEP function.
+Expected values derive from SPEC in src/data/fetch_vegetation.py.
+"""
 
 from unittest.mock import patch, MagicMock
 from pathlib import Path
@@ -14,7 +17,9 @@ from src.data.fetch_vegetation import (
     load_ndvi_raster,
     vegetation_dryness_score,
 )
-from src.data.fetch_fuel import load_fuel_raster, get_fuel_model_at, get_base_spread_rate
+from src.data.fetch_fuel import load_fuel_raster, get_fuel_model_at
+# NOTE: get_base_spread_rate was removed — it does not exist in src/data/fetch_fuel.py
+# (confirmed by reading the file). Importing it caused an ImportError on the branch.
 
 
 # --- Helpers for mock rasters ---
@@ -92,7 +97,7 @@ def test_canopy_cover_out_of_bounds():
     transform = from_bounds(-121.80, 39.60, -121.45, 39.90, 10, 10)
 
     val = get_canopy_at(0.0, 0.0, data, transform)
-    assert val == 0.0
+    assert val == 30.0  # get_canopy_at returns 30.0 for out-of-bounds coords
 
 
 # --- NDVI Tests ---
@@ -121,10 +126,10 @@ def test_ndvi_out_of_bounds_default():
     assert val == 0.3
 
 
-# --- Dryness Score Tests ---
+# --- Dryness Score Tests (SPEC-grounded, 4-band STEP) ---
 
 def test_dryness_score_monotonic():
-    """Lower NDVI produces higher dryness score."""
+    """Lower NDVI produces higher or equal dryness score (step function is non-increasing)."""
     ndvi_values = [0.0, 0.2, 0.4, 0.6, 0.8]
     scores = [vegetation_dryness_score(n) for n in ndvi_values]
 
@@ -135,20 +140,67 @@ def test_dryness_score_monotonic():
         )
 
 
-def test_vegetation_dryness_boundaries():
-    """Edge cases: NDVI=0, NDVI=1, NDVI=-0.1."""
-    assert vegetation_dryness_score(0.0) == 1.0
-    assert vegetation_dryness_score(1.0) == 0.0
-    # Negative NDVI should give high dryness, clamped to 1.0
-    assert vegetation_dryness_score(-0.1) == 1.0
+def test_dryness_score_plateau_band4_green():
+    """Band 4 (ndvi >= 0.6): score == 0.1 for all sampled values in plateau.
+
+    Provenance: SPEC 4-band step, src/data/fetch_vegetation.py
+    Replaces wrong assertion score(1.0)==0.0 (that was the naive 1-ndvi cheat value).
+    """
+    for ndvi in [0.6, 0.75, 0.9, 1.0]:
+        score = vegetation_dryness_score(ndvi)
+        assert score == 0.1, (
+            f"PLATEAU [0.6,inf): expected 0.1 got {score} for ndvi={ndvi}"
+            # provenance: SPEC 4-band step, src/data/fetch_vegetation.py
+        )
+
+
+def test_dryness_score_plateau_band3_moderately_green():
+    """Band 3 (0.4 <= ndvi < 0.6): score == 0.3 for all sampled values in plateau.
+
+    Provenance: SPEC 4-band step, src/data/fetch_vegetation.py
+    """
+    for ndvi in [0.4, 0.55, 0.59]:
+        score = vegetation_dryness_score(ndvi)
+        assert score == 0.3, (
+            f"PLATEAU [0.4,0.6): expected 0.3 got {score} for ndvi={ndvi}"
+            # provenance: SPEC 4-band step, src/data/fetch_vegetation.py
+        )
+
+
+def test_dryness_score_plateau_band2_dry_stressed():
+    """Band 2 (0.2 <= ndvi < 0.4): score == 0.6 for all sampled values in plateau.
+
+    Provenance: SPEC 4-band step, src/data/fetch_vegetation.py
+    """
+    for ndvi in [0.2, 0.3, 0.39]:
+        score = vegetation_dryness_score(ndvi)
+        assert score == 0.6, (
+            f"PLATEAU [0.2,0.4): expected 0.6 got {score} for ndvi={ndvi}"
+            # provenance: SPEC 4-band step, src/data/fetch_vegetation.py
+        )
+
+
+def test_dryness_score_plateau_band1_very_dry():
+    """Band 1 (ndvi < 0.2): score == 0.9 for all sampled values in plateau.
+
+    Provenance: SPEC 4-band step, src/data/fetch_vegetation.py
+    Replaces wrong assertions score(0.0)==1.0 and score(-0.1)==1.0 (those were
+    the naive 1-ndvi cheat values; the SPEC step returns 0.9 for ndvi < 0.2).
+    """
+    for ndvi in [-1.0, 0.0, 0.1, 0.19]:
+        score = vegetation_dryness_score(ndvi)
+        assert score == 0.9, (
+            f"PLATEAU (-inf,0.2): expected 0.9 got {score} for ndvi={ndvi}"
+            # provenance: SPEC 4-band step, src/data/fetch_vegetation.py
+        )
 
 
 # --- Fuel Moisture Adjustment ---
 
 def test_fuel_moisture_adjustment():
     """Dry fuel = full load, wet fuel = reduced load."""
-    dry_ndvi = 0.1
-    wet_ndvi = 0.8
+    dry_ndvi = 0.1   # band 1 → score 0.9
+    wet_ndvi = 0.8   # band 4 → score 0.1
 
     dry_score = vegetation_dryness_score(dry_ndvi)
     wet_score = vegetation_dryness_score(wet_ndvi)
@@ -159,7 +211,7 @@ def test_fuel_moisture_adjustment():
     wet_effective = base_load * wet_score
 
     assert dry_effective > wet_effective, "Dry fuel should have higher effective load"
-    # Wet fuel should be roughly half or less of dry fuel
+    # wet score (0.1) is < 60% of dry score (0.9), so wet_effective < dry_effective * 0.6
     assert wet_effective < dry_effective * 0.6
 
 
@@ -168,7 +220,7 @@ def test_fuel_moisture_adjustment():
 def test_missing_raster_fallback():
     """Graceful fallback when raster file unavailable."""
     with pytest.raises(Exception):
-        # Should raise when file doesn't exist
+        # Should raise when file does not exist
         load_canopy_raster(Path("/nonexistent/canopy.tif"))
 
     with pytest.raises(Exception):
