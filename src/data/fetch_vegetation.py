@@ -3,22 +3,8 @@
 import numpy as np
 import rasterio
 from rasterio.transform import rowcol
-from pyproj import Transformer
 
-
-# Cache transformers per CRS
-_transformers = {}
-
-
-def _reproject_point(lat, lon, target_crs):
-    """Reproject (lat, lon) from EPSG:4326 to target CRS."""
-    crs_key = str(target_crs)
-    if crs_key not in _transformers:
-        _transformers[crs_key] = Transformer.from_crs(
-            "EPSG:4326", target_crs, always_xy=True
-        )
-    x, y = _transformers[crs_key].transform(lon, lat)
-    return x, y
+from src.data.raster_utils import lonlat_to_raster_xy
 
 
 def load_canopy_raster(path):
@@ -31,10 +17,7 @@ def load_canopy_raster(path):
 def get_canopy_at(lat, lon, data, transform, crs=None):
     """Get canopy cover percentage at a lat/lon point."""
     try:
-        if crs and str(crs) != "EPSG:4326":
-            x, y = _reproject_point(lat, lon, crs)
-        else:
-            x, y = lon, lat
+        x, y = lonlat_to_raster_xy(lat, lon, crs)
         row, col = rowcol(transform, x, y)
         if 0 <= row < data.shape[0] and 0 <= col < data.shape[1]:
             val = float(data[row, col])
@@ -56,10 +39,7 @@ def load_ndvi_raster(path):
 def get_ndvi_at(lat, lon, data, transform, crs=None):
     """Get NDVI value at a lat/lon point."""
     try:
-        if crs and str(crs) != "EPSG:4326":
-            x, y = _reproject_point(lat, lon, crs)
-        else:
-            x, y = lon, lat
+        x, y = lonlat_to_raster_xy(lat, lon, crs)
         row, col = rowcol(transform, x, y)
         if 0 <= row < data.shape[0] and 0 <= col < data.shape[1]:
             val = float(data[row, col])

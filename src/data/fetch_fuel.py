@@ -1,20 +1,9 @@
 """LANDFIRE fuel model raster loading."""
 
-import numpy as np
 import rasterio
 from rasterio.transform import rowcol
-from pyproj import Transformer
 
-_transformers = {}
-
-
-def _reproject_point(lat, lon, target_crs):
-    crs_key = str(target_crs)
-    if crs_key not in _transformers:
-        _transformers[crs_key] = Transformer.from_crs(
-            "EPSG:4326", target_crs, always_xy=True
-        )
-    return _transformers[crs_key].transform(lon, lat)
+from src.data.raster_utils import lonlat_to_raster_xy
 
 
 def load_fuel_raster(path):
@@ -27,10 +16,7 @@ def load_fuel_raster(path):
 def get_fuel_model_at(lat, lon, data, transform, crs=None):
     """Get fuel model code at a lat/lon point."""
     try:
-        if crs and str(crs) != "EPSG:4326":
-            x, y = _reproject_point(lat, lon, crs)
-        else:
-            x, y = lon, lat
+        x, y = lonlat_to_raster_xy(lat, lon, crs)
         row, col = rowcol(transform, x, y)
         if 0 <= row < data.shape[0] and 0 <= col < data.shape[1]:
             val = int(data[row, col])
