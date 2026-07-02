@@ -1,0 +1,39 @@
+name: GIS audit report (Mini gate)
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  ruff-pytest-and-gis-report:
+    name: Ruff, pytest, and GIS audit report
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ruff==0.15.20 pytest==9.0.2
+
+      - name: Lint (ruff)
+        run: python -m ruff check .
+
+      - name: Tests (pytest)
+        run: python -m pytest
+
+      - name: Report-only GIS audit location
+        run: |
+          {
+            echo "## GIS cross-check audit"
+            echo
+            echo "Report only: this GitHub runner does not have the full local data directory needed for the geospatial audit."
+            echo "The full GIS cross-check audit runs on the Mac Mini review gate against the local data store."
+            echo "This workflow runs ruff and pytest, then records where the real GIS audit is performed."
+          } >> "$GITHUB_STEP_SUMMARY"
