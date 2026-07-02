@@ -1,0 +1,39 @@
+name: GIS cross-check audit
+
+on:
+  pull_request:
+    paths:
+      - "data/**/*.geojson"
+      - "data/**/*.gpkg"
+      - "data/**/*.shp"
+      - "data/**/*.tif"
+      - "data/**/*.tiff"
+      - "README.md"
+      - "REPRODUCTION.md"
+      - "requirements.lock"
+      - "tests/**"
+      - "pyproject.toml"
+      - ".github/PULL_REQUEST_TEMPLATE.md"
+      - ".github/workflows/tests.yml"
+      - ".github/workflows/gis-cross-check.yml"
+
+jobs:
+  gis-cross-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ruff==0.15.20 pytest==9.0.2
+
+      - name: Lint (ruff)
+        run: python -m ruff check .
+
+      - name: Tests (pytest)
+        run: python -m pytest
