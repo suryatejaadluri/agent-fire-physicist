@@ -1,0 +1,116 @@
+# DATA_STANDARD.md
+
+This is the R2 data-layer standard for the Fire Physicist clean rebuild. It tells builders and
+reviewers what is in `data/`, where it came from, what is locked, and what can never enter the
+product as an input.
+
+## Locked Data Contract
+
+`data/MANIFEST.sha256` is the lock. It lists 97 files by relative path and SHA-256 digest. A file is
+usable only when `scripts/acquire_verify.py` confirms that every manifest entry exists and hashes to
+the recorded digest.
+
+- **Full Mini gate:** `scripts/gate_data_check.sh` runs the full hash check locally against the Mac
+  Mini data store.
+- **GitHub CI:** structure-only tests parse the manifest and skip full data checks when the large
+  local data tree is absent. GitHub runners do not carry the full locked data directory.
+- **Quick check:** `scripts/acquire_verify.py --quick` checks existence and non-empty file sizes
+  without hashing.
+- **Full check:** `scripts/acquire_verify.py` checks existence, non-empty sizes, and SHA-256 for all
+  97 files. Any missing, empty, or mismatched file exits non-zero.
+
+## Leakage Rules
+
+No post-fire field may ever be used as a model, physics-tool, or reasoning-agent input.
+
+- DINS damage fields are post-fire labels. They are evaluation-only.
+- DINS construction, inspection, structure-condition, and damage-inspection fields are post-fire
+  fields. They are evaluation-only unless a later documented source proves the same information was
+  available before ignition.
+- Any field derived from damage, inspection outcome, final containment, final burn severity, or
+  post-fire imagery is forbidden as an input.
+- Product code may use only pre-fire and real-time data available before or during the fire.
+- Tests must not make forbidden fields look like valid features. If a test conflicts with this rule,
+  the test is wrong.
+
+## Datasets In The Locked Manifest
+
+### CAL FIRE DINS Ground Truth
+
+- **Files:** `data/raw/camp_fire_full_with_addresses.csv`,
+  `data/raw/camp_fire_dins.csv`, `data/processed/camp_fire_dins_wgs84.csv`,
+  `data/processed/camp_fire_clean.csv`, and related processed files.
+- **Records:** the source DINS table has 23,653 records. The R0 receipt records a 23,624-record
+  in-perimeter working set used by the reconstruction run.
+- **Source/provenance:** CAL FIRE Damage Inspection (DINS) records for the 2018 Camp Fire, preserved
+  in the R0 locked data directory and hashed in `data/MANIFEST.sha256`.
+- **Use:** labels and evaluation joins only. Damage classes and DINS post-fire construction or
+  inspection fields are forbidden as model/agent inputs.
+- **License notes:** public agency disaster-inspection data; retain source attribution and check
+  agency terms before redistribution outside the repo workflow.
+
+### 150-Building Validation Set
+
+- **Files:** `data/test_buildings_150.csv`, `data/test_buildings_150_features.json`,
+  `data/ground_truth_150.json`, and NAIP crop metadata under `data/external/naip/`.
+- **Records:** 150 buildings.
+- **Source/provenance:** derived validation subset from the Camp Fire locked data, with pre-fire NAIP
+  imagery crops and labels for evaluation.
+- **Use:** validation and error analysis. Labels are evaluation-only.
+- **License notes:** source terms follow the underlying DINS, NAIP, and derived-data constraints.
+
+### Terrain, Fuels, Canopy, And Vegetation Rasters
+
+- **DEM:** `data/external/dem/paradise_dem_3dep.tif` and
+  `data/external/dem/camp_fire_dem_10m.tif`, sourced from USGS 3DEP elevation tiles.
+- **LANDFIRE fuels:** `data/external/landfire/fbfm40.tif`, sourced from LANDFIRE FBFM40 fuel model
+  data.
+- **NLCD canopy:** `data/external/nlcd/tree_canopy_cover.tif`, sourced from NLCD tree canopy cover.
+- **NDVI:** `data/external/ndvi/camp_fire_ndvi_pre.tif`, derived from pre-fire Sentinel-2 L2A scenes
+  through Microsoft Planetary Computer.
+- **Use:** pre-fire physical context for exposure and vulnerability tools.
+- **License notes:** USGS and NLCD/LANDFIRE public data generally allow broad use with attribution;
+  Sentinel/Planetary Computer access follows provider terms.
+
+### Fire Perimeters And Fire Progression
+
+- **Final perimeter:** `data/processed/camp_fire_2018_perimeter.geojson`.
+- **VIIRS constructed perimeters:** `data/processed/constructed_perimeter_*_{buffered,convex}.geojson`
+  and `data/processed/viirs_perimeter_analysis_summary.json`.
+- **FIRMS hotspot source:** `data/external/firms/camp_fire_viirs.csv`.
+- **IRWIN/NIFC context:** JSON and CSV files under `data/external/irwin/`.
+- **Use:** real-time or historical fire exposure context. Final perimeter is not a live-fire input
+  unless the experiment explicitly labels it as retrospective evaluation.
+- **License notes:** federal fire data requires source attribution and may have service-specific
+  access terms.
+
+### Buildings, Parcels, Roads, Weather, And Reference Layers
+
+- **Buildings/parcels:** Microsoft building footprints and Butte County parcel layers under
+  `data/external/microsoft_buildings/` and `data/external/butte_county_parcels.geojson`.
+- **Road access:** `data/building_accessibility.json` and OSM-derived road data when present.
+- **Weather/wind:** HRRR analysis files under `data/external/hrrr/` and station/weather files under
+  `data/raw/camp_fire_weather/`.
+- **NSI:** National Structure Inventory files under `data/external/nsi/`.
+- **MTBS burn severity:** files under `data/external/mtbs/`; burn severity is post-fire and
+  evaluation-only unless used in a clearly retrospective analysis.
+- **Use:** pre-fire or real-time context only where the timestamp/source supports it.
+- **License notes:** respect each source license; OSM-derived outputs require OpenStreetMap
+  attribution.
+
+## Acquisition Helpers
+
+Acquisition helpers live under `scripts/acquire/`. They were salvaged from `archive/main-20260702`
+and updated to derive output paths from the current repo root instead of dead absolute
+`/Users/.../geoai-triage` paths.
+
+One archived script, `construct_viirs_perimeters.py`, is quarantined under
+`scripts/acquire/quarantine/` because it depends on old `src/tools` physics modules that do not exist
+in the clean R2 data layer. It should be restored only when the R3 physics layer ports those tools.
+
+## Builder Rules
+
+- Never edit locked data in place.
+- Never commit large raw data files beyond the manifest-approved files already in the PR.
+- Update `data/MANIFEST.sha256` only after a deliberate data-lock procedure and a full Mini-gate run.
+- If `scripts/acquire_verify.py` fails, the data layer is not locked.
