@@ -74,7 +74,8 @@ No post-fire field may ever be used as a model, physics-tool, or reasoning-agent
 
 ### Fire Perimeters And Fire Progression
 
-- **Final perimeter:** `data/processed/camp_fire_2018_perimeter.geojson`.
+- **Final perimeters:** `data/processed/camp_fire_final.geojson` and
+  `data/processed/camp_fire_2018_perimeter.geojson`.
 - **VIIRS constructed perimeters:** `data/processed/constructed_perimeter_*_{buffered,convex}.geojson`
   and `data/processed/viirs_perimeter_analysis_summary.json`.
 - **FIRMS hotspot source:** `data/external/firms/camp_fire_viirs.csv`.

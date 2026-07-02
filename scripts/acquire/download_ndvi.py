@@ -1,176 +1,295 @@
 #!/usr/bin/env python3
-"""Download pre-fire Sentinel-2 NDVI for the Camp Fire area."""
-
-from __future__ import annotations
-
-import shutil
-import tempfile
-from collections import defaultdict
+# ruff: noqa
+"""
+Download pre-fire NDVI for Camp Fire area from Planetary Computer.
+Sentinel-2 L2A, October 2018 (pre-fire, fire started Nov 8 2018).
+Mosaics multiple tiles to cover the full bbox.
+"""
+import sys
 from pathlib import Path
 
 import numpy as np
 
-
 REPO_ROOT = Path(__file__).resolve().parents[2]
-OUTPUT_PATH = REPO_ROOT / "data" / "external" / "ndvi" / "camp_fire_ndvi_pre.tif"
+sys.path.insert(0, str(REPO_ROOT))
+
+# Camp Fire bbox
 BBOX = {
     "min_lon": -121.78,
     "min_lat": 39.59,
     "max_lon": -121.35,
     "max_lat": 39.90,
 }
-BBOX_LIST = [BBOX["min_lon"], BBOX["min_lat"], BBOX["max_lon"], BBOX["max_lat"]]
+bbox_list = [BBOX["min_lon"], BBOX["min_lat"], BBOX["max_lon"], BBOX["max_lat"]]
+
+OUTPUT_PATH = REPO_ROOT / "data" / "external" / "ndvi" / "camp_fire_ndvi_pre.tif"
+OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 
-def search_items():
-    import planetary_computer
+def try_planetary_computer():
+    """Download from Planetary Computer STAC API, mosaicking multiple tiles."""
     import pystac_client
+    import planetary_computer
+    import rasterio
+    from rasterio.windows import from_bounds
+    from rasterio.warp import transform_bounds, reproject, Resampling, calculate_default_transform
+    from rasterio.merge import merge
+    from rasterio.transform import from_bounds as transform_from_bounds
+    import tempfile
+    import os
 
+    print("Connecting to Planetary Computer STAC API...")
     catalog = pystac_client.Client.open(
         "https://planetarycomputer.microsoft.com/api/stac/v1",
         modifier=planetary_computer.sign_inplace,
     )
+
+    print("Searching for Sentinel-2 L2A scenes: October 2018, cloud cover < 20%...")
     search = catalog.search(
         collections=["sentinel-2-l2a"],
-        bbox=BBOX_LIST,
+        bbox=bbox_list,
         datetime="2018-10-01/2018-10-31",
         query={"eo:cloud_cover": {"lt": 20}},
     )
-    return list(search.items())
 
+    items = list(search.items())
+    print(f"Found {len(items)} items total")
 
-def best_item_per_tile(items):
+    if not items:
+        return False
+
+    # Group by tile ID (e.g., 10SEJ, 10TFK) and pick best per tile
+    from collections import defaultdict
     tiles = defaultdict(list)
     for item in items:
-        tiles[item.properties.get("s2:mgrs_tile", "unknown")].append(item)
-    best = {}
+        # Extract tile from the item ID
+        tile_id = item.id.split("_")[-1]  # e.g., T10SEJ -> last part
+        # Actually, let's use the grid:code property or just the tile from ID
+        mgrs = item.properties.get("s2:mgrs_tile", "unknown")
+        tiles[mgrs].append(item)
+
+    print(f"\nTiles covering bbox: {list(tiles.keys())}")
+
+    # For each tile, pick the scene with lowest cloud cover
+    best_per_tile = {}
     for tile, tile_items in tiles.items():
-        tile_items.sort(key=lambda item: item.properties.get("eo:cloud_cover", 100))
-        best[tile] = tile_items[0]
-    return best
+        tile_items.sort(key=lambda x: x.properties.get("eo:cloud_cover", 100))
+        best = tile_items[0]
+        cc = best.properties.get("eo:cloud_cover", "?")
+        print(f"  Tile {tile}: using {best.id} (cloud cover: {cc}%)")
+        best_per_tile[tile] = best
 
+    # Download each tile's NDVI, reproject to EPSG:4326, and save as temp files
+    tmp_files = []
+    tmpdir = tempfile.mkdtemp()
 
-def write_tile_ndvi(item, tile: str, tmpdir: Path) -> Path | None:
-    import rasterio
-    from rasterio.windows import from_bounds
-    from rasterio.warp import transform_bounds
+    for tile, item in best_per_tile.items():
+        print(f"\nProcessing tile {tile}...")
+        nir_href = item.assets["B08"].href
+        red_href = item.assets["B04"].href
 
-    nir_href = item.assets["B08"].href
-    red_href = item.assets["B04"].href
-    with rasterio.open(nir_href) as nir_src:
-        left, bottom, right, top = transform_bounds("EPSG:4326", nir_src.crs, *BBOX_LIST)
-        left = max(left, nir_src.bounds.left)
-        bottom = max(bottom, nir_src.bounds.bottom)
-        right = min(right, nir_src.bounds.right)
-        top = min(top, nir_src.bounds.top)
-        if left >= right or bottom >= top:
-            return None
-        window = from_bounds(left, bottom, right, top, transform=nir_src.transform)
-        nir = nir_src.read(1, window=window).astype(np.float32)
-        transform = nir_src.window_transform(window)
-        src_crs = nir_src.crs
+        # Read NIR within bbox
+        with rasterio.open(nir_href) as nir_src:
+            src_crs = nir_src.crs
+            left, bottom, right, top = transform_bounds(
+                "EPSG:4326", src_crs,
+                BBOX["min_lon"], BBOX["min_lat"],
+                BBOX["max_lon"], BBOX["max_lat"],
+            )
+            # Clip to source bounds
+            sb = nir_src.bounds
+            left = max(left, sb.left)
+            bottom = max(bottom, sb.bottom)
+            right = min(right, sb.right)
+            top = min(top, sb.top)
 
-    with rasterio.open(red_href) as red_src:
-        window = from_bounds(left, bottom, right, top, transform=red_src.transform)
-        red = red_src.read(1, window=window).astype(np.float32)
+            if left >= right or bottom >= top:
+                print(f"  Tile {tile} does not overlap bbox, skipping")
+                continue
 
-    if nir.shape != red.shape:
-        from scipy.ndimage import zoom
+            window = from_bounds(left, bottom, right, top, transform=nir_src.transform)
+            nir = nir_src.read(1, window=window).astype(np.float32)
+            nir_transform = nir_src.window_transform(window)
+            print(f"  NIR shape: {nir.shape}, range: [{nir.min():.0f}, {nir.max():.0f}]")
 
-        red = zoom(red, (nir.shape[0] / red.shape[0], nir.shape[1] / red.shape[1]), order=1)
+        with rasterio.open(red_href) as red_src:
+            window = from_bounds(left, bottom, right, top, transform=red_src.transform)
+            red = red_src.read(1, window=window).astype(np.float32)
+            print(f"  Red shape: {red.shape}, range: [{red.min():.0f}, {red.max():.0f}]")
 
-    denominator = nir + red
-    ndvi = np.where(denominator > 0, (nir - red) / denominator, np.nan).astype(np.float32)
-    output = tmpdir / f"ndvi_{tile}.tif"
-    with rasterio.open(
-        output,
-        "w",
-        driver="GTiff",
-        height=ndvi.shape[0],
-        width=ndvi.shape[1],
-        count=1,
-        dtype="float32",
-        crs=src_crs,
-        transform=transform,
-        nodata=np.nan,
-    ) as dst:
-        dst.write(ndvi, 1)
-    return output
+        # Handle shape mismatch
+        if nir.shape != red.shape:
+            from scipy.ndimage import zoom
+            ratio_h = nir.shape[0] / red.shape[0]
+            ratio_w = nir.shape[1] / red.shape[1]
+            print(f"  Resampling Red from {red.shape} to {nir.shape}")
+            red = zoom(red, (ratio_h, ratio_w), order=1)
 
+        # Compute NDVI
+        denom = nir + red
+        ndvi = np.where(denom > 0, (nir - red) / denom, np.nan).astype(np.float32)
+        print(f"  NDVI range: [{np.nanmin(ndvi):.4f}, {np.nanmax(ndvi):.4f}], mean: {np.nanmean(ndvi):.4f}")
 
-def merge_and_write(paths: list[Path]) -> None:
-    import rasterio
-    from rasterio.merge import merge
-    from rasterio.warp import Resampling, calculate_default_transform, reproject
+        # Save temp file in native CRS
+        tmp_path = os.path.join(tmpdir, f"ndvi_{tile}.tif")
+        with rasterio.open(
+            tmp_path, "w",
+            driver="GTiff",
+            height=ndvi.shape[0], width=ndvi.shape[1],
+            count=1, dtype="float32",
+            crs=src_crs, transform=nir_transform,
+            nodata=np.nan,
+        ) as dst:
+            dst.write(ndvi, 1)
+        tmp_files.append(tmp_path)
+        print(f"  Saved temp: {tmp_path}")
 
-    datasets = [rasterio.open(path) for path in paths]
-    try:
-        mosaic, mosaic_transform = merge(datasets, nodata=np.nan)
-        source = datasets[0]
-        destination_crs = "EPSG:4326"
-        transform, width, height = calculate_default_transform(
-            source.crs,
-            destination_crs,
-            mosaic.shape[2],
-            mosaic.shape[1],
-            left=mosaic_transform.c,
-            bottom=mosaic_transform.f + mosaic_transform.e * mosaic.shape[1],
-            right=mosaic_transform.c + mosaic_transform.a * mosaic.shape[2],
-            top=mosaic_transform.f,
+    if not tmp_files:
+        return False
+
+    # Merge all tiles
+    print(f"\nMerging {len(tmp_files)} tiles...")
+    datasets = [rasterio.open(f) for f in tmp_files]
+
+    if len(datasets) == 1:
+        # Single tile: just reproject to 4326
+        src = datasets[0]
+        dst_crs = "EPSG:4326"
+        transform_4326, width_4326, height_4326 = calculate_default_transform(
+            src.crs, dst_crs,
+            src.width, src.height,
+            *src.bounds,
         )
-        output_data = np.empty((height, width), dtype=np.float32)
+        ndvi_4326 = np.empty((height_4326, width_4326), dtype=np.float32)
         reproject(
-            source=mosaic[0],
-            destination=output_data,
-            src_transform=mosaic_transform,
-            src_crs=source.crs,
-            dst_transform=transform,
-            dst_crs=destination_crs,
+            source=src.read(1),
+            destination=ndvi_4326,
+            src_transform=src.transform,
+            src_crs=src.crs,
+            dst_transform=transform_4326,
+            dst_crs=dst_crs,
             resampling=Resampling.bilinear,
             src_nodata=np.nan,
             dst_nodata=np.nan,
         )
-    finally:
-        for dataset in datasets:
-            dataset.close()
+        final_transform = transform_4326
+        final_crs = dst_crs
+        final_ndvi = ndvi_4326
+    else:
+        # Merge then reproject
+        mosaic, mosaic_transform = merge(datasets, nodata=np.nan)
+        mosaic_crs = datasets[0].crs
+        ndvi_mosaic = mosaic[0]
 
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    output_data = np.where(np.isnan(output_data), 0.0, output_data).astype(np.float32)
+        dst_crs = "EPSG:4326"
+        transform_4326, width_4326, height_4326 = calculate_default_transform(
+            mosaic_crs, dst_crs,
+            ndvi_mosaic.shape[1], ndvi_mosaic.shape[0],
+            left=mosaic_transform.c,
+            bottom=mosaic_transform.f + mosaic_transform.e * ndvi_mosaic.shape[0],
+            right=mosaic_transform.c + mosaic_transform.a * ndvi_mosaic.shape[1],
+            top=mosaic_transform.f,
+        )
+        ndvi_4326 = np.empty((height_4326, width_4326), dtype=np.float32)
+        reproject(
+            source=ndvi_mosaic,
+            destination=ndvi_4326,
+            src_transform=mosaic_transform,
+            src_crs=mosaic_crs,
+            dst_transform=transform_4326,
+            dst_crs=dst_crs,
+            resampling=Resampling.bilinear,
+            src_nodata=np.nan,
+            dst_nodata=np.nan,
+        )
+        final_transform = transform_4326
+        final_crs = dst_crs
+        final_ndvi = ndvi_4326
+
+    for ds in datasets:
+        ds.close()
+
+    # Replace NaN with 0 for cleanliness
+    final_ndvi = np.where(np.isnan(final_ndvi), 0.0, final_ndvi).astype(np.float32)
+
+    print(f"Final NDVI shape: {final_ndvi.shape}")
+    print(f"Final NDVI range: [{final_ndvi.min():.4f}, {final_ndvi.max():.4f}]")
+    print(f"Final NDVI mean: {final_ndvi.mean():.4f}")
+
+    # Save final output
     with rasterio.open(
-        OUTPUT_PATH,
-        "w",
+        OUTPUT_PATH, "w",
         driver="GTiff",
-        height=output_data.shape[0],
-        width=output_data.shape[1],
-        count=1,
-        dtype="float32",
-        crs=destination_crs,
-        transform=transform,
+        height=final_ndvi.shape[0], width=final_ndvi.shape[1],
+        count=1, dtype="float32",
+        crs=final_crs, transform=final_transform,
     ) as dst:
-        dst.write(output_data, 1)
+        dst.write(final_ndvi, 1)
+
+    print(f"\nSaved NDVI to: {OUTPUT_PATH}")
+    print(f"File size: {OUTPUT_PATH.stat().st_size:,} bytes")
+
+    # Cleanup temp files
+    import shutil
+    shutil.rmtree(tmpdir, ignore_errors=True)
+
+    return True
 
 
-def main() -> int:
-    items = search_items()
-    if not items:
-        raise RuntimeError("No Sentinel-2 L2A items found for October 2018")
+def verify_raster(path):
+    """Verify the output raster is valid."""
+    import rasterio
+    print(f"\n{'='*60}")
+    print(f"VERIFICATION: {path}")
+    print(f"{'='*60}")
+    with rasterio.open(path) as src:
+        data = src.read(1)
+        print(f"  Shape:      {data.shape}")
+        print(f"  CRS:        {src.crs}")
+        print(f"  Bounds:     {src.bounds}")
+        print(f"  Resolution: {src.res}")
+        print(f"  Band count: {src.count}")
+        print(f"  Dtype:      {data.dtype}")
+        print(f"  Min:        {data.min():.4f}")
+        print(f"  Max:        {data.max():.4f}")
+        print(f"  Mean:       {data.mean():.4f}")
+        print(f"  Std:        {data.std():.4f}")
 
-    tmpdir = Path(tempfile.mkdtemp())
-    try:
-        tile_paths = [
-            path
-            for tile, item in best_item_per_tile(items).items()
-            if (path := write_tile_ndvi(item, tile, tmpdir)) is not None
-        ]
-        if not tile_paths:
-            raise RuntimeError("No Sentinel-2 tiles overlapped the Camp Fire bbox")
-        merge_and_write(tile_paths)
-    finally:
-        shutil.rmtree(tmpdir, ignore_errors=True)
+        # NDVI range check
+        valid = data[data != 0]
+        in_range = ((valid >= -1) & (valid <= 1)).sum()
+        total = len(valid)
+        print(f"  Non-zero:   {total}/{data.size} ({100*total/data.size:.1f}%)")
+        print(f"  In [-1,1]:  {in_range}/{total} ({100*in_range/max(total,1):.1f}%)")
 
-    print(f"saved {OUTPUT_PATH}")
-    return 0
+        # Bbox coverage check
+        b = src.bounds
+        target = BBOX
+        covers_lon = b.left <= target["min_lon"] and b.right >= target["max_lon"]
+        covers_lat = b.bottom <= target["min_lat"] and b.top >= target["max_lat"]
+        print(f"  Covers target lon: {covers_lon} (raster: [{b.left:.4f}, {b.right:.4f}], target: [{target['min_lon']}, {target['max_lon']}])")
+        print(f"  Covers target lat: {covers_lat} (raster: [{b.bottom:.4f}, {b.top:.4f}], target: [{target['min_lat']}, {target['max_lat']}])")
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    # Remove existing file to force re-download
+    if OUTPUT_PATH.exists():
+        OUTPUT_PATH.unlink()
+        print(f"Removed existing {OUTPUT_PATH}")
+
+    success = False
+    try:
+        success = try_planetary_computer()
+    except Exception as e:
+        print(f"\nPlanetary Computer failed: {e}")
+        import traceback
+        traceback.print_exc()
+
+    if not success:
+        raise RuntimeError(
+            "Planetary Computer NDVI download failed. The old synthetic-NDVI fallback depended "
+            "on src.data.fetch_vegetation from the superseded repo and is intentionally not "
+            "ported into the R2 data layer."
+        )
+
+    verify_raster(OUTPUT_PATH)
