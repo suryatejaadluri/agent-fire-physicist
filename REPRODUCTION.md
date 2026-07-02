@@ -1,5 +1,9 @@
 # REPRODUCTION.md — the March 2026 result, reproduced 2026-07-02
 
+## PROVENANCE note
+
+The numbers below are the R0 receipt produced at archive tag `archive/main-20260702`, commit `48719c1`, with the command, environment, and data hashes recorded in this file and `data/MANIFEST.sha256`; the producing script lands in the R3 physics layer, where the frozen benchmark gate will recompute them, and until then these numbers are a receipt, not a gate-verified claim in this clean rebuild PR.
+
 ## Outcome: REPRODUCED EXACTLY (plan outcome 1)
 
 | Metric | March claim | Reproduced 2026-07-02 |
@@ -12,8 +16,8 @@
 ## Exact recipe
 - **Code**: repo `agent-fire-physicist`, commit `48719c1` (main HEAD, "Add test buildings + ground truth + data quality report", 2026-04-16)
 - **Command**: `.venv/bin/python scripts/validate_reconstruction.py --config D` (Config D = full vegetation: fuel + canopy + NDVI)
-- **Environment**: repo `.venv`, Python 3.11.9, 68 packages — pinned in `env-freeze-20260702.txt`. Venv launcher shebangs are dead (repo rename); ALWAYS invoke via `.venv/bin/python`, never the bin/ scripts.
-- **Data**: all inputs dated 2026-03-03, hashed in `data-manifest-20260702.sha256` (97 files). Key inputs:
+- **Environment**: repo `.venv`, Python 3.11.9, 68 packages — pinned in `requirements.lock` from the R0 `env-freeze-20260702.txt`. Venv launcher shebangs are dead (repo rename); ALWAYS invoke via `.venv/bin/python`, never the bin/ scripts.
+- **Data**: all inputs dated 2026-03-03, hashed in `data/MANIFEST.sha256` (copied from the R0 `data-manifest-20260702.sha256`, 97 files). Key inputs:
   - `data/processed/camp_fire_final.geojson` sha256 ee7ee6fb39fb443b4274c66f107e2aab2233af2355160d9864c72c0a684c6098
   - `data/raw/camp_fire_full_with_addresses.csv` sha256 8a657611436cbb6e4a7215837cc4e12e1a9d46b64593bf9eaa9a28c2b8ef3dea
   - rasters: `dem/paradise_dem_3dep.tif`, `landfire/fbfm40.tif`, `nlcd/tree_canopy_cover.tif`, `ndvi/camp_fire_ndvi_pre.tif`

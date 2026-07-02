@@ -1,16 +1,10 @@
 name: tests
 
 on:
+  push:
+    branches: ["main"]
   pull_request:
-    paths:
-      - "README.md"
-      - "REPRODUCTION.md"
-      - "requirements.lock"
-      - "tests/**"
-      - "pyproject.toml"
-      - ".github/PULL_REQUEST_TEMPLATE.md"
-      - ".github/workflows/tests.yml"
-      - ".github/workflows/gis-cross-check.yml"
+    branches: ["main"]
 
 jobs:
   ruff-and-pytest:

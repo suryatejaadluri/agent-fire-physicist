@@ -1,24 +1,14 @@
-name: GIS cross-check audit
+name: GIS audit report (Mini gate)
 
 on:
+  push:
+    branches: ["main"]
   pull_request:
-    paths:
-      - "data/**/*.geojson"
-      - "data/**/*.gpkg"
-      - "data/**/*.shp"
-      - "data/**/*.tif"
-      - "data/**/*.tiff"
-      - "README.md"
-      - "REPRODUCTION.md"
-      - "requirements.lock"
-      - "tests/**"
-      - "pyproject.toml"
-      - ".github/PULL_REQUEST_TEMPLATE.md"
-      - ".github/workflows/tests.yml"
-      - ".github/workflows/gis-cross-check.yml"
+    branches: ["main"]
 
 jobs:
-  gis-cross-check:
+  ruff-pytest-and-gis-report:
+    name: Ruff, pytest, and GIS audit report
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -37,3 +27,13 @@ jobs:
 
       - name: Tests (pytest)
         run: python -m pytest
+
+      - name: Report-only GIS audit location
+        run: |
+          {
+            echo "## GIS cross-check audit"
+            echo
+            echo "Report only: this GitHub runner does not have the full local data directory needed for the geospatial audit."
+            echo "The full GIS cross-check audit runs on the Mac Mini review gate against the local data store."
+            echo "This workflow runs ruff and pytest, then records where the real GIS audit is performed."
+          } >> "$GITHUB_STEP_SUMMARY"
