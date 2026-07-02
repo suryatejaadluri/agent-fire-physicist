@@ -23,7 +23,25 @@ BBOX = {
 bbox_list = [BBOX["min_lon"], BBOX["min_lat"], BBOX["max_lon"], BBOX["max_lat"]]
 
 OUTPUT_PATH = REPO_ROOT / "data" / "external" / "ndvi" / "camp_fire_ndvi_pre.tif"
-OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+
+def write_ndvi_raster(path, data, *, crs, transform, rasterio_module=None):
+    """Write NDVI while preserving missing coverage as explicit nodata."""
+
+    if rasterio_module is None:
+        import rasterio as rasterio_module
+
+    ndvi = data.astype(np.float32, copy=False)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with rasterio_module.open(
+        path, "w",
+        driver="GTiff",
+        height=ndvi.shape[0], width=ndvi.shape[1],
+        count=1, dtype="float32",
+        crs=crs, transform=transform,
+        nodata=np.nan,
+    ) as dst:
+        dst.write(ndvi, 1)
 
 
 def try_planetary_computer():
@@ -215,16 +233,13 @@ def try_planetary_computer():
     print(f"Final NDVI range: [{final_ndvi.min():.4f}, {final_ndvi.max():.4f}]")
     print(f"Final NDVI mean: {final_ndvi.mean():.4f}")
 
-    # Save final output
-    with rasterio.open(
-        OUTPUT_PATH, "w",
-        driver="GTiff",
-        height=final_ndvi.shape[0], width=final_ndvi.shape[1],
-        count=1, dtype="float32",
-        crs=final_crs, transform=final_transform,
-        nodata=np.nan,
-    ) as dst:
-        dst.write(final_ndvi, 1)
+    write_ndvi_raster(
+        OUTPUT_PATH,
+        final_ndvi,
+        crs=final_crs,
+        transform=final_transform,
+        rasterio_module=rasterio,
+    )
 
     print(f"\nSaved NDVI to: {OUTPUT_PATH}")
     print(f"File size: {OUTPUT_PATH.stat().st_size:,} bytes")
