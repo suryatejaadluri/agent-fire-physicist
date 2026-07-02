@@ -1,0 +1,14 @@
+# Data and environments never enter git
+data/
+.venv/
+
+# Caches and byproducts
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+cache/
+.worktrees/
+.DS_Store
+nohup.out
+*.log
