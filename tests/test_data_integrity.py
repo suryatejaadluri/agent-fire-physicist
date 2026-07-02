@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -70,3 +71,36 @@ def test_acquire_verify_full_hash_passes_when_data_is_present() -> None:
     )
 
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.skipif(not full_data_available(), reason="locked data files are absent")
+def test_acquire_verify_reports_signed_data_audit_findings() -> None:
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "acquire_verify.py"), "--json"],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+    )
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    report = json.loads(result.stdout)
+    dins = report["audit"]["dins_ground_truth"]
+    canopy = next(
+        raster
+        for raster in report["audit"]["raster_checks"]
+        if raster["path"] == "data/external/nlcd/tree_canopy_cover.tif"
+    )
+    fbfm40 = next(
+        raster
+        for raster in report["audit"]["raster_checks"]
+        if raster["path"] == "data/external/landfire/fbfm40.tif"
+    )
+
+    assert dins["total_rows"] == 23653
+    assert dins["included_rows"] == 23624
+    assert dins["excluded_rows"] == 29
+    assert dins["incident_name_counts"]["Happy Camp Complex"] == 29
+    assert canopy["nodata"] == 0.0
+    assert canopy["nodata_hits"] == 2462
+    assert fbfm40["nodata"] == 32767.0

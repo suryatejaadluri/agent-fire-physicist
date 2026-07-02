@@ -18,6 +18,13 @@ the recorded digest.
   without hashing.
 - **Full check:** `scripts/acquire_verify.py` checks existence, non-empty sizes, and SHA-256 for all
   97 files. Any missing, empty, or mismatched file exits non-zero.
+- **Manifest-locked outputs:** derived-output helpers, such as road-accessibility feature builders,
+  must write to `derived/` or another untracked path by default. They must refuse to overwrite any
+  path listed in `data/MANIFEST.sha256` unless the operator passes an explicit `--update-manifest`
+  flag as part of the data-lock procedure.
+- **Data-lock procedure:** to replace a locked artifact, write the candidate to an untracked path,
+  review provenance and validation evidence, copy it into `data/`, recompute the SHA-256 manifest,
+  run `scripts/gate_data_check.sh`, and include the manifest diff plus command output in the PR.
 
 ## Leakage Rules
 
@@ -42,10 +49,20 @@ No post-fire field may ever be used as a model, physics-tool, or reasoning-agent
   `data/processed/camp_fire_clean.csv`, and related processed files.
 - **Records:** the source DINS table has 23,653 records. The R0 receipt records a 23,624-record
   in-perimeter working set used by the reconstruction run.
+- **Known exclusion:** 29 records in the locked raw CSV are from the 2023 Happy Camp Complex in
+  Siskiyou County (`* Incident Name = Happy Camp Complex`, `County = Siskiyou`, `* CAL FIRE Unit =
+  SKU`). The raw file is not edited. `scripts/acquire_verify.py` reports them and records the R3
+  loader exclusion rule: use only Camp / Butte / BTU rows inside the documented Camp Fire bounds.
 - **Source/provenance:** CAL FIRE Damage Inspection (DINS) records for the 2018 Camp Fire, preserved
   in the R0 locked data directory and hashed in `data/MANIFEST.sha256`.
 - **Use:** labels and evaluation joins only. Damage classes and DINS post-fire construction or
   inspection fields are forbidden as model/agent inputs.
+- **Year Built sentinels:** `Year Built (parcel) = 0` means unknown and appears in 823 rows. Absurd
+  values such as `1543` and `1.0` exist and must be treated as data-quality findings, not as real
+  construction years.
+- **Categorical nulls:** archived feature code used inconsistent directions for categorical-null
+  imputation. R3 must make one explicit decision per field family before any model/agent input path
+  uses those categories.
 - **License notes:** public agency disaster-inspection data; retain source attribution and check
   agency terms before redistribution outside the repo workflow.
 
@@ -68,6 +85,10 @@ No post-fire field may ever be used as a model, physics-tool, or reasoning-agent
 - **NLCD canopy:** `data/external/nlcd/tree_canopy_cover.tif`, sourced from NLCD tree canopy cover.
 - **NDVI:** `data/external/ndvi/camp_fire_ndvi_pre.tif`, derived from pre-fire Sentinel-2 L2A scenes
   through Microsoft Planetary Computer.
+- **Nodata caveats:** `data/external/nlcd/tree_canopy_cover.tif` uses `0` as nodata, which is
+  conflated with real zero-canopy values for 2,462 buildings in the current locked data. LANDFIRE
+  `fbfm40.tif` uses `32767` as nodata. Acquisition code must preserve nodata explicitly; missing
+  coverage must never be silently converted to a valid value such as NDVI `0.0`.
 - **Use:** pre-fire physical context for exposure and vulnerability tools.
 - **License notes:** USGS and NLCD/LANDFIRE public data generally allow broad use with attribution;
   Sentinel/Planetary Computer access follows provider terms.

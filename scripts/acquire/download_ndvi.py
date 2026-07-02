@@ -209,8 +209,7 @@ def try_planetary_computer():
     for ds in datasets:
         ds.close()
 
-    # Replace NaN with 0 for cleanliness
-    final_ndvi = np.where(np.isnan(final_ndvi), 0.0, final_ndvi).astype(np.float32)
+    final_ndvi = final_ndvi.astype(np.float32)
 
     print(f"Final NDVI shape: {final_ndvi.shape}")
     print(f"Final NDVI range: [{final_ndvi.min():.4f}, {final_ndvi.max():.4f}]")
@@ -223,6 +222,7 @@ def try_planetary_computer():
         height=final_ndvi.shape[0], width=final_ndvi.shape[1],
         count=1, dtype="float32",
         crs=final_crs, transform=final_transform,
+        nodata=np.nan,
     ) as dst:
         dst.write(final_ndvi, 1)
 
@@ -243,23 +243,24 @@ def verify_raster(path):
     print(f"VERIFICATION: {path}")
     print(f"{'='*60}")
     with rasterio.open(path) as src:
-        data = src.read(1)
+        data = src.read(1, masked=True)
         print(f"  Shape:      {data.shape}")
         print(f"  CRS:        {src.crs}")
         print(f"  Bounds:     {src.bounds}")
         print(f"  Resolution: {src.res}")
         print(f"  Band count: {src.count}")
         print(f"  Dtype:      {data.dtype}")
+        print(f"  NoData:     {src.nodata}")
         print(f"  Min:        {data.min():.4f}")
         print(f"  Max:        {data.max():.4f}")
         print(f"  Mean:       {data.mean():.4f}")
         print(f"  Std:        {data.std():.4f}")
 
         # NDVI range check
-        valid = data[data != 0]
+        valid = data.compressed()
         in_range = ((valid >= -1) & (valid <= 1)).sum()
         total = len(valid)
-        print(f"  Non-zero:   {total}/{data.size} ({100*total/data.size:.1f}%)")
+        print(f"  Valid:      {total}/{data.size} ({100*total/data.size:.1f}%)")
         print(f"  In [-1,1]:  {in_range}/{total} ({100*in_range/max(total,1):.1f}%)")
 
         # Bbox coverage check
@@ -272,18 +273,19 @@ def verify_raster(path):
 
 
 if __name__ == "__main__":
-    # Remove existing file to force re-download
     if OUTPUT_PATH.exists():
-        OUTPUT_PATH.unlink()
-        print(f"Removed existing {OUTPUT_PATH}")
+        print(f"Existing NDVI raster found: {OUTPUT_PATH}")
+        verify_raster(OUTPUT_PATH)
+        raise SystemExit(0)
 
-    success = False
     try:
         success = try_planetary_computer()
     except Exception as e:
         print(f"\nPlanetary Computer failed: {e}")
         import traceback
+
         traceback.print_exc()
+        success = False
 
     if not success:
         raise RuntimeError(

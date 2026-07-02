@@ -8,10 +8,18 @@ import hashlib
 import json
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MANIFEST = PROJECT_ROOT / "data" / "MANIFEST.sha256"
+CAMP_FIRE_BOUNDS_WGS84 = {
+    "min_lon": -121.95,
+    "min_lat": 39.45,
+    "max_lon": -121.15,
+    "max_lat": 40.05,
+}
+DINS_SOURCE = PROJECT_ROOT / "data" / "raw" / "camp_fire_full_with_addresses.csv"
 
 
 @dataclass(frozen=True)
@@ -54,6 +62,205 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def is_within_bounds(lon: Any, lat: Any, bounds: dict[str, float]) -> bool:
+    try:
+        lon_value = float(lon)
+        lat_value = float(lat)
+    except (TypeError, ValueError):
+        return False
+    return (
+        bounds["min_lon"] <= lon_value <= bounds["max_lon"]
+        and bounds["min_lat"] <= lat_value <= bounds["max_lat"]
+    )
+
+
+def audit_dins_ground_truth() -> dict[str, object]:
+    if not DINS_SOURCE.exists():
+        return {"status": "skipped", "reason": f"{DINS_SOURCE.relative_to(PROJECT_ROOT)} absent"}
+
+    import pandas as pd
+
+    df = pd.read_csv(DINS_SOURCE)
+    incident_col = "* Incident Name"
+    county_col = "County"
+    unit_col = "* CAL FIRE Unit"
+    lat_col = "Latitude"
+    lon_col = "Longitude"
+
+    incident_mask = df[incident_col].astype(str).str.strip().eq("Camp")
+    county_mask = df[county_col].astype(str).str.strip().eq("Butte")
+    unit_mask = df[unit_col].astype(str).str.strip().eq("BTU")
+    bounds_mask = df.apply(
+        lambda row: is_within_bounds(row[lon_col], row[lat_col], CAMP_FIRE_BOUNDS_WGS84),
+        axis=1,
+    )
+    include_mask = incident_mask & county_mask & unit_mask & bounds_mask
+    excluded = df.loc[~include_mask].copy()
+
+    exclusion_rows = []
+    for index, row in excluded.iterrows():
+        exclusion_rows.append(
+            {
+                "row_index": int(index),
+                "objectid": int(row["OBJECTID"]) if not pd.isna(row.get("OBJECTID")) else None,
+                "incident_name": None if pd.isna(row.get(incident_col)) else str(row[incident_col]),
+                "county": None if pd.isna(row.get(county_col)) else str(row[county_col]),
+                "cal_fire_unit": None if pd.isna(row.get(unit_col)) else str(row[unit_col]),
+                "latitude": None if pd.isna(row.get(lat_col)) else float(row[lat_col]),
+                "longitude": None if pd.isna(row.get(lon_col)) else float(row[lon_col]),
+            }
+        )
+
+    incident_counts = {
+        str(key): int(value)
+        for key, value in df[incident_col].fillna("<null>").value_counts().sort_index().items()
+    }
+    out_of_bounds_count = int((~bounds_mask).sum())
+
+    return {
+        "status": "reported",
+        "source": str(DINS_SOURCE.relative_to(PROJECT_ROOT)),
+        "total_rows": int(len(df)),
+        "included_rows": int(include_mask.sum()),
+        "excluded_rows": int((~include_mask).sum()),
+        "out_of_bounds_rows": out_of_bounds_count,
+        "incident_name_counts": incident_counts,
+        "camp_fire_filter": {
+            "incident_name": "Camp",
+            "county": "Butte",
+            "cal_fire_unit": "BTU",
+            "bounds_wgs84": CAMP_FIRE_BOUNDS_WGS84,
+        },
+        "loader_exclusion_rule_for_r3": (
+            "Use only rows where incident name is Camp, county is Butte, CAL FIRE unit is BTU, "
+            "and Latitude/Longitude fall within the documented Camp Fire bounds."
+        ),
+        "loader_exclusions": exclusion_rows,
+    }
+
+
+def raster_entries(entries: list[ManifestEntry]) -> list[ManifestEntry]:
+    return [
+        entry
+        for entry in entries
+        if Path(entry.path).suffix.lower() in {".tif", ".tiff"} and entry.absolute_path.exists()
+    ]
+
+
+def camp_fire_points() -> list[tuple[float, float]]:
+    import pandas as pd
+
+    if not DINS_SOURCE.exists():
+        return []
+    df = pd.read_csv(DINS_SOURCE)
+    mask = (
+        df["* Incident Name"].astype(str).str.strip().eq("Camp")
+        & df["County"].astype(str).str.strip().eq("Butte")
+        & df["* CAL FIRE Unit"].astype(str).str.strip().eq("BTU")
+    )
+    rows = df.loc[mask & df["Latitude"].notna() & df["Longitude"].notna()]
+    return [(float(row["Longitude"]), float(row["Latitude"])) for _, row in rows.iterrows()]
+
+
+def is_nodata_value(value: Any, nodata: float | None) -> bool:
+    import math
+    import numpy as np
+
+    if np.ma.is_masked(value):
+        return True
+    try:
+        numeric = float(value)
+    except (TypeError, ValueError):
+        return False
+    if math.isnan(numeric):
+        return True
+    if nodata is None:
+        return False
+    if math.isnan(float(nodata)):
+        return math.isnan(numeric)
+    return numeric == float(nodata)
+
+
+def audit_rasters(entries: list[ManifestEntry]) -> list[dict[str, object]]:
+    rasters = raster_entries(entries)
+    points_wgs84 = camp_fire_points()
+    if not rasters:
+        return []
+
+    import rasterio
+    from rasterio.warp import transform, transform_bounds
+
+    reports = []
+    for entry in rasters:
+        with rasterio.open(entry.absolute_path) as src:
+            crs = src.crs
+            if crs:
+                bounds_wgs84 = transform_bounds(crs, "EPSG:4326", *src.bounds, densify_pts=21)
+            else:
+                bounds_wgs84 = tuple(src.bounds)
+
+            overlap_points = [
+                (lon, lat)
+                for lon, lat in points_wgs84
+                if bounds_wgs84[0] <= lon <= bounds_wgs84[2]
+                and bounds_wgs84[1] <= lat <= bounds_wgs84[3]
+            ]
+
+            sampled = 0
+            nodata_hits = 0
+            outside_raster_bounds = 0
+            sample_error = None
+            if points_wgs84 and crs:
+                lon_values = [point[0] for point in points_wgs84]
+                lat_values = [point[1] for point in points_wgs84]
+                xs, ys = transform("EPSG:4326", crs, lon_values, lat_values)
+                raster_coords = list(zip(xs, ys, strict=True))
+                inside_flags = [
+                    src.bounds.left <= x <= src.bounds.right
+                    and src.bounds.bottom <= y <= src.bounds.top
+                    for x, y in raster_coords
+                ]
+                inside_coords = [coord for coord, inside in zip(raster_coords, inside_flags, strict=True) if inside]
+                outside_raster_bounds = len(raster_coords) - len(inside_coords)
+                try:
+                    for sample in src.sample(inside_coords, masked=True):
+                        sampled += 1
+                        if any(is_nodata_value(value, src.nodata) for value in sample):
+                            nodata_hits += 1
+                except Exception as exc:
+                    sample_error = str(exc)
+
+            reports.append(
+                {
+                    "path": entry.path,
+                    "crs": str(crs) if crs else None,
+                    "nodata": src.nodata,
+                    "bounds_native": [float(value) for value in src.bounds],
+                    "bounds_wgs84": [float(value) for value in bounds_wgs84],
+                    "camp_fire_points_total": len(points_wgs84),
+                    "camp_fire_points_in_wgs84_bounds": len(overlap_points),
+                    "sampled_points": sampled,
+                    "outside_raster_bounds": outside_raster_bounds,
+                    "nodata_hits": nodata_hits,
+                    "sample_error": sample_error,
+                }
+            )
+    return reports
+
+
+def audit_data_layer(entries: list[ManifestEntry], *, quick: bool) -> dict[str, object]:
+    if quick:
+        return {"status": "skipped", "reason": "quick mode checks existence and sizes only"}
+    try:
+        return {
+            "status": "reported",
+            "dins_ground_truth": audit_dins_ground_truth(),
+            "raster_checks": audit_rasters(entries),
+        }
+    except Exception as exc:
+        return {"status": "error", "error": str(exc)}
 
 
 def verify_entries(entries: list[ManifestEntry], *, quick: bool) -> dict[str, object]:
@@ -101,6 +308,7 @@ def verify_entries(entries: list[ManifestEntry], *, quick: bool) -> dict[str, ob
         "missing": missing,
         "empty": empty,
         "mismatched": mismatched,
+        "audit": audit_data_layer(entries, quick=quick),
         "passed": passed,
     }
 
