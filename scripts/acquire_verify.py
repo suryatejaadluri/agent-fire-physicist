@@ -20,6 +20,28 @@ CAMP_FIRE_BOUNDS_WGS84 = {
     "max_lat": 40.05,
 }
 DINS_SOURCE = PROJECT_ROOT / "data" / "raw" / "camp_fire_full_with_addresses.csv"
+RASTER_SAMPLE_AUDIT_SCOPE = {
+    "data/external/dem/paradise_dem_3dep.tif": "working DEM coverage for Camp Fire buildings",
+    "data/external/landfire/fbfm40.tif": "working LANDFIRE fuel coverage",
+    "data/external/ndvi/camp_fire_ndvi_pre.tif": "working pre-fire NDVI coverage",
+    "data/external/nlcd/tree_canopy_cover.tif": "working NLCD canopy coverage",
+}
+RASTER_SAMPLE_AUDIT_EXCLUSIONS = {
+    "data/external/dem/camp_fire_dem_10m.tif": (
+        "secondary DEM acquisition artifact; the working DEM coverage gate uses "
+        "data/external/dem/paradise_dem_3dep.tif"
+    ),
+    "data/external/mtbs/camp_fire_2018_burn_severity.tif": (
+        "post-fire MTBS evaluation raster, not a live-fire input coverage layer"
+    ),
+    "data/external/mtbs/camp_fire_severity.tif": (
+        "post-fire MTBS evaluation raster, not a live-fire input coverage layer"
+    ),
+    "data/external/naip/2018_tiles/m_3912112_sw_10_060_20180718_20190209.tif": (
+        "partial NAIP source tile for imagery crops; not a full-coverage flagship raster "
+        "and excluded from the point-sampling coverage gate"
+    ),
+}
 
 
 @dataclass(frozen=True)
@@ -145,8 +167,21 @@ def raster_entries(entries: list[ManifestEntry]) -> list[ManifestEntry]:
     return [
         entry
         for entry in entries
-        if Path(entry.path).suffix.lower() in {".tif", ".tiff"} and entry.absolute_path.exists()
+        if Path(entry.path).suffix.lower() in {".tif", ".tiff"}
+        and entry.path in RASTER_SAMPLE_AUDIT_SCOPE
+        and entry.absolute_path.exists()
     ]
+
+
+def excluded_raster_entries(entries: list[ManifestEntry]) -> list[dict[str, str]]:
+    excluded = []
+    for entry in entries:
+        if Path(entry.path).suffix.lower() not in {".tif", ".tiff"}:
+            continue
+        reason = RASTER_SAMPLE_AUDIT_EXCLUSIONS.get(entry.path)
+        if reason:
+            excluded.append({"path": entry.path, "reason": reason})
+    return excluded
 
 
 def camp_fire_points() -> list[tuple[float, float]]:
@@ -256,10 +291,19 @@ def audit_data_layer(entries: list[ManifestEntry], *, quick: bool) -> dict[str, 
     if quick:
         return {"status": "skipped", "reason": "quick mode checks existence and sizes only"}
     try:
+        raster_checks = audit_rasters(entries)
+        raster_errors = [
+            {"path": str(report["path"]), "sample_error": str(report["sample_error"])}
+            for report in raster_checks
+            if report.get("sample_error")
+        ]
         return {
-            "status": "reported",
+            "status": "error" if raster_errors else "reported",
             "dins_ground_truth": audit_dins_ground_truth(),
-            "raster_checks": audit_rasters(entries),
+            "raster_sample_scope": RASTER_SAMPLE_AUDIT_SCOPE,
+            "excluded_raster_sample_scope": excluded_raster_entries(entries),
+            "raster_checks": raster_checks,
+            "errors": raster_errors,
         }
     except Exception as exc:
         return {"status": "error", "error": str(exc)}

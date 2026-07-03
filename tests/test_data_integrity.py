@@ -74,6 +74,31 @@ def test_acquire_verify_fails_when_nested_audit_errors(monkeypatch: pytest.Monke
     assert report["passed"] is False
 
 
+def test_acquire_verify_fails_when_raster_sample_error_is_reported(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module = load_acquire_verify_module()
+
+    monkeypatch.setattr(
+        module,
+        "audit_dins_ground_truth",
+        lambda: {"status": "reported"},
+    )
+    monkeypatch.setattr(
+        module,
+        "audit_rasters",
+        lambda entries: [{"path": "data/example.tif", "sample_error": "synthetic read failure"}],
+    )
+
+    report = module.verify_entries([], quick=False)
+
+    assert report["passed"] is False
+    assert report["audit"]["status"] == "error"
+    assert report["audit"]["errors"] == [
+        {"path": "data/example.tif", "sample_error": "synthetic read failure"}
+    ]
+
+
 @pytest.mark.skipif(not full_data_available(), reason="locked data files are absent")
 def test_acquire_verify_quick_passes_when_data_is_present() -> None:
     result = subprocess.run(
@@ -131,3 +156,13 @@ def test_acquire_verify_reports_signed_data_audit_findings() -> None:
     assert canopy["nodata"] == 0.0
     assert canopy["nodata_hits"] == 2462
     assert fbfm40["nodata"] == 32767.0
+    assert not report["audit"]["errors"]
+    assert all(not raster["sample_error"] for raster in report["audit"]["raster_checks"])
+    excluded = {
+        raster["path"]: raster["reason"]
+        for raster in report["audit"]["excluded_raster_sample_scope"]
+    }
+    assert "data/external/naip/2018_tiles/m_3912112_sw_10_060_20180718_20190209.tif" in excluded
+    assert "partial NAIP source tile" in excluded[
+        "data/external/naip/2018_tiles/m_3912112_sw_10_060_20180718_20190209.tif"
+    ]

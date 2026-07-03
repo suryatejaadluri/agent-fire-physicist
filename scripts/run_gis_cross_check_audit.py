@@ -17,9 +17,17 @@ MANIFEST = PROJECT_ROOT / "data" / "MANIFEST.sha256"
 DINS_SOURCE = PROJECT_ROOT / "data" / "raw" / "camp_fire_full_with_addresses.csv"
 DEFAULT_JSON_OUTPUT = PROJECT_ROOT / "derived" / "gis_cross_check_audit.json"
 POINTS_CRS = "EPSG:4326"
+COMMON_BOUNDS_CRS = "EPSG:5070"
 ON_RASTER_THRESHOLD = 0.99
 
 FULL_COVERAGE_RASTERS = {
+    "data/external/dem/paradise_dem_3dep.tif": "Paradise-area 3DEP DEM",
+    "data/external/landfire/fbfm40.tif": "LANDFIRE FBFM40 fuels",
+    "data/external/ndvi/camp_fire_ndvi_pre.tif": "pre-fire Sentinel-2 NDVI",
+    "data/external/nlcd/tree_canopy_cover.tif": "NLCD tree canopy cover",
+}
+
+FLAGSHIP_RASTER_BOUND_LABELS = {
     "data/external/dem/paradise_dem_3dep.tif": "Paradise-area 3DEP DEM",
     "data/external/landfire/fbfm40.tif": "LANDFIRE FBFM40 fuels",
     "data/external/ndvi/camp_fire_ndvi_pre.tif": "pre-fire Sentinel-2 NDVI",
@@ -31,6 +39,21 @@ VECTOR_EXTENT_FILES = {
     "camp_fire_2018_perimeter": "data/processed/camp_fire_2018_perimeter.geojson",
     "camp_fire_area_buildings": "data/processed/camp_fire_area_buildings.geojson",
     "microsoft_buildings": "data/external/microsoft_buildings/camp_fire_buildings.geojson",
+}
+
+FLAGSHIP_BOUNDS_RELATIONSHIPS = {
+    ("data/external/dem/paradise_dem_3dep.tif", "camp_fire_final_perimeter"): 0.85,
+    ("data/external/dem/paradise_dem_3dep.tif", "camp_fire_area_buildings"): 0.85,
+    ("data/external/dem/paradise_dem_3dep.tif", "microsoft_buildings"): 0.95,
+    ("data/external/landfire/fbfm40.tif", "camp_fire_final_perimeter"): 0.70,
+    ("data/external/landfire/fbfm40.tif", "camp_fire_area_buildings"): 0.70,
+    ("data/external/landfire/fbfm40.tif", "microsoft_buildings"): 0.70,
+    ("data/external/ndvi/camp_fire_ndvi_pre.tif", "camp_fire_final_perimeter"): 0.95,
+    ("data/external/ndvi/camp_fire_ndvi_pre.tif", "camp_fire_area_buildings"): 0.95,
+    ("data/external/ndvi/camp_fire_ndvi_pre.tif", "microsoft_buildings"): 0.95,
+    ("data/external/nlcd/tree_canopy_cover.tif", "camp_fire_final_perimeter"): 0.70,
+    ("data/external/nlcd/tree_canopy_cover.tif", "camp_fire_area_buildings"): 0.70,
+    ("data/external/nlcd/tree_canopy_cover.tif", "microsoft_buildings"): 0.70,
 }
 
 PARADISE_SPOT = {
@@ -57,10 +80,13 @@ class BoundsCheck:
     raster_crs: str | None
     vector: str
     vector_crs: str
-    raster_bounds_in_vector_crs: tuple[float, float, float, float] | None
-    vector_bounds: tuple[float, float, float, float]
+    common_crs: str
+    raster_bounds_common_crs: tuple[float, float, float, float] | None
+    vector_bounds_common_crs: tuple[float, float, float, float] | None
     overlap_area: float
     vector_coverage_rate: float
+    expected_relationship: str
+    threshold: float | None
     status: str
     message: str
 
@@ -205,6 +231,18 @@ def bbox_intersection_area(
     return bbox_area((left, bottom, right, top))
 
 
+def bounds_polygon_in_common_crs(bounds: tuple[float, float, float, float], crs: Any):
+    from pyproj import Transformer
+    from shapely.geometry import box
+    from shapely.ops import transform as transform_geometry
+
+    polygon = box(*bounds)
+    if str(crs) == COMMON_BOUNDS_CRS:
+        return polygon
+    transformer = Transformer.from_crs(crs, COMMON_BOUNDS_CRS, always_xy=True)
+    return transform_geometry(transformer.transform, polygon)
+
+
 def is_nodata_value(value: Any, nodata: float | None) -> bool:
     import numpy as np
 
@@ -312,10 +350,12 @@ def sample_raster_points(
 def run_bounds_checks(
     rasters: list[str],
     vector_extents: list[VectorExtent],
+    *,
+    relationships: dict[tuple[str, str], float] | None = None,
 ) -> list[BoundsCheck]:
     import rasterio
-    from rasterio.warp import transform_bounds
 
+    relationship_map = relationships if relationships is not None else FLAGSHIP_BOUNDS_RELATIONSHIPS
     checks: list[BoundsCheck] = []
     for raster_rel in rasters:
         raster_path = repo_path(raster_rel)
@@ -330,31 +370,55 @@ def run_bounds_checks(
                             raster_crs=None,
                             vector=vector.name,
                             vector_crs=vector.crs,
-                            raster_bounds_in_vector_crs=None,
-                            vector_bounds=vector.bounds,
+                            common_crs=COMMON_BOUNDS_CRS,
+                            raster_bounds_common_crs=None,
+                            vector_bounds_common_crs=None,
                             overlap_area=0.0,
                             vector_coverage_rate=0.0,
+                            expected_relationship="raster must declare a CRS",
+                            threshold=1.0,
                             status="FAIL",
                             message="raster has no CRS",
                         )
                     )
                     continue
-                transformed = transform_bounds(src.crs, vector.crs, *src.bounds, densify_pts=21)
-                overlap = bbox_intersection_area(transformed, vector.bounds)
-                area = bbox_area(vector.bounds)
+                raster_polygon = bounds_polygon_in_common_crs(tuple(src.bounds), src.crs)
+                vector_polygon = bounds_polygon_in_common_crs(vector.bounds, vector.crs)
+                overlap = raster_polygon.intersection(vector_polygon).area
+                area = vector_polygon.area
                 coverage = overlap / area if area else 0.0
+                threshold = relationship_map.get((raster_rel, vector.name))
+                if threshold is None:
+                    status = "INFO"
+                    relationship = "no declared expected spatial relationship"
+                    message = "bounds compared in common CRS; no pass/fail expectation declared"
+                elif coverage >= threshold:
+                    status = "PASS"
+                    relationship = "expected overlap"
+                    message = f"coverage meets declared threshold {threshold:.0%}"
+                else:
+                    status = "FAIL"
+                    relationship = "expected overlap"
+                    message = f"coverage below declared threshold {threshold:.0%}"
                 checks.append(
                     BoundsCheck(
                         raster=raster_rel,
                         raster_crs=str(src.crs),
                         vector=vector.name,
                         vector_crs=vector.crs,
-                        raster_bounds_in_vector_crs=tuple(float(value) for value in transformed),
-                        vector_bounds=vector.bounds,
+                        common_crs=COMMON_BOUNDS_CRS,
+                        raster_bounds_common_crs=tuple(
+                            float(value) for value in raster_polygon.bounds
+                        ),
+                        vector_bounds_common_crs=tuple(
+                            float(value) for value in vector_polygon.bounds
+                        ),
                         overlap_area=overlap,
                         vector_coverage_rate=coverage,
-                        status="PASS",
-                        message="bounds compared after CRS transform",
+                        expected_relationship=relationship,
+                        threshold=threshold,
+                        status=status,
+                        message=message,
                     )
                 )
     return checks
@@ -459,7 +523,8 @@ def run_paradise_dem_spot_check() -> SpotCheck:
 def build_report() -> dict[str, Any]:
     points = load_ground_truth_points()
     vector_extents = load_vector_extents(points)
-    rasters = parse_manifest_rasters()
+    manifest_rasters = parse_manifest_rasters()
+    rasters = [raster for raster in manifest_rasters if raster in FLAGSHIP_RASTER_BOUND_LABELS]
     bounds_checks = run_bounds_checks(rasters, vector_extents)
     sample_checks = run_sample_checks(points)
     spot_check = run_paradise_dem_spot_check()
@@ -481,6 +546,17 @@ def build_report() -> dict[str, Any]:
             "count": len(points),
         },
         "thresholds": {"on_raster_rate": ON_RASTER_THRESHOLD},
+        "scope": {
+            "bounds_rasters": FLAGSHIP_RASTER_BOUND_LABELS,
+            "manifest_rasters_not_bound_gated": [
+                raster for raster in manifest_rasters if raster not in FLAGSHIP_RASTER_BOUND_LABELS
+            ],
+            "bounds_common_crs": COMMON_BOUNDS_CRS,
+            "bounds_relationships": [
+                {"raster": raster, "vector": vector, "threshold": threshold}
+                for (raster, vector), threshold in sorted(FLAGSHIP_BOUNDS_RELATIONSHIPS.items())
+            ],
+        },
         "bounds_checks": [asdict(check) for check in bounds_checks],
         "sample_checks": [asdict(check) for check in sample_checks],
         "spot_checks": [asdict(spot_check)],
@@ -502,11 +578,13 @@ def print_table(report: dict[str, Any]) -> None:
     )
     print()
     print("CRS-aware bounds checks")
-    print("raster | vector | raster CRS | vector coverage | status")
+    print("raster | vector | raster CRS | common CRS | vector coverage | threshold | status")
     for check in report["bounds_checks"]:
+        threshold = "n/a" if check["threshold"] is None else pct(check["threshold"])
         print(
             f"{check['raster']} | {check['vector']} | {check['raster_crs']} | "
-            f"{pct(check['vector_coverage_rate'])} | {check['status']}"
+            f"{check['common_crs']} | {pct(check['vector_coverage_rate'])} | "
+            f"{threshold} | {check['status']}"
         )
     print()
     print("Sample-based raster alignment checks")

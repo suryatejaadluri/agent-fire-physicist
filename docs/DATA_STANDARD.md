@@ -138,10 +138,12 @@ in the clean R2 data layer. It should be restored only when the R3 physics layer
 `scripts/run_gis_cross_check_audit.py` is the reviewer-facing GIS audit for this data layer. It uses
 CRS-aware checks only:
 
-- Raster/vector bounds are compared only after transforming raster bounds into the vector CRS with
-  `rasterio.warp.transform_bounds`.
+- Raster/vector bounds are compared only after transforming both bounds polygons into a common CRS.
 - Ground-truth DINS latitude/longitude points are transformed into each raster's CRS before sampling.
 - Full-coverage physical rasters must sample at least 99% of the ground-truth points on-raster.
+- Bounds checks use an explicit raster/vector relationship map. Declared flagship raster pairs are
+  PASS/FAIL against their documented threshold; pairs with no declared relationship are INFO, never
+  PASS.
 - The audit reports nodata hits separately from alignment failures, because nodata can be a real
   layer-quality finding without proving a CRS or extent mismatch.
 - A Paradise DEM spot check verifies that a known Paradise point samples to a physically plausible
@@ -150,6 +152,21 @@ CRS-aware checks only:
 Raw bounds comparisons across different CRSs are invalid. For example, EPSG:5070 raster bounds are
 meter coordinates while Camp Fire vector layers are WGS84 longitude/latitude. Comparing those raw
 numbers can produce a false 0% overlap even when CRS-aware point sampling proves the layers align.
+
+The enforced flagship raster sampling scope is:
+
+- `data/external/dem/paradise_dem_3dep.tif`
+- `data/external/landfire/fbfm40.tif`
+- `data/external/ndvi/camp_fire_ndvi_pre.tif`
+- `data/external/nlcd/tree_canopy_cover.tif`
+
+Other manifest rasters are not silently ignored; they are explicitly out of the flagship
+point-sampling scope. The NAIP tile
+`data/external/naip/2018_tiles/m_3912112_sw_10_060_20180718_20190209.tif` is a partial imagery
+source tile used for crops, not a full-coverage physical raster. MTBS burn-severity rasters are
+post-fire evaluation layers, not live-fire input coverage layers. The secondary
+`data/external/dem/camp_fire_dem_10m.tif` acquisition artifact is superseded for the coverage gate by
+the working Paradise DEM listed above.
 
 ## Builder Rules
 
