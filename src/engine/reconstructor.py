@@ -221,12 +221,12 @@ def reconstruct_fire_exposure(
     # ------------------------------------------------------------------
     # Load optional raster data with graceful fallbacks
     # ------------------------------------------------------------------
-    dem_data, dem_transform, terrain_grids = None, None, None
+    dem_data, dem_transform, dem_crs, terrain_grids = None, None, None, None
     if dem_path is not None:
         try:
-            dem_data, dem_transform, _ = load_dem(dem_path)
+            dem_data, dem_transform, dem_crs = load_dem(dem_path)
             terrain_grids = compute_terrain_grid(dem_data, dem_transform)
-            logger.info("DEM and terrain grids loaded")
+            logger.info("DEM and terrain grids loaded (CRS: %s)", dem_crs)
         except Exception as e:
             logger.warning(f"Could not load DEM: {e}. Using flat terrain fallback.")
 
@@ -290,7 +290,9 @@ def reconstruct_fire_exposure(
         terrain_wind_mult = 1.0
 
         if terrain_grids is not None and dem_transform is not None:
-            tf = get_terrain_features_at_point(lat, lon, terrain_grids, dem_transform)
+            tf = get_terrain_features_at_point(
+                lat, lon, terrain_grids, dem_transform, dem_crs
+            )
             if not np.isnan(tf.get("slope", np.nan)):
                 slope_deg = tf["slope"]
                 aspect_deg = tf["aspect"]
