@@ -11,16 +11,21 @@ def load_canopy_raster(path):
     """Load NLCD tree canopy cover raster."""
     with rasterio.open(path) as src:
         data = src.read(1)
-        return data, src.transform, src.crs
+        return data, src.transform, src.crs, src.nodata
 
 
-def get_canopy_at(lat, lon, data, transform, crs=None):
+def get_canopy_at(lat, lon, data, transform, crs=None, nodata=None):
     """Get canopy cover percentage at a lat/lon point."""
     try:
         x, y = lonlat_to_raster_xy(lat, lon, crs)
         row, col = rowcol(transform, x, y)
         if 0 <= row < data.shape[0] and 0 <= col < data.shape[1]:
-            val = float(data[row, col])
+            raw_value = data[row, col]
+            if np.ma.is_masked(raw_value):
+                return 30.0
+            val = float(raw_value)
+            if nodata is not None and val == float(nodata):
+                return 30.0
             if np.isnan(val) or val < 0 or val > 100:
                 return 30.0
             return val
@@ -33,16 +38,21 @@ def load_ndvi_raster(path):
     """Load NDVI raster (Sentinel-2 derived)."""
     with rasterio.open(path) as src:
         data = src.read(1)
-        return data, src.transform, src.crs
+        return data, src.transform, src.crs, src.nodata
 
 
-def get_ndvi_at(lat, lon, data, transform, crs=None):
+def get_ndvi_at(lat, lon, data, transform, crs=None, nodata=None):
     """Get NDVI value at a lat/lon point."""
     try:
         x, y = lonlat_to_raster_xy(lat, lon, crs)
         row, col = rowcol(transform, x, y)
         if 0 <= row < data.shape[0] and 0 <= col < data.shape[1]:
-            val = float(data[row, col])
+            raw_value = data[row, col]
+            if np.ma.is_masked(raw_value):
+                return 0.3
+            val = float(raw_value)
+            if nodata is not None and val == float(nodata):
+                return 0.3
             if np.isnan(val):
                 return 0.3
             return val

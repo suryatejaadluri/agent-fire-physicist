@@ -230,26 +230,28 @@ def reconstruct_fire_exposure(
         except Exception as e:
             logger.warning(f"Could not load DEM: {e}. Using flat terrain fallback.")
 
-    fuel_data, fuel_transform, fuel_crs = None, None, None
+    fuel_data, fuel_transform, fuel_crs, fuel_nodata = None, None, None, None
     if fuel_path is not None:
         try:
-            fuel_data, fuel_transform, fuel_crs = load_fuel_raster(fuel_path)
+            fuel_data, fuel_transform, fuel_crs, fuel_nodata = load_fuel_raster(fuel_path)
             logger.info("Fuel model raster loaded (CRS: %s)", fuel_crs)
         except Exception as e:
             logger.warning(f"Could not load fuel raster: {e}. Using default fuel model 9.")
 
-    canopy_data, canopy_transform, canopy_crs = None, None, None
+    canopy_data, canopy_transform, canopy_crs, canopy_nodata = None, None, None, None
     if canopy_path is not None:
         try:
-            canopy_data, canopy_transform, canopy_crs = load_canopy_raster(canopy_path)
+            canopy_data, canopy_transform, canopy_crs, canopy_nodata = load_canopy_raster(
+                canopy_path
+            )
             logger.info("Canopy cover raster loaded (CRS: %s)", canopy_crs)
         except Exception as e:
             logger.warning(f"Could not load canopy raster: {e}. Using default 30%.")
 
-    ndvi_data, ndvi_transform, ndvi_crs = None, None, None
+    ndvi_data, ndvi_transform, ndvi_crs, ndvi_nodata = None, None, None, None
     if ndvi_path is not None:
         try:
-            ndvi_data, ndvi_transform, ndvi_crs = load_ndvi_raster(ndvi_path)
+            ndvi_data, ndvi_transform, ndvi_crs, ndvi_nodata = load_ndvi_raster(ndvi_path)
             logger.info("NDVI raster loaded (CRS: %s)", ndvi_crs)
         except Exception as e:
             logger.warning(f"Could not load NDVI raster: {e}. Using default 0.3.")
@@ -307,7 +309,9 @@ def reconstruct_fire_exposure(
         # --- Fuel model ---
         fuel_model = 9  # default: hardwood litter (Paradise)
         if fuel_data is not None and fuel_transform is not None:
-            fm = get_fuel_model_at(lat, lon, fuel_data, fuel_transform, fuel_crs)
+            fm = get_fuel_model_at(
+                lat, lon, fuel_data, fuel_transform, fuel_crs, fuel_nodata
+            )
             if fm in FUEL_MODELS:
                 fuel_model = fm
 
@@ -340,11 +344,15 @@ def reconstruct_fire_exposure(
         # --- Vegetation ---
         canopy_pct = 30.0  # default
         if canopy_data is not None and canopy_transform is not None:
-            canopy_pct = get_canopy_at(lat, lon, canopy_data, canopy_transform, canopy_crs)
+            canopy_pct = get_canopy_at(
+                lat, lon, canopy_data, canopy_transform, canopy_crs, canopy_nodata
+            )
 
         ndvi_val = 0.3  # default
         if ndvi_data is not None and ndvi_transform is not None:
-            ndvi_val = get_ndvi_at(lat, lon, ndvi_data, ndvi_transform, ndvi_crs)
+            ndvi_val = get_ndvi_at(
+                lat, lon, ndvi_data, ndvi_transform, ndvi_crs, ndvi_nodata
+            )
 
         veg_dryness = vegetation_dryness_score(ndvi_val)
 
