@@ -98,8 +98,12 @@ No post-fire field may ever be used as a model, physics-tool, or reasoning-agent
 
 ### Fire Perimeters And Fire Progression
 
-- **Final perimeters:** `data/processed/camp_fire_final.geojson` and
-  `data/processed/camp_fire_2018_perimeter.geojson`.
+- **Final Camp Fire perimeter:** `data/processed/camp_fire_final.geojson` is the canonical final
+  Camp Fire perimeter for data-layer overlap checks.
+- **Legacy broad fire-name extract:** `data/processed/camp_fire_2018_perimeter.geojson` is a broad
+  2018 incident-name extract containing multiple fires whose names include "Camp" or variants. It is
+  not the canonical Camp Fire final perimeter and is reported as INFO by the generic bounds audit
+  unless a downstream task declares a specific relationship.
 - **VIIRS constructed perimeters:** `data/processed/constructed_perimeter_*_{buffered,convex}.geojson`
   and `data/processed/viirs_perimeter_analysis_summary.json`.
 - **FIRMS hotspot source:** `data/external/firms/camp_fire_viirs.csv`.
@@ -144,6 +148,10 @@ CRS-aware checks only:
 - Bounds checks use an explicit raster/vector relationship map. Declared flagship raster pairs are
   PASS/FAIL against their documented threshold; pairs with no declared relationship are INFO, never
   PASS.
+- The declared bounds relationships cover every flagship raster against the canonical final Camp Fire
+  perimeter, the Camp Fire area building layer, and the Microsoft building footprints. The broad
+  `camp_fire_2018_perimeter.geojson` incident-name extract is intentionally not an enforced
+  relationship target.
 - The audit reports nodata hits separately from alignment failures, because nodata can be a real
   layer-quality finding without proving a CRS or extent mismatch.
 - A Paradise DEM spot check verifies that a known Paradise point samples to a physically plausible

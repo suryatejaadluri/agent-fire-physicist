@@ -136,3 +136,26 @@ def test_expected_zero_overlap_bounds_check_fails(
     assert check.vector_coverage_rate == 0.0
     assert check.status == "FAIL"
     assert check.threshold == pytest.approx(0.95)
+
+
+def test_flagship_bounds_relationships_cover_canonical_perimeter_and_buildings() -> None:
+    module = load_audit_module()
+    expected_vectors = {
+        "camp_fire_final_perimeter",
+        "camp_fire_area_buildings",
+        "microsoft_buildings",
+    }
+
+    for raster in module.FLAGSHIP_RASTER_BOUND_LABELS:
+        declared_vectors = {
+            vector
+            for candidate_raster, vector in module.FLAGSHIP_BOUNDS_RELATIONSHIPS
+            if candidate_raster == raster
+        }
+        assert expected_vectors <= declared_vectors
+        assert "camp_fire_2018_perimeter" not in declared_vectors
+
+    assert all(
+        0.0 < threshold <= 1.0
+        for threshold in module.FLAGSHIP_BOUNDS_RELATIONSHIPS.values()
+    )
