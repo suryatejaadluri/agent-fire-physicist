@@ -216,13 +216,15 @@ def audit_rasters(entries: list[ManifestEntry]) -> list[dict[str, object]]:
                 lon_values = [point[0] for point in points_wgs84]
                 lat_values = [point[1] for point in points_wgs84]
                 xs, ys = transform("EPSG:4326", crs, lon_values, lat_values)
-                raster_coords = list(zip(xs, ys, strict=True))
+                raster_coords = list(zip(xs, ys))
                 inside_flags = [
                     src.bounds.left <= x <= src.bounds.right
                     and src.bounds.bottom <= y <= src.bounds.top
                     for x, y in raster_coords
                 ]
-                inside_coords = [coord for coord, inside in zip(raster_coords, inside_flags, strict=True) if inside]
+                inside_coords = [
+                    coord for coord, inside in zip(raster_coords, inside_flags) if inside
+                ]
                 outside_raster_bounds = len(raster_coords) - len(inside_coords)
                 try:
                     for sample in src.sample(inside_coords, masked=True):
@@ -300,7 +302,8 @@ def verify_entries(entries: list[ManifestEntry], *, quick: bool) -> dict[str, ob
             }
         )
 
-    passed = not missing and not empty and not mismatched
+    audit = audit_data_layer(entries, quick=quick)
+    passed = not missing and not empty and not mismatched and audit.get("status") != "error"
     return {
         "mode": "quick" if quick else "full",
         "manifest_entries": len(entries),
@@ -308,7 +311,7 @@ def verify_entries(entries: list[ManifestEntry], *, quick: bool) -> dict[str, ob
         "missing": missing,
         "empty": empty,
         "mismatched": mismatched,
-        "audit": audit_data_layer(entries, quick=quick),
+        "audit": audit,
         "passed": passed,
     }
 

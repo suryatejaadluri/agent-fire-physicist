@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib.util
 import json
 import subprocess
 import sys
@@ -32,6 +33,17 @@ def full_data_available() -> bool:
     return all((ROOT / rel_path).exists() for rel_path in manifest_entries())
 
 
+def load_acquire_verify_module():
+    path = ROOT / "scripts" / "acquire_verify.py"
+    spec = importlib.util.spec_from_file_location("acquire_verify_for_test", path)
+    assert spec
+    assert spec.loader
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
 def test_manifest_exists_and_parses() -> None:
     assert MANIFEST.exists()
     entries = manifest_entries()
@@ -45,6 +57,21 @@ def test_key_inputs_are_listed_in_manifest() -> None:
     entries = manifest_entries()
 
     assert KEY_INPUTS <= set(entries)
+
+
+def test_acquire_verify_fails_when_nested_audit_errors(monkeypatch: pytest.MonkeyPatch) -> None:
+    module = load_acquire_verify_module()
+
+    monkeypatch.setattr(
+        module,
+        "audit_data_layer",
+        lambda entries, *, quick: {"status": "error", "error": "synthetic audit failure"},
+    )
+
+    report = module.verify_entries([], quick=False)
+
+    assert report["audit"]["status"] == "error"
+    assert report["passed"] is False
 
 
 @pytest.mark.skipif(not full_data_available(), reason="locked data files are absent")

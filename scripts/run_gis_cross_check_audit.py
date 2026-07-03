@@ -264,14 +264,12 @@ def sample_raster_points(
         else:
             xs, ys = lon_values, lat_values
 
-        raster_coords = list(zip(xs, ys, strict=True))
+        raster_coords = list(zip(xs, ys))
         inside_flags = [
             src.bounds.left <= x <= src.bounds.right and src.bounds.bottom <= y <= src.bounds.top
             for x, y in raster_coords
         ]
-        inside_coords = [
-            coord for coord, inside in zip(raster_coords, inside_flags, strict=True) if inside
-        ]
+        inside_coords = [coord for coord, inside in zip(raster_coords, inside_flags) if inside]
 
         nodata_hits = 0
         valid_value_points = 0
