@@ -133,6 +133,24 @@ One archived script, `construct_viirs_perimeters.py`, is quarantined under
 `scripts/acquire/quarantine/` because it depends on old `src/tools` physics modules that do not exist
 in the clean R2 data layer. It should be restored only when the R3 physics layer ports those tools.
 
+## GIS Cross-Check Audit
+
+`scripts/run_gis_cross_check_audit.py` is the reviewer-facing GIS audit for this data layer. It uses
+CRS-aware checks only:
+
+- Raster/vector bounds are compared only after transforming raster bounds into the vector CRS with
+  `rasterio.warp.transform_bounds`.
+- Ground-truth DINS latitude/longitude points are transformed into each raster's CRS before sampling.
+- Full-coverage physical rasters must sample at least 99% of the ground-truth points on-raster.
+- The audit reports nodata hits separately from alignment failures, because nodata can be a real
+  layer-quality finding without proving a CRS or extent mismatch.
+- A Paradise DEM spot check verifies that a known Paradise point samples to a physically plausible
+  elevation of roughly 500-600 meters.
+
+Raw bounds comparisons across different CRSs are invalid. For example, EPSG:5070 raster bounds are
+meter coordinates while Camp Fire vector layers are WGS84 longitude/latitude. Comparing those raw
+numbers can produce a false 0% overlap even when CRS-aware point sampling proves the layers align.
+
 ## Builder Rules
 
 - Never edit locked data in place.

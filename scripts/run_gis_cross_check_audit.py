@@ -1,0 +1,570 @@
+#!/usr/bin/env python3
+"""CRS-aware GIS cross-check audit for the locked Camp Fire data layer."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = PROJECT_ROOT / "data" / "MANIFEST.sha256"
+DINS_SOURCE = PROJECT_ROOT / "data" / "raw" / "camp_fire_full_with_addresses.csv"
+DEFAULT_JSON_OUTPUT = PROJECT_ROOT / "derived" / "gis_cross_check_audit.json"
+POINTS_CRS = "EPSG:4326"
+ON_RASTER_THRESHOLD = 0.99
+
+FULL_COVERAGE_RASTERS = {
+    "data/external/dem/paradise_dem_3dep.tif": "Paradise-area 3DEP DEM",
+    "data/external/landfire/fbfm40.tif": "LANDFIRE FBFM40 fuels",
+    "data/external/ndvi/camp_fire_ndvi_pre.tif": "pre-fire Sentinel-2 NDVI",
+    "data/external/nlcd/tree_canopy_cover.tif": "NLCD tree canopy cover",
+}
+
+VECTOR_EXTENT_FILES = {
+    "camp_fire_final_perimeter": "data/processed/camp_fire_final.geojson",
+    "camp_fire_2018_perimeter": "data/processed/camp_fire_2018_perimeter.geojson",
+    "camp_fire_area_buildings": "data/processed/camp_fire_area_buildings.geojson",
+    "microsoft_buildings": "data/external/microsoft_buildings/camp_fire_buildings.geojson",
+}
+
+PARADISE_SPOT = {
+    "name": "Paradise Station 1",
+    "lon": -121.6219,
+    "lat": 39.7596,
+    "expected_min_m": 500.0,
+    "expected_max_m": 600.0,
+    "raster": "data/external/dem/paradise_dem_3dep.tif",
+}
+
+
+@dataclass(frozen=True)
+class VectorExtent:
+    name: str
+    path: str
+    crs: str
+    bounds: tuple[float, float, float, float]
+
+
+@dataclass(frozen=True)
+class BoundsCheck:
+    raster: str
+    raster_crs: str | None
+    vector: str
+    vector_crs: str
+    raster_bounds_in_vector_crs: tuple[float, float, float, float] | None
+    vector_bounds: tuple[float, float, float, float]
+    overlap_area: float
+    vector_coverage_rate: float
+    status: str
+    message: str
+
+
+@dataclass(frozen=True)
+class SampleCheck:
+    raster: str
+    label: str
+    crs: str | None
+    points_total: int
+    on_raster_points: int
+    outside_raster_points: int
+    on_raster_rate: float
+    nodata_hits: int
+    valid_value_points: int
+    valid_value_rate: float
+    threshold: float
+    enforced: bool
+    status: str
+    sample_error: str | None
+
+
+@dataclass(frozen=True)
+class SpotCheck:
+    raster: str
+    name: str
+    lon: float
+    lat: float
+    value_m: float | None
+    expected_min_m: float
+    expected_max_m: float
+    status: str
+    message: str
+
+
+def repo_path(path: str | Path) -> Path:
+    candidate = Path(path)
+    return candidate if candidate.is_absolute() else PROJECT_ROOT / candidate
+
+
+def parse_manifest_rasters(path: Path = MANIFEST) -> list[str]:
+    rasters: list[str] = []
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        if not raw_line.strip():
+            continue
+        _, rel_path = raw_line.split(maxsplit=1)
+        if Path(rel_path).suffix.lower() in {".tif", ".tiff"}:
+            rasters.append(rel_path)
+    return rasters
+
+
+def iter_positions(coordinates: Any):
+    if isinstance(coordinates, (list, tuple)):
+        if (
+            len(coordinates) >= 2
+            and isinstance(coordinates[0], (int, float))
+            and isinstance(coordinates[1], (int, float))
+        ):
+            yield float(coordinates[0]), float(coordinates[1])
+        else:
+            for item in coordinates:
+                yield from iter_positions(item)
+
+
+def geojson_bounds(path: Path) -> tuple[float, float, float, float]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    xs: list[float] = []
+    ys: list[float] = []
+
+    def add_geometry(geometry: dict[str, Any] | None) -> None:
+        if not geometry:
+            return
+        for x, y in iter_positions(geometry.get("coordinates")):
+            xs.append(x)
+            ys.append(y)
+
+    if data.get("type") == "FeatureCollection":
+        for feature in data.get("features", []):
+            add_geometry(feature.get("geometry"))
+    elif data.get("type") == "Feature":
+        add_geometry(data.get("geometry"))
+    else:
+        add_geometry(data)
+
+    if not xs or not ys:
+        raise ValueError(f"{path} has no GeoJSON coordinates")
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def load_ground_truth_points(path: Path = DINS_SOURCE) -> list[tuple[float, float]]:
+    points: list[tuple[float, float]] = []
+    with path.open(newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        for row in reader:
+            try:
+                lon = float(row["Longitude"])
+                lat = float(row["Latitude"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if math.isfinite(lon) and math.isfinite(lat):
+                points.append((lon, lat))
+    return points
+
+
+def points_bounds(points: list[tuple[float, float]]) -> tuple[float, float, float, float]:
+    xs = [point[0] for point in points]
+    ys = [point[1] for point in points]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def load_vector_extents(points: list[tuple[float, float]]) -> list[VectorExtent]:
+    extents = [
+        VectorExtent(
+            name="ground_truth_points",
+            path=str(DINS_SOURCE.relative_to(PROJECT_ROOT)),
+            crs=POINTS_CRS,
+            bounds=points_bounds(points),
+        )
+    ]
+    for name, rel_path in VECTOR_EXTENT_FILES.items():
+        path = repo_path(rel_path)
+        if path.exists():
+            extents.append(
+                VectorExtent(name=name, path=rel_path, crs=POINTS_CRS, bounds=geojson_bounds(path))
+            )
+    return extents
+
+
+def bbox_area(bounds: tuple[float, float, float, float]) -> float:
+    left, bottom, right, top = bounds
+    return max(0.0, right - left) * max(0.0, top - bottom)
+
+
+def bbox_intersection_area(
+    first: tuple[float, float, float, float],
+    second: tuple[float, float, float, float],
+) -> float:
+    left = max(first[0], second[0])
+    bottom = max(first[1], second[1])
+    right = min(first[2], second[2])
+    top = min(first[3], second[3])
+    return bbox_area((left, bottom, right, top))
+
+
+def is_nodata_value(value: Any, nodata: float | None) -> bool:
+    import numpy as np
+
+    if np.ma.is_masked(value):
+        return True
+    try:
+        numeric = float(value)
+    except (TypeError, ValueError):
+        return False
+    if math.isnan(numeric):
+        return True
+    if nodata is None:
+        return False
+    nodata_value = float(nodata)
+    if math.isnan(nodata_value):
+        return math.isnan(numeric)
+    return numeric == nodata_value
+
+
+def sample_raster_points(
+    raster_path: Path,
+    points: list[tuple[float, float]],
+    *,
+    label: str = "",
+    points_crs: str = POINTS_CRS,
+    threshold: float = ON_RASTER_THRESHOLD,
+    enforced: bool = True,
+    transform_points: bool = True,
+) -> SampleCheck:
+    import rasterio
+    from rasterio.warp import transform
+
+    with rasterio.open(raster_path) as src:
+        raster_crs = src.crs
+        if raster_crs is None:
+            return SampleCheck(
+                raster=str(raster_path),
+                label=label,
+                crs=None,
+                points_total=len(points),
+                on_raster_points=0,
+                outside_raster_points=len(points),
+                on_raster_rate=0.0,
+                nodata_hits=0,
+                valid_value_points=0,
+                valid_value_rate=0.0,
+                threshold=threshold,
+                enforced=enforced,
+                status="FAIL" if enforced else "INFO",
+                sample_error="raster has no CRS",
+            )
+
+        lon_values = [point[0] for point in points]
+        lat_values = [point[1] for point in points]
+        if transform_points:
+            xs, ys = transform(points_crs, raster_crs, lon_values, lat_values)
+        else:
+            xs, ys = lon_values, lat_values
+
+        raster_coords = list(zip(xs, ys, strict=True))
+        inside_flags = [
+            src.bounds.left <= x <= src.bounds.right and src.bounds.bottom <= y <= src.bounds.top
+            for x, y in raster_coords
+        ]
+        inside_coords = [
+            coord for coord, inside in zip(raster_coords, inside_flags, strict=True) if inside
+        ]
+
+        nodata_hits = 0
+        valid_value_points = 0
+        sample_error = None
+        try:
+            for sample in src.sample(inside_coords, masked=True):
+                if any(is_nodata_value(value, src.nodata) for value in sample):
+                    nodata_hits += 1
+                else:
+                    valid_value_points += 1
+        except Exception as exc:  # pragma: no cover - exercised against some real partial rasters
+            sample_error = str(exc)
+
+    points_total = len(points)
+    on_raster_points = len(inside_coords) if sample_error is None else 0
+    outside_raster_points = points_total - on_raster_points
+    on_raster_rate = on_raster_points / points_total if points_total else 0.0
+    valid_value_rate = valid_value_points / on_raster_points if on_raster_points else 0.0
+    passed = sample_error is None and on_raster_rate >= threshold
+    status = "PASS" if passed else ("FAIL" if enforced else "INFO")
+
+    return SampleCheck(
+        raster=str(raster_path),
+        label=label,
+        crs=str(raster_crs),
+        points_total=points_total,
+        on_raster_points=on_raster_points,
+        outside_raster_points=outside_raster_points,
+        on_raster_rate=on_raster_rate,
+        nodata_hits=nodata_hits,
+        valid_value_points=valid_value_points,
+        valid_value_rate=valid_value_rate,
+        threshold=threshold,
+        enforced=enforced,
+        status=status,
+        sample_error=sample_error,
+    )
+
+
+def run_bounds_checks(
+    rasters: list[str],
+    vector_extents: list[VectorExtent],
+) -> list[BoundsCheck]:
+    import rasterio
+    from rasterio.warp import transform_bounds
+
+    checks: list[BoundsCheck] = []
+    for raster_rel in rasters:
+        raster_path = repo_path(raster_rel)
+        if not raster_path.exists():
+            continue
+        with rasterio.open(raster_path) as src:
+            for vector in vector_extents:
+                if src.crs is None:
+                    checks.append(
+                        BoundsCheck(
+                            raster=raster_rel,
+                            raster_crs=None,
+                            vector=vector.name,
+                            vector_crs=vector.crs,
+                            raster_bounds_in_vector_crs=None,
+                            vector_bounds=vector.bounds,
+                            overlap_area=0.0,
+                            vector_coverage_rate=0.0,
+                            status="FAIL",
+                            message="raster has no CRS",
+                        )
+                    )
+                    continue
+                transformed = transform_bounds(src.crs, vector.crs, *src.bounds, densify_pts=21)
+                overlap = bbox_intersection_area(transformed, vector.bounds)
+                area = bbox_area(vector.bounds)
+                coverage = overlap / area if area else 0.0
+                checks.append(
+                    BoundsCheck(
+                        raster=raster_rel,
+                        raster_crs=str(src.crs),
+                        vector=vector.name,
+                        vector_crs=vector.crs,
+                        raster_bounds_in_vector_crs=tuple(float(value) for value in transformed),
+                        vector_bounds=vector.bounds,
+                        overlap_area=overlap,
+                        vector_coverage_rate=coverage,
+                        status="PASS",
+                        message="bounds compared after CRS transform",
+                    )
+                )
+    return checks
+
+
+def run_sample_checks(points: list[tuple[float, float]]) -> list[SampleCheck]:
+    checks: list[SampleCheck] = []
+    for raster_rel, label in FULL_COVERAGE_RASTERS.items():
+        path = repo_path(raster_rel)
+        if not path.exists():
+            checks.append(
+                SampleCheck(
+                    raster=raster_rel,
+                    label=label,
+                    crs=None,
+                    points_total=len(points),
+                    on_raster_points=0,
+                    outside_raster_points=len(points),
+                    on_raster_rate=0.0,
+                    nodata_hits=0,
+                    valid_value_points=0,
+                    valid_value_rate=0.0,
+                    threshold=ON_RASTER_THRESHOLD,
+                    enforced=True,
+                    status="FAIL",
+                    sample_error="raster is missing",
+                )
+            )
+            continue
+        check = sample_raster_points(
+            path,
+            points,
+            label=label,
+            threshold=ON_RASTER_THRESHOLD,
+            enforced=True,
+        )
+        checks.append(
+            SampleCheck(
+                raster=raster_rel,
+                label=check.label,
+                crs=check.crs,
+                points_total=check.points_total,
+                on_raster_points=check.on_raster_points,
+                outside_raster_points=check.outside_raster_points,
+                on_raster_rate=check.on_raster_rate,
+                nodata_hits=check.nodata_hits,
+                valid_value_points=check.valid_value_points,
+                valid_value_rate=check.valid_value_rate,
+                threshold=check.threshold,
+                enforced=check.enforced,
+                status=check.status,
+                sample_error=check.sample_error,
+            )
+        )
+    return checks
+
+
+def run_paradise_dem_spot_check() -> SpotCheck:
+    import rasterio
+    from rasterio.warp import transform
+
+    raster_rel = PARADISE_SPOT["raster"]
+    path = repo_path(str(raster_rel))
+    if not path.exists():
+        return SpotCheck(
+            raster=str(raster_rel),
+            name=str(PARADISE_SPOT["name"]),
+            lon=float(PARADISE_SPOT["lon"]),
+            lat=float(PARADISE_SPOT["lat"]),
+            value_m=None,
+            expected_min_m=float(PARADISE_SPOT["expected_min_m"]),
+            expected_max_m=float(PARADISE_SPOT["expected_max_m"]),
+            status="FAIL",
+            message="spot-check raster is missing",
+        )
+
+    with rasterio.open(path) as src:
+        xs, ys = transform(
+            POINTS_CRS,
+            src.crs,
+            [float(PARADISE_SPOT["lon"])],
+            [float(PARADISE_SPOT["lat"])],
+        )
+        value = list(src.sample([(xs[0], ys[0])], masked=True))[0][0]
+    value_m = None if is_nodata_value(value, None) else float(value)
+    expected_min = float(PARADISE_SPOT["expected_min_m"])
+    expected_max = float(PARADISE_SPOT["expected_max_m"])
+    passed = value_m is not None and expected_min <= value_m <= expected_max
+    return SpotCheck(
+        raster=str(raster_rel),
+        name=str(PARADISE_SPOT["name"]),
+        lon=float(PARADISE_SPOT["lon"]),
+        lat=float(PARADISE_SPOT["lat"]),
+        value_m=value_m,
+        expected_min_m=expected_min,
+        expected_max_m=expected_max,
+        status="PASS" if passed else "FAIL",
+        message="Paradise DEM elevation is physically plausible" if passed else "unexpected DEM value",
+    )
+
+
+def build_report() -> dict[str, Any]:
+    points = load_ground_truth_points()
+    vector_extents = load_vector_extents(points)
+    rasters = parse_manifest_rasters()
+    bounds_checks = run_bounds_checks(rasters, vector_extents)
+    sample_checks = run_sample_checks(points)
+    spot_check = run_paradise_dem_spot_check()
+
+    failed_samples = [check for check in sample_checks if check.enforced and check.status != "PASS"]
+    failed_bounds = [check for check in bounds_checks if check.status == "FAIL"]
+    passed = not failed_bounds and not failed_samples and spot_check.status == "PASS"
+
+    return {
+        "audit": "gis_cross_check",
+        "method": (
+            "CRS-aware bounds checks plus point sampling after reprojecting WGS84 ground-truth "
+            "points into each raster CRS."
+        ),
+        "passed": passed,
+        "points": {
+            "source": str(DINS_SOURCE.relative_to(PROJECT_ROOT)),
+            "crs": POINTS_CRS,
+            "count": len(points),
+        },
+        "thresholds": {"on_raster_rate": ON_RASTER_THRESHOLD},
+        "bounds_checks": [asdict(check) for check in bounds_checks],
+        "sample_checks": [asdict(check) for check in sample_checks],
+        "spot_checks": [asdict(spot_check)],
+    }
+
+
+def pct(value: float) -> str:
+    return f"{value * 100:.3f}%"
+
+
+def print_table(report: dict[str, Any]) -> None:
+    status = "PASS" if report["passed"] else "FAIL"
+    print(f"GIS cross-check audit: {status}")
+    print(f"method: {report['method']}")
+    print(
+        "points: "
+        f"{report['points']['count']} from {report['points']['source']} "
+        f"({report['points']['crs']})"
+    )
+    print()
+    print("CRS-aware bounds checks")
+    print("raster | vector | raster CRS | vector coverage | status")
+    for check in report["bounds_checks"]:
+        print(
+            f"{check['raster']} | {check['vector']} | {check['raster_crs']} | "
+            f"{pct(check['vector_coverage_rate'])} | {check['status']}"
+        )
+    print()
+    print("Sample-based raster alignment checks")
+    print("raster | points | on-raster | on-raster rate | nodata hits | valid rate | status")
+    for check in report["sample_checks"]:
+        print(
+            f"{check['raster']} | {check['points_total']} | {check['on_raster_points']} | "
+            f"{pct(check['on_raster_rate'])} | {check['nodata_hits']} | "
+            f"{pct(check['valid_value_rate'])} | {check['status']}"
+        )
+    print()
+    print("Physical sanity checks")
+    print("check | value | expected | status")
+    for check in report["spot_checks"]:
+        value = "n/a" if check["value_m"] is None else f"{check['value_m']:.1f} m"
+        expected = f"{check['expected_min_m']:.0f}-{check['expected_max_m']:.0f} m"
+        print(f"{check['name']} DEM elevation | {value} | {expected} | {check['status']}")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--json-output",
+        type=Path,
+        default=DEFAULT_JSON_OUTPUT,
+        help="Where to write the machine-readable JSON report.",
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Print only the machine-readable JSON report to stdout.",
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    report = build_report()
+
+    json_output = repo_path(args.json_output)
+    json_output.parent.mkdir(parents=True, exist_ok=True)
+    json_output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+    if args.json:
+        print(json.dumps(report, indent=2))
+    else:
+        print_table(report)
+        print()
+        try:
+            output_label = json_output.relative_to(PROJECT_ROOT)
+        except ValueError:
+            output_label = json_output
+        print(f"JSON report: {output_label}")
+
+    return 0 if report["passed"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
