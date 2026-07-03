@@ -6,14 +6,14 @@ Tools take building_id and look up coordinates from a pre-loaded registry.
 The LLM never sees raw lat/lon — only computed physics features.
 """
 
-import logging
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import geopandas as gpd
 
-from src.config import CAMP_FIRE
+from src.config import CAMP_FIRE, EXTERNAL_DIR, PROJECT_ROOT
 from src.spatial.distance import signed_distance_to_perimeter
 from src.engine.wind import compute_wind_exposure_perimeter
 from src.engine.ember import ember_probability_zones
@@ -35,10 +35,17 @@ from src.data.fetch_vegetation import (
     get_ndvi_at,
     vegetation_dryness_score,
 )
-from src.data.fetch_fuel import load_fuel_raster
-from src.data.fetch_terrain import load_dem
+from src.data.fetch_fuel import load_fuel_raster, get_fuel_model_at
+from src.data.fetch_terrain import load_dem, get_elevation_at
 
-logger = logging.getLogger(__name__)
+FLAGSHIP_RASTER_PATHS = {
+    "dem": PROJECT_ROOT / "data/external/dem/paradise_dem_3dep.tif",
+    "fuel": EXTERNAL_DIR / "landfire/fbfm40.tif",
+    "canopy": EXTERNAL_DIR / "nlcd/tree_canopy_cover.tif",
+    "ndvi": EXTERNAL_DIR / "ndvi/camp_fire_ndvi_pre.tif",
+}
+
+NON_BURNABLE_FUEL_MODELS = {91, 92, 93, 98, 99}
 
 
 @dataclass
@@ -81,16 +88,20 @@ class PhysicsToolkit:
         # Raster data (loaded lazily)
         self._dem_data = None
         self._dem_transform = None
+        self._dem_crs = None
         self._terrain_grids = None
         self._canopy_data = None
         self._canopy_transform = None
         self._canopy_crs = None
+        self._canopy_nodata = None
         self._ndvi_data = None
         self._ndvi_transform = None
         self._ndvi_crs = None
+        self._ndvi_nodata = None
         self._fuel_data = None
         self._fuel_transform = None
         self._fuel_crs = None
+        self._fuel_nodata = None
 
         # Pre-computed neighborhood features (set via compute_neighborhoods)
         self._neighborhood_df: pd.DataFrame | None = None
@@ -101,6 +112,7 @@ class PhysicsToolkit:
             "get_terrain_features": self._get_terrain,
             "get_canopy_cover": self._get_canopy,
             "get_vegetation_dryness": self._get_vegetation,
+            "get_fuel_model": self._get_fuel,
             "get_ember_exposure": self._get_ember,
             "get_wind_exposure": self._get_wind,
             "get_neighborhood": self._get_neighborhood,
@@ -118,45 +130,80 @@ class PhysicsToolkit:
     # Raster loading
     # ------------------------------------------------------------------
 
-    def load_rasters(self, dem_path=None, canopy_path=None,
-                     ndvi_path=None, fuel_path=None):
-        """Load all raster datasets. Each is optional — graceful fallback."""
-        if dem_path:
-            try:
-                self._dem_data, self._dem_transform, _ = load_dem(dem_path)
-                self._terrain_grids = compute_terrain_grid(
-                    self._dem_data, self._dem_transform
-                )
-                logger.info("DEM loaded")
-            except Exception as e:
-                logger.warning(f"Could not load DEM: {e}")
+    def load_rasters(
+        self,
+        dem_path: Path | str | None = None,
+        canopy_path: Path | str | None = None,
+        ndvi_path: Path | str | None = None,
+        fuel_path: Path | str | None = None,
+        require_all: bool = True,
+    ):
+        """
+        Load the runtime flagship rasters with the same CRS/nodata contract as the engine.
 
-        if canopy_path:
-            try:
-                self._canopy_data, self._canopy_transform, self._canopy_crs = (
-                    load_canopy_raster(canopy_path)
-                )
-                logger.info("Canopy raster loaded")
-            except Exception as e:
-                logger.warning(f"Could not load canopy: {e}")
+        By default this loads all four manifest-locked physical rasters. A runtime
+        failure is explicit because falling back to defaults would change the
+        agent's evidence without making that visible.
+        """
+        paths = {
+            "dem": Path(dem_path) if dem_path is not None else FLAGSHIP_RASTER_PATHS["dem"],
+            "canopy": (
+                Path(canopy_path) if canopy_path is not None else FLAGSHIP_RASTER_PATHS["canopy"]
+            ),
+            "ndvi": Path(ndvi_path) if ndvi_path is not None else FLAGSHIP_RASTER_PATHS["ndvi"],
+            "fuel": Path(fuel_path) if fuel_path is not None else FLAGSHIP_RASTER_PATHS["fuel"],
+        }
+        if require_all:
+            missing = [name for name, path in paths.items() if not path.exists()]
+            if missing:
+                detail = ", ".join(f"{name}={paths[name]}" for name in missing)
+                raise FileNotFoundError(f"Missing required flagship raster(s): {detail}")
 
-        if ndvi_path:
-            try:
-                self._ndvi_data, self._ndvi_transform, self._ndvi_crs = (
-                    load_ndvi_raster(ndvi_path)
-                )
-                logger.info("NDVI raster loaded")
-            except Exception as e:
-                logger.warning(f"Could not load NDVI: {e}")
+        if paths["dem"].exists():
+            self._dem_data, self._dem_transform, self._dem_crs = load_dem(paths["dem"])
+            self._terrain_grids = compute_terrain_grid(self._dem_data, self._dem_transform)
+        elif dem_path is not None:
+            raise FileNotFoundError(f"DEM raster not found: {paths['dem']}")
 
-        if fuel_path:
-            try:
-                self._fuel_data, self._fuel_transform, self._fuel_crs = (
-                    load_fuel_raster(fuel_path)
-                )
-                logger.info("Fuel raster loaded")
-            except Exception as e:
-                logger.warning(f"Could not load fuel: {e}")
+        if paths["canopy"].exists():
+            (
+                self._canopy_data,
+                self._canopy_transform,
+                self._canopy_crs,
+                self._canopy_nodata,
+            ) = load_canopy_raster(paths["canopy"])
+        elif canopy_path is not None:
+            raise FileNotFoundError(f"Canopy raster not found: {paths['canopy']}")
+
+        if paths["ndvi"].exists():
+            self._ndvi_data, self._ndvi_transform, self._ndvi_crs, self._ndvi_nodata = (
+                load_ndvi_raster(paths["ndvi"])
+            )
+        elif ndvi_path is not None:
+            raise FileNotFoundError(f"NDVI raster not found: {paths['ndvi']}")
+
+        if paths["fuel"].exists():
+            self._fuel_data, self._fuel_transform, self._fuel_crs, self._fuel_nodata = (
+                load_fuel_raster(paths["fuel"])
+            )
+        elif fuel_path is not None:
+            raise FileNotFoundError(f"Fuel raster not found: {paths['fuel']}")
+
+        if require_all:
+            unloaded = [
+                name
+                for name, loaded in {
+                    "dem": self._terrain_grids is not None,
+                    "canopy": self._canopy_data is not None,
+                    "ndvi": self._ndvi_data is not None,
+                    "fuel": self._fuel_data is not None,
+                }.items()
+                if not loaded
+            ]
+            if unloaded:
+                raise RuntimeError(f"Required flagship raster(s) did not load: {unloaded}")
+
+        return self
 
     def compute_neighborhoods(self, parcels_gdf: gpd.GeoDataFrame):
         """Pre-compute neighborhood features for all buildings."""
@@ -218,7 +265,10 @@ class PhysicsToolkit:
 
         if self._terrain_grids is not None and self._dem_transform is not None:
             tf = get_terrain_features_at_point(
-                b.lat, b.lon, self._terrain_grids, self._dem_transform
+                b.lat, b.lon, self._terrain_grids, self._dem_transform, self._dem_crs
+            )
+            elevation = get_elevation_at(
+                b.lat, b.lon, self._dem_data, self._dem_transform, self._dem_crs
             )
             slope = tf.get("slope", 0.0)
             aspect = tf.get("aspect", 0.0)
@@ -227,6 +277,7 @@ class PhysicsToolkit:
                 t_class, self.wind_dir_deg, aspect
             )
         else:
+            elevation = float("nan")
             slope = 0.0
             aspect = 0.0
             t_class = 4
@@ -241,6 +292,7 @@ class PhysicsToolkit:
         }
 
         return {
+            "elevation_m": round(elevation, 1) if np.isfinite(elevation) else None,
             "slope_degrees": round(slope, 1),
             "aspect_degrees": round(aspect, 1),
             "terrain_class": terrain_names.get(t_class, "unknown"),
@@ -254,7 +306,10 @@ class PhysicsToolkit:
         if self._canopy_data is not None:
             canopy_pct = get_canopy_at(
                 b.lat, b.lon,
-                self._canopy_data, self._canopy_transform, self._canopy_crs,
+                self._canopy_data,
+                self._canopy_transform,
+                self._canopy_crs,
+                self._canopy_nodata,
             )
             source = "NLCD"
         else:
@@ -280,7 +335,10 @@ class PhysicsToolkit:
         if self._ndvi_data is not None:
             ndvi = get_ndvi_at(
                 b.lat, b.lon,
-                self._ndvi_data, self._ndvi_transform, self._ndvi_crs,
+                self._ndvi_data,
+                self._ndvi_transform,
+                self._ndvi_crs,
+                self._ndvi_nodata,
             )
             source = "Sentinel-2"
         else:
@@ -299,6 +357,31 @@ class PhysicsToolkit:
                 "GREEN"
             ),
             "data_source": source,
+        }
+
+    def _get_fuel(self, building_id: str) -> dict:
+        b = self._get_building(building_id)
+
+        if self._fuel_data is None:
+            raise RuntimeError("Fuel raster is not loaded")
+
+        raw_fuel_model = get_fuel_model_at(
+            b.lat,
+            b.lon,
+            self._fuel_data,
+            self._fuel_transform,
+            self._fuel_crs,
+            self._fuel_nodata,
+        )
+        effective_fuel_model = (
+            9 if raw_fuel_model in NON_BURNABLE_FUEL_MODELS else raw_fuel_model
+        )
+
+        return {
+            "raw_fuel_model": int(raw_fuel_model),
+            "effective_fuel_model": int(effective_fuel_model),
+            "is_non_burnable_class": raw_fuel_model in NON_BURNABLE_FUEL_MODELS,
+            "data_source": "LANDFIRE FBFM40",
         }
 
     def _get_ember(self, building_id: str) -> dict:
@@ -347,7 +430,7 @@ class PhysicsToolkit:
         terrain_mult = 1.0
         if self._terrain_grids is not None and self._dem_transform is not None:
             tf = get_terrain_features_at_point(
-                b.lat, b.lon, self._terrain_grids, self._dem_transform,
+                b.lat, b.lon, self._terrain_grids, self._dem_transform, self._dem_crs
             )
             t_class = tf.get("terrain_class", 4)
             aspect = tf.get("aspect", 0.0)
