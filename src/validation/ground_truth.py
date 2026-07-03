@@ -10,6 +10,33 @@ import pandas as pd
 from src.config import RAW_DIR, MATCH_RADIUS_M
 from src.spatial.distance import haversine_distance
 
+CAMP_FIRE_BOUNDS_WGS84 = {
+    "min_lon": -121.95,
+    "min_lat": 39.45,
+    "max_lon": -121.15,
+    "max_lat": 40.05,
+}
+CAMP_FIRE_FILTER_DESCRIPTION = (
+    "incident name is Camp, county is Butte, CAL FIRE unit is BTU, "
+    "and Latitude/Longitude fall within the documented Camp Fire bounds"
+)
+
+
+def _within_camp_fire_bounds(lat: float, lon: float) -> bool:
+    return (
+        CAMP_FIRE_BOUNDS_WGS84["min_lon"] <= lon <= CAMP_FIRE_BOUNDS_WGS84["max_lon"]
+        and CAMP_FIRE_BOUNDS_WGS84["min_lat"] <= lat <= CAMP_FIRE_BOUNDS_WGS84["max_lat"]
+    )
+
+
+def _is_camp_fire_record(row: dict, lat: float, lon: float) -> bool:
+    return (
+        row.get("* Incident Name", "").strip() == "Camp"
+        and row.get("County", "").strip() == "Butte"
+        and row.get("* CAL FIRE Unit", "").strip() == "BTU"
+        and _within_camp_fire_bounds(lat, lon)
+    )
+
 
 def load_ground_truth(filepath: Path = None) -> pd.DataFrame:
     """
@@ -21,14 +48,27 @@ def load_ground_truth(filepath: Path = None) -> pd.DataFrame:
         filepath = RAW_DIR / "camp_fire_full_with_addresses.csv"
 
     records = []
+    excluded_records = []
     with open(filepath, "r", encoding="utf-8") as f:
         reader = csv.DictReader(f)
-        for row in reader:
+        for row_index, row in enumerate(reader):
             try:
                 lat = float(row.get("Latitude", 0))
                 lon = float(row.get("Longitude", 0))
                 damage = row.get("* Damage", "Unknown")
                 if lat and lon and damage != "Unknown":
+                    if not _is_camp_fire_record(row, lat, lon):
+                        excluded_records.append(
+                            {
+                                "row_index": row_index,
+                                "incident_name": row.get("* Incident Name", ""),
+                                "county": row.get("County", ""),
+                                "cal_fire_unit": row.get("* CAL FIRE Unit", ""),
+                                "latitude": lat,
+                                "longitude": lon,
+                            }
+                        )
+                        continue
                     records.append({
                         "lat": lat,
                         "lon": lon,
@@ -43,7 +83,14 @@ def load_ground_truth(filepath: Path = None) -> pd.DataFrame:
                 continue
 
     df = pd.DataFrame(records)
+    df.attrs["excluded_records"] = excluded_records
+    df.attrs["excluded_count"] = len(excluded_records)
+    df.attrs["exclusion_rule"] = CAMP_FIRE_FILTER_DESCRIPTION
     print(f"Loaded ground truth: {len(df)} records")
+    print(
+        f"  Excluded non-Camp Fire records: {len(excluded_records)} "
+        f"({CAMP_FIRE_FILTER_DESCRIPTION})"
+    )
     print(f"  Destroyed: {df['is_destroyed'].sum()} ({df['is_destroyed'].mean()*100:.1f}%)")
     return df
 
