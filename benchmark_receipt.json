@@ -1,0 +1,37 @@
+{
+  "receipt": "camp_fire_reconstruction_config_d_r3",
+  "reproduction_doc": "REPRODUCTION.md",
+  "command": ".venv/bin/python scripts/benchmark_gate.py",
+  "validator_command": ".venv/bin/python scripts/validate_reconstruction.py --config D --json-output <tmp>",
+  "expected": {
+    "overall_auc": 0.739,
+    "edge_auc": 0.827,
+    "tolerance": 0.005
+  },
+  "data_manifest_sha256": "d634862fe67fed4c7b438835311d9e9a0758a0c465154811da96bc8c16949340",
+  "engine_git_commit": "48719c107576b801e2cbc068e894453952da20fc",
+  "engine_code_provenance": {
+    "engine_archive_commit": "48719c107576b801e2cbc068e894453952da20fc",
+    "crs_patch_commit": "2854809465b4be33e119b8a5942bc26bfc27e072",
+    "base_main_commit": "9d323c3525d8dd25131d05c4e862cc05d406126d",
+    "included_behavior": "src/engine, src/spatial, src/data fetch/clean/pipeline, src/validation, and scripts/validate_reconstruction.py; outcome-based cascade, pattern learner, agent, and retraining validator excluded"
+  },
+  "environment": {
+    "python": "3.11.9",
+    "packages": {
+      "numpy": "2.4.4",
+      "pandas": "3.0.2",
+      "geopandas": "1.1.3",
+      "rasterio": "1.4.4",
+      "scipy": "1.17.1",
+      "scikit-learn": "1.8.0",
+      "shapely": "2.1.2",
+      "pyproj": "3.7.2"
+    }
+  },
+  "notes": [
+    "Metrics are recomputed dynamically by the gate from manifest-locked data.",
+    "The validator uses sklearn.metrics.roc_auc_score for evaluation only; no fitting API is part of the gate path.",
+    "The March-era raster downloader helpers were never committed and are lost; acquisition now lives under scripts/acquire/ and the validator defaults to local manifest data."
+  ]
+}
