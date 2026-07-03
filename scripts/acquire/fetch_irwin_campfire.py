@@ -9,23 +9,56 @@ Queries multiple NIFC ArcGIS REST endpoints to pull:
 3. SIT-209 report summaries
 4. ICS-209-PLUS dataset reference
 
-Saves raw JSON to data/external/irwin/
+Saves raw JSON to derived/external/irwin/ by default.
 """
 
+import argparse
 import json
-import os
 import sys
 import time
-from pathlib import Path
 from datetime import datetime, timezone
+from pathlib import Path
 from urllib.parse import urlencode
 
 import requests
-import pandas as pd
 
 BASE_DIR = Path(__file__).resolve().parents[2]
-OUT_DIR = BASE_DIR / "data" / "external" / "irwin"
-OUT_DIR.mkdir(parents=True, exist_ok=True)
+sys.path.insert(0, str(BASE_DIR))
+
+from scripts.acquire._guard import (  # noqa: E402
+    add_update_manifest_arg,
+    guard_manifest_locked_output,
+    resolve_repo_path,
+)
+
+DEFAULT_OUT_DIR = BASE_DIR / "derived" / "external" / "irwin"
+FIXED_RESULT_NAMES = [
+    "irwin_incident_locations.json",
+    "fire_perimeters.json",
+    "sit209_reports.json",
+    "service_catalog.json",
+    "inform_occurrence.json",
+    "ics209_plus_files.json",
+    "direct_irwin.json",
+    "geomac_2018.json",
+]
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        default=DEFAULT_OUT_DIR,
+        help="Output directory. Defaults to untracked derived/external/irwin/.",
+    )
+    add_update_manifest_arg(parser)
+    return parser
+
+
+def preflight_fixed_outputs(out_dir: Path, *, update_manifest: bool) -> None:
+    for name in FIXED_RESULT_NAMES:
+        guard_manifest_locked_output(out_dir / name, update_manifest=update_manifest)
 
 # Known NIFC ArcGIS service base
 ARCGIS_BASE = "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services"
@@ -410,7 +443,7 @@ def query_arcgis_online_search():
     return all_items
 
 
-def download_ics209_campfire():
+def download_ics209_campfire(out_dir: Path, *, update_manifest: bool):
     """
     Download ICS-209-PLUS data for the Camp Fire from figshare.
     The dataset is large, so we query the API for file listing first.
@@ -461,7 +494,8 @@ def download_ics209_campfire():
             if not any(ext in name_lower for ext in [".csv", ".parquet", ".xlsx", ".zip"]):
                 continue
 
-            out_path = OUT_DIR / name
+            out_path = out_dir / name
+            guard_manifest_locked_output(out_path, update_manifest=update_manifest)
             if out_path.exists():
                 print(f"\n  [EXISTS] {name}")
                 downloaded[name] = str(out_path)
@@ -612,20 +646,27 @@ def query_geomac_2018():
     return results
 
 
-def save_results(all_data):
+def save_results(all_data, out_dir: Path, *, update_manifest: bool) -> None:
     """Save all collected data to disk."""
     print("\n" + "=" * 70)
     print("SAVING RESULTS")
     print("=" * 70)
 
+    out_dir.mkdir(parents=True, exist_ok=True)
     for name, data in all_data.items():
-        filepath = OUT_DIR / f"{name}.json"
+        filepath = out_dir / f"{name}.json"
+        guard_manifest_locked_output(filepath, update_manifest=update_manifest)
         with open(filepath, "w") as f:
             json.dump(data, f, indent=2, default=str)
         print(f"  [SAVED] {filepath}")
 
 
-def main():
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+    out_dir = resolve_repo_path(args.out_dir)
+    preflight_fixed_outputs(out_dir, update_manifest=args.update_manifest)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
     all_data = {}
 
     # Phase 1: IRWIN incident locations
@@ -658,7 +699,7 @@ def main():
     online_results = query_arcgis_online_search()
 
     # Phase 8: ICS-209-PLUS from Figshare
-    ics209_files = download_ics209_campfire()
+    ics209_files = download_ics209_campfire(out_dir, update_manifest=args.update_manifest)
     if ics209_files:
         all_data["ics209_plus_files"] = ics209_files
 
@@ -673,7 +714,7 @@ def main():
         all_data["geomac_2018"] = geomac_results
 
     # Save all results
-    save_results(all_data)
+    save_results(all_data, out_dir, update_manifest=args.update_manifest)
 
     print("\n" + "=" * 70)
     print("SUMMARY")
@@ -681,10 +722,10 @@ def main():
     print(f"Data sections collected: {len(all_data)}")
     for key in all_data:
         print(f"  - {key}")
-    print(f"\nOutput directory: {OUT_DIR}")
+    print(f"\nOutput directory: {out_dir}")
 
-    return all_data
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

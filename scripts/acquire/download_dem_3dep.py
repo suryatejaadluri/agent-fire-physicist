@@ -12,32 +12,11 @@ The 1/9 arc-second (~3m) is NOT available for this tile (n40w122).
 1/3 arc-second is the highest standard resolution available.
 """
 
+import argparse
+import math
 import os
 import sys
-import math
-import shutil
-import tempfile
 from pathlib import Path
-
-try:
-    import requests
-except ImportError:
-    print("ERROR: requests not installed")
-    sys.exit(1)
-
-try:
-    import rasterio
-    from rasterio.windows import from_bounds as window_from_bounds
-    import rasterio.windows
-except ImportError:
-    print("ERROR: rasterio not installed. Run: pip3 install rasterio")
-    sys.exit(1)
-
-try:
-    import numpy as np
-except ImportError:
-    print("ERROR: numpy not installed. Run: pip3 install numpy")
-    sys.exit(1)
 
 # ============================================================
 # Configuration
@@ -50,25 +29,34 @@ BBOX = {
 }
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-OUTPUT_DIR = REPO_ROOT / "data" / "external" / "dem"
+sys.path.insert(0, str(REPO_ROOT))
+
+from scripts.acquire._guard import (  # noqa: E402
+    add_update_manifest_arg,
+    guard_manifest_locked_output,
+    resolve_repo_path,
+)
+
+DEFAULT_OUTPUT_DIR = REPO_ROOT / "derived" / "external" / "dem"
+DEFAULT_OUTPUT_PATH = DEFAULT_OUTPUT_DIR / "camp_fire_dem_10m.tif"
 
 # S3 URLs for different resolutions
 S3_TILES = {
     "1/3": {
         "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n40w122/USGS_13_n40w122.tif",
         "label": "1/3 arc-second (~10m)",
-        "output": OUTPUT_DIR / "camp_fire_dem_10m.tif",
     },
     "1": {
         "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n40w122/USGS_1_n40w122.tif",
         "label": "1 arc-second (~30m)",
-        "output": OUTPUT_DIR / "camp_fire_dem_30m.tif",
     },
 }
 
 
 def download_with_range(url, dest_path, timeout=600):
     """Download a file with progress reporting."""
+    import requests
+
     print("  Downloading from: %s" % url)
 
     resp = requests.get(url, stream=True, timeout=timeout)
@@ -94,6 +82,10 @@ def download_with_range(url, dest_path, timeout=600):
 
 def clip_to_bbox(input_path, output_path, bbox):
     """Clip a GeoTIFF to the bounding box."""
+    import rasterio
+    import rasterio.windows
+    from rasterio.windows import from_bounds as window_from_bounds
+
     print("\n  Clipping to Camp Fire bounding box...")
     print("  Bbox: W=%.2f E=%.2f S=%.2f N=%.2f" % (bbox["west"], bbox["east"], bbox["south"], bbox["north"]))
 
@@ -132,6 +124,9 @@ def clip_to_bbox(input_path, output_path, bbox):
 
 def verify_dem(filepath):
     """Verify the output DEM file with detailed reporting."""
+    import numpy as np
+    import rasterio
+
     print("\n" + "=" * 60)
     print("VERIFICATION: %s" % os.path.basename(str(filepath)))
     print("=" * 60)
@@ -199,26 +194,49 @@ def verify_dem(filepath):
     return True
 
 
-def main():
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--resolution",
+        choices=sorted(S3_TILES),
+        default="1/3",
+        help="3DEP tile resolution to download.",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=DEFAULT_OUTPUT_PATH,
+        help="Output GeoTIFF path. Defaults to untracked derived/external/dem/.",
+    )
+    add_update_manifest_arg(parser)
+    return parser
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    output_path = resolve_repo_path(args.output)
+    guard_manifest_locked_output(output_path, update_manifest=args.update_manifest)
+    output_dir = output_path.parent
+
     print("=" * 60)
     print("USGS 3DEP DEM Download — Camp Fire Area")
     print("=" * 60)
     print("Target: Paradise, CA / Butte County")
     print("Bbox: W=%.2f E=%.2f S=%.2f N=%.2f" % (BBOX["west"], BBOX["east"], BBOX["south"], BBOX["north"]))
-    print("Output dir: %s" % OUTPUT_DIR)
+    print("Output dir: %s" % output_dir)
 
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     # Primary: 1/3 arc-second (~10m) — best available standard resolution
-    config = S3_TILES["1/3"]
-    output_path = config["output"]
+    config = S3_TILES[args.resolution]
 
     print("\n" + "=" * 60)
     print("Downloading %s DEM" % config["label"])
     print("=" * 60)
 
     # Download full tile to temp location
-    temp_tile = OUTPUT_DIR / "temp_full_tile.tif"
+    temp_tile = output_dir / "temp_full_tile.tif"
+    guard_manifest_locked_output(temp_tile, update_manifest=args.update_manifest)
 
     try:
         # Check if already downloaded
@@ -239,6 +257,8 @@ def main():
 
         # Verify the downloaded tile
         print("\n  Step 2: Verify downloaded tile...")
+        import rasterio
+
         with rasterio.open(str(temp_tile)) as src:
             print("  Tile CRS: %s" % src.crs)
             print("  Tile resolution: %s" % str(src.res))
@@ -268,8 +288,6 @@ def main():
 
     except Exception as e:
         print("\n  ERROR: %s" % e)
-        import traceback
-        traceback.print_exc()
 
         # Clean up on failure
         if temp_tile.exists():

@@ -22,9 +22,12 @@ the recorded digest.
   must write to `derived/` or another untracked path by default. They must refuse to overwrite any
   path listed in `data/MANIFEST.sha256` unless the operator passes an explicit `--update-manifest`
   flag as part of the data-lock procedure.
-- **Data-lock procedure:** to replace a locked artifact, write the candidate to an untracked path,
-  review provenance and validation evidence, copy it into `data/`, recompute the SHA-256 manifest,
-  run `scripts/gate_data_check.sh`, and include the manifest diff plus command output in the PR.
+- **Data-lock procedure:** to replace a locked artifact, first run acquisition helpers without
+  `--update-manifest` and write the candidate to an untracked `derived/` path. Review provenance and
+  validation evidence, copy the accepted candidate into `data/`, rerun the helper with
+  `--update-manifest` only if it must write the locked path directly, recompute
+  `data/MANIFEST.sha256`, run `scripts/gate_data_check.sh`, and include the manifest diff plus
+  command output in the PR.
 
 ## Leakage Rules
 

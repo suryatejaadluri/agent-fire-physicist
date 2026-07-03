@@ -5,15 +5,23 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-MANIFEST = REPO_ROOT / "data" / "MANIFEST.sha256"
-DEFAULT_OSM_PATH = REPO_ROOT / "data" / "external" / "osm" / "camp_fire.osm"
-DEFAULT_GRAPHML_PATH = REPO_ROOT / "data" / "external" / "osm" / "camp_fire_roads.graphml"
+sys.path.insert(0, str(REPO_ROOT))
+
+from scripts.acquire._guard import (  # noqa: E402
+    add_update_manifest_arg,
+    guard_manifest_locked_output,
+    resolve_repo_path,
+)
+
+DEFAULT_OSM_PATH = REPO_ROOT / "derived" / "external" / "osm" / "camp_fire.osm"
+DEFAULT_GRAPHML_PATH = REPO_ROOT / "derived" / "external" / "osm" / "camp_fire_roads.graphml"
 DEFAULT_BUILDINGS = REPO_ROOT / "data" / "test_buildings_10.csv"
 DEFAULT_OUTPUT = REPO_ROOT / "derived" / "building_accessibility.json"
 STATIONS = [
@@ -39,37 +47,10 @@ OVERPASS_QUERY = """
 out body;
 """
 
-
-def resolve_repo_path(path: Path) -> Path:
-    return path if path.is_absolute() else REPO_ROOT / path
-
-
-def manifest_paths() -> set[Path]:
-    if not MANIFEST.exists():
-        return set()
-    paths = set()
-    for line in MANIFEST.read_text(encoding="utf-8").splitlines():
-        if not line.strip():
-            continue
-        _, rel_path = line.split(maxsplit=1)
-        paths.add((REPO_ROOT / rel_path).resolve())
-    return paths
-
-
-def refuse_locked_output(output: Path, *, update_manifest: bool) -> None:
-    output_resolved = output.resolve()
-    if output_resolved in manifest_paths() and not update_manifest:
-        rel = output_resolved.relative_to(REPO_ROOT)
-        raise SystemExit(
-            f"Refusing to overwrite manifest-locked output {rel}. "
-            "Write to derived/ by default, or pass --update-manifest only as part of the "
-            "documented data-lock procedure."
-        )
-
-
-def download_osm(osm_path: Path) -> None:
+def download_osm(osm_path: Path, *, update_manifest: bool) -> None:
     if osm_path.exists():
         return
+    guard_manifest_locked_output(osm_path, update_manifest=update_manifest)
     osm_path.parent.mkdir(parents=True, exist_ok=True)
     payload = urllib.parse.urlencode({"data": OVERPASS_QUERY}).encode()
     request = urllib.request.Request("https://overpass-api.de/api/interpreter", data=payload)
@@ -97,13 +78,14 @@ def load_buildings(path: Path) -> list[dict[str, object]]:
     return buildings
 
 
-def load_graph(osm_path: Path, graphml_path: Path):
+def load_graph(osm_path: Path, graphml_path: Path, *, update_manifest: bool):
     import osmnx as ox
 
     if graphml_path.exists():
         return ox.load_graphml(graphml_path)
     if not osm_path.exists():
-        download_osm(osm_path)
+        download_osm(osm_path, update_manifest=update_manifest)
+    guard_manifest_locked_output(graphml_path, update_manifest=update_manifest)
     graph = ox.graph_from_xml(osm_path, retain_all=False, simplify=True)
     graphml_path.parent.mkdir(parents=True, exist_ok=True)
     ox.save_graphml(graph, graphml_path)
@@ -140,10 +122,16 @@ def station_results(graph, building: dict[str, object]) -> list[dict[str, object
     return sorted(results, key=lambda result: result.get("road_distance_m", 999999))
 
 
-def build_accessibility(osm_path: Path, graphml_path: Path, buildings_path: Path) -> dict[str, object]:
+def build_accessibility(
+    osm_path: Path,
+    graphml_path: Path,
+    buildings_path: Path,
+    *,
+    update_manifest: bool,
+) -> dict[str, object]:
     import osmnx as ox
 
-    graph = load_graph(osm_path, graphml_path)
+    graph = load_graph(osm_path, graphml_path, update_manifest=update_manifest)
     graph_undirected = graph.to_undirected()
     outputs = []
     for building in load_buildings(buildings_path):
@@ -186,8 +174,21 @@ def build_accessibility(osm_path: Path, graphml_path: Path, buildings_path: Path
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--osm", type=Path, default=DEFAULT_OSM_PATH)
-    parser.add_argument("--graphml", type=Path, default=DEFAULT_GRAPHML_PATH)
+    parser.add_argument(
+        "--osm",
+        type=Path,
+        default=DEFAULT_OSM_PATH,
+        help="OSM XML cache path. Defaults to untracked derived/external/osm/camp_fire.osm.",
+    )
+    parser.add_argument(
+        "--graphml",
+        type=Path,
+        default=DEFAULT_GRAPHML_PATH,
+        help=(
+            "GraphML cache path. Defaults to untracked "
+            "derived/external/osm/camp_fire_roads.graphml."
+        ),
+    )
     parser.add_argument("--buildings", type=Path, default=DEFAULT_BUILDINGS)
     parser.add_argument(
         "--output",
@@ -195,26 +196,25 @@ def build_parser() -> argparse.ArgumentParser:
         default=DEFAULT_OUTPUT,
         help="Output path. Defaults to untracked derived/building_accessibility.json.",
     )
-    parser.add_argument(
-        "--update-manifest",
-        action="store_true",
-        help="Permit writing a manifest-locked output only during the documented data-lock procedure.",
-    )
+    add_update_manifest_arg(parser)
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     output = resolve_repo_path(args.output)
-    refuse_locked_output(output, update_manifest=args.update_manifest)
+    osm_path = resolve_repo_path(args.osm)
+    graphml_path = resolve_repo_path(args.graphml)
+    guard_manifest_locked_output(output, update_manifest=args.update_manifest)
     report = build_accessibility(
-        resolve_repo_path(args.osm),
-        resolve_repo_path(args.graphml),
+        osm_path,
+        graphml_path,
         resolve_repo_path(args.buildings),
+        update_manifest=args.update_manifest,
     )
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"saved {output.relative_to(REPO_ROOT)}")
+    print(f"saved {output}")
     return 0
 
 

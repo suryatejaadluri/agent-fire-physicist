@@ -5,13 +5,18 @@ Download pre-fire NDVI for Camp Fire area from Planetary Computer.
 Sentinel-2 L2A, October 2018 (pre-fire, fire started Nov 8 2018).
 Mosaics multiple tiles to cover the full bbox.
 """
+import argparse
 import sys
 from pathlib import Path
 
-import numpy as np
-
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
+
+from scripts.acquire._guard import (  # noqa: E402
+    add_update_manifest_arg,
+    guard_manifest_locked_output,
+    resolve_repo_path,
+)
 
 # Camp Fire bbox
 BBOX = {
@@ -22,11 +27,13 @@ BBOX = {
 }
 bbox_list = [BBOX["min_lon"], BBOX["min_lat"], BBOX["max_lon"], BBOX["max_lat"]]
 
-OUTPUT_PATH = REPO_ROOT / "data" / "external" / "ndvi" / "camp_fire_ndvi_pre.tif"
+DEFAULT_OUTPUT_PATH = REPO_ROOT / "derived" / "external" / "ndvi" / "camp_fire_ndvi_pre.tif"
+OUTPUT_PATH = DEFAULT_OUTPUT_PATH
 
 
 def write_ndvi_raster(path, data, *, crs, transform, rasterio_module=None):
     """Write NDVI while preserving missing coverage as explicit nodata."""
+    import numpy as np
 
     if rasterio_module is None:
         import rasterio as rasterio_module
@@ -44,8 +51,9 @@ def write_ndvi_raster(path, data, *, crs, transform, rasterio_module=None):
         dst.write(ndvi, 1)
 
 
-def try_planetary_computer():
+def try_planetary_computer(output_path=DEFAULT_OUTPUT_PATH):
     """Download from Planetary Computer STAC API, mosaicking multiple tiles."""
+    import numpy as np
     import pystac_client
     import planetary_computer
     import rasterio
@@ -234,15 +242,15 @@ def try_planetary_computer():
     print(f"Final NDVI mean: {final_ndvi.mean():.4f}")
 
     write_ndvi_raster(
-        OUTPUT_PATH,
+        output_path,
         final_ndvi,
         crs=final_crs,
         transform=final_transform,
         rasterio_module=rasterio,
     )
 
-    print(f"\nSaved NDVI to: {OUTPUT_PATH}")
-    print(f"File size: {OUTPUT_PATH.stat().st_size:,} bytes")
+    print(f"\nSaved NDVI to: {output_path}")
+    print(f"File size: {output_path.stat().st_size:,} bytes")
 
     # Cleanup temp files
     import shutil
@@ -287,26 +295,45 @@ def verify_raster(path):
         print(f"  Covers target lat: {covers_lat} (raster: [{b.bottom:.4f}, {b.top:.4f}], target: [{target['min_lat']}, {target['max_lat']}])")
 
 
-if __name__ == "__main__":
-    if OUTPUT_PATH.exists():
-        print(f"Existing NDVI raster found: {OUTPUT_PATH}")
-        verify_raster(OUTPUT_PATH)
-        raise SystemExit(0)
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=DEFAULT_OUTPUT_PATH,
+        help="Output GeoTIFF path. Defaults to untracked derived/external/ndvi/.",
+    )
+    add_update_manifest_arg(parser)
+    return parser
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+    output_path = resolve_repo_path(args.output)
+    guard_manifest_locked_output(output_path, update_manifest=args.update_manifest)
+
+    if output_path.exists():
+        print(f"Existing NDVI raster found: {output_path}")
+        verify_raster(output_path)
+        return 0
 
     try:
-        success = try_planetary_computer()
+        success = try_planetary_computer(output_path)
     except Exception as e:
         print(f"\nPlanetary Computer failed: {e}")
-        import traceback
-
-        traceback.print_exc()
         success = False
 
     if not success:
-        raise RuntimeError(
+        print(
             "Planetary Computer NDVI download failed. The old synthetic-NDVI fallback depended "
             "on src.data.fetch_vegetation from the superseded repo and is intentionally not "
             "ported into the R2 data layer."
         )
+        return 1
 
-    verify_raster(OUTPUT_PATH)
+    verify_raster(output_path)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
