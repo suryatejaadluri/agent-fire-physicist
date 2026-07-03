@@ -20,8 +20,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
 
-import requests
-
 BASE_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(BASE_DIR))
 
@@ -59,6 +57,23 @@ def build_parser() -> argparse.ArgumentParser:
 def preflight_fixed_outputs(out_dir: Path, *, update_manifest: bool) -> None:
     for name in FIXED_RESULT_NAMES:
         guard_manifest_locked_output(out_dir / name, update_manifest=update_manifest)
+
+
+requests = None
+
+
+def ensure_requests() -> None:
+    global requests
+    if requests is not None:
+        return
+    try:
+        import requests as requests_module
+    except ImportError:
+        raise SystemExit(
+            "ERROR: requests not installed. Install the acquisition dependencies before "
+            "running fetch_irwin_campfire.py."
+        )
+    requests = requests_module
 
 # Known NIFC ArcGIS service base
 ARCGIS_BASE = "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services"
@@ -666,6 +681,7 @@ def main(argv=None) -> int:
     out_dir = resolve_repo_path(args.out_dir)
     preflight_fixed_outputs(out_dir, update_manifest=args.update_manifest)
     out_dir.mkdir(parents=True, exist_ok=True)
+    ensure_requests()
 
     all_data = {}
 
