@@ -4,12 +4,29 @@
   "command": ".venv/bin/python scripts/benchmark_gate.py",
   "validator_command": ".venv/bin/python scripts/validate_reconstruction.py --config D --json-output <tmp>",
   "expected": {
-    "overall_auc": 0.739,
-    "edge_auc": 0.827,
+    "overall_auc": 0.7332277784103497,
+    "edge_auc": 0.8249609450432293,
     "tolerance": 0.005
   },
+  "receipt_history": [
+    {
+      "label": "r3_reproduction_before_engine_defect_fixes",
+      "overall_auc": 0.739,
+      "edge_auc": 0.827,
+      "tolerance": 0.005,
+      "reason_superseded": "R3 PR 2 fixes verified engine/data hygiene defects: lon/lat degree distance, DEM CRS sampling, multi-feature perimeter loading, raster nodata handling, and exclusion of 29 non-Camp-Fire Happy Camp Complex rows."
+    }
+  ],
+  "post_fix_measurement": {
+    "overall_auc": 0.7332277784103497,
+    "edge_auc": 0.8249609450432293,
+    "edge_n": 2695,
+    "n_parcels": 23624,
+    "n_destroyed": 18804,
+    "destruction_rate": 0.7959701997968168
+  },
   "data_manifest_sha256": "d634862fe67fed4c7b438835311d9e9a0758a0c465154811da96bc8c16949340",
-  "engine_git_commit": "48719c107576b801e2cbc068e894453952da20fc",
+  "engine_git_commit": "8eddc00a5d2cc4c823c31e7918ffa02d0489d93c",
   "engine_code_provenance": {
     "engine_archive_commit": "48719c107576b801e2cbc068e894453952da20fc",
     "crs_patch_commit": "2854809465b4be33e119b8a5942bc26bfc27e072",
@@ -31,6 +48,7 @@
   },
   "notes": [
     "Metrics are recomputed dynamically by the gate from manifest-locked data.",
+    "This receipt is the honest post-fix R3 PR 2 baseline; the pre-fix reproduction receipt is preserved in receipt_history.",
     "The validator uses sklearn.metrics.roc_auc_score for evaluation only; no fitting API is part of the gate path.",
     "The March-era raster downloader helpers were never committed and are lost; acquisition now lives under scripts/acquire/ and the validator defaults to local manifest data."
   ]
