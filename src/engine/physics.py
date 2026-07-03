@@ -1,0 +1,201 @@
+"""
+Layer 1: Physics-based fire exposure models.
+
+Implements:
+- Rothermel fire spread rate
+- Stefan-Boltzmann radiant heat flux
+- Ember transport probability
+- Combined exposure scoring
+"""
+
+import math
+
+
+from src.config import (
+    STEFAN_BOLTZMANN, HEAT_THRESHOLDS, FUEL_MODELS,
+)
+from src.spatial.distance import (
+    signed_distance_to_perimeter, distance_from_origin, calculate_wind_exposure,
+)
+
+
+def rothermel_rate_of_spread(fuel_model: int, wind_speed_kmh: float, slope_degrees: float) -> float:
+    """
+    Rothermel (1972) fire spread rate.
+
+    R = R0 * (1 + phi_w + phi_s)
+
+    Args:
+        fuel_model: Anderson fuel model code (1-13)
+        wind_speed_kmh: Midflame wind speed in km/h
+        slope_degrees: Terrain slope in degrees
+
+    Returns:
+        Rate of spread in m/min.
+    """
+    R0 = FUEL_MODELS.get(fuel_model, (1.0, ""))[0]
+
+    # Wind factor: empirical approximation
+    # phi_w proportional to wind_speed^1.5 (simplified from Rothermel)
+    wind_speed_m_min = wind_speed_kmh * 1000 / 60
+    phi_w = 0.02 * (wind_speed_m_min ** 0.5) if wind_speed_m_min > 0 else 0
+
+    # Slope factor: fire roughly doubles per 10 degrees upslope
+    phi_s = (2.0 ** (slope_degrees / 10.0)) - 1.0 if slope_degrees > 0 else 0
+
+    return R0 * (1 + phi_w + phi_s)
+
+
+def stefan_boltzmann_heat_flux(flame_temp_K: float, distance_m: float, flame_height_m: float = 10.0) -> float:
+    """
+    Radiant heat flux using Stefan-Boltzmann law.
+
+    Q = sigma * T^4 * view_factor
+
+    Args:
+        flame_temp_K: Flame temperature in Kelvin (wildfire: 800-1200K)
+        distance_m: Distance from flame front in meters
+        flame_height_m: Height of flame front
+
+    Returns:
+        Heat flux in kW/m^2.
+
+    Critical thresholds:
+        12.5 kW/m^2 = piloted ignition
+        25.0 kW/m^2 = spontaneous ignition
+        40.0 kW/m^2 = structural failure likely
+    """
+    if distance_m <= 0:
+        return 999.0  # effectively infinite
+
+    # View factor approximation (decreases with distance^2)
+    view_factor = (flame_height_m / distance_m) ** 2
+    view_factor = min(view_factor, 1.0)
+
+    emissive_power = STEFAN_BOLTZMANN * flame_temp_K ** 4  # W/m^2
+    heat_flux_kw = (emissive_power * view_factor) / 1000
+
+    return heat_flux_kw
+
+
+def ember_transport_probability(distance_m: float, wind_speed_kmh: float, vegetation_type: str = "timber") -> float:
+    """
+    Probability of ember landing based on distance and conditions.
+
+    Based on Albini (1979) lofted firebrands model.
+    Ember density decays exponentially with distance.
+
+    Args:
+        distance_m: Distance from fire front
+        wind_speed_kmh: Wind speed
+        vegetation_type: "grass", "brush", or "timber"
+
+    Returns:
+        Probability 0-1 of ember arrival.
+    """
+    # Max spotting distance depends on vegetation and wind
+    max_distances = {"grass": 1000, "brush": 3000, "timber": 6000}
+    base_max = max_distances.get(vegetation_type, 3000)
+
+    # Wind extends max distance
+    wind_factor = 1.0 + (wind_speed_kmh / 40.0)
+    max_distance = base_max * wind_factor
+
+    if distance_m >= max_distance:
+        return 0.0
+    if distance_m <= 0:
+        return 1.0
+
+    # Exponential decay with adjustable rate
+    decay_rate = 3.0 / max_distance  # ~5% probability at max distance
+    probability = math.exp(-decay_rate * distance_m)
+
+    return min(1.0, probability)
+
+
+def calculate_exposure(
+    building_lon: float,
+    building_lat: float,
+    fire_perimeter,
+    fire_origin: tuple,
+    wind_speed_kmh: float,
+    wind_dir_deg: float,
+    slope_degrees: float = 0.0,
+    aspect_degrees: float = None,
+    fuel_model: int = 9,
+    flame_temp_K: float = 1000.0,
+) -> dict:
+    """
+    Combined physics-based exposure score per building.
+
+    Returns dict with component scores + combined physics_score (0-1).
+    """
+    # Distance to perimeter edge
+    dist_to_edge = signed_distance_to_perimeter(building_lon, building_lat, fire_perimeter)
+
+    # Distance from fire origin
+    dist_from_origin = distance_from_origin(building_lon, building_lat, fire_origin)
+
+    # Wind exposure
+    wind_exposure = calculate_wind_exposure(building_lon, building_lat, fire_origin, wind_dir_deg)
+
+    # Distance score: deeper inside = higher risk
+    if dist_to_edge > 0:  # outside
+        distance_score = 0.0
+    else:
+        distance_score = min(1.0, 0.5 + (-dist_to_edge / 2000))
+
+    # Radiant heat
+    edge_distance = abs(dist_to_edge) if dist_to_edge > 0 else 10.0
+    heat_flux = stefan_boltzmann_heat_flux(flame_temp_K, edge_distance)
+    heat_score = min(1.0, heat_flux / HEAT_THRESHOLDS["structural_failure"])
+
+    # Ember probability
+    ember_dist = abs(dist_to_edge) if dist_to_edge > 0 else 0.0
+    ember_prob = ember_transport_probability(ember_dist, wind_speed_kmh)
+
+    # Spread rate
+    spread_rate = rothermel_rate_of_spread(fuel_model, wind_speed_kmh, slope_degrees)
+
+    # Slope risk - directional: upslope aligned with fire direction amplifies risk
+    if slope_degrees > 0 and aspect_degrees is not None:
+        # Aspect is direction the slope faces. If slope faces INTO fire direction,
+        # fire runs uphill = faster spread
+        aspect_alignment = abs(aspect_degrees - wind_dir_deg)
+        if aspect_alignment > 180:
+            aspect_alignment = 360 - aspect_alignment
+        # 0 = slope faces same direction as fire = uphill fire = max amplification
+        # 180 = slope faces against fire = downhill fire = reduced spread
+        alignment_factor = max(0, 1 - (aspect_alignment / 180))
+        effective_slope = slope_degrees * alignment_factor
+    else:
+        effective_slope = slope_degrees
+
+    slope_factor = (2.0 ** (effective_slope / 10.0)) - 1.0 if effective_slope > 0 else 0.0
+    slope_score = min(1.0, slope_factor / 3.0)
+
+    # Combined physics score (only for buildings inside or near perimeter)
+    if dist_to_edge > 500:  # more than 500m outside - very low risk
+        physics_score = max(0.0, ember_prob * 0.3)
+    else:
+        physics_score = (
+            0.25 * distance_score
+            + 0.20 * ember_prob
+            + 0.15 * wind_exposure
+            + 0.15 * slope_score
+            + 0.15 * heat_score
+            + 0.10 * min(1.0, spread_rate / 50.0)
+        )
+
+    return {
+        "distance_to_edge_m": dist_to_edge,
+        "distance_from_origin_m": dist_from_origin,
+        "distance_score": distance_score,
+        "wind_exposure": wind_exposure,
+        "radiant_heat_kw": heat_flux,
+        "heat_score": heat_score,
+        "ember_probability": ember_prob,
+        "spread_rate_m_min": spread_rate,
+        "slope_score": slope_score,
+        "physics_score": min(1.0, max(0.0, physics_score)),
+    }
