@@ -1,24 +1,28 @@
 from __future__ import annotations
 
-import importlib
-import math
-
 import pytest
+from pyproj import Transformer
+from shapely.geometry import box
+from shapely.ops import transform as transform_geometry
+
+from src.spatial.distance import METRIC_CRS, signed_distance_to_perimeter
 
 
-@pytest.mark.xfail(reason="R3 has not yet ported the geodesic distance helper", strict=False)
-def test_geodesic_distance_helper_measures_east_and_north_offsets_symmetrically() -> None:
-    """Guard against the known old ~29.5% east-west inflation from degree-distance math."""
+def test_signed_distance_uses_true_meters_for_east_and_north_offsets() -> None:
+    """A 100 m east offset and a 100 m north offset should both measure 100 m."""
 
-    module = importlib.import_module("src.tools.gis_tools")
-    distance_m = module._haversine_m
-    origin_lat = 39.75
-    origin_lon = -121.60
-    north_lat = origin_lat + (100 / 111_320)
-    east_lon = origin_lon + (100 / (111_320 * math.cos(math.radians(origin_lat))))
+    to_metric = Transformer.from_crs("EPSG:4326", METRIC_CRS, always_xy=True)
+    to_wgs84 = Transformer.from_crs(METRIC_CRS, "EPSG:4326", always_xy=True)
+    anchor_x, anchor_y = to_metric.transform(-121.60, 39.75)
 
-    north = distance_m(origin_lat, origin_lon, north_lat, origin_lon)
-    east = distance_m(origin_lat, origin_lon, origin_lat, east_lon)
+    metric_perimeter = box(anchor_x, anchor_y, anchor_x + 1000.0, anchor_y + 1000.0)
+    perimeter = transform_geometry(to_wgs84.transform, metric_perimeter)
 
-    assert north == pytest.approx(100, rel=0.03)
-    assert east == pytest.approx(100, rel=0.03)
+    east_lon, east_lat = to_wgs84.transform(anchor_x + 1100.0, anchor_y + 500.0)
+    north_lon, north_lat = to_wgs84.transform(anchor_x + 500.0, anchor_y + 1100.0)
+
+    east = signed_distance_to_perimeter(east_lon, east_lat, perimeter)
+    north = signed_distance_to_perimeter(north_lon, north_lat, perimeter)
+
+    assert east == pytest.approx(100.0, rel=0.02)
+    assert north == pytest.approx(100.0, rel=0.02)

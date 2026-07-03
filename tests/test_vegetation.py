@@ -35,6 +35,7 @@ def _make_mock_rasterio(data_array, bounds=(-121.80, 39.60, -121.45, 39.90)):
     mock_src.read.return_value = data_array
     mock_src.transform = transform
     mock_src.crs = "EPSG:4326"
+    mock_src.nodata = None
     mock_src.__enter__ = lambda s: s
     mock_src.__exit__ = MagicMock(return_value=False)
     return mock_src, transform
@@ -48,9 +49,10 @@ def test_load_fuel_raster():
     mock_src, _ = _make_mock_rasterio(fake_data)
 
     with patch("rasterio.open", return_value=mock_src):
-        data, transform, crs = load_fuel_raster(Path("/fake/fbfm40.tif"))
+        data, transform, crs, nodata = load_fuel_raster(Path("/fake/fbfm40.tif"))
         assert data.shape == (100, 100)
         assert crs == "EPSG:4326"
+        assert nodata is None
 
 
 def test_fuel_model_at_known_location():
@@ -97,6 +99,30 @@ def test_canopy_cover_out_of_bounds():
     assert val == 30.0  # get_canopy_at returns 30.0 for out-of-bounds coords
 
 
+def test_canopy_zero_is_valid_when_not_declared_nodata():
+    """True 0% canopy remains valid when the raster does not declare 0 as nodata."""
+    from rasterio.transform import from_bounds
+
+    data = np.array([[0]], dtype=np.float32)
+    transform = from_bounds(-121.80, 39.60, -121.45, 39.90, 1, 1)
+
+    val = get_canopy_at(39.75, -121.60, data, transform, nodata=None)
+
+    assert val == 0.0
+
+
+def test_canopy_declared_nodata_uses_default():
+    """Declared nodata=0 is treated as missing rather than true 0% canopy."""
+    from rasterio.transform import from_bounds
+
+    data = np.array([[0]], dtype=np.float32)
+    transform = from_bounds(-121.80, 39.60, -121.45, 39.90, 1, 1)
+
+    val = get_canopy_at(39.75, -121.60, data, transform, nodata=0.0)
+
+    assert val == 30.0
+
+
 # --- NDVI Tests ---
 
 def test_ndvi_range():
@@ -118,6 +144,18 @@ def test_ndvi_out_of_bounds_default():
 
     val = get_ndvi_at(0.0, 0.0, data, transform)
     assert val == 0.3
+
+
+def test_fbfm40_declared_nodata_uses_default_fuel_model():
+    """FBFM40 nodata=32767 does not pass the positive-value fuel guard."""
+    from rasterio.transform import from_bounds
+
+    data = np.array([[32767]], dtype=np.int32)
+    transform = from_bounds(-121.80, 39.60, -121.45, 39.90, 1, 1)
+
+    model = get_fuel_model_at(39.75, -121.60, data, transform, nodata=32767)
+
+    assert model == 9
 
 
 # --- Dryness Score Tests (SPEC-grounded, 4-band STEP) ---

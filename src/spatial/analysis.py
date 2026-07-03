@@ -7,16 +7,47 @@ import json
 from pathlib import Path
 
 import geopandas as gpd
-from shapely.geometry import shape
+from shapely import make_valid
+from shapely.geometry import box, shape
+from shapely.ops import unary_union
 
+
+CAMP_FIRE_EXPECTED_BBOX = box(-121.95, 39.45, -121.15, 40.05)
+
+
+def _geojson_geometries(data: dict):
+    if data.get("type") == "FeatureCollection":
+        for feature in data.get("features", []):
+            geometry = feature.get("geometry")
+            if geometry:
+                yield shape(geometry)
+    elif data.get("type") == "Feature":
+        geometry = data.get("geometry")
+        if geometry:
+            yield shape(geometry)
+    else:
+        yield shape(data)
 
 
 def load_fire_perimeter(filepath: Path):
     """Load fire perimeter and return Shapely geometry."""
     with open(filepath) as f:
         data = json.load(f)
-    feature = data["features"][0]
-    return shape(feature["geometry"])
+
+    geometries = [make_valid(geometry) for geometry in _geojson_geometries(data)]
+    geometries = [geometry for geometry in geometries if not geometry.is_empty]
+    if not geometries:
+        raise ValueError(f"{filepath} contains no perimeter geometries")
+
+    perimeter = make_valid(unary_union(geometries))
+    if perimeter.is_empty:
+        raise ValueError(f"{filepath} produced an empty perimeter geometry")
+    if not perimeter.intersects(CAMP_FIRE_EXPECTED_BBOX):
+        raise ValueError(
+            f"{filepath} does not intersect the expected Camp Fire bounds "
+            f"{tuple(CAMP_FIRE_EXPECTED_BBOX.bounds)}"
+        )
+    return perimeter
 
 
 def load_buildings_gdf(filepath: Path) -> gpd.GeoDataFrame:

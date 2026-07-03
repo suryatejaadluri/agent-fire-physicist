@@ -3,11 +3,35 @@ Distance calculations for spatial analysis.
 """
 
 import math
+from functools import lru_cache
 
 from shapely.geometry import Point
-from shapely.ops import nearest_points
+from shapely.ops import transform as transform_geometry
+from pyproj import Transformer
 
 from src.config import EARTH_RADIUS_M, DEGREES_TO_METERS
+
+METRIC_CRS = "EPSG:3310"
+
+
+@lru_cache(maxsize=1)
+def _wgs84_to_metric_transformer() -> Transformer:
+    return Transformer.from_crs("EPSG:4326", METRIC_CRS, always_xy=True)
+
+
+_METRIC_PERIMETER_CACHE = {}
+
+
+def _metric_perimeter(perimeter):
+    key = id(perimeter)
+    cached = _METRIC_PERIMETER_CACHE.get(key)
+    if cached is not None and cached[0] is perimeter:
+        return cached[1]
+
+    transformer = _wgs84_to_metric_transformer()
+    metric = transform_geometry(transformer.transform, perimeter)
+    _METRIC_PERIMETER_CACHE[key] = (perimeter, metric)
+    return metric
 
 
 def haversine_distance(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -31,9 +55,11 @@ def signed_distance_to_perimeter(lon: float, lat: float, perimeter) -> float:
     Positive = outside perimeter.
     """
     p = Point(lon, lat)
-    nearest = nearest_points(p, perimeter.boundary)[1]
-    distance_deg = p.distance(nearest)
-    distance_m = distance_deg * DEGREES_TO_METERS
+    transformer = _wgs84_to_metric_transformer()
+    x, y = transformer.transform(lon, lat)
+    metric_point = Point(x, y)
+    metric_perimeter = _metric_perimeter(perimeter)
+    distance_m = metric_point.distance(metric_perimeter.boundary)
 
     if perimeter.contains(p):
         return -distance_m
