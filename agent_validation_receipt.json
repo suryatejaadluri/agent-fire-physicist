@@ -11,7 +11,7 @@
     "actual": null,
     "requested": "openai/gpt-5.5"
   },
-  "payload_generator_commit": "99bf1ee05fe88f59420b7910f4f1de38fcd4b4af",
+  "payload_generator_commit": "aa7fe57",
   "status": "blocked",
   "temperature": 0.0,
   "trace_manifest": []
