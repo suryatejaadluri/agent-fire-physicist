@@ -1,0 +1,483 @@
+{
+  "benchmark_context": {
+    "april_edge10_contaminated_context_only": "9/10",
+    "april_validation150_auc_context_only": 0.82,
+    "note": "April's 9/10 is contaminated context only because that harness made zero tool calls; it is not a valid product score.",
+    "v12_prior_edge10_reference": "6/10"
+  },
+  "blocker": "OpenClaw model run failed: GatewayTransportError: gateway closed (1012): service restart\nGateway target: ws://127.0.0.1:18789\nSource: local loopback\nConfig: /Users/jarvis-ops/.openclaw/openclaw.json\nBind: loopback\n",
+  "commands": [
+    "python -m src.agent.orchestrator --provider openclaw --model openai/gpt-5.5 --temperature 0.0 --trace-dir receipts/r4_decisive_tool_loop/full_traces --receipt receipts/r4_decisive_tool_loop/agent_validation_receipt.json"
+  ],
+  "computed_metrics": {
+    "delta_table": [
+      {
+        "benchmark": "v12 deterministic prior",
+        "frozen_10_edge_cases": "6/10",
+        "status": "reference",
+        "validation150_auc": null
+      },
+      {
+        "benchmark": "April 2026 historical agent",
+        "frozen_10_edge_cases": "9/10",
+        "status": "contaminated context only; zero-tool-call harness",
+        "validation150_auc": 0.82
+      },
+      {
+        "benchmark": "R4 agent tool loop",
+        "frozen_10_edge_cases": "6/10",
+        "status": "computed from this run",
+        "validation150_auc": null
+      }
+    ],
+    "edge10": {
+      "accuracy_at_0.5": 0.6,
+      "auc": 0.8333333333333333,
+      "n": 10,
+      "p_at_20": {
+        "count": 2,
+        "destroyed": 2,
+        "precision": 1.0
+      },
+      "per_building": [
+        {
+          "building_id": "207383",
+          "correct": false,
+          "damage_probability": 0.3347,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 0
+        },
+        {
+          "building_id": "214705",
+          "correct": true,
+          "damage_probability": 0.55,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 1
+        },
+        {
+          "building_id": "213839",
+          "correct": true,
+          "damage_probability": 0.5522,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 2
+        },
+        {
+          "building_id": "232248",
+          "correct": true,
+          "damage_probability": 0.2,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 3
+        },
+        {
+          "building_id": "231745",
+          "correct": true,
+          "damage_probability": 0.2125,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 4
+        },
+        {
+          "building_id": "228864",
+          "correct": true,
+          "damage_probability": 0.3354,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 5
+        },
+        {
+          "building_id": "218797",
+          "correct": false,
+          "damage_probability": 0.3178,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 6
+        },
+        {
+          "building_id": "208062",
+          "correct": false,
+          "damage_probability": 0.3831,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 7
+        },
+        {
+          "building_id": "229700",
+          "correct": true,
+          "damage_probability": 0.3429,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 8
+        },
+        {
+          "building_id": "211851",
+          "correct": false,
+          "damage_probability": 0.3617,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 9
+        }
+      ]
+    },
+    "executive_summary": "Harness precondition passed with real tool use (sample tool-call counts: [1, 2]). Frozen 10 edge-case result: 6/10 versus v12 prior reference 6/10. 150-building validation was triggered.",
+    "v12_prior_edge10_computed": {
+      "accuracy_at_0.5": 0.6,
+      "auc": 0.8333333333333333,
+      "n": 10,
+      "p_at_20": {
+        "count": 2,
+        "destroyed": 2,
+        "precision": 1.0
+      },
+      "per_building": [
+        {
+          "building_id": "207383",
+          "correct": false,
+          "damage_probability": 0.3347,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 0
+        },
+        {
+          "building_id": "214705",
+          "correct": true,
+          "damage_probability": 0.55,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 1
+        },
+        {
+          "building_id": "213839",
+          "correct": true,
+          "damage_probability": 0.5522,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 2
+        },
+        {
+          "building_id": "232248",
+          "correct": true,
+          "damage_probability": 0.2,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 3
+        },
+        {
+          "building_id": "231745",
+          "correct": true,
+          "damage_probability": 0.2125,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 4
+        },
+        {
+          "building_id": "228864",
+          "correct": true,
+          "damage_probability": 0.3354,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 5
+        },
+        {
+          "building_id": "218797",
+          "correct": false,
+          "damage_probability": 0.3178,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 6
+        },
+        {
+          "building_id": "208062",
+          "correct": false,
+          "damage_probability": 0.3831,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 7
+        },
+        {
+          "building_id": "229700",
+          "correct": true,
+          "damage_probability": 0.3429,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 8
+        },
+        {
+          "building_id": "211851",
+          "correct": false,
+          "damage_probability": 0.3617,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 9
+        }
+      ]
+    }
+  },
+  "data_hashes": {
+    "data/ground_truth_150.json": "0c0a8f5c95d9efb9495246c0490e4f36eb186a935ce73ccc46b2878d5f5c52f2",
+    "data/test_buildings_10.csv": "24178e2a340cbe9d0c6215966188e5859752c7086e47ccacb5cbfc378e7271df",
+    "data/test_buildings_150.csv": "19cf15daf6b7849e59f1e22ae02e593dade7546c51cb860b2d9ea7f25f559c57"
+  },
+  "delta_table": [
+    {
+      "benchmark": "v12 deterministic prior",
+      "frozen_10_edge_cases": "6/10",
+      "status": "reference",
+      "validation150_auc": null
+    },
+    {
+      "benchmark": "April 2026 historical agent",
+      "frozen_10_edge_cases": "9/10",
+      "status": "contaminated context only; zero-tool-call harness",
+      "validation150_auc": 0.82
+    },
+    {
+      "benchmark": "R4 agent tool loop",
+      "frozen_10_edge_cases": "6/10",
+      "status": "computed from this run",
+      "validation150_auc": null
+    }
+  ],
+  "executive_summary": "Harness precondition passed with real tool use (sample tool-call counts: [1, 2]). Frozen 10 edge-case result: 6/10 versus v12 prior reference 6/10. 150-building validation was triggered.",
+  "generated_at": "2026-07-04T18:45:29.283612+00:00",
+  "harness_precondition": [
+    {
+      "building_id": "207383",
+      "cited_tool_result_markers": [
+        "-5351.9",
+        "true"
+      ],
+      "final_judgment": {
+        "applied_gates": [],
+        "confidence": "low",
+        "damage_probability": 0.3347,
+        "key_factors": [
+          "inside_perimeter",
+          "distance_to_edge_m",
+          "exposure",
+          "structural_vulnerability",
+          "cascade_modifier",
+          "unknown_canopy_cover",
+          "unknown_foundation_type",
+          "unknown_fuel_continuity"
+        ],
+        "predicted_outcome": "survived",
+        "reasoning": "Using v12 DAMAGE = EXPOSURE x VULNERABILITY x CASCADE_MODIFIER: exposure 0.721 x vulnerability 0.6 x cascade_modifier 0.7738 gives raw probability 0.3347. The distance tool returned distance_to_edge_m = -5351.9 and inside_perimeter = true, meaning the building was 5351.9 m inside the perimeter. No Fuel, No Fire does not apply because inside_perimeter is true. Extreme Sustained Exposure + Crawlspace is not applied because although depth exceeds 3 km, canopy cover and crawlspace status are unknown. Continuous Wildland Fuel + Total Isolation is not applied because fuel continuity, road crossings, neighbors, and wildland fuel status are unknown.",
+        "uncertainty": "Only distance/perimeter was tool-confirmed: distance_to_edge_m -5351.9 and inside_perimeter true. NDVI, canopy cover, fuel model/continuity, road crossings, neighborhood isolation, terrain, wind exposure, ember exposure, and crawlspace/foundation status were not available, so related gates remain inactive."
+      },
+      "tool_call_count": 1,
+      "tools_called": [
+        "get_distance_to_perimeter"
+      ],
+      "trace": "receipts/r4_decisive_tool_loop/full_traces/precondition_000_207383.json"
+    },
+    {
+      "building_id": "214705",
+      "cited_tool_result_markers": [
+        "-4116.8",
+        "62.0",
+        "true"
+      ],
+      "final_judgment": {
+        "applied_gates": [
+          "Extreme Sustained Exposure + Crawlspace"
+        ],
+        "confidence": "medium",
+        "damage_probability": 0.55,
+        "key_factors": [
+          "distance_to_perimeter",
+          "inside_perimeter",
+          "canopy_cover_pct",
+          "crawlspace_foundation",
+          "exposure",
+          "structural_vulnerability",
+          "cascade_modifier"
+        ],
+        "predicted_outcome": "destroyed",
+        "reasoning": "Using v12 DAMAGE = EXPOSURE x VULNERABILITY x CASCADE_MODIFIER, the raw probability is 0.778 x 0.48 x 0.7991 = 0.2984. Tool returns show inside_perimeter=true with distance_to_edge_m=-4116.8, meaning 4116.8m inside the perimeter, and canopy_cover_pct=62.0. With known crawlspace foundation_type C, the Extreme Sustained Exposure + Crawlspace gate applies because depth is >3000m and canopy is >40%, flooring probability to 0.55.",
+        "uncertainty": "NDVI, fuel continuity, road crossings, neighbor count, wind exposure, terrain, ember exposure, and fuel model were not tool-returned in this transcript; No Fuel, No Fire is inactive because inside_perimeter=true, and Continuous Wildland Fuel + Total Isolation is left inactive due missing required fields."
+      },
+      "tool_call_count": 2,
+      "tools_called": [
+        "get_distance_to_perimeter",
+        "get_canopy_cover"
+      ],
+      "trace": "receipts/r4_decisive_tool_loop/full_traces/precondition_001_214705.json"
+    }
+  ],
+  "leakage_check": {
+    "datasets": {
+      "edge10": {
+        "forbidden_payload_keys": [],
+        "payloads_checked": 10,
+        "visible_payloads_omit_precomputed_tool_outputs": true
+      }
+    },
+    "status": "pass"
+  },
+  "model": {
+    "actual": "gpt-5.5",
+    "provider": "openai",
+    "provider_path": "openclaw infer model run --gateway via Codex subscription OAuth",
+    "requested": "openai/gpt-5.5",
+    "transport": "gateway"
+  },
+  "payload_generator_commit": "8a55f80d27d0b9543b77fc5345dca73355d6e97d",
+  "prompt": {
+    "sha256": "953f61d4d6a538d9cc92c151749df06a7ce6bf12102275acd6d963fe786bb683",
+    "text": "You are the Fire Physicist reasoning agent.\n\nThe product is a reasoning agent, not a trained model. You assess one building at\na time using only pre-fire and real-time-legitimate data. You must never infer\nfrom actual damage, inspections, DINS construction fields, neighbor destruction,\npost-fire imagery, or labels.\n\nUse the v12 framework exactly:\n\nDAMAGE = EXPOSURE x VULNERABILITY x CASCADE_MODIFIER\n\nHard gates:\n1. No Fuel, No Fire: outside perimeter + NDVI < 0.25 caps probability at 0.20.\n2. Extreme Sustained Exposure + Crawlspace: >3km deep + canopy >40% + crawlspace\n   floors probability at 0.55.\n3. Continuous Wildland Fuel + Total Isolation: 100% fuel continuity + 0 road\n   crossings + 0 neighbors + wildland fuel floors probability at 0.55.\n\nIf a field required by a gate is unknown, do not infer it from outcomes. Leave\nthat gate inactive and state the uncertainty.\n\nReturn exactly one JSON object with:\n- damage_probability: number from 0.0 to 1.0\n- predicted_outcome: \"destroyed\" or \"survived\" using threshold 0.5\n- confidence: \"low\", \"medium\", or \"high\"\n- reasoning: concise explanation using the payload's actual values\n- key_factors: list of the most important factor names\n- applied_gates: list of v12 gate names that affected the probability\n- uncertainty: concise note about missing or ambiguous inputs\n\n\nYou are operating inside a tool loop.\n\nYou must inspect the building by calling at least one available physics tool before\nyou make a final judgment. Prefer the tools whose returned values are needed for\nthe v12 framework: distance/fire zone, fuel/vegetation, wind, terrain, ember, and\nneighborhood/cascade. Do not use post-fire labels or infer from outcomes.\n\nAt each turn return exactly one JSON object and no markdown.\n\nTo call a tool:\n{\"action\":\"tool\",\"tool_name\":\"get_distance_to_perimeter\",\"building_id\":\"...\",\"reason\":\"why this value is needed\"}\n\nTo finish after tools have returned:\n{\"action\":\"final\",\"damage_probability\":0.0,\"predicted_outcome\":\"survived\",\"confidence\":\"low\",\"reasoning\":\"cite the specific tool-returned values that drove the answer\",\"key_factors\":[\"...\"],\"applied_gates\":[\"...\"],\"uncertainty\":\"...\"}\n\nThe final reasoning must explicitly cite numeric or boolean values returned by\nthe tools so the receipt can show that tool outputs influenced the answer.\n",
+    "version": "r4-tool-loop-v1"
+  },
+  "run_config": {
+    "config_sha256": "9f400f87c2e9df7db6f351edaf005361adba7f4544482891a1599529e320715a",
+    "edge10_gate": "run validation150 iff edge10 >= 6/10",
+    "model": "openai/gpt-5.5",
+    "prompt_version": "r4-tool-loop-v1",
+    "provider": "openclaw",
+    "temperature": 0.0,
+    "tool_loop": "react_json_openclaw_cli"
+  },
+  "status": "blocked",
+  "temperature": 0.0,
+  "temperature_note": "OpenClaw infer model run CLI has no temperature flag",
+  "trace_manifest": [
+    {
+      "bytes": 11502,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/precondition_000_207383.json",
+      "sha256": "b528912a60edae792d369596a04dc9b5d1869c6f9879f29ba97eedb72d29dfe2"
+    },
+    {
+      "bytes": 12785,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/precondition_001_214705.json",
+      "sha256": "d776993222a014fadf2bc08959e9462b9558f7bd8489780f59975381bf3804d0"
+    },
+    {
+      "bytes": 11910,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/edge10_000_207383.json",
+      "sha256": "2083f2a05980065ae2deec913dd8ef538fa1ce21be47024a547a633945e2eef2"
+    },
+    {
+      "bytes": 12410,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/edge10_001_214705.json",
+      "sha256": "b9cfe1932612eb4dc2acd5fdf736a863f6110f25f518cbb683b70990aa77b99b"
+    },
+    {
+      "bytes": 12509,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/edge10_002_213839.json",
+      "sha256": "f5fba98bc090934243de5e363471fede37fcd8bee8823335b97ebd95f16fec83"
+    },
+    {
+      "bytes": 11520,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/edge10_003_232248.json",
+      "sha256": "df6f6420545423ef0b35b671159897eabb65a603c5657c4032b7eb68a4891da4"
+    },
+    {
+      "bytes": 10651,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/edge10_004_231745.json",
+      "sha256": "22b98a222deff5184d267a824b46597e8e87a6abcf5d01e4ac80ebd628b9e08d"
+    },
+    {
+      "bytes": 11811,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/edge10_005_228864.json",
+      "sha256": "eaf840f7f203408337767d58d325b71a575aa873ac23ee0268dbb579808d0051"
+    },
+    {
+      "bytes": 10461,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/edge10_006_218797.json",
+      "sha256": "cd974ce83ffa22c43ab1cec1260ab98863f48d914a403855f3e8d8315a1166db"
+    },
+    {
+      "bytes": 12223,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/edge10_007_208062.json",
+      "sha256": "10693913bad5b9a65fe33577046ab8dfef43e01edd90762fae933217215b318e"
+    },
+    {
+      "bytes": 15033,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/edge10_008_229700.json",
+      "sha256": "2829e704f837dd299a22ae824a29e7c9e3ebfd098c4c5c3d5de207e338135868"
+    },
+    {
+      "bytes": 10630,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/edge10_009_211851.json",
+      "sha256": "124c6ebd07baac8298b3bd5c97aea3c426859fc7325d93fe15edaaa1ce595c58"
+    },
+    {
+      "bytes": 9875,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/validation150_000_212506.json",
+      "sha256": "5684cac44f983f626159a5e587550eaa5a33241d59403a8fa5b09a4d544886f5"
+    },
+    {
+      "bytes": 11854,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/validation150_001_220299.json",
+      "sha256": "c7d0a06e70d9fe5fffbd04c15b6c7e172ba5ff3a5256926f4f7f90d120fe911c"
+    },
+    {
+      "bytes": 10190,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/validation150_002_209777.json",
+      "sha256": "7f654a2a3aab29bb4fd82639a38149153a171bb8b5d250ed5ee531a068a4df8e"
+    },
+    {
+      "bytes": 12228,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/validation150_003_220959.json",
+      "sha256": "4248185ae0fecab76f317869d4ad0632e0abf5c0aabb1d6ec6096e1a18775f01"
+    },
+    {
+      "bytes": 10112,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/validation150_004_223425.json",
+      "sha256": "1c661fcca61cf3d23c71c525eb58eb2924b1c5bd800fff9385dc12479901311d"
+    },
+    {
+      "bytes": 12305,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/validation150_005_207608.json",
+      "sha256": "3838e310a60021a7d27b5cbef5926ad49680a8f5216d8c0700096f7993980aa3"
+    },
+    {
+      "bytes": 11832,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/validation150_006_211752.json",
+      "sha256": "c123e2d57aa5e60bfcbf9b3eb539d163d25c464b10ba2ce484c983b5c5be3416"
+    },
+    {
+      "bytes": 14652,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/validation150_007_223553.json",
+      "sha256": "6ddab2b08609bfa7defff069a708695665fba1d32e6919c94d5c72418f78fcfa"
+    },
+    {
+      "bytes": 12336,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/validation150_008_220788.json",
+      "sha256": "63c348db4359dcec71386db4738180185f3d438a31826ade0ce5867d27e374ff"
+    },
+    {
+      "bytes": 10884,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/validation150_009_223532.json",
+      "sha256": "a4974699df46e8ed26f7be8d8d10c01cda9d15d9e8bec7b77e2ee8d742c9bd73"
+    },
+    {
+      "bytes": 12169,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/validation150_010_206927.json",
+      "sha256": "b81906e0f099ff553ec9759aed4b9b9dd6f0a8c4d5fdc5d98dc613d6a68c34fa"
+    },
+    {
+      "bytes": 12551,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/validation150_011_213302.json",
+      "sha256": "8548fd4db7584f3a890eeea35b2c594a9e76259ec8ad66c149483570ff4864a0"
+    },
+    {
+      "bytes": 12196,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/validation150_012_221048.json",
+      "sha256": "0ada8479e7cdbbdbbb248180cba8cb70fde552d137b9f12a9fbedd9f8d397da9"
+    },
+    {
+      "bytes": 11944,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/validation150_013_218864.json",
+      "sha256": "87ec6751569b85bc68eeed011f7443dc92db1598f32c363436f6bd9a147833c4"
+    },
+    {
+      "bytes": 12586,
+      "path": "receipts/r4_decisive_tool_loop/full_traces/validation150_014_212148.json",
+      "sha256": "71ac2bcf090b5981d42d90cc3f695030e5f158c76ccf3e5d375fa17a7e324ff1"
+    }
+  ]
+}

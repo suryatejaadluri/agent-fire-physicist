@@ -6,6 +6,8 @@ import argparse
 import hashlib
 import json
 import os
+import shlex
+import shutil
 import subprocess
 import sys
 import time
@@ -14,16 +16,60 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+import geopandas as gpd
 import numpy as np
+import pandas as pd
+from shapely.geometry import Point
 
 from src.agent.payloads import build_payloads, find_forbidden_payload_keys
 from src.agent.system_prompt import SYSTEM_PROMPT
+from src.agent.tools import BuildingRecord, PhysicsToolkit
+from src.config import EXTERNAL_DIR
+from src.engine.neighborhood import compute_neighborhood_features
+from src.spatial.analysis import load_fire_perimeter
 from src.validation.metrics import precision_at_k
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MODEL = "openai/gpt-5.5"
 DEFAULT_BASE_URL = "https://api.openai.com/v1"
 R4_MANIFEST = PROJECT_ROOT / "data" / "MANIFEST-r4.sha256"
+DEFAULT_PROVIDER = "openclaw"
+V12_PRIOR_EDGE10_REFERENCE = 6
+APRIL_EDGE10_CONTEXT = 9
+APRIL_VALIDATION150_AUC_CONTEXT = 0.820
+
+TOOL_LOOP_PROMPT_VERSION = "r4-tool-loop-v1"
+TOOL_LOOP_INSTRUCTIONS = """You are operating inside a tool loop.
+
+You must inspect the building by calling at least one available physics tool before
+you make a final judgment. Prefer the tools whose returned values are needed for
+the v12 framework: distance/fire zone, fuel/vegetation, wind, terrain, ember, and
+neighborhood/cascade. Do not use post-fire labels or infer from outcomes.
+
+At each turn return exactly one JSON object and no markdown.
+
+To call a tool:
+{"action":"tool","tool_name":"get_distance_to_perimeter","building_id":"...","reason":"why this value is needed"}
+
+To finish after tools have returned:
+{"action":"final","damage_probability":0.0,"predicted_outcome":"survived","confidence":"low","reasoning":"cite the specific tool-returned values that drove the answer","key_factors":["..."],"applied_gates":["..."],"uncertainty":"..."}
+
+The final reasoning must explicitly cite numeric or boolean values returned by
+the tools so the receipt can show that tool outputs influenced the answer.
+"""
+
+TOOL_DESCRIPTIONS = {
+    "get_distance_to_perimeter": "Signed distance to Camp Fire perimeter and inside/outside flag.",
+    "get_terrain_features": "DEM-derived elevation, slope, aspect, terrain class, wind acceleration.",
+    "get_canopy_cover": "NLCD canopy cover percent.",
+    "get_vegetation_dryness": "Pre-fire Sentinel-2 NDVI and dryness score.",
+    "get_fuel_model": "LANDFIRE fuel model and non-burnable class flag.",
+    "get_ember_exposure": "Ember probability zone using perimeter distance and wind.",
+    "get_wind_exposure": "Wind exposure and effective wind speed.",
+    "get_neighborhood": "Structure spacing and density within ignition/cascade radii.",
+    "get_cascade_potential": "Structure-to-structure cascade potential.",
+    "get_fire_zone": "Fire exposure zone classification from distance and wind.",
+}
 
 
 class AgentRuntimeError(RuntimeError):
@@ -92,6 +138,14 @@ def verify_r4_inputs(manifest: Path = R4_MANIFEST) -> str:
     return "verified"
 
 
+def _relative_to_project(path: Path) -> str:
+    resolved = path.resolve()
+    try:
+        return str(resolved.relative_to(PROJECT_ROOT))
+    except ValueError:
+        return str(resolved)
+
+
 def _git_commit() -> str | None:
     try:
         return subprocess.check_output(
@@ -133,6 +187,264 @@ def _normalize_judgment(raw: dict[str, Any], prior_probability: float) -> dict[s
         "applied_gates": raw.get("applied_gates", []),
         "uncertainty": raw.get("uncertainty", ""),
     }
+
+
+def _sha256_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def prompt_text() -> str:
+    return SYSTEM_PROMPT + "\n\n" + TOOL_LOOP_INSTRUCTIONS
+
+
+def config_hash(config: dict[str, Any]) -> str:
+    return _sha256_text(json.dumps(config, sort_keys=True, separators=(",", ":"), default=str))
+
+
+def _safe_agent_payload(payload: dict[str, Any]) -> dict[str, Any]:
+    """Payload visible to the model before it asks tools.
+
+    The deterministic prior is shown as the baseline to beat, but precomputed
+    tool_outputs are withheld so the model must call the live tool loop.
+    """
+    return {
+        "building_id": payload["building_id"],
+        "source_row_index": payload["source_row_index"],
+        "location": payload["location"],
+        "fire_event": payload["fire_event"],
+        "pre_fire_building": payload["pre_fire_building"],
+        "v12_prior": payload["v12_prior"],
+        "input_fingerprint": payload["input_fingerprint"],
+    }
+
+
+def _extract_numeric_and_bool_markers(value: Any) -> list[str]:
+    markers: list[str] = []
+    if isinstance(value, bool):
+        markers.append(str(value).lower())
+    elif isinstance(value, int | float):
+        if np.isfinite(float(value)):
+            markers.append(str(value))
+            markers.append(f"{float(value):.1f}")
+            markers.append(f"{float(value):.2f}")
+            markers.append(f"{float(value):.3f}")
+            markers.append(f"{float(value):.4f}")
+    elif isinstance(value, dict):
+        for child in value.values():
+            markers.extend(_extract_numeric_and_bool_markers(child))
+    elif isinstance(value, list):
+        for child in value:
+            markers.extend(_extract_numeric_and_bool_markers(child))
+    return sorted({marker for marker in markers if marker not in {"0.0", "0.00", "0.000", "0.0000"}})
+
+
+def cited_tool_markers(tool_calls: list[dict[str, Any]], judgment: dict[str, Any]) -> list[str]:
+    final_text = json.dumps(judgment, sort_keys=True, default=str).lower()
+    markers: list[str] = []
+    for call in tool_calls:
+        for marker in _extract_numeric_and_bool_markers(call.get("result", {})):
+            if marker.lower() in final_text:
+                markers.append(marker)
+    return sorted(set(markers))
+
+
+def _extract_openclaw_text(response: dict[str, Any]) -> str:
+    outputs = response.get("outputs") or []
+    texts = [str(item.get("text", "")) for item in outputs if isinstance(item, dict)]
+    return "\n".join(text for text in texts if text).strip()
+
+
+def call_openclaw_model(prompt: str, model: str, retries: int = 1) -> tuple[str, dict[str, Any]]:
+    """Run one model turn through the configured OpenClaw/Codex subscription path."""
+    command = [
+        "openclaw",
+        "infer",
+        "model",
+        "run",
+        "--gateway",
+        "--json",
+        "--model",
+        model,
+        "--prompt",
+        prompt,
+    ]
+    attempts = []
+    last_error = ""
+    for attempt in range(1, retries + 2):
+        started = time.time()
+        completed = subprocess.run(
+            command,
+            cwd=PROJECT_ROOT,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=180,
+            check=False,
+        )
+        elapsed = time.time() - started
+        attempts.append(
+            {
+                "attempt": attempt,
+                "returncode": completed.returncode,
+                "elapsed_seconds": round(elapsed, 3),
+                "stderr_tail": completed.stderr[-1000:],
+            }
+        )
+        if completed.returncode != 0:
+            last_error = completed.stderr[:1000]
+            if "gateway timeout" in completed.stderr.lower() and attempt <= retries + 1:
+                continue
+            raise AgentRuntimeError("OpenClaw model run failed: " + last_error)
+        try:
+            response_json = json.loads(completed.stdout)
+        except json.JSONDecodeError as exc:
+            raise AgentRuntimeError(
+                "OpenClaw model run returned non-JSON output: " + completed.stdout[:1000]
+            ) from exc
+        text = _extract_openclaw_text(response_json)
+        metadata = {
+            "provider": response_json.get("provider"),
+            "requested_model": model,
+            "actual_model": response_json.get("model"),
+            "transport": response_json.get("transport"),
+            "capability": response_json.get("capability"),
+            "elapsed_seconds": round(elapsed, 3),
+            "command": " ".join(shlex.quote(part) for part in command[:8] + ["<prompt>"]),
+            "stderr": completed.stderr[-2000:],
+            "attempts": attempts,
+        }
+        return text, metadata
+    raise AgentRuntimeError("OpenClaw model run failed: " + last_error)
+
+
+def parse_action(text: str) -> dict[str, Any]:
+    return _extract_json(text)
+
+
+def build_turn_prompt(
+    payload: dict[str, Any],
+    available_tools: list[str],
+    tool_calls: list[dict[str, Any]],
+    parse_error: str | None = None,
+) -> str:
+    transcript = [
+        {
+            "turn": call["turn"],
+            "tool_name": call["tool_name"],
+            "reason": call.get("reason"),
+            "result": call["result"],
+        }
+        for call in tool_calls
+    ]
+    body = {
+        "task": "Assess one building using the tool loop.",
+        "allowed_tools": [
+            {"name": name, "description": TOOL_DESCRIPTIONS.get(name, "")}
+            for name in available_tools
+        ],
+        "building_payload_without_tool_outputs": _safe_agent_payload(payload),
+        "tool_call_transcript": transcript,
+        "parse_error_to_fix": parse_error,
+    }
+    return prompt_text() + "\n\n" + _json_dumps(body)
+
+
+def call_tool_loop_agent(
+    payload: dict[str, Any],
+    toolkit: PhysicsToolkit,
+    model: str,
+    temperature: float,
+    max_tool_turns: int = 8,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Run the ReAct-style tool loop through OpenClaw model turns."""
+    prior_probability = float(payload["v12_prior"]["probability_after_gates"])
+    available_tools = toolkit.tool_names()
+    tool_calls: list[dict[str, Any]] = []
+    model_turns: list[dict[str, Any]] = []
+    parse_error: str | None = None
+    model_metadata: dict[str, Any] = {
+        "requested_model": model,
+        "temperature_requested": temperature,
+        "temperature_transport": "OpenClaw infer model run CLI has no temperature flag",
+        "provider_path": "openclaw infer model run --gateway via Codex subscription OAuth",
+    }
+
+    for turn in range(1, max_tool_turns + 2):
+        prompt = build_turn_prompt(payload, available_tools, tool_calls, parse_error)
+        text, turn_metadata = call_openclaw_model(prompt, model)
+        model_metadata.update(
+            {
+                "actual_model": turn_metadata.get("actual_model"),
+                "provider": turn_metadata.get("provider"),
+                "transport": turn_metadata.get("transport"),
+                "capability": turn_metadata.get("capability"),
+            }
+        )
+        model_turn = {
+            "turn": turn,
+            "prompt_sha256": _sha256_text(prompt),
+            "raw_text": text,
+            "metadata": turn_metadata,
+        }
+        model_turns.append(model_turn)
+        parse_error = None
+
+        try:
+            action = parse_action(text)
+        except Exception as exc:
+            parse_error = f"Return exactly one parseable JSON object. Error: {exc}"
+            model_turn["parse_error"] = parse_error
+            continue
+
+        model_turn["parsed_action"] = action
+        action_type = action.get("action")
+        if action_type == "tool":
+            if len(tool_calls) >= max_tool_turns:
+                parse_error = "Maximum tool turns reached; return final JSON now."
+                continue
+            tool_name = str(action.get("tool_name", ""))
+            if tool_name not in available_tools:
+                parse_error = f"Unknown tool_name {tool_name!r}; choose one allowed tool."
+                continue
+            tool_input = {"building_id": payload["building_id"]}
+            result = toolkit.dispatch_dict(tool_name, tool_input)
+            tool_calls.append(
+                {
+                    "turn": turn,
+                    "tool_name": tool_name,
+                    "tool_input": tool_input,
+                    "reason": action.get("reason", ""),
+                    "result": result,
+                }
+            )
+            continue
+
+        if action_type == "final":
+            if not tool_calls:
+                raise AgentRuntimeError(
+                    f"HARNESS DEFECT: {payload['building_id']} returned final with zero tool calls"
+                )
+            judgment = _normalize_judgment(action, prior_probability)
+            markers = cited_tool_markers(tool_calls, judgment)
+            if not markers:
+                raise AgentRuntimeError(
+                    "HARNESS DEFECT: final answer did not cite any returned tool values "
+                    f"for building {payload['building_id']}"
+                )
+            metadata = {
+                **model_metadata,
+                "model_turns": model_turns,
+                "tool_calls": tool_calls,
+                "tool_call_count": len(tool_calls),
+                "cited_tool_result_markers": markers,
+            }
+            return judgment, metadata
+
+        parse_error = "JSON action must be either 'tool' or 'final'."
+
+    raise AgentRuntimeError(
+        f"Model did not produce a valid final judgment for {payload['building_id']}"
+    )
 
 
 def call_openai_agent(
@@ -201,17 +513,26 @@ def write_trace(
         "run_name": run_name,
         "building_id": payload["building_id"],
         "input_fingerprint": payload["input_fingerprint"],
-        "tools_called": list(payload["tool_outputs"].keys()),
-        "tool_returns": payload["tool_outputs"],
+        "tools_called": [
+            call["tool_name"] for call in model_metadata.get("tool_calls", [])
+        ],
+        "tool_call_count": model_metadata.get("tool_call_count", 0),
+        "tool_returns": model_metadata.get("tool_calls", []),
+        "cited_tool_result_markers": model_metadata.get("cited_tool_result_markers", []),
         "v12_prior": payload["v12_prior"],
         "reasoning": judgment.get("reasoning", ""),
         "final_judgment": judgment,
         "model_metadata": model_metadata,
-        "payload": payload,
+        "payload_visible_to_agent": _safe_agent_payload(payload),
+        "payload_leakage_check": {
+            "forbidden_payload_keys": find_forbidden_payload_keys(payload),
+            "visible_payload_omits_precomputed_tool_outputs": "tool_outputs"
+            not in _safe_agent_payload(payload),
+        },
     }
     path = trace_dir / f"{run_name}_{payload['source_row_index']:03d}_{payload['building_id']}.json"
     path.write_text(_json_dumps(trace) + "\n", encoding="utf-8")
-    return path
+    return path.resolve()
 
 
 def load_ground_truth_150(path: Path) -> dict[int, int]:
@@ -281,10 +602,28 @@ def evaluate_predictions(
     return metrics
 
 
+def evaluate_v12_prior(
+    payloads: list[dict[str, Any]],
+    ground_truth: dict[int, int],
+) -> dict[str, Any]:
+    judgments = [
+        {
+            "damage_probability": payload["v12_prior"]["probability_after_gates"],
+            "predicted_outcome": (
+                "destroyed"
+                if float(payload["v12_prior"]["probability_after_gates"]) >= 0.5
+                else "survived"
+            ),
+        }
+        for payload in payloads
+    ]
+    return evaluate_predictions(payloads, judgments, ground_truth)
+
+
 def trace_manifest(trace_paths: list[Path]) -> list[dict[str, Any]]:
     return [
         {
-            "path": str(path.relative_to(PROJECT_ROOT)),
+            "path": _relative_to_project(path),
             "sha256": _sha256_file(path),
             "bytes": path.stat().st_size,
         }
@@ -301,6 +640,160 @@ def assert_payloads_leak_free(payloads: list[dict[str, Any]]) -> None:
         )
     if offenders:
         raise AgentRuntimeError("Forbidden payload fields found: " + ", ".join(offenders[:20]))
+
+
+def _read_buildings_for_toolkit(buildings_path: Path, payloads: list[dict[str, Any]]) -> pd.DataFrame:
+    df = pd.read_csv(buildings_path)
+    row_indices = [int(payload["source_row_index"]) for payload in payloads]
+    return df.iloc[row_indices].reset_index(drop=True)
+
+
+def build_toolkit(buildings_path: Path, payloads: list[dict[str, Any]]) -> PhysicsToolkit:
+    rows = _read_buildings_for_toolkit(buildings_path, payloads)
+    perimeter = load_fire_perimeter(PROJECT_ROOT / "data/processed/camp_fire_final.geojson")
+    records = []
+    target_geometries = []
+    target_index = []
+    for payload, row in zip(payloads, rows.itertuples(index=False)):
+        lat = float(getattr(row, "lat"))
+        lon = float(getattr(row, "lon"))
+        records.append(
+            BuildingRecord(
+                building_id=payload["building_id"],
+                lat=lat,
+                lon=lon,
+                structure_type=str(payload["pre_fire_building"].get("structure_type") or ""),
+                address=str(payload["location"].get("address") or ""),
+            )
+        )
+        target_geometries.append(Point(lon, lat))
+        target_index.append(payload["building_id"])
+
+    toolkit = PhysicsToolkit(perimeter, records)
+    toolkit.load_rasters()
+
+    ms_path = EXTERNAL_DIR / "microsoft_buildings/camp_fire_buildings.geojson"
+    if ms_path.exists():
+        base = gpd.read_file(ms_path)[["geometry"]].copy()
+        base = base.set_crs("EPSG:4326", allow_override=True)
+    else:
+        base = gpd.GeoDataFrame({"geometry": []}, crs="EPSG:4326")
+    targets = gpd.GeoDataFrame(
+        {"geometry": target_geometries},
+        index=target_index,
+        crs="EPSG:4326",
+    )
+    combined = gpd.GeoDataFrame(pd.concat([base, targets]), geometry="geometry", crs="EPSG:4326")
+    toolkit._neighborhood_df = compute_neighborhood_features(combined, fire_perimeter_geom=None)
+    return toolkit
+
+
+def run_payloads(
+    payloads: list[dict[str, Any]],
+    toolkit: PhysicsToolkit,
+    run_name: str,
+    trace_dir: Path,
+    model: str,
+    temperature: float,
+    provider: str,
+    resume_traces: bool = False,
+) -> tuple[list[dict[str, Any]], list[Path], dict[str, Any]]:
+    judgments: list[dict[str, Any]] = []
+    traces: list[Path] = []
+    model_metadata: dict[str, Any] = {
+        "requested_model": model,
+        "temperature": temperature,
+        "resumed_existing_traces": 0,
+    }
+    for payload in payloads:
+        if resume_traces:
+            existing = trace_path_for(trace_dir, run_name, payload)
+            if existing.exists():
+                trace = load_existing_trace(existing)
+                judgments.append(trace["final_judgment"])
+                traces.append(existing.resolve())
+                model_metadata = trace.get("model_metadata", model_metadata)
+                model_metadata["resumed_existing_traces"] = (
+                    int(model_metadata.get("resumed_existing_traces", 0)) + 1
+                )
+                continue
+        if provider == "openclaw":
+            judgment, model_metadata = call_tool_loop_agent(
+                payload=payload,
+                toolkit=toolkit,
+                model=model,
+                temperature=temperature,
+            )
+        else:
+            raise AgentRuntimeError(f"Unsupported provider for tool-loop run: {provider}")
+        judgments.append(judgment)
+        traces.append(write_trace(trace_dir, run_name, payload, judgment, model_metadata))
+    return judgments, traces, model_metadata
+
+
+def trace_path_for(trace_dir: Path, run_name: str, payload: dict[str, Any]) -> Path:
+    return (
+        trace_dir
+        / f"{run_name}_{payload['source_row_index']:03d}_{payload['building_id']}.json"
+    )
+
+
+def load_existing_trace(path: Path) -> dict[str, Any]:
+    trace = json.loads(path.read_text(encoding="utf-8"))
+    if int(trace.get("tool_call_count", 0)) < 1:
+        raise AgentRuntimeError(f"Existing trace has zero tool calls: {path}")
+    if not trace.get("cited_tool_result_markers"):
+        raise AgentRuntimeError(f"Existing trace lacks cited tool result markers: {path}")
+    if not trace.get("final_judgment"):
+        raise AgentRuntimeError(f"Existing trace lacks final judgment: {path}")
+    return trace
+
+
+def run_precondition(
+    payloads: list[dict[str, Any]],
+    toolkit: PhysicsToolkit,
+    trace_dir: Path,
+    model: str,
+    temperature: float,
+    provider: str,
+    resume_traces: bool = False,
+) -> tuple[list[dict[str, Any]], list[Path], dict[str, Any]]:
+    sample_payloads = payloads[:2]
+    judgments, traces, metadata = run_payloads(
+        sample_payloads,
+        toolkit,
+        "precondition",
+        trace_dir,
+        model,
+        temperature,
+        provider,
+        resume_traces=resume_traces,
+    )
+    proof = []
+    for payload, judgment, trace_path in zip(sample_payloads, judgments, traces):
+        trace = json.loads(trace_path.read_text(encoding="utf-8"))
+        tool_call_count = int(trace.get("tool_call_count", 0))
+        markers = trace.get("cited_tool_result_markers", [])
+        if tool_call_count < 1:
+            raise AgentRuntimeError(
+                f"HARNESS DEFECT: precondition sample {payload['building_id']} made zero tool calls"
+            )
+        if not markers:
+            raise AgentRuntimeError(
+                "HARNESS DEFECT: precondition sample "
+                f"{payload['building_id']} did not cite returned tool values"
+            )
+        proof.append(
+            {
+                "building_id": payload["building_id"],
+                "trace": _relative_to_project(trace_path),
+                "tool_call_count": tool_call_count,
+                "tools_called": trace["tools_called"],
+                "cited_tool_result_markers": markers,
+                "final_judgment": judgment,
+            }
+        )
+    return proof, traces, metadata
 
 
 def run_dataset(
@@ -344,26 +837,66 @@ def write_receipt(
     model_metadata: dict[str, Any] | None = None,
     blocker: str | None = None,
     manifest_status: str | None = None,
+    provider: str = DEFAULT_PROVIDER,
+    precondition: list[dict[str, Any]] | None = None,
+    commands: list[str] | None = None,
+    leakage_check: dict[str, Any] | None = None,
 ) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    run_config = {
+        "provider": provider,
+        "model": model,
+        "temperature": temperature,
+        "prompt_version": TOOL_LOOP_PROMPT_VERSION,
+        "tool_loop": "react_json_openclaw_cli",
+        "edge10_gate": f"run validation150 iff edge10 >= {V12_PRIOR_EDGE10_REFERENCE}/10",
+    }
     receipt = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "status": status,
+        "executive_summary": runs.get("executive_summary"),
+        "delta_table": runs.get("delta_table"),
+        "benchmark_context": {
+            "v12_prior_edge10_reference": f"{V12_PRIOR_EDGE10_REFERENCE}/10",
+            "april_edge10_contaminated_context_only": f"{APRIL_EDGE10_CONTEXT}/10",
+            "april_validation150_auc_context_only": APRIL_VALIDATION150_AUC_CONTEXT,
+            "note": (
+                "April's 9/10 is contaminated context only because that harness made "
+                "zero tool calls; it is not a valid product score."
+            ),
+        },
+        "run_config": {
+            **run_config,
+            "config_sha256": config_hash(run_config),
+        },
+        "prompt": {
+            "version": TOOL_LOOP_PROMPT_VERSION,
+            "sha256": _sha256_text(prompt_text()),
+            "text": prompt_text(),
+        },
         "model": {
             "requested": model,
             "actual": (model_metadata or {}).get("actual_model"),
+            "provider": (model_metadata or {}).get("provider"),
+            "transport": (model_metadata or {}).get("transport"),
+            "provider_path": (model_metadata or {}).get("provider_path"),
         },
         "temperature": temperature,
+        "temperature_note": (model_metadata or {}).get("temperature_transport"),
         "payload_generator_commit": _git_commit(),
         "input_manifest": {
             "manifest": str(R4_MANIFEST.relative_to(PROJECT_ROOT)),
             "status": manifest_status,
         },
+        "commands": commands or [],
         "data_hashes": {
             str(path.relative_to(PROJECT_ROOT)): _sha256_file(path)
             for path in data_files
             if path.exists()
         },
         "trace_manifest": trace_manifest(trace_paths),
+        "harness_precondition": precondition or [],
+        "leakage_check": leakage_check or {},
         "computed_metrics": runs,
         "blocker": blocker,
     }
@@ -374,9 +907,18 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--temperature", type=float, default=0.0)
+    parser.add_argument("--provider", choices=["openclaw"], default=DEFAULT_PROVIDER)
     parser.add_argument("--base-url", default=os.environ.get("OPENAI_BASE_URL", DEFAULT_BASE_URL))
-    parser.add_argument("--trace-dir", type=Path, default=PROJECT_ROOT / "traces")
-    parser.add_argument("--receipt", type=Path, default=PROJECT_ROOT / "agent_validation_receipt.json")
+    parser.add_argument(
+        "--trace-dir",
+        type=Path,
+        default=PROJECT_ROOT / "receipts" / "r4_decisive_tool_loop" / "traces",
+    )
+    parser.add_argument(
+        "--receipt",
+        type=Path,
+        default=PROJECT_ROOT / "receipts" / "r4_decisive_tool_loop" / "agent_validation_receipt.json",
+    )
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument(
         "--payloads-only",
@@ -388,7 +930,110 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Skip the run-start R4 input manifest verification (CI / data-less runner).",
     )
+    parser.add_argument(
+        "--precondition-only",
+        action="store_true",
+        help="Run the two-building live tool-loop precondition without scoring.",
+    )
+    parser.add_argument(
+        "--resume-traces",
+        action="store_true",
+        help="Reuse validated existing trace files and continue missing buildings.",
+    )
     return parser
+
+
+def _accuracy_count(metrics: dict[str, Any]) -> int:
+    return sum(1 for row in metrics.get("per_building", []) if row.get("correct"))
+
+
+def _leakage_check(payloads_by_name: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
+    result: dict[str, Any] = {"status": "pass", "datasets": {}}
+    for name, payloads in payloads_by_name.items():
+        offenders = []
+        for payload in payloads:
+            offenders.extend(
+                f"{payload.get('building_id')}:{path}"
+                for path in find_forbidden_payload_keys(payload)
+            )
+        result["datasets"][name] = {
+            "payloads_checked": len(payloads),
+            "forbidden_payload_keys": offenders,
+            "visible_payloads_omit_precomputed_tool_outputs": all(
+                "tool_outputs" not in _safe_agent_payload(payload) for payload in payloads
+            ),
+        }
+        if offenders:
+            result["status"] = "fail"
+    return result
+
+
+def _all_trace_files(trace_dir: Path) -> list[Path]:
+    if not trace_dir.exists():
+        return []
+    return sorted(path.resolve() for path in trace_dir.glob("*.json"))
+
+
+def _dedupe_paths(paths: list[Path]) -> list[Path]:
+    seen = set()
+    result = []
+    for path in paths:
+        resolved = path.resolve()
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        result.append(resolved)
+    return result
+
+
+def _delta_table(
+    edge_metrics: dict[str, Any] | None,
+    validation_metrics: dict[str, Any] | None,
+) -> list[dict[str, Any]]:
+    rows = [
+        {
+            "benchmark": "v12 deterministic prior",
+            "frozen_10_edge_cases": f"{V12_PRIOR_EDGE10_REFERENCE}/10",
+            "validation150_auc": None,
+            "status": "reference",
+        },
+        {
+            "benchmark": "April 2026 historical agent",
+            "frozen_10_edge_cases": f"{APRIL_EDGE10_CONTEXT}/10",
+            "validation150_auc": APRIL_VALIDATION150_AUC_CONTEXT,
+            "status": "contaminated context only; zero-tool-call harness",
+        },
+    ]
+    if edge_metrics is not None:
+        rows.append(
+            {
+                "benchmark": "R4 agent tool loop",
+                "frozen_10_edge_cases": f"{_accuracy_count(edge_metrics)}/{edge_metrics.get('n')}",
+                "validation150_auc": (
+                    validation_metrics.get("auc") if validation_metrics is not None else None
+                ),
+                "status": "computed from this run",
+            }
+        )
+    return rows
+
+
+def _executive_summary(
+    precondition: list[dict[str, Any]],
+    edge_metrics: dict[str, Any] | None,
+    validation_triggered: bool,
+) -> str:
+    if edge_metrics is None:
+        return "Harness did not reach scoring."
+    edge_score = _accuracy_count(edge_metrics)
+    tool_counts = [item["tool_call_count"] for item in precondition]
+    return (
+        "Harness precondition passed with real tool use "
+        f"(sample tool-call counts: {tool_counts}). Frozen 10 edge-case result: "
+        f"{edge_score}/{edge_metrics.get('n')} versus v12 prior reference "
+        f"{V12_PRIOR_EDGE10_REFERENCE}/10. 150-building validation "
+        f"{'was triggered' if validation_triggered else 'was not triggered'}."
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -396,7 +1041,6 @@ def main(argv: list[str] | None = None) -> int:
     if args.skip_manifest_verify:
         os.environ["R4_SKIP_MANIFEST_VERIFY"] = "1"
     manifest_status = verify_r4_inputs()
-    api_key = os.environ.get("OPENAI_API_KEY", "")
     data_10 = PROJECT_ROOT / "data/test_buildings_10.csv"
     data_150 = PROJECT_ROOT / "data/test_buildings_150.csv"
     gt_150_path = PROJECT_ROOT / "data/ground_truth_150.json"
@@ -407,45 +1051,130 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Generated {len(payloads)} leak-free payloads")
         return 0
 
+    command = (
+        "python -m src.agent.orchestrator "
+        f"--provider {args.provider} --model {args.model} "
+        f"--temperature {args.temperature} --trace-dir {args.trace_dir} "
+        f"--receipt {args.receipt}"
+    )
     all_traces: list[Path] = []
     runs: dict[str, Any] = {}
     model_metadata: dict[str, Any] | None = None
+    precondition: list[dict[str, Any]] = []
+    leakage_check: dict[str, Any] = {}
 
     try:
-        payloads_10, judgments_10, traces_10, model_metadata = run_dataset(
-            data_10,
+        if args.provider == "openclaw" and shutil.which("openclaw") is None:
+            raise AgentRuntimeError("openclaw CLI is not available on PATH")
+
+        payloads_10 = build_payloads(data_10, limit=args.limit)
+        assert_payloads_leak_free(payloads_10)
+        toolkit_10 = build_toolkit(data_10, payloads_10)
+
+        precondition, precondition_traces, model_metadata = run_precondition(
+            payloads_10,
+            toolkit_10,
+            args.trace_dir,
+            args.model,
+            args.temperature,
+            args.provider,
+            resume_traces=args.resume_traces,
+        )
+        all_traces.extend(precondition_traces)
+        if args.precondition_only:
+            leakage_check = _leakage_check({"edge10_sample": payloads_10[:2]})
+            runs["executive_summary"] = (
+                "Harness precondition passed on two sample buildings; no scoring run was started."
+            )
+            runs["delta_table"] = _delta_table(None, None)
+            write_receipt(
+                args.receipt,
+                "precondition_passed",
+                args.model,
+                args.temperature,
+                [data_10, data_150, gt_150_path],
+                all_traces,
+                runs,
+                model_metadata=model_metadata,
+                provider=args.provider,
+                precondition=precondition,
+                commands=[command + " --precondition-only"],
+                leakage_check=leakage_check,
+            )
+            print(
+                "HARNESS_PRECONDITION_STATUS: "
+                f"tool_loop_proof=passed samples=2 receipt={args.receipt}"
+            )
+            return 0
+
+        judgments_10, traces_10, model_metadata = run_payloads(
+            payloads_10,
+            toolkit_10,
             "edge10",
             args.trace_dir,
             args.model,
             args.temperature,
-            args.base_url,
-            api_key,
-            limit=args.limit,
+            args.provider,
+            resume_traces=args.resume_traces,
         )
         all_traces.extend(traces_10)
+        gt_10 = load_ground_truth_from_csv(data_10)
         runs["edge10"] = evaluate_predictions(
             payloads_10,
             judgments_10,
-            load_ground_truth_from_csv(data_10),
+            gt_10,
+        )
+        runs["v12_prior_edge10_computed"] = evaluate_v12_prior(payloads_10, gt_10)
+        edge_score = _accuracy_count(runs["edge10"])
+        should_run_150 = edge_score >= V12_PRIOR_EDGE10_REFERENCE
+        leakage_check = _leakage_check({"edge10": payloads_10})
+        runs["delta_table"] = _delta_table(runs["edge10"], None)
+        runs["executive_summary"] = _executive_summary(
+            precondition,
+            runs["edge10"],
+            should_run_150,
+        )
+        print(
+            "EDGE_CASE_STATUS: "
+            f"tool_loop_proof=passed score={edge_score}/{runs['edge10']['n']} "
+            f"prior_reference={V12_PRIOR_EDGE10_REFERENCE}/10 "
+            f"validation150={'start' if should_run_150 else 'skip'} "
+            f"receipt={args.receipt}"
         )
 
-        payloads_150, judgments_150, traces_150, model_metadata = run_dataset(
-            data_150,
-            "validation150",
-            args.trace_dir,
-            args.model,
-            args.temperature,
-            args.base_url,
-            api_key,
-            limit=args.limit,
-        )
-        all_traces.extend(traces_150)
-        runs["validation150"] = evaluate_predictions(
-            payloads_150,
-            judgments_150,
-            load_ground_truth_150(gt_150_path),
-        )
+        if should_run_150:
+            payloads_150 = build_payloads(data_150, limit=args.limit)
+            assert_payloads_leak_free(payloads_150)
+            toolkit_150 = build_toolkit(data_150, payloads_150)
+            judgments_150, traces_150, model_metadata = run_payloads(
+                payloads_150,
+                toolkit_150,
+                "validation150",
+                args.trace_dir,
+                args.model,
+                args.temperature,
+                args.provider,
+                resume_traces=args.resume_traces,
+            )
+            all_traces.extend(traces_150)
+            runs["validation150"] = evaluate_predictions(
+                payloads_150,
+                judgments_150,
+                load_ground_truth_150(gt_150_path),
+            )
+            leakage_check = _leakage_check({"edge10": payloads_10, "validation150": payloads_150})
+            runs["delta_table"] = _delta_table(runs["edge10"], runs["validation150"])
+            runs["executive_summary"] = _executive_summary(
+                precondition,
+                runs["edge10"],
+                True,
+            )
+            print(
+                "VALIDATION150_STATUS: "
+                f"auc={runs['validation150']['auc']} receipt_path={args.receipt}"
+            )
     except AgentRuntimeError as exc:
+        all_traces = _dedupe_paths(all_traces + _all_trace_files(args.trace_dir))
         write_receipt(
             args.receipt,
             "blocked",
@@ -457,6 +1186,10 @@ def main(argv: list[str] | None = None) -> int:
             model_metadata=model_metadata,
             blocker=str(exc),
             manifest_status=manifest_status,
+            provider=args.provider,
+            precondition=precondition,
+            commands=[command],
+            leakage_check=leakage_check,
         )
         print(f"AGENT VALIDATION BLOCKED: {exc}", file=sys.stderr)
         return 2
@@ -471,6 +1204,10 @@ def main(argv: list[str] | None = None) -> int:
         runs,
         model_metadata=model_metadata,
         manifest_status=manifest_status,
+        provider=args.provider,
+        precondition=precondition,
+        commands=[command],
+        leakage_check=leakage_check,
     )
     print(_json_dumps(runs))
     print(f"Receipt written to {args.receipt}")
