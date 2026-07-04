@@ -1,0 +1,741 @@
+{
+  "analysis": "satellite_blind_spot_intermediate_damage",
+  "attestations": {
+    "dins_damage_fields_evaluation_only": true,
+    "no_post_fire_fields_as_product_inputs": true,
+    "no_threshold_chasing": true,
+    "no_training": true,
+    "no_tuning": true,
+    "read_only_locked_data": true
+  },
+  "best_separating_component": {
+    "auc": 0.6827159559574709,
+    "component": "distance",
+    "criterion": "highest intermediate-vs-no-damage AUC among available components",
+    "n": 4820,
+    "score_column": "distance_score"
+  },
+  "class_distribution": [
+    {
+      "class": "No Damage",
+      "count": 4066,
+      "ordinal": 0,
+      "raw_damage_label": "No Damage",
+      "share": 0.17211310531662716,
+      "statistically_fragile": false
+    },
+    {
+      "class": "Affected",
+      "count": 626,
+      "ordinal": 1,
+      "raw_damage_label": "Affected (>0-10%)",
+      "share": 0.026498476125973586,
+      "statistically_fragile": false
+    },
+    {
+      "class": "Minor",
+      "count": 101,
+      "ordinal": 2,
+      "raw_damage_label": "Minor (10-25%)",
+      "share": 0.004275313240772096,
+      "statistically_fragile": false
+    },
+    {
+      "class": "Major",
+      "count": 27,
+      "ordinal": 3,
+      "raw_damage_label": "Major (25-50%)",
+      "share": 0.0011429055198103623,
+      "statistically_fragile": true
+    },
+    {
+      "class": "Destroyed",
+      "count": 18804,
+      "ordinal": 4,
+      "raw_damage_label": "Destroyed (>50%)",
+      "share": 0.7959701997968168,
+      "statistically_fragile": false
+    }
+  ],
+  "command": "scripts/analyze_intermediate_damage.py --data-dir /Users/jarvis-ops/agent-fire-physicist/data --receipt intermediate_damage_receipt.json",
+  "component_availability": {
+    "distance": "available",
+    "ember_exposure": "available",
+    "vegetation": "available",
+    "wind": "not_available"
+  },
+  "component_metrics": [
+    {
+      "class_score_summary": [
+        {
+          "class": "No Damage",
+          "mean": 0.4967456103986089,
+          "median": 0.5247364848440194,
+          "n": 4066,
+          "ordinal": 0,
+          "std": 0.10832700774420585
+        },
+        {
+          "class": "Affected",
+          "mean": 0.5486060971334431,
+          "median": 0.5427657649334672,
+          "n": 626,
+          "ordinal": 1,
+          "std": 0.041746552578319045
+        },
+        {
+          "class": "Minor",
+          "mean": 0.550377607297929,
+          "median": 0.5451334903860766,
+          "n": 101,
+          "ordinal": 2,
+          "std": 0.042007954997620646
+        },
+        {
+          "class": "Major",
+          "mean": 0.5631272670704818,
+          "median": 0.5565942810044524,
+          "n": 27,
+          "ordinal": 3,
+          "std": 0.0443352202080456
+        }
+      ],
+      "component": "total_intensity",
+      "intermediate_vs_no_damage": {
+        "auc": 0.6422327354616989,
+        "n": 4820,
+        "negatives": 4066,
+        "positives": 754
+      },
+      "score_column": "intensity_score",
+      "spearman_intermediate_classes_only": {
+        "n": 754,
+        "p_value": 0.2625078766211837,
+        "spearman": 0.04085633965881188
+      },
+      "spearman_non_destroyed_ordinal": {
+        "n": 4820,
+        "p_value": 3.769329548188125e-36,
+        "spearman": 0.17940561007457861
+      }
+    },
+    {
+      "class_score_summary": [
+        {
+          "class": "No Damage",
+          "mean": 0.7777536878800201,
+          "median": 0.9158842654954193,
+          "n": 4066,
+          "ordinal": 0,
+          "std": 0.28482740238076304
+        },
+        {
+          "class": "Affected",
+          "mean": 0.9287918512689112,
+          "median": 0.9490627498927171,
+          "n": 626,
+          "ordinal": 1,
+          "std": 0.06901410877386002
+        },
+        {
+          "class": "Minor",
+          "mean": 0.9403494968785767,
+          "median": 0.9493353251862059,
+          "n": 101,
+          "ordinal": 2,
+          "std": 0.030433038078820966
+        },
+        {
+          "class": "Major",
+          "mean": 0.9374843991610312,
+          "median": 0.9506396610029084,
+          "n": 27,
+          "ordinal": 3,
+          "std": 0.03715556500127503
+        }
+      ],
+      "component": "distance",
+      "intermediate_vs_no_damage": {
+        "auc": 0.6827159559574709,
+        "n": 4820,
+        "negatives": 4066,
+        "positives": 754
+      },
+      "score_column": "distance_score",
+      "spearman_intermediate_classes_only": {
+        "n": 754,
+        "p_value": 0.6063529830072052,
+        "spearman": 0.018795144826983367
+      },
+      "spearman_non_destroyed_ordinal": {
+        "n": 4820,
+        "p_value": 7.470634630725553e-59,
+        "spearman": 0.22992424456438507
+      }
+    },
+    {
+      "class_score_summary": [
+        {
+          "class": "No Damage",
+          "mean": 33.60550909985243,
+          "median": 30.0,
+          "n": 4066,
+          "ordinal": 0,
+          "std": 18.003628894432957
+        },
+        {
+          "class": "Affected",
+          "mean": 36.09584664536741,
+          "median": 31.0,
+          "n": 626,
+          "ordinal": 1,
+          "std": 17.540015828772987
+        },
+        {
+          "class": "Minor",
+          "mean": 33.336633663366335,
+          "median": 30.0,
+          "n": 101,
+          "ordinal": 2,
+          "std": 17.04814221621269
+        },
+        {
+          "class": "Major",
+          "mean": 42.22222222222222,
+          "median": 38.0,
+          "n": 27,
+          "ordinal": 3,
+          "std": 17.69564360143863
+        }
+      ],
+      "component": "vegetation_canopy",
+      "intermediate_vs_no_damage": {
+        "auc": 0.5415744656144439,
+        "n": 4820,
+        "negatives": 4066,
+        "positives": 754
+      },
+      "score_column": "canopy_cover_pct",
+      "spearman_intermediate_classes_only": {
+        "n": 754,
+        "p_value": 0.6833920829345161,
+        "spearman": -0.014876469764007803
+      },
+      "spearman_non_destroyed_ordinal": {
+        "n": 4820,
+        "p_value": 0.0002981355025655418,
+        "spearman": 0.052075401844765015
+      }
+    },
+    {
+      "class_score_summary": [
+        {
+          "class": "No Damage",
+          "mean": 0.44094933595671415,
+          "median": 0.3,
+          "n": 4066,
+          "ordinal": 0,
+          "std": 0.2772182525702325
+        },
+        {
+          "class": "Affected",
+          "mean": 0.39856230031948875,
+          "median": 0.3,
+          "n": 626,
+          "ordinal": 1,
+          "std": 0.26260158864995786
+        },
+        {
+          "class": "Minor",
+          "mean": 0.44059405940594065,
+          "median": 0.3,
+          "n": 101,
+          "ordinal": 2,
+          "std": 0.2928785839135467
+        },
+        {
+          "class": "Major",
+          "mean": 0.42962962962962964,
+          "median": 0.3,
+          "n": 27,
+          "ordinal": 3,
+          "std": 0.3308964421361785
+        }
+      ],
+      "component": "vegetation_dryness",
+      "intermediate_vs_no_damage": {
+        "auc": 0.46489521045977444,
+        "n": 4820,
+        "negatives": 4066,
+        "positives": 754
+      },
+      "score_column": "vegetation_dryness",
+      "spearman_intermediate_classes_only": {
+        "n": 754,
+        "p_value": 0.31875187392183824,
+        "spearman": 0.03635786223628053
+      },
+      "spearman_non_destroyed_ordinal": {
+        "n": 4820,
+        "p_value": 0.0019013189957987715,
+        "spearman": -0.04471625844909761
+      }
+    },
+    {
+      "class_score_summary": [
+        {
+          "class": "No Damage",
+          "mean": 0.9594687653713723,
+          "median": 1.0,
+          "n": 4066,
+          "ordinal": 0,
+          "std": 0.11781275686269017
+        },
+        {
+          "class": "Affected",
+          "mean": 0.999520766773163,
+          "median": 1.0,
+          "n": 626,
+          "ordinal": 1,
+          "std": 0.004871549738650774
+        },
+        {
+          "class": "Minor",
+          "mean": 1.0,
+          "median": 1.0,
+          "n": 101,
+          "ordinal": 2,
+          "std": 0.0
+        },
+        {
+          "class": "Major",
+          "mean": 1.0,
+          "median": 1.0,
+          "n": 27,
+          "ordinal": 3,
+          "std": 0.0
+        }
+      ],
+      "component": "ember_exposure",
+      "intermediate_vs_no_damage": {
+        "auc": 0.5879402328424497,
+        "n": 4820,
+        "negatives": 4066,
+        "positives": 754
+      },
+      "score_column": "ember_exposure",
+      "spearman_intermediate_classes_only": {
+        "n": 754,
+        "p_value": 0.26808917499067975,
+        "spearman": 0.04038235924146723
+      },
+      "spearman_non_destroyed_ordinal": {
+        "n": 4820,
+        "p_value": 1.2936719021812188e-34,
+        "spearman": 0.17542450134309623
+      }
+    },
+    {
+      "class_score_summary": [
+        {
+          "class": "No Damage",
+          "mean": 1.1483050692591152,
+          "median": 0.5513991841662701,
+          "n": 4066,
+          "ordinal": 0,
+          "std": 2.5140043581119538
+        },
+        {
+          "class": "Affected",
+          "mean": 0.9985650001609033,
+          "median": 0.3352193929601684,
+          "n": 626,
+          "ordinal": 1,
+          "std": 3.1992480454252754
+        },
+        {
+          "class": "Minor",
+          "mean": 1.0557195999798688,
+          "median": 0.6214997945282331,
+          "n": 101,
+          "ordinal": 2,
+          "std": 1.1519939975744289
+        },
+        {
+          "class": "Major",
+          "mean": 0.7716290843833802,
+          "median": 0.3845801322998949,
+          "n": 27,
+          "ordinal": 3,
+          "std": 0.8953306870928536
+        }
+      ],
+      "component": "radiant_heat",
+      "intermediate_vs_no_damage": {
+        "auc": 0.5133903001013777,
+        "n": 4820,
+        "negatives": 4066,
+        "positives": 754
+      },
+      "score_column": "estimated_heat_flux_kw",
+      "spearman_intermediate_classes_only": {
+        "n": 754,
+        "p_value": 0.19211162891093878,
+        "spearman": 0.04755392869102274
+      },
+      "spearman_non_destroyed_ordinal": {
+        "n": 4820,
+        "p_value": 0.2125097075069399,
+        "spearman": 0.01796031667464609
+      }
+    },
+    {
+      "class_score_summary": [
+        {
+          "class": "No Damage",
+          "mean": 690.1010334019228,
+          "median": 374.15547145883596,
+          "n": 4066,
+          "ordinal": 0,
+          "std": 1005.5390069963404
+        },
+        {
+          "class": "Affected",
+          "mean": 405.1650055589067,
+          "median": 154.40222471005484,
+          "n": 626,
+          "ordinal": 1,
+          "std": 588.5167154452466
+        },
+        {
+          "class": "Minor",
+          "mean": 532.9702095924376,
+          "median": 287.0022845801156,
+          "n": 101,
+          "ordinal": 2,
+          "std": 635.5037778375463
+        },
+        {
+          "class": "Major",
+          "mean": 379.15044067529897,
+          "median": 170.33533991605563,
+          "n": 27,
+          "ordinal": 3,
+          "std": 487.3625667648919
+        }
+      ],
+      "component": "fireline_intensity",
+      "intermediate_vs_no_damage": {
+        "auc": 0.4155621567739722,
+        "n": 4820,
+        "negatives": 4066,
+        "positives": 754
+      },
+      "score_column": "fireline_intensity_kw_m",
+      "spearman_intermediate_classes_only": {
+        "n": 754,
+        "p_value": 0.20356119026973138,
+        "spearman": 0.04635625244074107
+      },
+      "spearman_non_destroyed_ordinal": {
+        "n": 4820,
+        "p_value": 3.1181242555121677e-13,
+        "spearman": -0.10473029453422565
+      }
+    },
+    {
+      "class_score_summary": [
+        {
+          "class": "No Damage",
+          "mean": 0.04807408310720165,
+          "median": 0.0,
+          "n": 4066,
+          "ordinal": 0,
+          "std": 0.08330848517581385
+        },
+        {
+          "class": "Affected",
+          "mean": 0.059752872748771314,
+          "median": 0.07231745632632133,
+          "n": 626,
+          "ordinal": 1,
+          "std": 0.07358233775725519
+        },
+        {
+          "class": "Minor",
+          "mean": 0.05941157574670097,
+          "median": 0.06655759592524807,
+          "n": 101,
+          "ordinal": 2,
+          "std": 0.06456351641379042
+        },
+        {
+          "class": "Major",
+          "mean": 0.06572634935621416,
+          "median": 0.07196706263584772,
+          "n": 27,
+          "ordinal": 3,
+          "std": 0.08574636877509573
+        }
+      ],
+      "component": "cascade",
+      "intermediate_vs_no_damage": {
+        "auc": 0.5796131078582696,
+        "n": 4820,
+        "negatives": 4066,
+        "positives": 754
+      },
+      "score_column": "cascade_potential",
+      "spearman_intermediate_classes_only": {
+        "n": 754,
+        "p_value": 0.7003779357478308,
+        "spearman": 0.014036563666126314
+      },
+      "spearman_non_destroyed_ordinal": {
+        "n": 4820,
+        "p_value": 6.891441771381619e-14,
+        "spearman": 0.10759778524990375
+      }
+    },
+    {
+      "class_score_summary": [
+        {
+          "class": "No Damage",
+          "mean": 0.16044363489275662,
+          "median": 0.15919572933426673,
+          "n": 4066,
+          "ordinal": 0,
+          "std": 0.07564851238930777
+        },
+        {
+          "class": "Affected",
+          "mean": 0.18397744607377492,
+          "median": 0.1876127333173106,
+          "n": 626,
+          "ordinal": 1,
+          "std": 0.05405087949334634
+        },
+        {
+          "class": "Minor",
+          "mean": 0.18525007884111985,
+          "median": 0.17947758232777808,
+          "n": 101,
+          "ordinal": 2,
+          "std": 0.06724489617039778
+        },
+        {
+          "class": "Major",
+          "mean": 0.18170776427186308,
+          "median": 0.18358401359791068,
+          "n": 27,
+          "ordinal": 3,
+          "std": 0.07991929453543857
+        }
+      ],
+      "component": "structure_spacing",
+      "intermediate_vs_no_damage": {
+        "auc": 0.6100433692873946,
+        "n": 4820,
+        "negatives": 4066,
+        "positives": 754
+      },
+      "score_column": "building_spacing_score",
+      "spearman_intermediate_classes_only": {
+        "n": 754,
+        "p_value": 0.8196359742132603,
+        "spearman": -0.008317406893015765
+      },
+      "spearman_non_destroyed_ordinal": {
+        "n": 4820,
+        "p_value": 7.818135988087694e-22,
+        "spearman": 0.1376859331284912
+      }
+    },
+    {
+      "component": "wind_exposure",
+      "reason": "origin/physics/ember-wind is not merged into origin/main; wind dependency metrics were not claimed",
+      "status": "not_available"
+    }
+  ],
+  "data_dir": "/Users/jarvis-ops/agent-fire-physicist/data",
+  "dependency_notes": [
+    "Base branch is origin/main; origin/physics/ember-wind is not merged into origin/main.",
+    "This receipt uses only component columns present in the origin/main frozen engine.",
+    "Wind dependency metrics are included only if origin/physics/ember-wind is an ancestor of origin/main at run time."
+  ],
+  "exclusion": {
+    "count": 29,
+    "damage_label_exclusions": {
+      "reason": "Rows without a recognized DINS damage label cannot enter label metrics.",
+      "unknown_or_missing_camp_damage_count": 0,
+      "unrecognized_camp_damage_labels": []
+    },
+    "expected_documented_count": 29,
+    "raw_filter_summary": {
+      "camp_filter_records": 23624,
+      "camp_records_with_unknown_or_missing_damage": 0,
+      "excluded_by_camp_filter": 29,
+      "excluded_by_camp_filter_breakdown": [
+        {
+          "* CAL FIRE Unit": "SKU",
+          "* Incident Name": "Happy Camp Complex",
+          "County": "Siskiyou",
+          "count": 29
+        }
+      ],
+      "raw_records": 23653,
+      "unrecognized_camp_damage_labels": []
+    },
+    "records_after_filter": 23624,
+    "records_before_filter": 23653,
+    "rule": "incident name is Camp, county is Butte, CAL FIRE unit is BTU, and Latitude/Longitude fall within the documented Camp Fire bounds"
+  },
+  "experiment_name": "SATELLITE-BLIND-SPOT intermediate DINS damage",
+  "honesty_notes": [
+    "No thresholds were tuned for these metrics.",
+    "DINS damage labels are used only for evaluation after frozen physics scores are computed.",
+    "No post-fire fields are fed into the reconstruction engine inputs."
+  ],
+  "inputs": {
+    "canopy": {
+      "actual_sha256": "3d37cd84de2e090d126f5c6c530393df639add35f80ab2267b6b9c46aaa6d8ab",
+      "exists": true,
+      "manifest_path": "data/external/nlcd/tree_canopy_cover.tif",
+      "manifest_sha256": "3d37cd84de2e090d126f5c6c530393df639add35f80ab2267b6b9c46aaa6d8ab",
+      "matches_manifest": true,
+      "path": "/Users/jarvis-ops/agent-fire-physicist/data/external/nlcd/tree_canopy_cover.tif"
+    },
+    "dem": {
+      "actual_sha256": "2d15b723184b9be8252ce227a8f0a09bf0e498e5c86d42bdf6cd649e3d2b6061",
+      "exists": true,
+      "manifest_path": "data/external/dem/paradise_dem_3dep.tif",
+      "manifest_sha256": "2d15b723184b9be8252ce227a8f0a09bf0e498e5c86d42bdf6cd649e3d2b6061",
+      "matches_manifest": true,
+      "path": "/Users/jarvis-ops/agent-fire-physicist/data/external/dem/paradise_dem_3dep.tif"
+    },
+    "dins": {
+      "actual_sha256": "8a657611436cbb6e4a7215837cc4e12e1a9d46b64593bf9eaa9a28c2b8ef3dea",
+      "exists": true,
+      "manifest_path": "data/raw/camp_fire_full_with_addresses.csv",
+      "manifest_sha256": "8a657611436cbb6e4a7215837cc4e12e1a9d46b64593bf9eaa9a28c2b8ef3dea",
+      "matches_manifest": true,
+      "path": "/Users/jarvis-ops/agent-fire-physicist/data/raw/camp_fire_full_with_addresses.csv"
+    },
+    "fuel": {
+      "actual_sha256": "e28d524ef585e658e840392bb2d3409f6f32979765e4d0c510cde70561570e6a",
+      "exists": true,
+      "manifest_path": "data/external/landfire/fbfm40.tif",
+      "manifest_sha256": "e28d524ef585e658e840392bb2d3409f6f32979765e4d0c510cde70561570e6a",
+      "matches_manifest": true,
+      "path": "/Users/jarvis-ops/agent-fire-physicist/data/external/landfire/fbfm40.tif"
+    },
+    "ndvi": {
+      "actual_sha256": "0b2934d27813880445daf6dece01fd1dfea0673b55043c0f58fb5d600cf20bdf",
+      "exists": true,
+      "manifest_path": "data/external/ndvi/camp_fire_ndvi_pre.tif",
+      "manifest_sha256": "0b2934d27813880445daf6dece01fd1dfea0673b55043c0f58fb5d600cf20bdf",
+      "matches_manifest": true,
+      "path": "/Users/jarvis-ops/agent-fire-physicist/data/external/ndvi/camp_fire_ndvi_pre.tif"
+    },
+    "perimeter": {
+      "actual_sha256": "ee7ee6fb39fb443b4274c66f107e2aab2233af2355160d9864c72c0a684c6098",
+      "exists": true,
+      "manifest_path": "data/processed/camp_fire_final.geojson",
+      "manifest_sha256": "ee7ee6fb39fb443b4274c66f107e2aab2233af2355160d9864c72c0a684c6098",
+      "matches_manifest": true,
+      "path": "/Users/jarvis-ops/agent-fire-physicist/data/processed/camp_fire_final.geojson"
+    }
+  },
+  "manifest_verification": {
+    "full_verify_command": "cd /Users/jarvis-ops/agent-fire-physicist && .venv/bin/python scripts/acquire_verify.py",
+    "listed_analysis_inputs_match_manifest": true,
+    "manifest_entry_count": 97,
+    "manifest_path": "data/MANIFEST.sha256"
+  },
+  "max_records": null,
+  "metrics": {
+    "class_score_summary_non_destroyed": [
+      {
+        "class": "No Damage",
+        "mean": 0.4967456103986089,
+        "median": 0.5247364848440194,
+        "n": 4066,
+        "ordinal": 0,
+        "std": 0.10832700774420585
+      },
+      {
+        "class": "Affected",
+        "mean": 0.5486060971334431,
+        "median": 0.5427657649334672,
+        "n": 626,
+        "ordinal": 1,
+        "std": 0.041746552578319045
+      },
+      {
+        "class": "Minor",
+        "mean": 0.550377607297929,
+        "median": 0.5451334903860766,
+        "n": 101,
+        "ordinal": 2,
+        "std": 0.042007954997620646
+      },
+      {
+        "class": "Major",
+        "mean": 0.5631272670704818,
+        "median": 0.5565942810044524,
+        "n": 27,
+        "ordinal": 3,
+        "std": 0.0443352202080456
+      }
+    ],
+    "intermediate_vs_no_damage_non_destroyed_auc": {
+      "auc": 0.6422327354616989,
+      "n": 4820,
+      "negatives": 4066,
+      "positives": 754
+    },
+    "score_column": "intensity_score",
+    "spearman_intermediate_classes_only": {
+      "n": 754,
+      "p_value": 0.2625078766211837,
+      "spearman": 0.04085633965881188
+    },
+    "spearman_non_destroyed_ordinal": {
+      "n": 4820,
+      "p_value": 3.769329548188125e-36,
+      "spearman": 0.17940561007457861
+    }
+  },
+  "provenance": {
+    "analysis_script_sha256": "a9597bd13e50b53b415cf4aa808cc5b354188efa783f8428616243dc0153f07d",
+    "git": {
+      "branch": "analysis/intermediate-damage",
+      "commit": "7871ab94645f35e8b9a44ce0c42fe36ae379d92f",
+      "dirty": true,
+      "origin_main": "8a55f80d27d0b9543b77fc5345dca73355d6e97d",
+      "origin_physics_ember_wind": "e4c203f36ff80fe85fa6dd81484032a9a7d95170"
+    },
+    "python": "3.11.9 (main, Apr  1 2026, 15:10:12) [Clang 17.0.0 (clang-1700.6.4.2)]"
+  },
+  "reproduction_commands": [
+    "cd /Users/jarvis-ops/agent-fire-physicist && .venv/bin/python scripts/acquire_verify.py",
+    "/Users/jarvis-ops/agent-fire-physicist/.venv/bin/python scripts/analyze_intermediate_damage.py --data-dir /Users/jarvis-ops/agent-fire-physicist/data --receipt intermediate_damage_receipt.json"
+  ],
+  "sample_sizes": {
+    "all_records": 23624,
+    "destroyed_records": 18804,
+    "intermediate_records": 754,
+    "no_damage_records": 4066,
+    "non_destroyed_records": 4820
+  },
+  "schema_version": 1,
+  "statistical_fragility_notes": [
+    {
+      "class": "Major",
+      "n": 27,
+      "note": "n < 30; treat metric claims for this class as fragile",
+      "raw_damage_label": "Major (25-50%)"
+    }
+  ],
+  "timestamp_utc": "2026-07-04T06:47:37.655645+00:00"
+}
