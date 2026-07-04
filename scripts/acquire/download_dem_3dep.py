@@ -43,11 +43,11 @@ DEFAULT_OUTPUT_PATH = DEFAULT_OUTPUT_DIR / "camp_fire_dem_10m.tif"
 # S3 URLs for different resolutions
 S3_TILES = {
     "1/3": {
-        "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n40w122/USGS_13_n40w122.tif",
+        "url_template": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/{tile}/USGS_13_{tile}.tif",
         "label": "1/3 arc-second (~10m)",
     },
     "1": {
-        "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n40w122/USGS_1_n40w122.tif",
+        "url_template": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/{tile}/USGS_1_{tile}.tif",
         "label": "1 arc-second (~30m)",
     },
 }
@@ -122,7 +122,7 @@ def clip_to_bbox(input_path, output_path, bbox):
     print("  Clipped output: %.1f MB -> %s" % (size_mb, output_path))
 
 
-def verify_dem(filepath):
+def verify_dem(filepath, bbox=None):
     """Verify the output DEM file with detailed reporting."""
     import numpy as np
     import rasterio
@@ -165,11 +165,12 @@ def verify_dem(filepath):
         print("  NoData:        %s" % ds.nodata)
 
         # Check coverage
+        target_bbox = bbox or BBOX
         covers = (
-            ds.bounds.left <= BBOX["west"] and
-            ds.bounds.right >= BBOX["east"] and
-            ds.bounds.bottom <= BBOX["south"] and
-            ds.bounds.top >= BBOX["north"]
+            ds.bounds.left <= target_bbox["west"] and
+            ds.bounds.right >= target_bbox["east"] and
+            ds.bounds.bottom <= target_bbox["south"] and
+            ds.bounds.top >= target_bbox["north"]
         )
         print("  Coverage:      %s" % ("FULL (covers entire Camp Fire bbox)" if covers else "PARTIAL"))
 
@@ -208,6 +209,18 @@ def build_parser() -> argparse.ArgumentParser:
         default=DEFAULT_OUTPUT_PATH,
         help="Output GeoTIFF path. Defaults to untracked derived/external/dem/.",
     )
+    parser.add_argument(
+        "--bbox",
+        type=float,
+        nargs=4,
+        metavar=("WEST", "SOUTH", "EAST", "NORTH"),
+        help="WGS84 bbox. Defaults to Camp Fire bbox.",
+    )
+    parser.add_argument(
+        "--tile",
+        default="n40w122",
+        help="USGS 1x1 degree tile id, e.g. n35w119. Defaults to Camp Fire tile.",
+    )
     add_update_manifest_arg(parser)
     return parser
 
@@ -217,18 +230,27 @@ def main(argv=None):
     output_path = resolve_repo_path(args.output)
     guard_manifest_locked_output(output_path, update_manifest=args.update_manifest)
     output_dir = output_path.parent
+    bbox = BBOX
+    if args.bbox:
+        bbox = {
+            "west": args.bbox[0],
+            "south": args.bbox[1],
+            "east": args.bbox[2],
+            "north": args.bbox[3],
+        }
 
     print("=" * 60)
     print("USGS 3DEP DEM Download — Camp Fire Area")
     print("=" * 60)
     print("Target: Paradise, CA / Butte County")
-    print("Bbox: W=%.2f E=%.2f S=%.2f N=%.2f" % (BBOX["west"], BBOX["east"], BBOX["south"], BBOX["north"]))
+    print("Bbox: W=%.2f E=%.2f S=%.2f N=%.2f" % (bbox["west"], bbox["east"], bbox["south"], bbox["north"]))
     print("Output dir: %s" % output_dir)
 
     output_dir.mkdir(parents=True, exist_ok=True)
 
     # Primary: 1/3 arc-second (~10m) — best available standard resolution
     config = S3_TILES[args.resolution]
+    tile_url = config["url_template"].format(tile=args.tile)
 
     print("\n" + "=" * 60)
     print("Downloading %s DEM" % config["label"])
@@ -244,7 +266,7 @@ def main(argv=None):
             print("  Output already exists: %s" % output_path)
             print("  Verifying existing file...")
             try:
-                verify_dem(output_path)
+                verify_dem(output_path, bbox)
                 print("\n  Existing file is valid. Skipping download.")
                 print("  (Delete the file to force re-download)")
                 return str(output_path)
@@ -253,7 +275,7 @@ def main(argv=None):
 
         print("\n  Step 1: Download full 1x1 degree tile from USGS S3...")
         print("  (This is ~441 MB, will take a few minutes)")
-        download_with_range(config["url"], str(temp_tile))
+        download_with_range(tile_url, str(temp_tile))
 
         # Verify the downloaded tile
         print("\n  Step 2: Verify downloaded tile...")
@@ -266,7 +288,7 @@ def main(argv=None):
             print("  Tile bounds: %s" % str(src.bounds))
 
         print("\n  Step 3: Clip to Camp Fire bounding box...")
-        clip_to_bbox(str(temp_tile), str(output_path), BBOX)
+        clip_to_bbox(str(temp_tile), str(output_path), bbox)
 
         # Clean up temp file
         if temp_tile.exists():
@@ -274,7 +296,7 @@ def main(argv=None):
             print("  Cleaned up temp tile")
 
         # Verify final output
-        verify_dem(output_path)
+        verify_dem(output_path, bbox)
 
         print("\n" + "=" * 60)
         print("SUCCESS!")

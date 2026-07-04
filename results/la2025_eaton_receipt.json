@@ -1,0 +1,60 @@
+{
+  "auc": 0.7713581083365563,
+  "command": "scripts/validate_la_fires.py --fire eaton --receipt results/la2025_eaton_receipt.json",
+  "config": "D",
+  "data_hashes": {
+    "data/MANIFEST-la2025.sha256": "d36b3fc9e9eda2a3ae577d47f5303829e654bb56604de85cdaccef331e457cd3",
+    "data/external/la2025/eaton/eaton_dins_points.csv": "a0a4d7e1dc1f82345c8fecdb0a574becda64624f74878b165de3123d9ec69b05",
+    "data/external/la2025/eaton/eaton_frap_perimeter.geojson": "72c7561ca016f94c7a2fb3874fa0260d0cc742710227127628eafa0dfef5724e",
+    "data/external/la2025/eaton/rasters/eaton_dem_3dep.tif": "75071a36b25d290afb0a328ea71626e068666d929937744f9a29825be9c4fb18",
+    "data/external/la2025/eaton/rasters/eaton_fbfm40.tif": "5df9f3658bba3afe0f921e501b0a8b305f7b4fcc02e06868ef9fc2881555f177",
+    "data/external/la2025/eaton/rasters/eaton_tree_canopy_cover.tif": "ab88e8d524896f096648939a9ceaf328529cc7c3a8f2bea4828c78b08992aea2"
+  },
+  "edge_auc": 0.7766277049055769,
+  "edge_zone": {
+    "auc": 0.7766277049055769,
+    "n": 15992,
+    "p10": 0.51375,
+    "spearman": 0.4780025646540915
+  },
+  "engine": "src.engine.reconstructor.reconstruct_fire_exposure",
+  "engine_commit": "b5cb8adb972807f6ae8181caae0b6c93e7c6c9d7",
+  "environment": {
+    "cwd": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-validation-la-fires",
+    "executable": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-validation-la-fires/.venv/bin/python",
+    "platform": "macOS-26.3-arm64-arm-64bit",
+    "python": "3.11.9 (main, Apr  1 2026, 15:10:12) [Clang 17.0.0 (clang-1700.6.4.2)]"
+  },
+  "exclusions": {
+    "point_records": [],
+    "raster_inputs": [
+      {
+        "input": "ndvi",
+        "reason": "missing raster data/external/la2025/eaton/rasters/eaton_ndvi_pre.tif"
+      }
+    ]
+  },
+  "fire": "eaton",
+  "fire_name": "Eaton",
+  "frozen_wind_assumption": {
+    "source": "Camp Fire receipt constants reused for blind generalization",
+    "wind_direction_deg": 45,
+    "wind_speed_kmh": 80
+  },
+  "inputs": {
+    "manifest": "data/MANIFEST-la2025.sha256",
+    "perimeter": "data/external/la2025/eaton/eaton_frap_perimeter.geojson",
+    "points": "data/external/la2025/eaton/eaton_dins_points.csv",
+    "rasters": {
+      "canopy": "data/external/la2025/eaton/rasters/eaton_tree_canopy_cover.tif",
+      "dem": "data/external/la2025/eaton/rasters/eaton_dem_3dep.tif",
+      "fuel": "data/external/la2025/eaton/rasters/eaton_fbfm40.tif",
+      "ndvi": null
+    }
+  },
+  "leakage_statement": "DINS damage/post-fire fields are loaded only into labels after scoring. The engine input GeoDataFrame contains only fire, source_objectid, lon, lat, and geometry.",
+  "n_buildings": 18428,
+  "n_destroyed": 9419,
+  "n_not_destroyed": 9009,
+  "study": "LA 2025 Palisades/Eaton generalization backtest"
+}
