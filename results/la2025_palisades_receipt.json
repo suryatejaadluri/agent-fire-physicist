@@ -3,11 +3,11 @@
   "command": "scripts/validate_la_fires.py --fire palisades --receipt results/la2025_palisades_receipt.json",
   "config": "D",
   "data_hashes": {
-    "data/MANIFEST-la2025.sha256": "7cf7a3174030b465c71a519e81095551690bcf741d1d65d8da9e0f09e54f0b41",
+    "data/MANIFEST-la2025.sha256": "d36b3fc9e9eda2a3ae577d47f5303829e654bb56604de85cdaccef331e457cd3",
     "data/external/la2025/palisades/palisades_dins_points.csv": "da001b8b47e3132f0f06d3c78af637be5b8ac0e8d1d3c946b555326c1c1ba91c",
-    "data/external/la2025/palisades/palisades_frap_perimeter.geojson": "0515039c0fe306f2e4d4e15f744a5cfe3de569b269ed516919b05d3cc00b1f0f",
+    "data/external/la2025/palisades/palisades_frap_perimeter.geojson": "5f3e980557a3c318aa5349b3cacec611382ea848af8cccd77d189509fe7c1bd6",
     "data/external/la2025/palisades/rasters/palisades_dem_3dep.tif": "cfbee08c64453c24988676ddb3cefafdf506bfc8c5608bde6c325dd2bd504bad",
-    "data/external/la2025/palisades/rasters/palisades_fbfm40.tif": "cf4741cc6ac4915411fc809051d9e53196f8bd554232880faf8de7e2a3014ddb",
+    "data/external/la2025/palisades/rasters/palisades_fbfm40.tif": "d5e25330645eea6ddfb935bb7d6ab522342b430766350a6b2b55b48f236384e3",
     "data/external/la2025/palisades/rasters/palisades_tree_canopy_cover.tif": "aac466d9b6725b2315c6b866054f4ec4f6ca666152db73fcc656560791de482d"
   },
   "edge_auc": 0.6466386235207663,
@@ -18,7 +18,7 @@
     "spearman": 0.25170205195384987
   },
   "engine": "src.engine.reconstructor.reconstruct_fire_exposure",
-  "engine_commit": "10557dc1acf2f7db9d9b256527c2c91d2286bcbe",
+  "engine_commit": "b5cb8adb972807f6ae8181caae0b6c93e7c6c9d7",
   "environment": {
     "cwd": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-validation-la-fires",
     "executable": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-validation-la-fires/.venv/bin/python",
