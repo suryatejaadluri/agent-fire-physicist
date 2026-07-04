@@ -1,0 +1,472 @@
+#!/usr/bin/env python3
+"""Evaluate whether frozen physics scores separate intermediate DINS damage.
+
+This is an evaluation-only analysis. DINS damage classes are used only after the
+frozen reconstruction engine has produced per-building exposure scores from
+pre-fire and fire-time inputs.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+from shapely.geometry import Point
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_RECEIPT = PROJECT_ROOT / "results" / "intermediate_damage_receipt.json"
+
+DAMAGE_ORDER = {
+    "No Damage": 0,
+    "Affected (1-9%)": 1,
+    "Affected (>0-10%)": 1,
+    "Minor (10-25%)": 2,
+    "Major (26-50%)": 3,
+    "Major (25-50%)": 3,
+    "Destroyed (>50%)": 4,
+    "Destroyed": 4,
+}
+CLASS_NAMES = {
+    0: "No Damage",
+    1: "Affected",
+    2: "Minor",
+    3: "Major",
+    4: "Destroyed",
+}
+INTERMEDIATE_ORDINALS = {1, 2, 3}
+FRAGILE_N = 30
+
+
+def _json_safe(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {str(k): _json_safe(v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return [_json_safe(v) for v in value]
+    if isinstance(value, np.integer):
+        return int(value)
+    if isinstance(value, np.floating):
+        if np.isnan(value):
+            return None
+        return float(value)
+    if isinstance(value, np.ndarray):
+        return [_json_safe(v) for v in value.tolist()]
+    if not isinstance(value, str | bytes | bool | int | float) and pd.isna(value):
+        return None
+    return value
+
+
+def repo_rel(path: Path) -> str:
+    try:
+        return str(path.resolve().relative_to(PROJECT_ROOT))
+    except ValueError:
+        return str(path.resolve())
+
+
+def file_sha256(path: Path) -> str | None:
+    if not path.exists() or not path.is_file():
+        return None
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def manifest_hashes() -> dict[str, str]:
+    manifest = PROJECT_ROOT / "data" / "MANIFEST.sha256"
+    if not manifest.exists():
+        return {}
+    hashes: dict[str, str] = {}
+    for line in manifest.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        digest, rel_path = line.split(maxsplit=1)
+        hashes[rel_path] = digest
+    return hashes
+
+
+def path_record(path: Path, rel_path: str, manifest: dict[str, str]) -> dict[str, Any]:
+    return {
+        "path": str(path),
+        "manifest_path": rel_path,
+        "exists": path.exists(),
+        "manifest_sha256": manifest.get(rel_path),
+        "actual_sha256": file_sha256(path) if path.exists() and path.is_file() else None,
+    }
+
+
+def set_data_dir(data_dir: Path | None) -> None:
+    if data_dir is not None:
+        os.environ["DATA_DIR"] = str(data_dir.resolve())
+
+
+def require_inputs() -> dict[str, Path]:
+    from src.config import DATA_DIR
+
+    paths = {
+        "dins": DATA_DIR / "raw" / "camp_fire_full_with_addresses.csv",
+        "perimeter": DATA_DIR / "processed" / "camp_fire_final.geojson",
+        "dem": DATA_DIR / "external" / "dem" / "paradise_dem_3dep.tif",
+        "fuel": DATA_DIR / "external" / "landfire" / "fbfm40.tif",
+        "canopy": DATA_DIR / "external" / "nlcd" / "tree_canopy_cover.tif",
+        "ndvi": DATA_DIR / "external" / "ndvi" / "camp_fire_ndvi_pre.tif",
+    }
+    missing = [f"{name}: {path}" for name, path in paths.items() if not path.exists()]
+    if missing:
+        raise FileNotFoundError(
+            "locked Camp Fire inputs are missing; set DATA_DIR to the locked data store:\n"
+            + "\n".join(missing)
+        )
+    return paths
+
+
+def damage_ordinal(damage: str) -> int | None:
+    if damage in DAMAGE_ORDER:
+        return DAMAGE_ORDER[damage]
+    for known, ordinal in DAMAGE_ORDER.items():
+        if known in damage:
+            return ordinal
+    return None
+
+
+def load_scored_data(paths: dict[str, Path], max_records: int | None = None) -> pd.DataFrame:
+    import geopandas as gpd
+
+    from src.config import CAMP_FIRE
+    from src.engine.reconstructor import reconstruct_fire_exposure
+    from src.spatial.analysis import load_fire_perimeter
+    from src.validation.ground_truth import load_ground_truth
+
+    gt_df = load_ground_truth(paths["dins"])
+    if max_records is not None:
+        gt_df = gt_df.head(max_records).copy()
+
+    unknown = sorted({d for d in gt_df["damage"].unique() if damage_ordinal(str(d)) is None})
+    if unknown:
+        raise ValueError(f"unrecognized DINS damage labels: {unknown}")
+
+    geometry = [Point(lon, lat) for lon, lat in zip(gt_df["lon"], gt_df["lat"], strict=True)]
+    parcels_gdf = gpd.GeoDataFrame(gt_df, geometry=geometry, crs="EPSG:4326")
+    fire_perimeter = load_fire_perimeter(paths["perimeter"])
+    scores = reconstruct_fire_exposure(
+        parcels_gdf=parcels_gdf,
+        fire_perimeter=fire_perimeter,
+        wind_dir_deg=CAMP_FIRE["wind_direction_deg"],
+        wind_speed_kmh=CAMP_FIRE["wind_speed_kmh"],
+        dem_path=paths["dem"],
+        fuel_path=paths["fuel"],
+        canopy_path=paths["canopy"],
+        ndvi_path=paths["ndvi"],
+    )
+
+    df = pd.concat([gt_df.reset_index(drop=True), scores.reset_index(drop=True)], axis=1)
+    df.attrs.update(gt_df.attrs)
+    df["damage_ordinal"] = df["damage"].map(lambda value: damage_ordinal(str(value)))
+    df["damage_class"] = df["damage_ordinal"].map(CLASS_NAMES)
+    df["is_intermediate"] = df["damage_ordinal"].isin(INTERMEDIATE_ORDINALS)
+    df["is_no_damage"] = df["damage_ordinal"] == 0
+    df["is_destroyed_ordinal"] = df["damage_ordinal"] == 4
+    return df
+
+
+def auc_metric(scores: pd.Series, labels: pd.Series) -> dict[str, Any]:
+    from sklearn.metrics import roc_auc_score
+
+    valid = ~(scores.isna() | labels.isna())
+    score_values = scores[valid].astype(float)
+    label_values = labels[valid].astype(int)
+    positives = int(label_values.sum())
+    negatives = int(len(label_values) - positives)
+    if positives == 0 or negatives == 0:
+        return {
+            "auc": None,
+            "n": int(len(label_values)),
+            "positives": positives,
+            "negatives": negatives,
+        }
+    return {
+        "auc": float(roc_auc_score(label_values, score_values)),
+        "n": int(len(label_values)),
+        "positives": positives,
+        "negatives": negatives,
+    }
+
+
+def spearman_metric(scores: pd.Series, ordinal: pd.Series) -> dict[str, Any]:
+    valid = ~(scores.isna() | ordinal.isna())
+    score_values = scores[valid].astype(float)
+    ordinal_values = ordinal[valid].astype(float)
+    if len(score_values) < 2 or ordinal_values.nunique() < 2 or score_values.nunique() < 2:
+        return {"spearman": None, "p_value": None, "n": int(len(score_values))}
+    result = stats.spearmanr(score_values, ordinal_values)
+    return {
+        "spearman": float(np.ravel(result.statistic)[0]),
+        "p_value": float(np.ravel(result.pvalue)[0]),
+        "n": int(len(score_values)),
+    }
+
+
+def distribution(df: pd.DataFrame) -> list[dict[str, Any]]:
+    counts = (
+        df.groupby(["damage_ordinal", "damage_class", "damage"], dropna=False)
+        .size()
+        .reset_index(name="count")
+        .sort_values(["damage_ordinal", "damage"])
+    )
+    rows = []
+    total = len(df)
+    for row in counts.to_dict(orient="records"):
+        rows.append(
+            {
+                "ordinal": int(row["damage_ordinal"]),
+                "class": row["damage_class"],
+                "raw_damage_label": row["damage"],
+                "count": int(row["count"]),
+                "share": float(row["count"] / total) if total else None,
+                "statistically_fragile": bool(row["count"] < FRAGILE_N),
+            }
+        )
+    return rows
+
+
+def class_score_summary(df: pd.DataFrame, score_col: str) -> list[dict[str, Any]]:
+    rows = []
+    for ordinal, group in df.groupby("damage_ordinal"):
+        values = group[score_col].dropna().astype(float)
+        rows.append(
+            {
+                "ordinal": int(ordinal),
+                "class": CLASS_NAMES.get(int(ordinal), str(ordinal)),
+                "n": int(len(values)),
+                "mean": float(values.mean()) if len(values) else None,
+                "median": float(values.median()) if len(values) else None,
+                "std": float(values.std(ddof=0)) if len(values) else None,
+            }
+        )
+    return rows
+
+
+def component_metrics(df: pd.DataFrame) -> list[dict[str, Any]]:
+    candidates = {
+        "total_intensity": "intensity_score",
+        "distance": "distance_score",
+        "vegetation_canopy": "canopy_cover_pct",
+        "vegetation_dryness": "vegetation_dryness",
+        "ember_exposure": "ember_exposure",
+        "wind_exposure": "wind_exposure",
+        "radiant_heat": "estimated_heat_flux_kw",
+        "fireline_intensity": "fireline_intensity_kw_m",
+        "cascade": "cascade_potential",
+        "structure_spacing": "building_spacing_score",
+    }
+    non_destroyed = df[~df["is_destroyed_ordinal"]].copy()
+    intermediate = df[df["is_intermediate"]].copy()
+    binary = non_destroyed["is_intermediate"].astype(int)
+    rows = []
+    for name, col in candidates.items():
+        if col not in df.columns:
+            continue
+        rows.append(
+            {
+                "component": name,
+                "score_column": col,
+                "intermediate_vs_no_damage": auc_metric(non_destroyed[col], binary),
+                "spearman_non_destroyed_ordinal": spearman_metric(
+                    non_destroyed[col], non_destroyed["damage_ordinal"]
+                ),
+                "spearman_intermediate_classes_only": spearman_metric(
+                    intermediate[col], intermediate["damage_ordinal"]
+                ),
+                "class_score_summary": class_score_summary(non_destroyed, col),
+            }
+        )
+    return rows
+
+
+def git_provenance() -> dict[str, Any]:
+    def run_git(args: list[str]) -> str | None:
+        result = subprocess.run(
+            ["git", *args],
+            cwd=PROJECT_ROOT,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            check=False,
+        )
+        if result.returncode != 0:
+            return None
+        return result.stdout.strip()
+
+    return {
+        "commit": run_git(["rev-parse", "HEAD"]),
+        "branch": run_git(["branch", "--show-current"]),
+        "dirty": bool(run_git(["status", "--porcelain"])),
+        "origin_main": run_git(["rev-parse", "origin/main"]),
+        "origin_physics_ember_wind": run_git(["rev-parse", "origin/physics/ember-wind"]),
+    }
+
+
+def build_receipt(df: pd.DataFrame, paths: dict[str, Path], args: argparse.Namespace) -> dict[str, Any]:
+    manifest = manifest_hashes()
+    rel_paths = {
+        "dins": "data/raw/camp_fire_full_with_addresses.csv",
+        "perimeter": "data/processed/camp_fire_final.geojson",
+        "dem": "data/external/dem/paradise_dem_3dep.tif",
+        "fuel": "data/external/landfire/fbfm40.tif",
+        "canopy": "data/external/nlcd/tree_canopy_cover.tif",
+        "ndvi": "data/external/ndvi/camp_fire_ndvi_pre.tif",
+    }
+    non_destroyed = df[~df["is_destroyed_ordinal"]].copy()
+    intermediate = df[df["is_intermediate"]].copy()
+    intermediate_binary = non_destroyed["is_intermediate"].astype(int)
+
+    fragile = [
+        {
+            "class": row["class"],
+            "raw_damage_label": row["raw_damage_label"],
+            "n": row["count"],
+            "note": f"n < {FRAGILE_N}; treat metric claims for this class as fragile",
+        }
+        for row in distribution(df)
+        if row["statistically_fragile"]
+    ]
+
+    return {
+        "schema_version": 1,
+        "analysis": "satellite_blind_spot_intermediate_damage",
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "command": " ".join(sys.argv),
+        "data_dir": str(args.data_dir.resolve()) if args.data_dir else os.environ.get("DATA_DIR", "data"),
+        "max_records": args.max_records,
+        "inputs": {
+            name: path_record(path, rel_paths[name], manifest) for name, path in paths.items()
+        },
+        "exclusion": {
+            "count": int(df.attrs.get("excluded_count", 0)),
+            "rule": df.attrs.get("exclusion_rule"),
+            "expected_documented_count": 29,
+        },
+        "class_distribution": distribution(df),
+        "sample_sizes": {
+            "all_records": int(len(df)),
+            "non_destroyed_records": int(len(non_destroyed)),
+            "intermediate_records": int(len(intermediate)),
+            "no_damage_records": int((df["damage_ordinal"] == 0).sum()),
+            "destroyed_records": int((df["damage_ordinal"] == 4).sum()),
+        },
+        "metrics": {
+            "score_column": "intensity_score",
+            "intermediate_vs_no_damage_non_destroyed_auc": auc_metric(
+                non_destroyed["intensity_score"], intermediate_binary
+            ),
+            "spearman_non_destroyed_ordinal": spearman_metric(
+                non_destroyed["intensity_score"], non_destroyed["damage_ordinal"]
+            ),
+            "spearman_intermediate_classes_only": spearman_metric(
+                intermediate["intensity_score"], intermediate["damage_ordinal"]
+            ),
+            "class_score_summary_non_destroyed": class_score_summary(
+                non_destroyed, "intensity_score"
+            ),
+        },
+        "component_metrics": component_metrics(df),
+        "dependency_notes": [
+            "Base branch is origin/main; origin/physics/ember-wind exists but is unmerged.",
+            "This receipt uses only component columns present in the origin/main frozen engine.",
+            "Ember exposure and wind exposure columns are present in origin/main reconstruction output; any additional ember/wind score components from physics/ember-wind were not cherry-picked.",
+        ],
+        "statistical_fragility_notes": fragile,
+        "honesty_notes": [
+            "No thresholds were tuned for these metrics.",
+            "DINS damage labels are used only for evaluation after frozen physics scores are computed.",
+            "No post-fire fields are fed into the reconstruction engine inputs.",
+        ],
+        "provenance": {
+            "git": git_provenance(),
+            "analysis_script_sha256": file_sha256(Path(__file__).resolve()),
+            "python": sys.version,
+        },
+    }
+
+
+def print_summary(receipt: dict[str, Any]) -> None:
+    print("\nIntermediate damage analysis")
+    print("=" * 44)
+    print("Class distribution:")
+    for row in receipt["class_distribution"]:
+        flag = " fragile" if row["statistically_fragile"] else ""
+        print(f"  {row['raw_damage_label']}: {row['count']}{flag}")
+
+    metrics = receipt["metrics"]
+    auc = metrics["intermediate_vs_no_damage_non_destroyed_auc"]
+    sp_all = metrics["spearman_non_destroyed_ordinal"]
+    sp_mid = metrics["spearman_intermediate_classes_only"]
+    print("\nMain metrics:")
+    print(f"  Intermediate vs no-damage AUC: {auc['auc']} (n={auc['n']})")
+    print(f"  Spearman non-destroyed ordinal: {sp_all['spearman']} (n={sp_all['n']})")
+    print(f"  Spearman intermediate-only ordinal: {sp_mid['spearman']} (n={sp_mid['n']})")
+
+    print("\nComponent AUCs:")
+    for row in receipt["component_metrics"]:
+        comp_auc = row["intermediate_vs_no_damage"]["auc"]
+        print(f"  {row['component']}: {comp_auc}")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--data-dir",
+        type=Path,
+        help="Locked data directory. Also supported through DATA_DIR.",
+    )
+    parser.add_argument(
+        "--receipt",
+        type=Path,
+        default=DEFAULT_RECEIPT,
+        help=f"Output receipt JSON path. Defaults to {repo_rel(DEFAULT_RECEIPT)}.",
+    )
+    parser.add_argument(
+        "--max-records",
+        type=int,
+        help="Optional smoke-test row cap. Omit for result-claiming receipts.",
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    set_data_dir(args.data_dir)
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+    try:
+        paths = require_inputs()
+        df = load_scored_data(paths, max_records=args.max_records)
+        receipt = build_receipt(df, paths, args)
+    except FileNotFoundError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+
+    output_path = args.receipt if args.receipt.is_absolute() else PROJECT_ROOT / args.receipt
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(
+        json.dumps(_json_safe(receipt), indent=2, sort_keys=True),
+        encoding="utf-8",
+    )
+    print_summary(receipt)
+    print(f"\nReceipt written: {output_path}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
