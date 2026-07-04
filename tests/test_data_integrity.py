@@ -44,6 +44,12 @@ def full_data_available() -> bool:
     return all((ROOT / rel_path).exists() for rel_path in manifest_entries())
 
 
+def manifest_data_available(path: Path) -> bool:
+    if not path.exists():
+        return False
+    return all((ROOT / rel_path).exists() for rel_path in manifest_entries_for(path))
+
+
 def load_acquire_verify_module():
     path = ROOT / "scripts" / "acquire_verify.py"
     spec = importlib.util.spec_from_file_location("acquire_verify_for_test", path)
@@ -84,6 +90,8 @@ def test_la2025_manifest_parses_when_present() -> None:
 def test_acquire_verify_accepts_la2025_manifest_when_present() -> None:
     if not LA2025_MANIFEST.exists():
         pytest.skip("LA 2025 manifest is absent until acquisition is run")
+    if not manifest_data_available(LA2025_MANIFEST):
+        pytest.skip("LA 2025 locked data files are absent")
 
     result = subprocess.run(
         [
