@@ -1,14 +1,21 @@
 {
-  "receipt": "camp_fire_reconstruction_config_d_r3",
+  "receipt": "camp_fire_reconstruction_config_d_r3_ember_wind",
   "reproduction_doc": "REPRODUCTION.md",
   "command": ".venv/bin/python scripts/benchmark_gate.py",
   "validator_command": ".venv/bin/python scripts/validate_reconstruction.py --config D --json-output <tmp>",
   "expected": {
-    "overall_auc": 0.7332277784103497,
-    "edge_auc": 0.8249609450432293,
+    "overall_auc": 0.7103912736850374,
+    "edge_auc": 0.8141053437356544,
     "tolerance": 0.005
   },
   "receipt_history": [
+    {
+      "label": "r3_pr2_post_engine_defect_fixes",
+      "overall_auc": 0.7332277784103497,
+      "edge_auc": 0.8249609450432293,
+      "tolerance": 0.005,
+      "reason_superseded": "R3 PR 3 wires perimeter-relative wind and zone ember exposure into the scoring surface. The metric moved against the frozen receipt, so this previous receipt is preserved for result-claiming review and founder sign-off before merge."
+    },
     {
       "label": "r3_reproduction_before_engine_defect_fixes",
       "overall_auc": 0.739,
@@ -18,15 +25,15 @@
     }
   ],
   "post_fix_measurement": {
-    "overall_auc": 0.7332277784103497,
-    "edge_auc": 0.8249609450432293,
+    "overall_auc": 0.7103912736850374,
+    "edge_auc": 0.8141053437356544,
     "edge_n": 2695,
     "n_parcels": 23624,
     "n_destroyed": 18804,
     "destruction_rate": 0.7959701997968168
   },
   "data_manifest_sha256": "d634862fe67fed4c7b438835311d9e9a0758a0c465154811da96bc8c16949340",
-  "engine_git_commit": "8eddc00a5d2cc4c823c31e7918ffa02d0489d93c",
+  "engine_git_commit": "6fcdd2c",
   "engine_code_provenance": {
     "engine_archive_commit": "48719c107576b801e2cbc068e894453952da20fc",
     "crs_patch_commit": "2854809465b4be33e119b8a5942bc26bfc27e072",
@@ -48,7 +55,8 @@
   },
   "notes": [
     "Metrics are recomputed dynamically by the gate from manifest-locked data.",
-    "This receipt is the honest post-fix R3 PR 2 baseline; the pre-fix reproduction receipt is preserved in receipt_history.",
+    "This receipt is the honest post-wiring R3 PR 3 baseline; the R3 PR 2 and pre-fix reproduction receipts are preserved in receipt_history.",
+    "This is a result-claiming receipt update and requires founder sign-off before merge.",
     "The validator uses sklearn.metrics.roc_auc_score for evaluation only; no fitting API is part of the gate path.",
     "The March-era raster downloader helpers were never committed and are lost; acquisition now lives under scripts/acquire/ and the validator defaults to local manifest data."
   ]

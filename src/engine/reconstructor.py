@@ -34,6 +34,10 @@ from src.engine.physics import (
 )
 from src.engine.wind import compute_wind_exposure_perimeter
 from src.engine.ember import ember_probability_zones
+from src.engine.intensity import (
+    adjust_ember_for_canopy,
+    reconstruction_intensity_score,
+)
 from src.engine.terrain import (
     compute_terrain_grid,
     get_terrain_features_at_point,
@@ -383,8 +387,7 @@ def reconstruct_fire_exposure(
         norm_heat = min(1.0, heat_flux / HEAT_THRESHOLDS["structural_failure"])
 
         # Vegetation-adjusted ember exposure
-        ember_adjusted = ember_exp * (1.0 + canopy_pct / 200.0)
-        ember_adjusted = min(1.0, ember_adjusted)
+        ember_adjusted = adjust_ember_for_canopy(ember_exp, canopy_pct)
 
         # Canopy vulnerability: high canopy = ember interception, crown fire
         # Normalized to 0-1 (0% canopy → 0, 100% canopy → 1)
@@ -403,31 +406,20 @@ def reconstruct_fire_exposure(
             distance_score = 0.5 * math.exp(-dist_to_edge / 100.0)
 
         # --- Intensity score ---
-        # Inside perimeter: distance primary; canopy/cascade differentiate
-        # buildings with similar depths. Canopy drives ember interception
-        # and crown fire risk (IBHS: 60-90% WUI ignitions from embers).
+        # Inside perimeter: distance remains primary, with explicit wind and
+        # ember assault terms for wind-driven conflagration physics.
         # Outside perimeter: distance decay primary, canopy/ember differentiate
         # downwind vs upwind parcels at same distance.
-        if dist_to_edge < 0:
-            intensity_score = (
-                0.35 * distance_score
-                + 0.20 * canopy_score
-                + 0.15 * cascade_pot
-                + 0.15 * norm_fireline
-                + 0.10 * norm_heat
-                + 0.05 * ember_adjusted
-            )
-        else:
-            intensity_score = (
-                0.40 * distance_score
-                + 0.20 * canopy_score
-                + 0.15 * ember_adjusted
-                + 0.10 * norm_heat
-                + 0.10 * wind_exp
-                + 0.05 * cascade_pot
-            )
-
-        intensity_score = float(min(1.0, max(0.0, intensity_score)))
+        intensity_score = reconstruction_intensity_score(
+            distance_to_edge_m=dist_to_edge,
+            distance_score=distance_score,
+            canopy_score=canopy_score,
+            cascade_potential=cascade_pot,
+            norm_fireline=norm_fireline,
+            norm_heat=norm_heat,
+            ember_adjusted=ember_adjusted,
+            wind_exposure=wind_exp,
+        )
 
         results.append({
             "distance_to_edge_m": dist_to_edge,

@@ -49,6 +49,10 @@ from src.validation.ground_truth import load_ground_truth
 from src.validation.metrics import evaluate_model, precision_at_k
 from src.spatial.analysis import load_fire_perimeter
 from src.engine.reconstructor import reconstruct_fire_exposure
+from src.engine.intensity import (
+    adjust_ember_for_canopy,
+    reconstruction_intensity_score,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -185,8 +189,7 @@ def recompute_intensity_score(row, config: str) -> float:
     norm_heat = min(1.0, heat_flux / HEAT_THRESHOLDS["structural_failure"])
 
     # Vegetation-adjusted ember
-    ember_adjusted = ember_exp * (1.0 + canopy_pct / 200.0)
-    ember_adjusted = min(1.0, ember_adjusted)
+    ember_adjusted = adjust_ember_for_canopy(ember_exp, canopy_pct)
 
     # Canopy vulnerability score
     canopy_score = canopy_pct / 100.0
@@ -207,26 +210,16 @@ def recompute_intensity_score(row, config: str) -> float:
         distance_score = 0.5 * math.exp(-dist_to_edge / 100.0)
 
     # Intensity score (matches reconstructor formula)
-    if dist_to_edge < 0:
-        score = (
-            0.35 * distance_score
-            + 0.20 * canopy_score
-            + 0.15 * cascade_pot
-            + 0.15 * norm_fireline
-            + 0.10 * norm_heat
-            + 0.05 * ember_adjusted
-        )
-    else:
-        score = (
-            0.40 * distance_score
-            + 0.20 * canopy_score
-            + 0.15 * ember_adjusted
-            + 0.10 * norm_heat
-            + 0.10 * wind_exp
-            + 0.05 * cascade_pot
-        )
-
-    return float(min(1.0, max(0.0, score)))
+    return reconstruction_intensity_score(
+        distance_to_edge_m=dist_to_edge,
+        distance_score=distance_score,
+        canopy_score=canopy_score,
+        cascade_potential=cascade_pot,
+        norm_fireline=norm_fireline,
+        norm_heat=norm_heat,
+        ember_adjusted=ember_adjusted,
+        wind_exposure=wind_exp,
+    )
 
 
 # ---------------------------------------------------------------------------
