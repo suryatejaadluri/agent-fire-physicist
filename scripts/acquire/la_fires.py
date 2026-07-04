@@ -99,7 +99,22 @@ POST_FIRE_FIELD_TOKENS = (
 
 
 def repo_relative(path: Path) -> str:
-    return str(path.resolve().relative_to(REPO_ROOT.resolve()))
+    """Return the logical repo path, preserving symlinked data roots.
+
+    The review harness can symlink ``data/external/la2025`` to the shared local
+    data store. In that case the bytes live outside this worktree, but the
+    manifest path is still the logical repo path.
+    """
+
+    absolute = path if path.is_absolute() else REPO_ROOT / path
+    try:
+        return str(absolute.absolute().relative_to(REPO_ROOT.absolute()))
+    except ValueError:
+        real = absolute.resolve()
+        try:
+            return str((LA_ROOT / real.relative_to(LA_ROOT.resolve())).relative_to(REPO_ROOT))
+        except ValueError:
+            raise
 
 
 def require_la_path(path: Path) -> Path:
@@ -457,9 +472,11 @@ def sha256_file(path: Path) -> str:
 
 def write_manifest(out_dir: Path, manifest: Path) -> list[dict[str, Any]]:
     entries = []
-    for path in sorted(out_dir.rglob("*")):
+    scan_root = out_dir.resolve() if out_dir.is_symlink() else out_dir
+    for path in sorted(scan_root.rglob("*")):
         if path.is_file():
-            entries.append({"path": repo_relative(path), "sha256": sha256_file(path)})
+            logical_path = out_dir / path.relative_to(scan_root)
+            entries.append({"path": repo_relative(logical_path), "sha256": sha256_file(path)})
     manifest.parent.mkdir(parents=True, exist_ok=True)
     guard_manifest_locked_output(manifest, update_manifest=False)
     manifest.write_text(

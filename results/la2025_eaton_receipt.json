@@ -3,9 +3,9 @@
   "command": "scripts/validate_la_fires.py --fire eaton --receipt results/la2025_eaton_receipt.json",
   "config": "D",
   "data_hashes": {
-    "data/MANIFEST-la2025.sha256": "b65c0f8f997ebe0544dd259d9d91d88992ea23a2a64942185becbaac7e026b50",
+    "data/MANIFEST-la2025.sha256": "7cf7a3174030b465c71a519e81095551690bcf741d1d65d8da9e0f09e54f0b41",
     "data/external/la2025/eaton/eaton_dins_points.csv": "a0a4d7e1dc1f82345c8fecdb0a574becda64624f74878b165de3123d9ec69b05",
-    "data/external/la2025/eaton/eaton_frap_perimeter.geojson": "37f164b4c21ee06cf9b8fe55b7fc5b89aebb635dc9024f09515f4d88dac71b5f",
+    "data/external/la2025/eaton/eaton_frap_perimeter.geojson": "ff784c4fc4a9f1f26e405cf897b3dbfac19790d16a14be384e6d772298ceeab7",
     "data/external/la2025/eaton/rasters/eaton_dem_3dep.tif": "75071a36b25d290afb0a328ea71626e068666d929937744f9a29825be9c4fb18",
     "data/external/la2025/eaton/rasters/eaton_fbfm40.tif": "f96bce109862021bda9703a4cf4a2f88d24bd3f6c6822409a675a783fc8878e2",
     "data/external/la2025/eaton/rasters/eaton_tree_canopy_cover.tif": "ab88e8d524896f096648939a9ceaf328529cc7c3a8f2bea4828c78b08992aea2"
@@ -18,7 +18,7 @@
     "spearman": 0.4780025646540915
   },
   "engine": "src.engine.reconstructor.reconstruct_fire_exposure",
-  "engine_commit": "334df9797f4090452f3dd8a8851b05466a7079b6",
+  "engine_commit": "10557dc1acf2f7db9d9b256527c2c91d2286bcbe",
   "environment": {
     "cwd": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-validation-la-fires",
     "executable": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-validation-la-fires/.venv/bin/python",

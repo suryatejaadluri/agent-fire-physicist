@@ -52,7 +52,17 @@ def parse_manifest(path: Path) -> dict[str, str]:
 
 
 def rel(path: Path) -> str:
-    return str(path.resolve().relative_to(PROJECT_ROOT.resolve()))
+    """Return a logical repo path even when LA data is symlinked externally."""
+
+    absolute = path if path.is_absolute() else PROJECT_ROOT / path
+    try:
+        return str(absolute.absolute().relative_to(PROJECT_ROOT.absolute()))
+    except ValueError:
+        real = absolute.resolve()
+        try:
+            return str((LA_ROOT / real.relative_to(LA_ROOT.resolve())).relative_to(PROJECT_ROOT))
+        except ValueError:
+            raise
 
 
 def git_commit() -> str | None:
