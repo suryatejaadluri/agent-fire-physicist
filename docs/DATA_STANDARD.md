@@ -45,6 +45,67 @@ No post-fire field may ever be used as a model, physics-tool, or reasoning-agent
 
 ## Datasets In The Locked Manifest
 
+## LA 2025 Backtest Data Manifest
+
+`data/MANIFEST-la2025.sha256` is a separate result-claiming manifest for the January 2025
+Palisades and Eaton backtest. It does not replace or unlock `data/MANIFEST.sha256`, and acquisition
+helpers must refuse to overwrite any path locked by the Camp Fire manifest.
+
+- **Output root:** all LA 2025 acquisition outputs must be written under
+  `data/external/la2025/`.
+- **Verification:** use `scripts/acquire_verify.py --manifest data/MANIFEST-la2025.sha256` after
+  acquisition. The generic verifier checks hashes for files in this separate manifest without
+  changing the Camp Fire lock.
+- **Use:** result-claiming validation only. If LA performance is poor, that is the finding; no
+  physics, scoring, weight, or feature tuning may be performed against these labels.
+
+### LA 2025 DINS Labels And Building Points
+
+- **Files:** expected under `data/external/la2025/{palisades,eaton}/`, including raw DINS GeoJSON,
+  DINS-derived building-point CSVs, acquisition reports, and receipt inputs.
+- **Sources:** CAL FIRE public DINS ArcGIS services:
+  - Palisades:
+    `https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/DINS_2025_Palisades_Public_View/FeatureServer`
+  - Eaton:
+    `https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/DINS_2025_Eaton_Public_View/FeatureServer`
+- **Retrieval date:** recorded at run time in each LA acquisition report and manifest-producing
+  summary.
+- **Use:** DINS point geometry supplies evaluation building locations. `DAMAGE` is converted only
+  after scoring into evaluation labels. `STRUCTURETYPE` and all DINS damage/inspection/construction
+  fields are post-fire/evaluation metadata and must not enter engine, feature, scoring, or agent
+  input paths.
+- **Loader guards:** Palisades and Eaton rows are loaded separately and must pass per-fire WGS84
+  bounding-box checks before scoring, so the two fires cannot be silently mixed.
+
+### LA 2025 Fire Perimeters
+
+- **Primary source:** CAL FIRE FRAP California Historic Fire Perimeters:
+  `https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/California_Historic_Fire_Perimeters/FeatureServer/0`
+  queried with `FIRE_NAME = 'PALISADES' AND YEAR_ = 2025` and
+  `FIRE_NAME = 'EATON' AND YEAR_ = 2025`.
+- **Fallback/cross-check source:** LA County dissolved NIFC FIRIS derivative item
+  `ad51845ea5fb4eb483bc2a7c38b2370c`:
+  `https://services.arcgis.com/RmCCgQtiZLDCtblq/arcgis/rest/services/Palisades_and_Eaton_Dissolved_Fire_Perimeters_as_of_20250121/FeatureServer`.
+  LA County metadata says the source was NIFC FIRIS and notes one Eaton record excluded because
+  destroyed DINS points were buffered; this fallback must be disclosed if used.
+- **Use:** retrospective validation geometry only. Final perimeter is not a live-fire input.
+
+### LA 2025 Physical Rasters
+
+- **DEM:** USGS 3DEP 1/3 arc-second tile from
+  `https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/`.
+- **LANDFIRE fuel:** LANDFIRE 2024 FBFM40 CONUS ImageServer:
+  `https://lfps.usgs.gov/arcgis/rest/services/Landfire_LF2024/LF2024_FBFM40_CONUS/ImageServer`.
+- **NLCD canopy:** USFS/NLCD tree canopy cover CONUS ImageServer:
+  `https://imagery.geoplatform.gov/iipp/rest/services/Vegetation/USFS_EDW_NLCD_TCC_CONUS/ImageServer`.
+- **Pre-fire NDVI:** Sentinel-2 L2A through Microsoft Planetary Computer STAC:
+  `https://planetarycomputer.microsoft.com/api/stac/v1`, using pre-ignition scenes before
+  2025-01-07.
+- **Manual/auth limitations:** if Planetary Computer, LANDFIRE, NLCD, or 3DEP access fails because
+  a public service requires interactive auth, is unavailable, or refuses export, the acquisition
+  report must record the exact failed source and the validation receipt must list the missing input.
+  Missing raster coverage remains missing/nodata and must not be recoded to valid zero.
+
 ### CAL FIRE DINS Ground Truth
 
 - **Files:** `data/raw/camp_fire_full_with_addresses.csv`,

@@ -19,6 +19,7 @@ def load_module(path: Path, name: str):
     assert spec
     assert spec.loader
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
 
@@ -63,6 +64,34 @@ def test_active_acquisition_helpers_default_to_untracked_derived_outputs() -> No
     for path in checks:
         rel_parts = Path(path).relative_to(ROOT).parts
         assert rel_parts[0] == "derived"
+
+
+def test_la_acquisition_requires_explicit_output_dir() -> None:
+    module = load_module(ROOT / "scripts" / "acquire" / "la_fires.py", "la_fires_for_test")
+
+    with pytest.raises(SystemExit):
+        module.build_parser().parse_args([])
+
+
+def test_la_acquisition_rejects_outputs_outside_la2025() -> None:
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "acquire" / "la_fires.py"),
+            "--out-dir",
+            "derived/la2025",
+            "--skip-rasters",
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+    )
+
+    combined = result.stdout + result.stderr
+    assert result.returncode != 0
+    assert "LA output must be under data/external/la2025" in combined
+    assert "Traceback" not in combined
 
 
 def test_road_accessibility_refuses_manifest_locked_output() -> None:

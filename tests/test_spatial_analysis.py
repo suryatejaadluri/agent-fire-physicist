@@ -71,3 +71,25 @@ def test_load_fire_perimeter_rejects_wrong_fire_bounds(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="expected Camp Fire bounds"):
         load_fire_perimeter(path)
+
+
+def test_load_fire_perimeter_accepts_explicit_fire_bounds(tmp_path: Path) -> None:
+    path = tmp_path / "palisades.geojson"
+    palisades = Polygon(
+        [
+            (-118.60, 34.04),
+            (-118.59, 34.04),
+            (-118.59, 34.05),
+            (-118.60, 34.05),
+            (-118.60, 34.04),
+        ]
+    )
+    _write_feature_collection(path, [palisades])
+
+    perimeter = load_fire_perimeter(
+        path,
+        expected_bounds=(-118.75, 33.98, -118.40, 34.13),
+        expected_name="Palisades Fire",
+    )
+
+    assert perimeter.contains(palisades.centroid)

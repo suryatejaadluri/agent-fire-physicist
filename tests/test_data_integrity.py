@@ -11,6 +11,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "data" / "MANIFEST.sha256"
+LA2025_MANIFEST = ROOT / "data" / "MANIFEST-la2025.sha256"
 KEY_INPUTS = {
     "data/processed/camp_fire_final.geojson",
     "data/raw/camp_fire_full_with_addresses.csv",
@@ -20,6 +21,16 @@ KEY_INPUTS = {
 def manifest_entries() -> dict[str, str]:
     entries: dict[str, str] = {}
     for line in MANIFEST.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        digest, rel_path = line.split(maxsplit=1)
+        entries[rel_path] = digest
+    return entries
+
+
+def manifest_entries_for(path: Path) -> dict[str, str]:
+    entries: dict[str, str] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
         digest, rel_path = line.split(maxsplit=1)
@@ -57,6 +68,37 @@ def test_key_inputs_are_listed_in_manifest() -> None:
     entries = manifest_entries()
 
     assert KEY_INPUTS <= set(entries)
+
+
+def test_la2025_manifest_parses_when_present() -> None:
+    if not LA2025_MANIFEST.exists():
+        pytest.skip("LA 2025 manifest is absent until acquisition is run")
+
+    entries = manifest_entries_for(LA2025_MANIFEST)
+
+    assert entries
+    assert all(len(digest) == 64 for digest in entries.values())
+    assert all(rel_path.startswith("data/external/la2025/") for rel_path in entries)
+
+
+def test_acquire_verify_accepts_la2025_manifest_when_present() -> None:
+    if not LA2025_MANIFEST.exists():
+        pytest.skip("LA 2025 manifest is absent until acquisition is run")
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "acquire_verify.py"),
+            "--manifest",
+            str(LA2025_MANIFEST),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+    )
+
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_acquire_verify_fails_when_nested_audit_errors(monkeypatch: pytest.MonkeyPatch) -> None:

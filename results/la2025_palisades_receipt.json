@@ -1,0 +1,60 @@
+{
+  "auc": 0.6372010149434634,
+  "command": "scripts/validate_la_fires.py --fire palisades --receipt results/la2025_palisades_receipt.json",
+  "config": "D",
+  "data_hashes": {
+    "data/MANIFEST-la2025.sha256": "b65c0f8f997ebe0544dd259d9d91d88992ea23a2a64942185becbaac7e026b50",
+    "data/external/la2025/palisades/palisades_dins_points.csv": "da001b8b47e3132f0f06d3c78af637be5b8ac0e8d1d3c946b555326c1c1ba91c",
+    "data/external/la2025/palisades/palisades_frap_perimeter.geojson": "66c99e75325bd598a4f1f0d6711e7f0c010d8c3de2c949c594d9c9e06b017347",
+    "data/external/la2025/palisades/rasters/palisades_dem_3dep.tif": "cfbee08c64453c24988676ddb3cefafdf506bfc8c5608bde6c325dd2bd504bad",
+    "data/external/la2025/palisades/rasters/palisades_fbfm40.tif": "cf4741cc6ac4915411fc809051d9e53196f8bd554232880faf8de7e2a3014ddb",
+    "data/external/la2025/palisades/rasters/palisades_tree_canopy_cover.tif": "aac466d9b6725b2315c6b866054f4ec4f6ca666152db73fcc656560791de482d"
+  },
+  "edge_auc": 0.6466386235207663,
+  "edge_zone": {
+    "auc": 0.6466386235207663,
+    "n": 11757,
+    "p10": 0.3945578231292517,
+    "spearman": 0.25170205195384987
+  },
+  "engine": "src.engine.reconstructor.reconstruct_fire_exposure",
+  "engine_commit": "334df9797f4090452f3dd8a8851b05466a7079b6",
+  "environment": {
+    "cwd": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-validation-la-fires",
+    "executable": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-validation-la-fires/.venv/bin/python",
+    "platform": "macOS-26.3-arm64-arm-64bit",
+    "python": "3.11.9 (main, Apr  1 2026, 15:10:12) [Clang 17.0.0 (clang-1700.6.4.2)]"
+  },
+  "exclusions": {
+    "point_records": [],
+    "raster_inputs": [
+      {
+        "input": "ndvi",
+        "reason": "missing raster data/external/la2025/palisades/rasters/palisades_ndvi_pre.tif"
+      }
+    ]
+  },
+  "fire": "palisades",
+  "fire_name": "Palisades",
+  "frozen_wind_assumption": {
+    "source": "Camp Fire receipt constants reused for blind generalization",
+    "wind_direction_deg": 45,
+    "wind_speed_kmh": 80
+  },
+  "inputs": {
+    "manifest": "data/MANIFEST-la2025.sha256",
+    "perimeter": "data/external/la2025/palisades/palisades_frap_perimeter.geojson",
+    "points": "data/external/la2025/palisades/palisades_dins_points.csv",
+    "rasters": {
+      "canopy": "data/external/la2025/palisades/rasters/palisades_tree_canopy_cover.tif",
+      "dem": "data/external/la2025/palisades/rasters/palisades_dem_3dep.tif",
+      "fuel": "data/external/la2025/palisades/rasters/palisades_fbfm40.tif",
+      "ndvi": null
+    }
+  },
+  "leakage_statement": "DINS damage/post-fire fields are loaded only into labels after scoring. The engine input GeoDataFrame contains only fire, source_objectid, lon, lat, and geometry.",
+  "n_buildings": 12081,
+  "n_destroyed": 6845,
+  "n_not_destroyed": 5236,
+  "study": "LA 2025 Palisades/Eaton generalization backtest"
+}
