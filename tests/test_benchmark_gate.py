@@ -9,6 +9,7 @@ GATE_PATHS = [
     PROJECT_ROOT / "scripts" / "benchmark_gate.py",
     PROJECT_ROOT / "scripts" / "validate_reconstruction.py",
     PROJECT_ROOT / "scripts" / "analyze_intermediate_damage.py",
+    PROJECT_ROOT / "scripts" / "validate_la_fires.py",
 ]
 BANNED_IMPORT_PREFIXES = {
     "sklearn.ensemble",
