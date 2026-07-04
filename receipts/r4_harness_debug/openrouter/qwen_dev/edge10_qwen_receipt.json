@@ -1,0 +1,333 @@
+{
+  "cost": {
+    "cost_per_building_usd": 0.012427125,
+    "total_cost_usd": 0.12427125
+  },
+  "data_hashes": {
+    "/Users/jarvis-ops/agent-fire-physicist/data/test_buildings_10.csv": "24178e2a340cbe9d0c6215966188e5859752c7086e47ccacb5cbfc378e7271df"
+  },
+  "generated_at": "2026-07-04T21:10:47.267733+00:00",
+  "metrics": {
+    "accuracy_at_0.5": 0.6,
+    "auc": 0.5416666666666667,
+    "n": 10,
+    "p_at_20": {
+      "count": 3,
+      "destroyed": 1,
+      "precision": 0.3333333333333333
+    },
+    "per_building": [
+      {
+        "building_id": "207383",
+        "correct": false,
+        "damage_probability": 0.33,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 0,
+        "source_row_index": 0
+      },
+      {
+        "building_id": "214705",
+        "correct": true,
+        "damage_probability": 0.55,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 1
+      },
+      {
+        "building_id": "213839",
+        "correct": true,
+        "damage_probability": 0.5522,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 2
+      },
+      {
+        "building_id": "232248",
+        "correct": true,
+        "damage_probability": 0.2,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 0,
+        "source_row_index": 3
+      },
+      {
+        "building_id": "231745",
+        "correct": false,
+        "damage_probability": 0.65,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 1,
+        "source_row_index": 4
+      },
+      {
+        "building_id": "228864",
+        "correct": false,
+        "damage_probability": 0.65,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 1,
+        "source_row_index": 5
+      },
+      {
+        "building_id": "218797",
+        "correct": false,
+        "damage_probability": 0.38,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 0,
+        "source_row_index": 6
+      },
+      {
+        "building_id": "208062",
+        "correct": true,
+        "damage_probability": 0.55,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 7
+      },
+      {
+        "building_id": "229700",
+        "correct": true,
+        "damage_probability": 0.34,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 0,
+        "source_row_index": 8
+      },
+      {
+        "building_id": "211851",
+        "correct": true,
+        "damage_probability": 0.85,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 9
+      }
+    ]
+  },
+  "model": "qwen/qwen3.7-max",
+  "native_tool_choice": "not_used_evidence_pack_harness_dispatch",
+  "native_tool_schemas_present": false,
+  "prompt_sha256": "e12875aa9d63fa2bc32159588e1e17903514388ce7e13a331b756d40d9e30baa",
+  "provider": "openrouter",
+  "temperature": 0,
+  "tool_loop_mode": "evidence_pack",
+  "tool_schemas": [
+    {
+      "description": "NLCD canopy cover percent.",
+      "name": "get_canopy_cover",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Structure-to-structure cascade potential.",
+      "name": "get_cascade_potential",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Signed distance to Camp Fire perimeter and inside/outside flag.",
+      "name": "get_distance_to_perimeter",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Ember probability zone using perimeter distance and wind.",
+      "name": "get_ember_exposure",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Fire exposure zone classification from distance and wind.",
+      "name": "get_fire_zone",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "LANDFIRE fuel model and non-burnable class flag.",
+      "name": "get_fuel_model",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Structure spacing and density within ignition/cascade radii.",
+      "name": "get_neighborhood",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "DEM-derived elevation, slope, aspect, terrain class, wind acceleration.",
+      "name": "get_terrain_features",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Pre-fire Sentinel-2 NDVI and dryness score.",
+      "name": "get_vegetation_dryness",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Wind exposure and effective wind speed.",
+      "name": "get_wind_exposure",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    }
+  ],
+  "trace_manifest": [
+    {
+      "bytes": 14249,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_dev/traces/edge10_qwen_000_207383.json",
+      "sha256": "2947bb710de3d81cc930c440a916e8cfa3db987716ddf03cf8b7b53744691574"
+    },
+    {
+      "bytes": 14383,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_dev/traces/edge10_qwen_001_214705.json",
+      "sha256": "c0bd13f5cf6b37dfe848f8d6661c1c27be1c69b00d129671d1bde4b5d9223828"
+    },
+    {
+      "bytes": 14151,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_dev/traces/edge10_qwen_002_213839.json",
+      "sha256": "aa78f5fe1bf8869b69d724a423f658753f6d2baef0f08fbc626a010385866304"
+    },
+    {
+      "bytes": 14598,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_dev/traces/edge10_qwen_003_232248.json",
+      "sha256": "d4930d86bc4643a35fc79be82ba8abe69069c49c4c83db561457a01a49fd2a9a"
+    },
+    {
+      "bytes": 14487,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_dev/traces/edge10_qwen_004_231745.json",
+      "sha256": "647b8c476333f9a8cbf0360dcdaaed0dc3313c925e41cc396c219d0b074e87d4"
+    },
+    {
+      "bytes": 14622,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_dev/traces/edge10_qwen_005_228864.json",
+      "sha256": "dcaf78e29d491b1372b9fe8b12d5ef8f837c5b18fc83696f73998ec8341a9ac8"
+    },
+    {
+      "bytes": 14374,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_dev/traces/edge10_qwen_006_218797.json",
+      "sha256": "473de5ad855fff68e841d788a83f28631625ab8ddebf30e630329c328472d209"
+    },
+    {
+      "bytes": 14450,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_dev/traces/edge10_qwen_007_208062.json",
+      "sha256": "20b79555eed671659f516e85ea0b7a67a69b277f73783b940ad5b7ab942b2dd5"
+    },
+    {
+      "bytes": 14346,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_dev/traces/edge10_qwen_008_229700.json",
+      "sha256": "8a2c009c0ed7cc08ee64deac70fd3336930fe468ed76c433d34f08082592e655"
+    },
+    {
+      "bytes": 14270,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_dev/traces/edge10_qwen_009_211851.json",
+      "sha256": "42c04c72351bfbabc16ff1de6c218a5cbf675ebef59cb23db123054ffcdf4582"
+    }
+  ]
+}

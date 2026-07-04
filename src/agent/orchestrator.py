@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import os
+import signal
 import shlex
 import shutil
 import subprocess
@@ -38,7 +39,7 @@ V12_PRIOR_EDGE10_REFERENCE = 6
 APRIL_EDGE10_CONTEXT = 9
 APRIL_VALIDATION150_AUC_CONTEXT = 0.820
 
-TOOL_LOOP_PROMPT_VERSION = "r4-tool-loop-v1"
+TOOL_LOOP_PROMPT_VERSION = "r4-tool-loop-v2-evidence-pack"
 TOOL_LOOP_INSTRUCTIONS = """You are operating inside a tool loop.
 
 You must inspect the building by calling at least one available physics tool before
@@ -58,6 +59,32 @@ The final reasoning must explicitly cite numeric or boolean values returned by
 the tools so the receipt can show that tool outputs influenced the answer.
 """
 
+EVIDENCE_PACK_INSTRUCTIONS = """You are operating after the harness has executed
+a fixed leak-free physics evidence pack for this building. Treat the tool
+transcript as the evidence source; do not ask for more tools and do not infer from
+post-fire outcomes.
+
+Use the v12 frame:
+DAMAGE = EXPOSURE x VULNERABILITY x CASCADE_MODIFIER.
+
+Reasoning scaffold:
+1. Start from the deterministic v12 prior in the payload.
+2. Apply hard negative evidence only when the returned tools support it:
+   outside perimeter plus very low NDVI (<0.25) caps risk near 0.20.
+3. Apply sustained-exposure evidence when returned tools support it:
+   buildings deep inside the perimeter (more than 3000m inside), or inside with
+   very high ember/wind/canopy exposure, should not be treated as low risk merely
+   because one component is uncertain.
+4. Account for vulnerability and cascade: mobile homes and tight structure
+   spacing increase risk; infrastructure/non-combustible evidence and isolated
+   spacing reduce risk.
+5. If evidence conflicts, explain the conflict and choose the probability that
+   best reflects exposure, vulnerability, and cascade together.
+
+Return exactly one JSON object and no markdown:
+{"action":"final","damage_probability":0.0,"predicted_outcome":"survived","confidence":"low","reasoning":"cite specific returned tool values","key_factors":["..."],"applied_gates":["..."],"uncertainty":"..."}
+"""
+
 TOOL_DESCRIPTIONS = {
     "get_distance_to_perimeter": "Signed distance to Camp Fire perimeter and inside/outside flag.",
     "get_terrain_features": "DEM-derived elevation, slope, aspect, terrain class, wind acceleration.",
@@ -70,6 +97,19 @@ TOOL_DESCRIPTIONS = {
     "get_cascade_potential": "Structure-to-structure cascade potential.",
     "get_fire_zone": "Fire exposure zone classification from distance and wind.",
 }
+
+MANDATORY_EVIDENCE_TOOLS = [
+    "get_distance_to_perimeter",
+    "get_fire_zone",
+    "get_vegetation_dryness",
+    "get_canopy_cover",
+    "get_fuel_model",
+    "get_ember_exposure",
+    "get_wind_exposure",
+    "get_terrain_features",
+    "get_neighborhood",
+    "get_cascade_potential",
+]
 
 
 class AgentRuntimeError(RuntimeError):
@@ -197,6 +237,10 @@ def prompt_text() -> str:
     return SYSTEM_PROMPT + "\n\n" + TOOL_LOOP_INSTRUCTIONS
 
 
+def evidence_pack_prompt_text() -> str:
+    return SYSTEM_PROMPT + "\n\n" + EVIDENCE_PACK_INSTRUCTIONS
+
+
 def config_hash(config: dict[str, Any]) -> str:
     return _sha256_text(json.dumps(config, sort_keys=True, separators=(",", ":"), default=str))
 
@@ -254,7 +298,7 @@ def _extract_openclaw_text(response: dict[str, Any]) -> str:
     return "\n".join(text for text in texts if text).strip()
 
 
-def call_openclaw_model(prompt: str, model: str, retries: int = 1) -> tuple[str, dict[str, Any]]:
+def call_openclaw_model(prompt: str, model: str, retries: int = 2) -> tuple[str, dict[str, Any]]:
     """Run one model turn through the configured OpenClaw/Codex subscription path."""
     command = [
         "openclaw",
@@ -292,7 +336,17 @@ def call_openclaw_model(prompt: str, model: str, retries: int = 1) -> tuple[str,
         )
         if completed.returncode != 0:
             last_error = completed.stderr[:1000]
-            if "gateway timeout" in completed.stderr.lower() and attempt <= retries + 1:
+            stderr_lower = completed.stderr.lower()
+            retryable_gateway_error = any(
+                marker in stderr_lower
+                for marker in (
+                    "gateway timeout",
+                    "gateway closed",
+                    "abnormal closure",
+                    "gateway not yet ready",
+                )
+            )
+            if retryable_gateway_error and attempt <= retries + 1:
                 continue
             raise AgentRuntimeError("OpenClaw model run failed: " + last_error)
         try:
@@ -347,6 +401,208 @@ def build_turn_prompt(
         "parse_error_to_fix": parse_error,
     }
     return prompt_text() + "\n\n" + _json_dumps(body)
+
+
+def build_evidence_pack_prompt(
+    payload: dict[str, Any],
+    tool_calls: list[dict[str, Any]],
+    parse_error: str | None = None,
+) -> str:
+    body = {
+        "task": "Assess one building from the executed leak-free physics evidence pack.",
+        "building_payload_without_precomputed_tool_outputs": _safe_agent_payload(payload),
+        "executed_tool_transcript": [
+            {
+                "tool_name": call["tool_name"],
+                "tool_input": call["tool_input"],
+                "result": call["result"],
+            }
+            for call in tool_calls
+        ],
+        "parse_error_to_fix": parse_error,
+    }
+    return evidence_pack_prompt_text() + "\n\n" + _json_dumps(body)
+
+
+def execute_evidence_pack(payload: dict[str, Any], toolkit: PhysicsToolkit) -> list[dict[str, Any]]:
+    tool_calls = []
+    for turn, tool_name in enumerate(MANDATORY_EVIDENCE_TOOLS, start=1):
+        tool_input = {"building_id": payload["building_id"]}
+        result = toolkit.dispatch_dict(tool_name, tool_input)
+        tool_calls.append(
+            {
+                "turn": turn,
+                "tool_name": tool_name,
+                "tool_input": tool_input,
+                "reason": "mandatory_evidence_pack",
+                "result": result,
+            }
+        )
+    return tool_calls
+
+
+def tool_schema_receipt(tool_names: list[str]) -> list[dict[str, Any]]:
+    return [
+        {
+            "name": name,
+            "description": TOOL_DESCRIPTIONS.get(name, ""),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "building_id": {
+                        "type": "string",
+                        "description": "Leak-free building id from the current payload.",
+                    }
+                },
+                "required": ["building_id"],
+                "additionalProperties": False,
+            },
+        }
+        for name in tool_names
+    ]
+
+
+def write_request_debug_receipt(
+    path: Path,
+    payload: dict[str, Any],
+    toolkit: PhysicsToolkit,
+    model: str,
+    temperature: float,
+    provider: str,
+    tool_loop_mode: str,
+) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if tool_loop_mode == "evidence_pack":
+        tool_calls = execute_evidence_pack(payload, toolkit)
+        prompt = build_evidence_pack_prompt(payload, tool_calls)
+        prompt_version = TOOL_LOOP_PROMPT_VERSION
+        loop_wiring = "mandatory_evidence_pack_then_single_final_model_turn"
+        native_tool_schemas_present = False
+        tool_choice = "not_applicable_openclaw_cli_no_native_tool_choice"
+    else:
+        tool_calls = []
+        prompt = build_turn_prompt(payload, toolkit.tool_names(), tool_calls)
+        prompt_version = TOOL_LOOP_PROMPT_VERSION
+        loop_wiring = "react_json_multi_turn_model_requests_tool_then_harness_dispatches"
+        native_tool_schemas_present = False
+        tool_choice = "not_applicable_openclaw_cli_no_native_tool_choice"
+    command = [
+        "openclaw",
+        "infer",
+        "model",
+        "run",
+        "--gateway",
+        "--json",
+        "--model",
+        model,
+        "--prompt",
+        "<prompt omitted from command line; stored below>",
+    ]
+    receipt = {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "provider": provider,
+        "model": model,
+        "temperature_requested": temperature,
+        "temperature_adapter_note": "OpenClaw infer model run CLI has no temperature flag",
+        "tool_loop_mode": tool_loop_mode,
+        "loop_wiring": loop_wiring,
+        "native_tool_schemas_present": native_tool_schemas_present,
+        "tool_choice": tool_choice,
+        "provider_adapter_fields": {
+            "transport": "openclaw_gateway_cli",
+            "command": command,
+            "secrets_redacted": True,
+            "max_turns": 1 if tool_loop_mode == "evidence_pack" else 9,
+            "parser_expectation": "exactly one JSON object",
+            "parser_handles_native_tool_call_blocks": False,
+            "parser_handles_text_json_tool_actions": True,
+        },
+        "available_tool_schemas": tool_schema_receipt(toolkit.tool_names()),
+        "mandatory_evidence_tools": MANDATORY_EVIDENCE_TOOLS
+        if tool_loop_mode == "evidence_pack"
+        else [],
+        "pre_executed_tool_calls": tool_calls,
+        "visible_payload": _safe_agent_payload(payload),
+        "prompt": {
+            "version": prompt_version,
+            "sha256": _sha256_text(prompt),
+            "text": prompt,
+        },
+        "leakage_check": {
+            "forbidden_payload_keys": find_forbidden_payload_keys(payload),
+            "visible_payload_omits_precomputed_tool_outputs": "tool_outputs"
+            not in _safe_agent_payload(payload),
+        },
+    }
+    path.write_text(_json_dumps(receipt) + "\n", encoding="utf-8")
+
+
+def call_evidence_pack_agent(
+    payload: dict[str, Any],
+    toolkit: PhysicsToolkit,
+    model: str,
+    temperature: float,
+    max_parse_turns: int = 2,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    prior_probability = float(payload["v12_prior"]["probability_after_gates"])
+    tool_calls = execute_evidence_pack(payload, toolkit)
+    model_turns: list[dict[str, Any]] = []
+    parse_error: str | None = None
+    model_metadata: dict[str, Any] = {
+        "requested_model": model,
+        "temperature_requested": temperature,
+        "temperature_transport": "OpenClaw infer model run CLI has no temperature flag",
+        "provider_path": "openclaw infer model run --gateway via Codex subscription OAuth",
+        "tool_loop_mode": "evidence_pack",
+        "mandatory_evidence_tools": MANDATORY_EVIDENCE_TOOLS,
+    }
+
+    for turn in range(1, max_parse_turns + 1):
+        prompt = build_evidence_pack_prompt(payload, tool_calls, parse_error)
+        text, turn_metadata = call_openclaw_model(prompt, model)
+        model_metadata.update(
+            {
+                "actual_model": turn_metadata.get("actual_model"),
+                "provider": turn_metadata.get("provider"),
+                "transport": turn_metadata.get("transport"),
+                "capability": turn_metadata.get("capability"),
+            }
+        )
+        model_turn = {
+            "turn": turn,
+            "prompt_sha256": _sha256_text(prompt),
+            "raw_text": text,
+            "metadata": turn_metadata,
+        }
+        model_turns.append(model_turn)
+        try:
+            action = parse_action(text)
+        except Exception as exc:
+            parse_error = f"Return exactly one parseable JSON object. Error: {exc}"
+            model_turn["parse_error"] = parse_error
+            continue
+        model_turn["parsed_action"] = action
+        if action.get("action") != "final":
+            parse_error = "Evidence-pack mode already executed tools; return action='final'."
+            continue
+        judgment = _normalize_judgment(action, prior_probability)
+        markers = cited_tool_markers(tool_calls, judgment)
+        if not markers:
+            raise AgentRuntimeError(
+                "HARNESS DEFECT: final answer did not cite any returned tool values "
+                f"for building {payload['building_id']}"
+            )
+        metadata = {
+            **model_metadata,
+            "model_turns": model_turns,
+            "tool_calls": tool_calls,
+            "tool_call_count": len(tool_calls),
+            "cited_tool_result_markers": markers,
+        }
+        return judgment, metadata
+    raise AgentRuntimeError(
+        f"Model did not produce a valid evidence-pack final judgment for {payload['building_id']}"
+    )
 
 
 def call_tool_loop_agent(
@@ -697,6 +953,7 @@ def run_payloads(
     temperature: float,
     provider: str,
     resume_traces: bool = False,
+    tool_loop_mode: str = "react",
 ) -> tuple[list[dict[str, Any]], list[Path], dict[str, Any]]:
     judgments: list[dict[str, Any]] = []
     traces: list[Path] = []
@@ -718,12 +975,20 @@ def run_payloads(
                 )
                 continue
         if provider == "openclaw":
-            judgment, model_metadata = call_tool_loop_agent(
-                payload=payload,
-                toolkit=toolkit,
-                model=model,
-                temperature=temperature,
-            )
+            if tool_loop_mode == "evidence_pack":
+                judgment, model_metadata = call_evidence_pack_agent(
+                    payload=payload,
+                    toolkit=toolkit,
+                    model=model,
+                    temperature=temperature,
+                )
+            else:
+                judgment, model_metadata = call_tool_loop_agent(
+                    payload=payload,
+                    toolkit=toolkit,
+                    model=model,
+                    temperature=temperature,
+                )
         else:
             raise AgentRuntimeError(f"Unsupported provider for tool-loop run: {provider}")
         judgments.append(judgment)
@@ -757,6 +1022,7 @@ def run_precondition(
     temperature: float,
     provider: str,
     resume_traces: bool = False,
+    tool_loop_mode: str = "react",
 ) -> tuple[list[dict[str, Any]], list[Path], dict[str, Any]]:
     sample_payloads = payloads[:2]
     judgments, traces, metadata = run_payloads(
@@ -768,6 +1034,7 @@ def run_precondition(
         temperature,
         provider,
         resume_traces=resume_traces,
+        tool_loop_mode=tool_loop_mode,
     )
     proof = []
     for payload, judgment, trace_path in zip(sample_payloads, judgments, traces):
@@ -841,6 +1108,7 @@ def write_receipt(
     precondition: list[dict[str, Any]] | None = None,
     commands: list[str] | None = None,
     leakage_check: dict[str, Any] | None = None,
+    tool_loop_mode: str = "react",
 ) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     run_config = {
@@ -848,7 +1116,10 @@ def write_receipt(
         "model": model,
         "temperature": temperature,
         "prompt_version": TOOL_LOOP_PROMPT_VERSION,
-        "tool_loop": "react_json_openclaw_cli",
+        "tool_loop": tool_loop_mode,
+        "mandatory_evidence_tools": MANDATORY_EVIDENCE_TOOLS
+        if tool_loop_mode == "evidence_pack"
+        else [],
         "edge10_gate": f"run validation150 iff edge10 >= {V12_PRIOR_EDGE10_REFERENCE}/10",
     }
     receipt = {
@@ -871,8 +1142,10 @@ def write_receipt(
         },
         "prompt": {
             "version": TOOL_LOOP_PROMPT_VERSION,
-            "sha256": _sha256_text(prompt_text()),
-            "text": prompt_text(),
+            "sha256": _sha256_text(
+                evidence_pack_prompt_text() if tool_loop_mode == "evidence_pack" else prompt_text()
+            ),
+            "text": evidence_pack_prompt_text() if tool_loop_mode == "evidence_pack" else prompt_text(),
         },
         "model": {
             "requested": model,
@@ -908,6 +1181,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--temperature", type=float, default=0.0)
     parser.add_argument("--provider", choices=["openclaw"], default=DEFAULT_PROVIDER)
+    parser.add_argument(
+        "--tool-loop-mode",
+        choices=["react", "evidence_pack"],
+        default="react",
+    )
     parser.add_argument("--base-url", default=os.environ.get("OPENAI_BASE_URL", DEFAULT_BASE_URL))
     parser.add_argument(
         "--trace-dir",
@@ -939,6 +1217,17 @@ def build_parser() -> argparse.ArgumentParser:
         "--resume-traces",
         action="store_true",
         help="Reuse validated existing trace files and continue missing buildings.",
+    )
+    parser.add_argument(
+        "--request-debug-receipt",
+        type=Path,
+        default=None,
+        help="Write the exact redacted provider request payload for the first building.",
+    )
+    parser.add_argument(
+        "--dev-only",
+        action="store_true",
+        help="Run precondition and edge10 dev set only; do not trigger validation150.",
     )
     return parser
 
@@ -1038,6 +1327,12 @@ def _executive_summary(
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    signal.signal(
+        signal.SIGTERM,
+        lambda signum, frame: (_ for _ in ()).throw(
+            AgentRuntimeError("Interrupted by SIGTERM; partial traces preserved")
+        ),
+    )
     if args.skip_manifest_verify:
         os.environ["R4_SKIP_MANIFEST_VERIFY"] = "1"
     manifest_status = verify_r4_inputs()
@@ -1054,6 +1349,7 @@ def main(argv: list[str] | None = None) -> int:
     command = (
         "python -m src.agent.orchestrator "
         f"--provider {args.provider} --model {args.model} "
+        f"--tool-loop-mode {args.tool_loop_mode} "
         f"--temperature {args.temperature} --trace-dir {args.trace_dir} "
         f"--receipt {args.receipt}"
     )
@@ -1070,6 +1366,16 @@ def main(argv: list[str] | None = None) -> int:
         payloads_10 = build_payloads(data_10, limit=args.limit)
         assert_payloads_leak_free(payloads_10)
         toolkit_10 = build_toolkit(data_10, payloads_10)
+        if args.request_debug_receipt:
+            write_request_debug_receipt(
+                args.request_debug_receipt,
+                payloads_10[0],
+                toolkit_10,
+                args.model,
+                args.temperature,
+                args.provider,
+                args.tool_loop_mode,
+            )
 
         precondition, precondition_traces, model_metadata = run_precondition(
             payloads_10,
@@ -1079,6 +1385,7 @@ def main(argv: list[str] | None = None) -> int:
             args.temperature,
             args.provider,
             resume_traces=args.resume_traces,
+            tool_loop_mode=args.tool_loop_mode,
         )
         all_traces.extend(precondition_traces)
         if args.precondition_only:
@@ -1100,6 +1407,7 @@ def main(argv: list[str] | None = None) -> int:
                 precondition=precondition,
                 commands=[command + " --precondition-only"],
                 leakage_check=leakage_check,
+                tool_loop_mode=args.tool_loop_mode,
             )
             print(
                 "HARNESS_PRECONDITION_STATUS: "
@@ -1116,6 +1424,7 @@ def main(argv: list[str] | None = None) -> int:
             args.temperature,
             args.provider,
             resume_traces=args.resume_traces,
+            tool_loop_mode=args.tool_loop_mode,
         )
         all_traces.extend(traces_10)
         gt_10 = load_ground_truth_from_csv(data_10)
@@ -1126,7 +1435,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         runs["v12_prior_edge10_computed"] = evaluate_v12_prior(payloads_10, gt_10)
         edge_score = _accuracy_count(runs["edge10"])
-        should_run_150 = edge_score >= V12_PRIOR_EDGE10_REFERENCE
+        should_run_150 = (edge_score >= V12_PRIOR_EDGE10_REFERENCE) and not args.dev_only
         leakage_check = _leakage_check({"edge10": payloads_10})
         runs["delta_table"] = _delta_table(runs["edge10"], None)
         runs["executive_summary"] = _executive_summary(
@@ -1155,6 +1464,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.temperature,
                 args.provider,
                 resume_traces=args.resume_traces,
+                tool_loop_mode=args.tool_loop_mode,
             )
             all_traces.extend(traces_150)
             runs["validation150"] = evaluate_predictions(
@@ -1190,6 +1500,7 @@ def main(argv: list[str] | None = None) -> int:
             precondition=precondition,
             commands=[command],
             leakage_check=leakage_check,
+            tool_loop_mode=args.tool_loop_mode,
         )
         print(f"AGENT VALIDATION BLOCKED: {exc}", file=sys.stderr)
         return 2
@@ -1208,6 +1519,7 @@ def main(argv: list[str] | None = None) -> int:
         precondition=precondition,
         commands=[command],
         leakage_check=leakage_check,
+        tool_loop_mode=args.tool_loop_mode,
     )
     print(_json_dumps(runs))
     print(f"Receipt written to {args.receipt}")
