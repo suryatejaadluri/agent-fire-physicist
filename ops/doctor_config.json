@@ -1,0 +1,63 @@
+{
+  "gateway": {
+    "host": "127.0.0.1",
+    "port": 18789,
+    "timeout_seconds": 2.0
+  },
+  "engineering_crons": [
+    {
+      "name": "openclaw watchdog",
+      "match": "mc-watchdog.sh",
+      "last_run_log": "~/.openclaw/logs/mc-watchdog.log",
+      "max_age_minutes": 20,
+      "fail_patterns": ["ALERT", "STILL down"]
+    },
+    {
+      "name": "repo sync",
+      "match": "sync-all-repos.sh",
+      "last_run_log": "~/scripts/sync-repos.log",
+      "max_age_minutes": 60,
+      "fail_patterns": ["ERROR", "FAIL", "Traceback"]
+    }
+  ],
+  "deterministic_watchers": [
+    {
+      "name": "openclaw watchdog script",
+      "path": "~/.openclaw/scripts/mc-watchdog.sh"
+    },
+    {
+      "name": "pr watch signature",
+      "path": "~/.openclaw/data/pr-watch-signature"
+    }
+  ],
+  "data_manifest": {
+    "path": "data/MANIFEST.sha256",
+    "required_paths": [
+      "data/processed/camp_fire_final.geojson",
+      "data/raw/camp_fire_full_with_addresses.csv"
+    ]
+  },
+  "disk_space": {
+    "path": ".",
+    "min_free_gb": 5
+  },
+  "worktrees": {
+    "root": ".",
+    "max_count": 12
+  },
+  "gate_ports": [
+    {
+      "port": 18789,
+      "expected_command_contains": "openclaw"
+    }
+  ],
+  "heartbeats": {
+    "dir": "/tmp",
+    "pattern": "heartbeat-*.txt",
+    "max_age_minutes": 20
+  },
+  "canary": {
+    "path": "/tmp/canary-status.json",
+    "max_age_minutes": 30
+  }
+}
