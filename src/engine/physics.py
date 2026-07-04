@@ -15,8 +15,10 @@ from src.config import (
     STEFAN_BOLTZMANN, HEAT_THRESHOLDS, FUEL_MODELS,
 )
 from src.spatial.distance import (
-    signed_distance_to_perimeter, distance_from_origin, calculate_wind_exposure,
+    signed_distance_to_perimeter, distance_from_origin,
 )
+from src.engine.ember import ember_probability_zones
+from src.engine.wind import compute_wind_exposure_perimeter
 
 
 def rothermel_rate_of_spread(fuel_model: int, wind_speed_kmh: float, slope_degrees: float) -> float:
@@ -136,8 +138,10 @@ def calculate_exposure(
     # Distance from fire origin
     dist_from_origin = distance_from_origin(building_lon, building_lat, fire_origin)
 
-    # Wind exposure
-    wind_exposure = calculate_wind_exposure(building_lon, building_lat, fire_origin, wind_dir_deg)
+    # Wind exposure relative to nearest perimeter edge
+    wind_exposure = compute_wind_exposure_perimeter(
+        building_lon, building_lat, fire_perimeter, wind_dir_deg
+    )
 
     # Distance score: deeper inside = higher risk
     if dist_to_edge > 0:  # outside
@@ -151,8 +155,9 @@ def calculate_exposure(
     heat_score = min(1.0, heat_flux / HEAT_THRESHOLDS["structural_failure"])
 
     # Ember probability
-    ember_dist = abs(dist_to_edge) if dist_to_edge > 0 else 0.0
-    ember_prob = ember_transport_probability(ember_dist, wind_speed_kmh)
+    ember_prob = ember_probability_zones(
+        dist_to_edge, wind_speed_kmh, is_downwind=wind_exposure > 0.3
+    )
 
     # Spread rate
     spread_rate = rothermel_rate_of_spread(fuel_model, wind_speed_kmh, slope_degrees)
