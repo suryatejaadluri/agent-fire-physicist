@@ -10,6 +10,7 @@ __pycache__/
 cache/
 .worktrees/
 derived/
+traces/
 .DS_Store
 nohup.out
 *.log

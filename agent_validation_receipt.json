@@ -1,0 +1,18 @@
+{
+  "blocker": "OPENAI_API_KEY is not set",
+  "computed_metrics": {},
+  "data_hashes": {
+    "data/ground_truth_150.json": "0c0a8f5c95d9efb9495246c0490e4f36eb186a935ce73ccc46b2878d5f5c52f2",
+    "data/test_buildings_10.csv": "24178e2a340cbe9d0c6215966188e5859752c7086e47ccacb5cbfc378e7271df",
+    "data/test_buildings_150.csv": "19cf15daf6b7849e59f1e22ae02e593dade7546c51cb860b2d9ea7f25f559c57"
+  },
+  "generated_at": "2026-07-03T15:07:31.463298+00:00",
+  "model": {
+    "actual": null,
+    "requested": "openai/gpt-5.5"
+  },
+  "payload_generator_commit": "415f5b2040d90b7b791946a7624d222727c17289",
+  "status": "blocked",
+  "temperature": 0.0,
+  "trace_manifest": []
+}
