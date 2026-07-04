@@ -1,5 +1,20 @@
 {
   "analysis": "satellite_blind_spot_intermediate_damage",
+  "attestations": {
+    "dins_damage_fields_evaluation_only": true,
+    "no_post_fire_fields_as_product_inputs": true,
+    "no_threshold_chasing": true,
+    "no_training": true,
+    "no_tuning": true,
+    "read_only_locked_data": true
+  },
+  "best_separating_component": {
+    "auc": 0.6827159559574709,
+    "component": "distance",
+    "criterion": "highest intermediate-vs-no-damage AUC among available components",
+    "n": 4820,
+    "score_column": "distance_score"
+  },
   "class_distribution": [
     {
       "class": "No Damage",
@@ -42,7 +57,13 @@
       "statistically_fragile": false
     }
   ],
-  "command": "scripts/analyze_intermediate_damage.py --receipt results/intermediate_damage_receipt.json",
+  "command": "scripts/analyze_intermediate_damage.py --data-dir /Users/jarvis-ops/agent-fire-physicist/data --receipt intermediate_damage_receipt.json",
+  "component_availability": {
+    "distance": "available",
+    "ember_exposure": "available",
+    "vegetation": "available",
+    "wind": "not_available"
+  },
   "component_metrics": [
     {
       "class_score_summary": [
@@ -318,60 +339,6 @@
       "class_score_summary": [
         {
           "class": "No Damage",
-          "mean": 0.18990530621449264,
-          "median": 0.058160455229270935,
-          "n": 4066,
-          "ordinal": 0,
-          "std": 0.24243192974955552
-        },
-        {
-          "class": "Affected",
-          "mean": 0.16316205632403594,
-          "median": 0.0870429449139225,
-          "n": 626,
-          "ordinal": 1,
-          "std": 0.1948605721884856
-        },
-        {
-          "class": "Minor",
-          "mean": 0.20422278031255292,
-          "median": 0.10621102514017544,
-          "n": 101,
-          "ordinal": 2,
-          "std": 0.24464918155938412
-        },
-        {
-          "class": "Major",
-          "mean": 0.13434305343354802,
-          "median": 0.0,
-          "n": 27,
-          "ordinal": 3,
-          "std": 0.17572525248827214
-        }
-      ],
-      "component": "wind_exposure",
-      "intermediate_vs_no_damage": {
-        "auc": 0.49905064447230774,
-        "n": 4820,
-        "negatives": 4066,
-        "positives": 754
-      },
-      "score_column": "wind_exposure",
-      "spearman_intermediate_classes_only": {
-        "n": 754,
-        "p_value": 0.8804808707350494,
-        "spearman": 0.005484834285098755
-      },
-      "spearman_non_destroyed_ordinal": {
-        "n": 4820,
-        "p_value": 0.9367610321745671,
-        "spearman": -0.0011431130100605226
-      }
-    },
-    {
-      "class_score_summary": [
-        {
-          "class": "No Damage",
           "mean": 1.1483050692591152,
           "median": 0.5513991841662701,
           "n": 4066,
@@ -583,19 +550,47 @@
         "p_value": 7.818135988087694e-22,
         "spearman": 0.1376859331284912
       }
+    },
+    {
+      "component": "wind_exposure",
+      "reason": "origin/physics/ember-wind is not merged into origin/main; wind dependency metrics were not claimed",
+      "status": "not_available"
     }
   ],
-  "data_dir": "data",
+  "data_dir": "/Users/jarvis-ops/agent-fire-physicist/data",
   "dependency_notes": [
-    "Base branch is origin/main; origin/physics/ember-wind exists but is unmerged.",
+    "Base branch is origin/main; origin/physics/ember-wind is not merged into origin/main.",
     "This receipt uses only component columns present in the origin/main frozen engine.",
-    "Ember exposure and wind exposure columns are present in origin/main reconstruction output; any additional ember/wind score components from physics/ember-wind were not cherry-picked."
+    "Wind dependency metrics are included only if origin/physics/ember-wind is an ancestor of origin/main at run time."
   ],
   "exclusion": {
     "count": 29,
+    "damage_label_exclusions": {
+      "reason": "Rows without a recognized DINS damage label cannot enter label metrics.",
+      "unknown_or_missing_camp_damage_count": 0,
+      "unrecognized_camp_damage_labels": []
+    },
     "expected_documented_count": 29,
+    "raw_filter_summary": {
+      "camp_filter_records": 23624,
+      "camp_records_with_unknown_or_missing_damage": 0,
+      "excluded_by_camp_filter": 29,
+      "excluded_by_camp_filter_breakdown": [
+        {
+          "* CAL FIRE Unit": "SKU",
+          "* Incident Name": "Happy Camp Complex",
+          "County": "Siskiyou",
+          "count": 29
+        }
+      ],
+      "raw_records": 23653,
+      "unrecognized_camp_damage_labels": []
+    },
+    "records_after_filter": 23624,
+    "records_before_filter": 23653,
     "rule": "incident name is Camp, county is Butte, CAL FIRE unit is BTU, and Latitude/Longitude fall within the documented Camp Fire bounds"
   },
+  "experiment_name": "SATELLITE-BLIND-SPOT intermediate DINS damage",
   "honesty_notes": [
     "No thresholds were tuned for these metrics.",
     "DINS damage labels are used only for evaluation after frozen physics scores are computed.",
@@ -607,43 +602,55 @@
       "exists": true,
       "manifest_path": "data/external/nlcd/tree_canopy_cover.tif",
       "manifest_sha256": "3d37cd84de2e090d126f5c6c530393df639add35f80ab2267b6b9c46aaa6d8ab",
-      "path": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-intermediate-damage/data/external/nlcd/tree_canopy_cover.tif"
+      "matches_manifest": true,
+      "path": "/Users/jarvis-ops/agent-fire-physicist/data/external/nlcd/tree_canopy_cover.tif"
     },
     "dem": {
       "actual_sha256": "2d15b723184b9be8252ce227a8f0a09bf0e498e5c86d42bdf6cd649e3d2b6061",
       "exists": true,
       "manifest_path": "data/external/dem/paradise_dem_3dep.tif",
       "manifest_sha256": "2d15b723184b9be8252ce227a8f0a09bf0e498e5c86d42bdf6cd649e3d2b6061",
-      "path": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-intermediate-damage/data/external/dem/paradise_dem_3dep.tif"
+      "matches_manifest": true,
+      "path": "/Users/jarvis-ops/agent-fire-physicist/data/external/dem/paradise_dem_3dep.tif"
     },
     "dins": {
       "actual_sha256": "8a657611436cbb6e4a7215837cc4e12e1a9d46b64593bf9eaa9a28c2b8ef3dea",
       "exists": true,
       "manifest_path": "data/raw/camp_fire_full_with_addresses.csv",
       "manifest_sha256": "8a657611436cbb6e4a7215837cc4e12e1a9d46b64593bf9eaa9a28c2b8ef3dea",
-      "path": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-intermediate-damage/data/raw/camp_fire_full_with_addresses.csv"
+      "matches_manifest": true,
+      "path": "/Users/jarvis-ops/agent-fire-physicist/data/raw/camp_fire_full_with_addresses.csv"
     },
     "fuel": {
       "actual_sha256": "e28d524ef585e658e840392bb2d3409f6f32979765e4d0c510cde70561570e6a",
       "exists": true,
       "manifest_path": "data/external/landfire/fbfm40.tif",
       "manifest_sha256": "e28d524ef585e658e840392bb2d3409f6f32979765e4d0c510cde70561570e6a",
-      "path": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-intermediate-damage/data/external/landfire/fbfm40.tif"
+      "matches_manifest": true,
+      "path": "/Users/jarvis-ops/agent-fire-physicist/data/external/landfire/fbfm40.tif"
     },
     "ndvi": {
       "actual_sha256": "0b2934d27813880445daf6dece01fd1dfea0673b55043c0f58fb5d600cf20bdf",
       "exists": true,
       "manifest_path": "data/external/ndvi/camp_fire_ndvi_pre.tif",
       "manifest_sha256": "0b2934d27813880445daf6dece01fd1dfea0673b55043c0f58fb5d600cf20bdf",
-      "path": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-intermediate-damage/data/external/ndvi/camp_fire_ndvi_pre.tif"
+      "matches_manifest": true,
+      "path": "/Users/jarvis-ops/agent-fire-physicist/data/external/ndvi/camp_fire_ndvi_pre.tif"
     },
     "perimeter": {
       "actual_sha256": "ee7ee6fb39fb443b4274c66f107e2aab2233af2355160d9864c72c0a684c6098",
       "exists": true,
       "manifest_path": "data/processed/camp_fire_final.geojson",
       "manifest_sha256": "ee7ee6fb39fb443b4274c66f107e2aab2233af2355160d9864c72c0a684c6098",
-      "path": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-intermediate-damage/data/processed/camp_fire_final.geojson"
+      "matches_manifest": true,
+      "path": "/Users/jarvis-ops/agent-fire-physicist/data/processed/camp_fire_final.geojson"
     }
+  },
+  "manifest_verification": {
+    "full_verify_command": "cd /Users/jarvis-ops/agent-fire-physicist && .venv/bin/python scripts/acquire_verify.py",
+    "listed_analysis_inputs_match_manifest": true,
+    "manifest_entry_count": 97,
+    "manifest_path": "data/MANIFEST.sha256"
   },
   "max_records": null,
   "metrics": {
@@ -700,16 +707,20 @@
     }
   },
   "provenance": {
-    "analysis_script_sha256": "304b1f9a276ef606d10ac07dc8c85b3a1a253c6cbd2a5f1f5569adc61f8311a6",
+    "analysis_script_sha256": "a9597bd13e50b53b415cf4aa808cc5b354188efa783f8428616243dc0153f07d",
     "git": {
       "branch": "analysis/intermediate-damage",
-      "commit": "8a55f80d27d0b9543b77fc5345dca73355d6e97d",
+      "commit": "7871ab94645f35e8b9a44ce0c42fe36ae379d92f",
       "dirty": true,
       "origin_main": "8a55f80d27d0b9543b77fc5345dca73355d6e97d",
       "origin_physics_ember_wind": "e4c203f36ff80fe85fa6dd81484032a9a7d95170"
     },
     "python": "3.11.9 (main, Apr  1 2026, 15:10:12) [Clang 17.0.0 (clang-1700.6.4.2)]"
   },
+  "reproduction_commands": [
+    "cd /Users/jarvis-ops/agent-fire-physicist && .venv/bin/python scripts/acquire_verify.py",
+    "/Users/jarvis-ops/agent-fire-physicist/.venv/bin/python scripts/analyze_intermediate_damage.py --data-dir /Users/jarvis-ops/agent-fire-physicist/data --receipt intermediate_damage_receipt.json"
+  ],
   "sample_sizes": {
     "all_records": 23624,
     "destroyed_records": 18804,
@@ -726,5 +737,5 @@
       "raw_damage_label": "Major (25-50%)"
     }
   ],
-  "timestamp_utc": "2026-07-04T06:37:42.007598+00:00"
+  "timestamp_utc": "2026-07-04T06:47:37.655645+00:00"
 }

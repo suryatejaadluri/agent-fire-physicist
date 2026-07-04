@@ -25,7 +25,7 @@ from shapely.geometry import Point
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_RECEIPT = PROJECT_ROOT / "results" / "intermediate_damage_receipt.json"
+DEFAULT_RECEIPT = PROJECT_ROOT / "intermediate_damage_receipt.json"
 
 DAMAGE_ORDER = {
     "No Damage": 0,
@@ -96,13 +96,34 @@ def manifest_hashes() -> dict[str, str]:
     return hashes
 
 
+def git_command(args: list[str]) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["git", *args],
+        cwd=PROJECT_ROOT,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+    )
+
+
+def ember_wind_merged_into_main() -> bool:
+    result = git_command(
+        ["merge-base", "--is-ancestor", "origin/physics/ember-wind", "origin/main"]
+    )
+    return result.returncode == 0
+
+
 def path_record(path: Path, rel_path: str, manifest: dict[str, str]) -> dict[str, Any]:
+    actual = file_sha256(path) if path.exists() and path.is_file() else None
+    expected = manifest.get(rel_path)
     return {
         "path": str(path),
         "manifest_path": rel_path,
         "exists": path.exists(),
-        "manifest_sha256": manifest.get(rel_path),
-        "actual_sha256": file_sha256(path) if path.exists() and path.is_file() else None,
+        "manifest_sha256": expected,
+        "actual_sha256": actual,
+        "matches_manifest": bool(expected and actual == expected),
     }
 
 
@@ -138,6 +159,52 @@ def damage_ordinal(damage: str) -> int | None:
         if known in damage:
             return ordinal
     return None
+
+
+def raw_dins_filter_summary(path: Path) -> dict[str, Any]:
+    from src.validation.ground_truth import _is_camp_fire_record
+
+    raw = pd.read_csv(path)
+    camp_mask = []
+    parseable_damage_labels = []
+    unknown_or_missing_damage = 0
+    for _, row in raw.iterrows():
+        try:
+            lat = float(row.get("Latitude", 0))
+            lon = float(row.get("Longitude", 0))
+        except (TypeError, ValueError):
+            camp_mask.append(False)
+            continue
+        row_dict = {str(key): "" if pd.isna(value) else str(value) for key, value in row.items()}
+        is_camp = bool(lat and lon and _is_camp_fire_record(row_dict, lat, lon))
+        camp_mask.append(is_camp)
+        if is_camp:
+            damage = row.get("* Damage")
+            if pd.isna(damage) or str(damage).strip() == "" or str(damage).strip() == "Unknown":
+                unknown_or_missing_damage += 1
+            else:
+                parseable_damage_labels.append(str(damage).strip())
+
+    camp = raw[pd.Series(camp_mask, index=raw.index)]
+    non_camp = raw[~pd.Series(camp_mask, index=raw.index)]
+    non_camp_incidents = (
+        non_camp.groupby(["* Incident Name", "County", "* CAL FIRE Unit"], dropna=False)
+        .size()
+        .reset_index(name="count")
+        .sort_values("count", ascending=False)
+        .to_dict(orient="records")
+    )
+    unknown_labels = sorted(
+        {label for label in parseable_damage_labels if damage_ordinal(label) is None}
+    )
+    return {
+        "raw_records": int(len(raw)),
+        "camp_filter_records": int(len(camp)),
+        "excluded_by_camp_filter": int(len(non_camp)),
+        "excluded_by_camp_filter_breakdown": non_camp_incidents,
+        "camp_records_with_unknown_or_missing_damage": int(unknown_or_missing_damage),
+        "unrecognized_camp_damage_labels": unknown_labels,
+    }
 
 
 def load_scored_data(paths: dict[str, Path], max_records: int | None = None) -> pd.DataFrame:
@@ -257,19 +324,20 @@ def class_score_summary(df: pd.DataFrame, score_col: str) -> list[dict[str, Any]
     return rows
 
 
-def component_metrics(df: pd.DataFrame) -> list[dict[str, Any]]:
+def component_metrics(df: pd.DataFrame, include_wind: bool) -> list[dict[str, Any]]:
     candidates = {
         "total_intensity": "intensity_score",
         "distance": "distance_score",
         "vegetation_canopy": "canopy_cover_pct",
         "vegetation_dryness": "vegetation_dryness",
         "ember_exposure": "ember_exposure",
-        "wind_exposure": "wind_exposure",
         "radiant_heat": "estimated_heat_flux_kw",
         "fireline_intensity": "fireline_intensity_kw_m",
         "cascade": "cascade_potential",
         "structure_spacing": "building_spacing_score",
     }
+    if include_wind:
+        candidates["wind_exposure"] = "wind_exposure"
     non_destroyed = df[~df["is_destroyed_ordinal"]].copy()
     intermediate = df[df["is_intermediate"]].copy()
     binary = non_destroyed["is_intermediate"].astype(int)
@@ -291,19 +359,42 @@ def component_metrics(df: pd.DataFrame) -> list[dict[str, Any]]:
                 "class_score_summary": class_score_summary(non_destroyed, col),
             }
         )
+    if not include_wind:
+        rows.append(
+            {
+                "component": "wind_exposure",
+                "status": "not_available",
+                "reason": (
+                    "origin/physics/ember-wind is not merged into origin/main; "
+                    "wind dependency metrics were not claimed"
+                ),
+            }
+        )
     return rows
+
+
+def best_available_component(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
+    ranked = [
+        row
+        for row in rows
+        if row.get("status") != "not_available"
+        and row.get("intermediate_vs_no_damage", {}).get("auc") is not None
+    ]
+    if not ranked:
+        return None
+    best = max(ranked, key=lambda row: row["intermediate_vs_no_damage"]["auc"])
+    return {
+        "component": best["component"],
+        "score_column": best["score_column"],
+        "criterion": "highest intermediate-vs-no-damage AUC among available components",
+        "auc": best["intermediate_vs_no_damage"]["auc"],
+        "n": best["intermediate_vs_no_damage"]["n"],
+    }
 
 
 def git_provenance() -> dict[str, Any]:
     def run_git(args: list[str]) -> str | None:
-        result = subprocess.run(
-            ["git", *args],
-            cwd=PROJECT_ROOT,
-            text=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            check=False,
-        )
+        result = git_command(args)
         if result.returncode != 0:
             return None
         return result.stdout.strip()
@@ -319,6 +410,8 @@ def git_provenance() -> dict[str, Any]:
 
 def build_receipt(df: pd.DataFrame, paths: dict[str, Path], args: argparse.Namespace) -> dict[str, Any]:
     manifest = manifest_hashes()
+    raw_summary = raw_dins_filter_summary(paths["dins"])
+    wind_dependency_available = ember_wind_merged_into_main()
     rel_paths = {
         "dins": "data/raw/camp_fire_full_with_addresses.csv",
         "perimeter": "data/processed/camp_fire_final.geojson",
@@ -330,6 +423,7 @@ def build_receipt(df: pd.DataFrame, paths: dict[str, Path], args: argparse.Names
     non_destroyed = df[~df["is_destroyed_ordinal"]].copy()
     intermediate = df[df["is_intermediate"]].copy()
     intermediate_binary = non_destroyed["is_intermediate"].astype(int)
+    components = component_metrics(df, include_wind=wind_dependency_available)
 
     fragile = [
         {
@@ -345,17 +439,51 @@ def build_receipt(df: pd.DataFrame, paths: dict[str, Path], args: argparse.Names
     return {
         "schema_version": 1,
         "analysis": "satellite_blind_spot_intermediate_damage",
+        "experiment_name": "SATELLITE-BLIND-SPOT intermediate DINS damage",
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "command": " ".join(sys.argv),
+        "reproduction_commands": [
+            "cd /Users/jarvis-ops/agent-fire-physicist && .venv/bin/python scripts/acquire_verify.py",
+            (
+                "/Users/jarvis-ops/agent-fire-physicist/.venv/bin/python "
+                "scripts/analyze_intermediate_damage.py "
+                "--data-dir /Users/jarvis-ops/agent-fire-physicist/data "
+                "--receipt intermediate_damage_receipt.json"
+            ),
+        ],
         "data_dir": str(args.data_dir.resolve()) if args.data_dir else os.environ.get("DATA_DIR", "data"),
         "max_records": args.max_records,
         "inputs": {
             name: path_record(path, rel_paths[name], manifest) for name, path in paths.items()
         },
+        "manifest_verification": {
+            "manifest_path": "data/MANIFEST.sha256",
+            "manifest_entry_count": len(manifest),
+            "listed_analysis_inputs_match_manifest": all(
+                path_record(path, rel_paths[name], manifest)["matches_manifest"]
+                for name, path in paths.items()
+            ),
+            "full_verify_command": (
+                "cd /Users/jarvis-ops/agent-fire-physicist && "
+                ".venv/bin/python scripts/acquire_verify.py"
+            ),
+        },
         "exclusion": {
+            "records_before_filter": int(raw_summary["raw_records"]),
+            "records_after_filter": int(len(df)),
             "count": int(df.attrs.get("excluded_count", 0)),
             "rule": df.attrs.get("exclusion_rule"),
             "expected_documented_count": 29,
+            "raw_filter_summary": raw_summary,
+            "damage_label_exclusions": {
+                "unknown_or_missing_camp_damage_count": raw_summary[
+                    "camp_records_with_unknown_or_missing_damage"
+                ],
+                "unrecognized_camp_damage_labels": raw_summary[
+                    "unrecognized_camp_damage_labels"
+                ],
+                "reason": "Rows without a recognized DINS damage label cannot enter label metrics.",
+            },
         },
         "class_distribution": distribution(df),
         "sample_sizes": {
@@ -380,13 +508,34 @@ def build_receipt(df: pd.DataFrame, paths: dict[str, Path], args: argparse.Names
                 non_destroyed, "intensity_score"
             ),
         },
-        "component_metrics": component_metrics(df),
+        "component_metrics": components,
+        "best_separating_component": best_available_component(components),
+        "component_availability": {
+            "ember_exposure": "available",
+            "distance": "available",
+            "vegetation": "available",
+            "wind": "available" if wind_dependency_available else "not_available",
+        },
         "dependency_notes": [
-            "Base branch is origin/main; origin/physics/ember-wind exists but is unmerged.",
+            (
+                "Base branch is origin/main; origin/physics/ember-wind is "
+                + ("merged into origin/main." if wind_dependency_available else "not merged into origin/main.")
+            ),
             "This receipt uses only component columns present in the origin/main frozen engine.",
-            "Ember exposure and wind exposure columns are present in origin/main reconstruction output; any additional ember/wind score components from physics/ember-wind were not cherry-picked.",
+            (
+                "Wind dependency metrics are included only if origin/physics/ember-wind is "
+                "an ancestor of origin/main at run time."
+            ),
         ],
         "statistical_fragility_notes": fragile,
+        "attestations": {
+            "no_training": True,
+            "no_tuning": True,
+            "no_threshold_chasing": True,
+            "read_only_locked_data": True,
+            "dins_damage_fields_evaluation_only": True,
+            "no_post_fire_fields_as_product_inputs": True,
+        },
         "honesty_notes": [
             "No thresholds were tuned for these metrics.",
             "DINS damage labels are used only for evaluation after frozen physics scores are computed.",
@@ -419,6 +568,9 @@ def print_summary(receipt: dict[str, Any]) -> None:
 
     print("\nComponent AUCs:")
     for row in receipt["component_metrics"]:
+        if row.get("status") == "not_available":
+            print(f"  {row['component']}: not_available ({row['reason']})")
+            continue
         comp_auc = row["intermediate_vs_no_damage"]["auc"]
         print(f"  {row['component']}: {comp_auc}")
 
