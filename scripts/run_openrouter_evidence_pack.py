@@ -12,8 +12,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-import httpx
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.agent.orchestrator import (
@@ -368,6 +366,8 @@ def openrouter_key() -> str:
 
 
 def model_pricing(model: str) -> dict[str, float]:
+    import httpx
+
     with httpx.Client(timeout=30.0) as client:
         response = client.get(
             "https://openrouter.ai/api/v1/models",
@@ -390,6 +390,8 @@ def call_openrouter(
     temperature: float,
     retries: int = 3,
 ) -> tuple[str, dict[str, Any]]:
+    import httpx
+
     body = {
         "model": model,
         "temperature": temperature,
