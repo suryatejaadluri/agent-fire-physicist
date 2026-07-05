@@ -9,6 +9,7 @@ It must never train or fit a model.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import subprocess
 import sys
@@ -20,6 +21,62 @@ from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_RECEIPT = PROJECT_ROOT / "benchmark_receipt.json"
+
+# Hard ceiling on the pass/fail tolerance. The receipt is PR-editable, so it may
+# request a *tighter* tolerance but never a looser one. A receipt asking for
+# anything above this cap fails the gate outright -- widening the tolerance is a
+# way to smuggle a drifted metric past the frozen benchmark.
+MAX_TOLERANCE = 0.005
+
+MANIFEST_REL = Path("data") / "MANIFEST.sha256"
+
+
+def receipt_tolerance(receipt: dict[str, Any]) -> float:
+    """Tolerance requested by the receipt itself."""
+    return float(receipt["expected"]["tolerance"])
+
+
+def tolerance_error(receipt: dict[str, Any]) -> str | None:
+    """Return a failure reason if the receipt requests a looser tolerance than the cap."""
+    requested = receipt_tolerance(receipt)
+    if requested > MAX_TOLERANCE:
+        return (
+            f"receipt tolerance {requested:g} exceeds hard cap {MAX_TOLERANCE:g}; "
+            "the gate refuses to loosen the frozen-metric tolerance"
+        )
+    return None
+
+
+def effective_tolerance(receipt: dict[str, Any]) -> float:
+    """Tolerance actually used for comparison: never looser than the hard cap."""
+    return min(receipt_tolerance(receipt), MAX_TOLERANCE)
+
+
+def manifest_digest(root: Path) -> str:
+    """SHA-256 of the locked data manifest file at run time."""
+    return hashlib.sha256((root / MANIFEST_REL).read_bytes()).hexdigest()
+
+
+def manifest_binding_error(receipt: dict[str, Any], root: Path) -> str | None:
+    """Return a failure reason if the receipt is not bound to the current manifest.
+
+    The receipt names the exact ``data_manifest_sha256`` it was measured against.
+    If that digest is missing, or does not match the SHA-256 of the manifest file
+    on disk, the receipt and the data have drifted apart and the gate must fail.
+    """
+    expected = receipt.get("data_manifest_sha256")
+    if not expected:
+        return "receipt is missing data_manifest_sha256; cannot bind receipt to locked data"
+    manifest_path = root / MANIFEST_REL
+    if not manifest_path.exists():
+        return f"data manifest not found for binding check: {manifest_path}"
+    actual = manifest_digest(root)
+    if expected != actual:
+        return (
+            "receipt data_manifest_sha256 does not match the manifest on disk: "
+            f"receipt={expected} actual={actual}"
+        )
+    return None
 
 
 @dataclass(frozen=True)
@@ -68,7 +125,7 @@ def metric_value(report: dict[str, Any], section: str, key: str) -> float:
 
 def compare_metrics(receipt: dict[str, Any], validation_report: dict[str, Any]) -> list[GateResult]:
     expected = receipt["expected"]
-    tolerance = float(expected["tolerance"])
+    tolerance = effective_tolerance(receipt)
     return [
         GateResult(
             name="overall_auc",
@@ -115,6 +172,16 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     receipt_path = args.receipt if args.receipt.is_absolute() else PROJECT_ROOT / args.receipt
     receipt = load_json(receipt_path)
+
+    tol_error = tolerance_error(receipt)
+    if tol_error is not None:
+        print(f"\nBENCHMARK GATE: FAIL ({tol_error})")
+        return 1
+
+    binding_error = manifest_binding_error(receipt, PROJECT_ROOT)
+    if binding_error is not None:
+        print(f"\nBENCHMARK GATE: FAIL ({binding_error})")
+        return 1
 
     python = sys.executable
     verify = run_step("Data manifest verification", [python, "scripts/acquire_verify.py"])
