@@ -22,7 +22,11 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.acquire.la_fires import FIRES, LA_MANIFEST, LA_ROOT, POST_FIRE_FIELD_TOKENS  # noqa: E402
-from scripts.validate_reconstruction import compute_edge_metrics, compute_metrics  # noqa: E402
+from scripts.validate_reconstruction import (  # noqa: E402
+    compute_edge_metrics,
+    compute_metrics,
+    distance_baseline,
+)
 from src.config import CAMP_FIRE  # noqa: E402
 from src.engine.reconstructor import reconstruct_fire_exposure  # noqa: E402
 from src.spatial.analysis import load_fire_perimeter  # noqa: E402
@@ -197,9 +201,23 @@ def run_fire(fire_key: str, data_dir: Path, manifest: Path, receipt: Path) -> di
     metrics = compute_metrics(scores, labels, name=f"{fire.name} Config D")
     edge = compute_edge_metrics(merged, "config_score")
 
+    distance_scores = distance_baseline(result_df)
+    merged["score_distance"] = distance_scores
+    distance_metrics = compute_metrics(
+        distance_scores,
+        labels,
+        name=f"{fire.name} distance-only baseline",
+    )
+    distance_edge = compute_edge_metrics(merged, "score_distance")
+
     input_paths = [points_path, perimeter_path, *[path for path in rasters.values() if path]]
     receipt_data = {
         "study": "LA 2025 Palisades/Eaton generalization backtest",
+        "condition": (
+            "HINDCAST: final public fire perimeter is supplied as an input, matching the "
+            "Camp Fire frozen benchmark condition. Perimeter-blind ablation is a separate "
+            "Camp Fire experiment."
+        ),
         "fire": fire_key,
         "fire_name": fire.name,
         "config": "D",
@@ -223,6 +241,17 @@ def run_fire(fire_key: str, data_dir: Path, manifest: Path, receipt: Path) -> di
         "auc": metrics["auc"],
         "edge_auc": edge["auc"],
         "edge_zone": edge,
+        "baselines": {
+            "distance_only": {
+                "description": "Same-sample perimeter-distance shortcut; evaluation-only baseline.",
+                "all_parcels": {
+                    "auc": distance_metrics["auc"],
+                    "spearman": distance_metrics["spearman"],
+                    "p10": distance_metrics["p10"],
+                },
+                "edge_zone": distance_edge,
+            }
+        },
         "data_hashes": data_hashes(input_paths, manifest),
         "inputs": {
             "points": rel(points_path),

@@ -1,0 +1,61 @@
+{
+  "camp_frozen_receipt_check": {
+    "edge_delta": 0.0,
+    "overall_delta": 0.0,
+    "passed": true,
+    "tolerance": 0.005
+  },
+  "command": "scripts/summarize_la_generalization.py",
+  "condition": "HINDCAST: final public fire perimeter is supplied as an input, matching the Camp Fire frozen benchmark condition. Perimeter-blind ablation runs separately on Camp Fire.",
+  "engine_commit": "1f172243365d94bdeb06d5fc7544f8bd17db9e3f",
+  "environment": {
+    "executable": "/Users/jarvis-ops/agent-fire-physicist/.venv/bin/python",
+    "platform": "macOS-26.3-arm64-arm-64bit",
+    "python": "3.11.9 (main, Apr  1 2026, 15:10:12) [Clang 17.0.0 (clang-1700.6.4.2)]"
+  },
+  "generated_at": "2026-07-05T07:18:03+00:00",
+  "generator": "scripts/summarize_la_generalization.py",
+  "leakage_statement": "DINS damage/post-fire fields are evaluation-only labels. They are never used as physics-engine inputs.",
+  "rows": [
+    {
+      "delta_vs_camp_physics_auc": 0.0,
+      "delta_vs_camp_physics_edge_auc": 0.0,
+      "distance_only_auc": 0.6758446379820308,
+      "distance_only_edge_auc": 0.7854145491421786,
+      "event": "Camp 2018",
+      "fire": "Camp Fire",
+      "n_buildings": 23624,
+      "n_destroyed": 18804,
+      "physics_auc": 0.7103912736850374,
+      "physics_edge_auc": 0.8141053437356544,
+      "receipt": "results/camp_fire_config_d_receipt.json"
+    },
+    {
+      "delta_vs_camp_physics_auc": -0.06632144972650122,
+      "delta_vs_camp_physics_edge_auc": -0.16172663633295914,
+      "distance_only_auc": 0.7234287433015574,
+      "distance_only_edge_auc": 0.7366057637740149,
+      "event": "Palisades 2025",
+      "fire": "Palisades Fire",
+      "n_buildings": 12081,
+      "n_destroyed": 6845,
+      "physics_auc": 0.6440698239585362,
+      "physics_edge_auc": 0.6523787074026952,
+      "receipt": "results/la2025_palisades_receipt.json"
+    },
+    {
+      "delta_vs_camp_physics_auc": 0.05863499560665297,
+      "delta_vs_camp_physics_edge_auc": -0.03918950586973824,
+      "distance_only_auc": 0.8520285320370253,
+      "distance_only_edge_auc": 0.8612052104031745,
+      "event": "Eaton 2025",
+      "fire": "Eaton Fire",
+      "n_buildings": 18428,
+      "n_destroyed": 9419,
+      "physics_auc": 0.7690262692916904,
+      "physics_edge_auc": 0.7749158378659161,
+      "receipt": "results/la2025_eaton_receipt.json"
+    }
+  ],
+  "study": "LA 2025 Palisades/Eaton generalization backtest"
+}
