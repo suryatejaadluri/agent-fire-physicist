@@ -244,6 +244,19 @@ class PhysicsToolkit:
         except Exception as e:
             return f"Error calling {tool_name}: {e}"
 
+    def dispatch_dict(self, tool_name: str, tool_input: dict) -> dict:
+        """Dispatch a tool call and return the raw structured result."""
+        handler = self._tools.get(tool_name)
+        if handler is None:
+            raise ValueError(f"Unknown tool '{tool_name}'")
+
+        building_id = tool_input.get("building_id", "")
+        return handler(building_id)
+
+    def tool_names(self) -> list[str]:
+        """Return the registered physics tool names in dispatch order."""
+        return list(self._tools)
+
     # ------------------------------------------------------------------
     # Individual tool implementations
     # ------------------------------------------------------------------

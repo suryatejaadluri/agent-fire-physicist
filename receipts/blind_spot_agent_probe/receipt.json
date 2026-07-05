@@ -1,0 +1,334 @@
+{
+  "analysis": "blind_spot_r4_agent_probe",
+  "blocker": "temperature cannot be enforced through the installed OpenClaw CLI; requested temperature=0.0. Blocking instead of claiming the same R4 configuration.",
+  "data_hashes": {
+    "data/external/dem/paradise_dem_3dep.tif": {
+      "actual_sha256": "2d15b723184b9be8252ce227a8f0a09bf0e498e5c86d42bdf6cd649e3d2b6061",
+      "exists": true,
+      "manifest_sha256": "2d15b723184b9be8252ce227a8f0a09bf0e498e5c86d42bdf6cd649e3d2b6061",
+      "matches_manifest": true,
+      "path": "/Users/jarvis-ops/agent-fire-physicist/data/external/dem/paradise_dem_3dep.tif"
+    },
+    "data/external/landfire/fbfm40.tif": {
+      "actual_sha256": "e28d524ef585e658e840392bb2d3409f6f32979765e4d0c510cde70561570e6a",
+      "exists": true,
+      "manifest_sha256": "e28d524ef585e658e840392bb2d3409f6f32979765e4d0c510cde70561570e6a",
+      "matches_manifest": true,
+      "path": "/Users/jarvis-ops/agent-fire-physicist/data/external/landfire/fbfm40.tif"
+    },
+    "data/external/ndvi/camp_fire_ndvi_pre.tif": {
+      "actual_sha256": "0b2934d27813880445daf6dece01fd1dfea0673b55043c0f58fb5d600cf20bdf",
+      "exists": true,
+      "manifest_sha256": "0b2934d27813880445daf6dece01fd1dfea0673b55043c0f58fb5d600cf20bdf",
+      "matches_manifest": true,
+      "path": "/Users/jarvis-ops/agent-fire-physicist/data/external/ndvi/camp_fire_ndvi_pre.tif"
+    },
+    "data/external/nlcd/tree_canopy_cover.tif": {
+      "actual_sha256": "3d37cd84de2e090d126f5c6c530393df639add35f80ab2267b6b9c46aaa6d8ab",
+      "exists": true,
+      "manifest_sha256": "3d37cd84de2e090d126f5c6c530393df639add35f80ab2267b6b9c46aaa6d8ab",
+      "matches_manifest": true,
+      "path": "/Users/jarvis-ops/agent-fire-physicist/data/external/nlcd/tree_canopy_cover.tif"
+    },
+    "data/processed/camp_fire_final.geojson": {
+      "actual_sha256": "ee7ee6fb39fb443b4274c66f107e2aab2233af2355160d9864c72c0a684c6098",
+      "exists": true,
+      "manifest_sha256": "ee7ee6fb39fb443b4274c66f107e2aab2233af2355160d9864c72c0a684c6098",
+      "matches_manifest": true,
+      "path": "/Users/jarvis-ops/agent-fire-physicist/data/processed/camp_fire_final.geojson"
+    },
+    "data/raw/camp_fire_full_with_addresses.csv": {
+      "actual_sha256": "8a657611436cbb6e4a7215837cc4e12e1a9d46b64593bf9eaa9a28c2b8ef3dea",
+      "exists": true,
+      "manifest_sha256": "8a657611436cbb6e4a7215837cc4e12e1a9d46b64593bf9eaa9a28c2b8ef3dea",
+      "matches_manifest": true,
+      "path": "/Users/jarvis-ops/agent-fire-physicist/data/raw/camp_fire_full_with_addresses.csv"
+    }
+  },
+  "generated_at": "2026-07-05T02:46:34.343058+00:00",
+  "interpretation_notes": [
+    "Engine and distance baselines are recomputed on this exact matched sample.",
+    "Severity is evaluated only within the selected intermediate-damage rows.",
+    "If severity remains near-null, inspect tool_signal_audit to see whether any exposed tool carries ordinal severity signal."
+  ],
+  "leakage_attestation": {
+    "dins_damage_fields_evaluation_only": true,
+    "labels_withheld_from_agent_payloads": true,
+    "post_fire_fields_as_inputs": false
+  },
+  "metrics": null,
+  "model": {
+    "actual": null,
+    "provider": null,
+    "requested": "openai/gpt-5.5",
+    "transport": null
+  },
+  "probe_version": "blind-spot-r4-evidence-pack-v1",
+  "provenance": {
+    "command": "scripts/run_blind_spot_agent_probe.py --data-dir /Users/jarvis-ops/agent-fire-physicist/data --resume",
+    "git_branch": "analysis/blind-spot-agent-probe",
+    "git_commit": "c0fd5b65f8ea6045ad29f77818625d2b27189e13",
+    "git_dirty": true,
+    "origin_main": "c0fd5b65f8ea6045ad29f77818625d2b27189e13",
+    "script_sha256": "edbb6c67370490e4deefa06d3ca6d4b957e8de35e7272606aa9fc4d2c2229dd6"
+  },
+  "sample_baselines": {
+    "distance_intermediate_vs_no_damage_auc": {
+      "auc": 0.5065333333333334,
+      "n": 300,
+      "negatives": 150,
+      "positives": 150
+    },
+    "distance_spearman_intermediate_severity": {
+      "n": 150,
+      "p_value": 0.9670030257525692,
+      "spearman": 0.0034061156456572134
+    },
+    "engine_intermediate_vs_no_damage_auc": {
+      "auc": 0.5646666666666667,
+      "n": 300,
+      "negatives": 150,
+      "positives": 150
+    },
+    "engine_spearman_intermediate_severity": {
+      "n": 150,
+      "p_value": 0.7259432126912443,
+      "spearman": 0.028855842627120182
+    }
+  },
+  "sample_files": {
+    "agent_input_csv": "receipts/blind_spot_agent_probe/sample_agent_input.csv",
+    "agent_input_csv_sha256": "f29b00842f65a4714114a6b6911e2830607fd01988f7fc1550fd251f49ed4770",
+    "sample_manifest": "receipts/blind_spot_agent_probe/sample_manifest.json",
+    "sample_manifest_sha256": "0ce82462b7a662f0fbc9b265cca201761df7b1584fb85f53ed14cd19f3c8e89c"
+  },
+  "schema_version": 1,
+  "status": "blocked",
+  "temperature_note": null,
+  "temperature_requested": 0.0,
+  "tool_call_log": {
+    "path": "receipts/blind_spot_agent_probe/tool_call_log.json",
+    "sha256": null
+  },
+  "tool_loop": {
+    "mandatory_tools": [
+      "get_distance_to_perimeter",
+      "get_fire_zone",
+      "get_vegetation_dryness",
+      "get_canopy_cover",
+      "get_fuel_model",
+      "get_ember_exposure",
+      "get_wind_exposure",
+      "get_terrain_features",
+      "get_neighborhood",
+      "get_cascade_potential"
+    ],
+    "mode": "mandatory_evidence_pack_then_single_final_model_turn",
+    "prompt_sha256": "95cb8e7f9ca9134dc41c4af1cbb7b0b93df590fd98350c2bd4f50cffcf08e12e",
+    "tool_choice": "harness_pre_executes_all_tools"
+  },
+  "tool_signal_audit": [
+    {
+      "intermediate_vs_no_damage_auc": {
+        "auc": 0.5646666666666667,
+        "n": 300,
+        "negatives": 150,
+        "positives": 150
+      },
+      "signal": "engine_total_intensity",
+      "source_column": "intensity_score",
+      "spearman_intermediate_severity": {
+        "n": 150,
+        "p_value": 0.7259432126912443,
+        "spearman": 0.028855842627120182
+      }
+    },
+    {
+      "intermediate_vs_no_damage_auc": {
+        "auc": 0.5065333333333334,
+        "n": 300,
+        "negatives": 150,
+        "positives": 150
+      },
+      "signal": "distance",
+      "source_column": "distance_score",
+      "spearman_intermediate_severity": {
+        "n": 150,
+        "p_value": 0.9670030257525692,
+        "spearman": 0.0034061156456572134
+      }
+    },
+    {
+      "intermediate_vs_no_damage_auc": {
+        "auc": 0.59,
+        "n": 300,
+        "negatives": 150,
+        "positives": 150
+      },
+      "signal": "canopy",
+      "source_column": "canopy_cover_pct",
+      "spearman_intermediate_severity": {
+        "n": 150,
+        "p_value": 0.6239778983563045,
+        "spearman": -0.04034755415700255
+      }
+    },
+    {
+      "intermediate_vs_no_damage_auc": {
+        "auc": 0.4413111111111111,
+        "n": 300,
+        "negatives": 150,
+        "positives": 150
+      },
+      "signal": "vegetation_dryness",
+      "source_column": "vegetation_dryness",
+      "spearman_intermediate_severity": {
+        "n": 150,
+        "p_value": 0.5118404670815224,
+        "spearman": -0.053972548268019505
+      }
+    },
+    {
+      "intermediate_vs_no_damage_auc": {
+        "auc": 0.5033333333333333,
+        "n": 300,
+        "negatives": 150,
+        "positives": 150
+      },
+      "signal": "ember_exposure",
+      "source_column": "ember_exposure",
+      "spearman_intermediate_severity": {
+        "n": 150,
+        "p_value": 0.6570971027262918,
+        "spearman": 0.03653985523259585
+      }
+    },
+    {
+      "intermediate_vs_no_damage_auc": {
+        "auc": 0.5154,
+        "n": 300,
+        "negatives": 150,
+        "positives": 150
+      },
+      "signal": "wind_exposure",
+      "source_column": "wind_exposure",
+      "spearman_intermediate_severity": {
+        "n": 150,
+        "p_value": 0.6166537031920041,
+        "spearman": 0.041201000661363396
+      }
+    },
+    {
+      "intermediate_vs_no_damage_auc": {
+        "auc": 0.46195555555555556,
+        "n": 300,
+        "negatives": 150,
+        "positives": 150
+      },
+      "signal": "radiant_heat",
+      "source_column": "estimated_heat_flux_kw",
+      "spearman_intermediate_severity": {
+        "n": 150,
+        "p_value": 0.4403650250096799,
+        "spearman": 0.06346637257492735
+      }
+    },
+    {
+      "intermediate_vs_no_damage_auc": {
+        "auc": 0.46044444444444443,
+        "n": 300,
+        "negatives": 150,
+        "positives": 150
+      },
+      "signal": "fireline_intensity",
+      "source_column": "fireline_intensity_kw_m",
+      "spearman_intermediate_severity": {
+        "n": 150,
+        "p_value": 0.4862351968856166,
+        "spearman": 0.057285920798533216
+      }
+    },
+    {
+      "intermediate_vs_no_damage_auc": {
+        "auc": 0.5877111111111111,
+        "n": 300,
+        "negatives": 150,
+        "positives": 150
+      },
+      "signal": "cascade",
+      "source_column": "cascade_potential",
+      "spearman_intermediate_severity": {
+        "n": 150,
+        "p_value": 0.5025843545254277,
+        "spearman": 0.05516004054355523
+      }
+    },
+    {
+      "intermediate_vs_no_damage_auc": {
+        "auc": 0.6208444444444444,
+        "n": 300,
+        "negatives": 150,
+        "positives": 150
+      },
+      "signal": "structure_spacing",
+      "source_column": "building_spacing_score",
+      "spearman_intermediate_severity": {
+        "n": 150,
+        "p_value": 0.5241472856213767,
+        "spearman": 0.052410696959461274
+      }
+    }
+  ],
+  "trace_manifest": [],
+  "working_set": {
+    "documented_exclusion": "29 non-Camp Fire rows excluded by Camp/Butte/BTU/bounds rule",
+    "sample_summary": {
+      "distance_bands": 10,
+      "intermediate_class_available": {
+        "Affected": 626,
+        "Major": 27,
+        "Minor": 101
+      },
+      "intermediate_class_targets": {
+        "Affected": 125,
+        "Major": 5,
+        "Minor": 20
+      },
+      "intermediate_target": 150,
+      "no_damage_match_deficits": {},
+      "no_damage_target": 150,
+      "random_seed": 20260705,
+      "selected_class_counts": {
+        "Affected": 125,
+        "Major": 5,
+        "Minor": 20,
+        "No Damage": 150
+      },
+      "selected_distance_band_counts": {
+        "intermediate": {
+          "1": 4,
+          "2": 6,
+          "3": 13,
+          "4": 13,
+          "5": 32,
+          "6": 18,
+          "7": 24,
+          "8": 18,
+          "9": 22
+        },
+        "no_damage": {
+          "1": 4,
+          "2": 6,
+          "3": 13,
+          "4": 13,
+          "5": 32,
+          "6": 18,
+          "7": 24,
+          "8": 18,
+          "9": 22
+        }
+      }
+    },
+    "source": "PR #16 Camp Fire DINS non-destroyed survivors"
+  }
+}
