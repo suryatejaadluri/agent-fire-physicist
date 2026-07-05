@@ -326,7 +326,7 @@ traces are committed where already part of this PR.
 
 Commands run locally:
 - `ruff check src/agent/orchestrator.py scripts/run_openrouter_evidence_pack.py scripts/build_r4_claim_proof.py tests/test_resume_trace_contract.py`
-- `pytest tests/test_resume_trace_contract.py tests/test_payload_leakage.py`
+- `pytest tests/test_resume_trace_contract.py tests/test_r4_claim_proof.py tests/test_payload_leakage.py`
 - `python scripts/build_r4_claim_proof.py --ledger receipts/r4_harness_debug/ITERATION_LEDGER.md --pr-body /tmp/pr18-body.md`
 
 ## Decision Gate

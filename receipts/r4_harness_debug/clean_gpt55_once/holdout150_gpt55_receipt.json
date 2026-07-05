@@ -1,11 +1,21 @@
 {
   "benchmark_context": {
-    "april_edge10_contaminated_context_only": "9/10",
-    "april_validation150_auc_context_only": 0.82,
-    "note": "April's 9/10 is contaminated context only because that harness made zero tool calls; it is not a valid product score.",
-    "v12_prior_edge10_reference": "6/10"
+    "historical_april_context": {
+      "note": "Historical April numbers are contaminated context only and are not written into claim-proof receipts. Current receipt metrics are computed from the included payloads, traces, and ground truth.",
+      "status": "omitted_from_executable_metrics"
+    },
+    "v12_prior_edge10_reference": {
+      "auc": 0.8333333333333333,
+      "p_at_20": {
+        "count": 2,
+        "destroyed": 2,
+        "precision": 1.0
+      },
+      "score": "6/10",
+      "source": "computed_from_current_edge10_payloads_and_ground_truth"
+    }
   },
-  "blocker": "OpenClaw model run failed: GatewayClientRequestError: FailoverError: You've reached your Codex subscription usage limit. Next reset in 4 hours, Jul 5 at 7:17 AM GMT+5:30. Wait until the reset time, use another Codex account if available, or switch to another configured model/provider. <- Error...\n",
+  "blocker": null,
   "commands": [
     "python -m src.agent.orchestrator --provider openclaw --model openai/gpt-5.5 --tool-loop-mode evidence_pack --temperature 0.0 --trace-dir receipts/r4_harness_debug/clean_gpt55_once/traces --receipt receipts/r4_harness_debug/clean_gpt55_once/holdout150_gpt55_receipt.json"
   ],
@@ -14,20 +24,14 @@
       {
         "benchmark": "v12 deterministic prior",
         "frozen_10_edge_cases": "6/10",
-        "status": "reference",
+        "status": "computed reference from current payloads and ground truth",
         "validation150_auc": null
-      },
-      {
-        "benchmark": "April 2026 historical agent",
-        "frozen_10_edge_cases": "9/10",
-        "status": "contaminated context only; zero-tool-call harness",
-        "validation150_auc": 0.82
       },
       {
         "benchmark": "R4 agent tool loop",
         "frozen_10_edge_cases": "9/10",
         "status": "computed from this run",
-        "validation150_auc": null
+        "validation150_auc": 0.6446
       }
     ],
     "edge10": {
@@ -214,6 +218,1218 @@
           "source_row_index": 9
         }
       ]
+    },
+    "validation150": {
+      "accuracy_at_0.5": 0.6333333333333333,
+      "auc": 0.6446,
+      "n": 150,
+      "p_at_20": {
+        "count": 45,
+        "destroyed": 34,
+        "precision": 0.7555555555555555
+      },
+      "per_building": [
+        {
+          "building_id": "212506",
+          "correct": true,
+          "damage_probability": 0.52,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 0
+        },
+        {
+          "building_id": "220299",
+          "correct": true,
+          "damage_probability": 0.56,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 1
+        },
+        {
+          "building_id": "209777",
+          "correct": false,
+          "damage_probability": 0.48,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 2
+        },
+        {
+          "building_id": "220959",
+          "correct": true,
+          "damage_probability": 0.52,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 3
+        },
+        {
+          "building_id": "223425",
+          "correct": true,
+          "damage_probability": 0.52,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 4
+        },
+        {
+          "building_id": "207608",
+          "correct": true,
+          "damage_probability": 0.55,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 5
+        },
+        {
+          "building_id": "211752",
+          "correct": true,
+          "damage_probability": 0.56,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 6
+        },
+        {
+          "building_id": "223553",
+          "correct": true,
+          "damage_probability": 0.56,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 7
+        },
+        {
+          "building_id": "220788",
+          "correct": true,
+          "damage_probability": 0.56,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 8
+        },
+        {
+          "building_id": "223532",
+          "correct": false,
+          "damage_probability": 0.46,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 9
+        },
+        {
+          "building_id": "206927",
+          "correct": true,
+          "damage_probability": 0.55,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 10
+        },
+        {
+          "building_id": "213302",
+          "correct": false,
+          "damage_probability": 0.34,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 11
+        },
+        {
+          "building_id": "221048",
+          "correct": true,
+          "damage_probability": 0.58,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 12
+        },
+        {
+          "building_id": "218864",
+          "correct": false,
+          "damage_probability": 0.48,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 13
+        },
+        {
+          "building_id": "212148",
+          "correct": true,
+          "damage_probability": 0.56,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 14
+        },
+        {
+          "building_id": "205776",
+          "correct": true,
+          "damage_probability": 0.56,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 15
+        },
+        {
+          "building_id": "207772",
+          "correct": false,
+          "damage_probability": 0.48,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 16
+        },
+        {
+          "building_id": "212736",
+          "correct": true,
+          "damage_probability": 0.52,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 17
+        },
+        {
+          "building_id": "222092",
+          "correct": true,
+          "damage_probability": 0.5744,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 18
+        },
+        {
+          "building_id": "215976",
+          "correct": false,
+          "damage_probability": 0.48,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 19
+        },
+        {
+          "building_id": "214687",
+          "correct": true,
+          "damage_probability": 0.52,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 20
+        },
+        {
+          "building_id": "222560",
+          "correct": true,
+          "damage_probability": 0.55,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 21
+        },
+        {
+          "building_id": "213920",
+          "correct": false,
+          "damage_probability": 0.42,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 22
+        },
+        {
+          "building_id": "209368",
+          "correct": false,
+          "damage_probability": 0.46,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 23
+        },
+        {
+          "building_id": "223840",
+          "correct": true,
+          "damage_probability": 0.56,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 24
+        },
+        {
+          "building_id": "210910",
+          "correct": true,
+          "damage_probability": 0.52,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 25
+        },
+        {
+          "building_id": "207673",
+          "correct": false,
+          "damage_probability": 0.49,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 26
+        },
+        {
+          "building_id": "212795",
+          "correct": true,
+          "damage_probability": 0.58,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 27
+        },
+        {
+          "building_id": "204672",
+          "correct": false,
+          "damage_probability": 0.49,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 28
+        },
+        {
+          "building_id": "207750",
+          "correct": true,
+          "damage_probability": 0.56,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 29
+        },
+        {
+          "building_id": "211710",
+          "correct": false,
+          "damage_probability": 0.43,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 30
+        },
+        {
+          "building_id": "220689",
+          "correct": true,
+          "damage_probability": 0.59,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 31
+        },
+        {
+          "building_id": "212754",
+          "correct": true,
+          "damage_probability": 0.55,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 32
+        },
+        {
+          "building_id": "205895",
+          "correct": true,
+          "damage_probability": 0.55,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 33
+        },
+        {
+          "building_id": "209710",
+          "correct": true,
+          "damage_probability": 0.52,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 34
+        },
+        {
+          "building_id": "214203",
+          "correct": true,
+          "damage_probability": 0.52,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 35
+        },
+        {
+          "building_id": "213606",
+          "correct": true,
+          "damage_probability": 0.5233,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 36
+        },
+        {
+          "building_id": "222941",
+          "correct": true,
+          "damage_probability": 0.55,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 37
+        },
+        {
+          "building_id": "214511",
+          "correct": true,
+          "damage_probability": 0.56,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 38
+        },
+        {
+          "building_id": "208347",
+          "correct": false,
+          "damage_probability": 0.45,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 39
+        },
+        {
+          "building_id": "211472",
+          "correct": true,
+          "damage_probability": 0.56,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 40
+        },
+        {
+          "building_id": "220445",
+          "correct": false,
+          "damage_probability": 0.48,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 41
+        },
+        {
+          "building_id": "223417",
+          "correct": true,
+          "damage_probability": 0.57,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 42
+        },
+        {
+          "building_id": "220928",
+          "correct": false,
+          "damage_probability": 0.46,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 43
+        },
+        {
+          "building_id": "206862",
+          "correct": false,
+          "damage_probability": 0.49,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 44
+        },
+        {
+          "building_id": "208745",
+          "correct": true,
+          "damage_probability": 0.55,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 45
+        },
+        {
+          "building_id": "214743",
+          "correct": true,
+          "damage_probability": 0.56,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 46
+        },
+        {
+          "building_id": "218551",
+          "correct": true,
+          "damage_probability": 0.52,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 47
+        },
+        {
+          "building_id": "219515",
+          "correct": false,
+          "damage_probability": 0.48,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 48
+        },
+        {
+          "building_id": "213875",
+          "correct": false,
+          "damage_probability": 0.44,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 49
+        },
+        {
+          "building_id": "206949",
+          "correct": true,
+          "damage_probability": 0.5686,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 50
+        },
+        {
+          "building_id": "219763",
+          "correct": true,
+          "damage_probability": 0.56,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 51
+        },
+        {
+          "building_id": "210706",
+          "correct": true,
+          "damage_probability": 0.54,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 52
+        },
+        {
+          "building_id": "206014",
+          "correct": true,
+          "damage_probability": 0.56,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 53
+        },
+        {
+          "building_id": "223829",
+          "correct": false,
+          "damage_probability": 0.44,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 54
+        },
+        {
+          "building_id": "217647",
+          "correct": true,
+          "damage_probability": 0.53,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 55
+        },
+        {
+          "building_id": "206963",
+          "correct": true,
+          "damage_probability": 0.58,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 56
+        },
+        {
+          "building_id": "217211",
+          "correct": false,
+          "damage_probability": 0.49,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 57
+        },
+        {
+          "building_id": "208184",
+          "correct": false,
+          "damage_probability": 0.47,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 58
+        },
+        {
+          "building_id": "221579",
+          "correct": true,
+          "damage_probability": 0.52,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 59
+        },
+        {
+          "building_id": "216069",
+          "correct": true,
+          "damage_probability": 0.52,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 60
+        },
+        {
+          "building_id": "223019",
+          "correct": true,
+          "damage_probability": 0.5365,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 61
+        },
+        {
+          "building_id": "210517",
+          "correct": true,
+          "damage_probability": 0.58,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 62
+        },
+        {
+          "building_id": "205376",
+          "correct": false,
+          "damage_probability": 0.47,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 63
+        },
+        {
+          "building_id": "214054",
+          "correct": true,
+          "damage_probability": 0.58,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 64
+        },
+        {
+          "building_id": "205763",
+          "correct": true,
+          "damage_probability": 0.509,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 65
+        },
+        {
+          "building_id": "221556",
+          "correct": true,
+          "damage_probability": 0.52,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 66
+        },
+        {
+          "building_id": "217157",
+          "correct": true,
+          "damage_probability": 0.53,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 67
+        },
+        {
+          "building_id": "210199",
+          "correct": true,
+          "damage_probability": 0.56,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 68
+        },
+        {
+          "building_id": "220982",
+          "correct": false,
+          "damage_probability": 0.48,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 69
+        },
+        {
+          "building_id": "219174",
+          "correct": true,
+          "damage_probability": 0.54,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 70
+        },
+        {
+          "building_id": "210119",
+          "correct": true,
+          "damage_probability": 0.55,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 71
+        },
+        {
+          "building_id": "213379",
+          "correct": false,
+          "damage_probability": 0.46,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 72
+        },
+        {
+          "building_id": "206008",
+          "correct": true,
+          "damage_probability": 0.5742,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 73
+        },
+        {
+          "building_id": "218039",
+          "correct": true,
+          "damage_probability": 0.56,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 74
+        },
+        {
+          "building_id": "205369",
+          "correct": false,
+          "damage_probability": 0.48,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 75
+        },
+        {
+          "building_id": "223029",
+          "correct": true,
+          "damage_probability": 0.55,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 76
+        },
+        {
+          "building_id": "223047",
+          "correct": false,
+          "damage_probability": 0.42,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 77
+        },
+        {
+          "building_id": "215333",
+          "correct": true,
+          "damage_probability": 0.6,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 78
+        },
+        {
+          "building_id": "215729",
+          "correct": true,
+          "damage_probability": 0.54,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 79
+        },
+        {
+          "building_id": "207745",
+          "correct": true,
+          "damage_probability": 0.53,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 80
+        },
+        {
+          "building_id": "220914",
+          "correct": false,
+          "damage_probability": 0.48,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 81
+        },
+        {
+          "building_id": "219027",
+          "correct": true,
+          "damage_probability": 0.58,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 82
+        },
+        {
+          "building_id": "208649",
+          "correct": false,
+          "damage_probability": 0.463,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 83
+        },
+        {
+          "building_id": "220341",
+          "correct": true,
+          "damage_probability": 0.5641,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 84
+        },
+        {
+          "building_id": "223756",
+          "correct": true,
+          "damage_probability": 0.56,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 85
+        },
+        {
+          "building_id": "213864",
+          "correct": false,
+          "damage_probability": 0.49,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 86
+        },
+        {
+          "building_id": "214208",
+          "correct": true,
+          "damage_probability": 0.52,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 87
+        },
+        {
+          "building_id": "217227",
+          "correct": true,
+          "damage_probability": 0.55,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 88
+        },
+        {
+          "building_id": "206480",
+          "correct": true,
+          "damage_probability": 0.56,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 89
+        },
+        {
+          "building_id": "222620",
+          "correct": true,
+          "damage_probability": 0.55,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 90
+        },
+        {
+          "building_id": "220840",
+          "correct": false,
+          "damage_probability": 0.48,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 91
+        },
+        {
+          "building_id": "218272",
+          "correct": true,
+          "damage_probability": 0.56,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 92
+        },
+        {
+          "building_id": "208039",
+          "correct": false,
+          "damage_probability": 0.47,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 93
+        },
+        {
+          "building_id": "207735",
+          "correct": false,
+          "damage_probability": 0.49,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 94
+        },
+        {
+          "building_id": "206179",
+          "correct": true,
+          "damage_probability": 0.55,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 95
+        },
+        {
+          "building_id": "217091",
+          "correct": true,
+          "damage_probability": 0.54,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 96
+        },
+        {
+          "building_id": "207428",
+          "correct": true,
+          "damage_probability": 0.57,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 97
+        },
+        {
+          "building_id": "220824",
+          "correct": true,
+          "damage_probability": 0.58,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 98
+        },
+        {
+          "building_id": "213733",
+          "correct": true,
+          "damage_probability": 0.6,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 99
+        },
+        {
+          "building_id": "229709",
+          "correct": true,
+          "damage_probability": 0.48,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 100
+        },
+        {
+          "building_id": "231236",
+          "correct": false,
+          "damage_probability": 0.55,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 1,
+          "source_row_index": 101
+        },
+        {
+          "building_id": "229200",
+          "correct": true,
+          "damage_probability": 0.49,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 102
+        },
+        {
+          "building_id": "231933",
+          "correct": false,
+          "damage_probability": 0.52,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 1,
+          "source_row_index": 103
+        },
+        {
+          "building_id": "232401",
+          "correct": false,
+          "damage_probability": 0.55,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 1,
+          "source_row_index": 104
+        },
+        {
+          "building_id": "230267",
+          "correct": false,
+          "damage_probability": 0.55,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 1,
+          "source_row_index": 105
+        },
+        {
+          "building_id": "232694",
+          "correct": true,
+          "damage_probability": 0.22,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 106
+        },
+        {
+          "building_id": "229541",
+          "correct": false,
+          "damage_probability": 0.56,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 1,
+          "source_row_index": 107
+        },
+        {
+          "building_id": "231609",
+          "correct": true,
+          "damage_probability": 0.39,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 108
+        },
+        {
+          "building_id": "230857",
+          "correct": true,
+          "damage_probability": 0.49,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 109
+        },
+        {
+          "building_id": "232443",
+          "correct": true,
+          "damage_probability": 0.28,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 110
+        },
+        {
+          "building_id": "231566",
+          "correct": true,
+          "damage_probability": 0.32,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 111
+        },
+        {
+          "building_id": "231891",
+          "correct": false,
+          "damage_probability": 0.58,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 1,
+          "source_row_index": 112
+        },
+        {
+          "building_id": "232572",
+          "correct": true,
+          "damage_probability": 0.16,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 113
+        },
+        {
+          "building_id": "231648",
+          "correct": false,
+          "damage_probability": 0.54,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 1,
+          "source_row_index": 114
+        },
+        {
+          "building_id": "231366",
+          "correct": true,
+          "damage_probability": 0.2,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 115
+        },
+        {
+          "building_id": "229129",
+          "correct": true,
+          "damage_probability": 0.49,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 116
+        },
+        {
+          "building_id": "230551",
+          "correct": false,
+          "damage_probability": 0.52,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 1,
+          "source_row_index": 117
+        },
+        {
+          "building_id": "229247",
+          "correct": false,
+          "damage_probability": 0.61,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 1,
+          "source_row_index": 118
+        },
+        {
+          "building_id": "229009",
+          "correct": false,
+          "damage_probability": 0.55,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 1,
+          "source_row_index": 119
+        },
+        {
+          "building_id": "229991",
+          "correct": true,
+          "damage_probability": 0.08,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 120
+        },
+        {
+          "building_id": "228961",
+          "correct": false,
+          "damage_probability": 0.52,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 1,
+          "source_row_index": 121
+        },
+        {
+          "building_id": "230031",
+          "correct": true,
+          "damage_probability": 0.42,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 122
+        },
+        {
+          "building_id": "231628",
+          "correct": true,
+          "damage_probability": 0.34,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 123
+        },
+        {
+          "building_id": "231504",
+          "correct": true,
+          "damage_probability": 0.24,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 124
+        },
+        {
+          "building_id": "232034",
+          "correct": false,
+          "damage_probability": 0.56,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 1,
+          "source_row_index": 125
+        },
+        {
+          "building_id": "231295",
+          "correct": true,
+          "damage_probability": 0.1317,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 126
+        },
+        {
+          "building_id": "232693",
+          "correct": true,
+          "damage_probability": 0.22,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 127
+        },
+        {
+          "building_id": "229847",
+          "correct": true,
+          "damage_probability": 0.46,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 128
+        },
+        {
+          "building_id": "230021",
+          "correct": true,
+          "damage_probability": 0.42,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 129
+        },
+        {
+          "building_id": "231958",
+          "correct": true,
+          "damage_probability": 0.44,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 130
+        },
+        {
+          "building_id": "230874",
+          "correct": false,
+          "damage_probability": 0.54,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 1,
+          "source_row_index": 131
+        },
+        {
+          "building_id": "231675",
+          "correct": false,
+          "damage_probability": 0.56,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 1,
+          "source_row_index": 132
+        },
+        {
+          "building_id": "228976",
+          "correct": false,
+          "damage_probability": 0.56,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 1,
+          "source_row_index": 133
+        },
+        {
+          "building_id": "232607",
+          "correct": true,
+          "damage_probability": 0.48,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 134
+        },
+        {
+          "building_id": "232696",
+          "correct": true,
+          "damage_probability": 0.17,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 135
+        },
+        {
+          "building_id": "230210",
+          "correct": false,
+          "damage_probability": 0.58,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 1,
+          "source_row_index": 136
+        },
+        {
+          "building_id": "231657",
+          "correct": true,
+          "damage_probability": 0.44,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 137
+        },
+        {
+          "building_id": "230920",
+          "correct": false,
+          "damage_probability": 0.55,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 1,
+          "source_row_index": 138
+        },
+        {
+          "building_id": "231020",
+          "correct": true,
+          "damage_probability": 0.46,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 139
+        },
+        {
+          "building_id": "218326",
+          "correct": true,
+          "damage_probability": 0.38,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 140
+        },
+        {
+          "building_id": "207121",
+          "correct": false,
+          "damage_probability": 0.56,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 1,
+          "source_row_index": 141
+        },
+        {
+          "building_id": "215839",
+          "correct": false,
+          "damage_probability": 0.52,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 1,
+          "source_row_index": 142
+        },
+        {
+          "building_id": "213229",
+          "correct": true,
+          "damage_probability": 0.48,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 143
+        },
+        {
+          "building_id": "208352",
+          "correct": false,
+          "damage_probability": 0.53,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 1,
+          "source_row_index": 144
+        },
+        {
+          "building_id": "215074",
+          "correct": true,
+          "damage_probability": 0.44,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 145
+        },
+        {
+          "building_id": "221105",
+          "correct": false,
+          "damage_probability": 0.58,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 1,
+          "source_row_index": 146
+        },
+        {
+          "building_id": "210117",
+          "correct": false,
+          "damage_probability": 0.55,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 1,
+          "source_row_index": 147
+        },
+        {
+          "building_id": "209621",
+          "correct": false,
+          "damage_probability": 0.59,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 1,
+          "source_row_index": 148
+        },
+        {
+          "building_id": "216170",
+          "correct": false,
+          "damage_probability": 0.56,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 1,
+          "source_row_index": 149
+        }
+      ]
     }
   },
   "data_hashes": {
@@ -225,24 +1441,18 @@
     {
       "benchmark": "v12 deterministic prior",
       "frozen_10_edge_cases": "6/10",
-      "status": "reference",
+      "status": "computed reference from current payloads and ground truth",
       "validation150_auc": null
-    },
-    {
-      "benchmark": "April 2026 historical agent",
-      "frozen_10_edge_cases": "9/10",
-      "status": "contaminated context only; zero-tool-call harness",
-      "validation150_auc": 0.82
     },
     {
       "benchmark": "R4 agent tool loop",
       "frozen_10_edge_cases": "9/10",
       "status": "computed from this run",
-      "validation150_auc": null
+      "validation150_auc": 0.6446
     }
   ],
   "executive_summary": "Harness precondition passed with real tool use (sample tool-call counts: [10, 10]). Frozen 10 edge-case result: 9/10 versus v12 prior reference 6/10. 150-building validation was triggered.",
-  "generated_at": "2026-07-04T21:56:24.298801+00:00",
+  "generated_at": "2026-07-05T02:19:32.458437+00:00",
   "harness_precondition": [
     {
       "building_id": "207383",
@@ -350,6 +1560,11 @@
         "forbidden_payload_keys": [],
         "payloads_checked": 10,
         "visible_payloads_omit_precomputed_tool_outputs": true
+      },
+      "validation150": {
+        "forbidden_payload_keys": [],
+        "payloads_checked": 150,
+        "visible_payloads_omit_precomputed_tool_outputs": true
       }
     },
     "status": "pass"
@@ -361,15 +1576,15 @@
     "requested": "openai/gpt-5.5",
     "transport": "gateway"
   },
-  "payload_generator_commit": "a8780f31566dd58c90cf51e686cddd0a39c5d19c",
+  "payload_generator_commit": "47742760739263ab0f23413bd2b654b1a989db81",
   "prompt": {
     "sha256": "bd6cffb541cfeccd70a19be9c3156d62a10b194c971e0784134c32fcc32d05e1",
     "text": "You are the Fire Physicist reasoning agent.\n\nThe product is a reasoning agent, not a trained model. You assess one building at\na time using only pre-fire and real-time-legitimate data. You must never infer\nfrom actual damage, inspections, DINS construction fields, neighbor destruction,\npost-fire imagery, or labels.\n\nUse the v12 framework exactly:\n\nDAMAGE = EXPOSURE x VULNERABILITY x CASCADE_MODIFIER\n\nHard gates:\n1. No Fuel, No Fire: outside perimeter + NDVI < 0.25 caps probability at 0.20.\n2. Extreme Sustained Exposure + Crawlspace: >3km deep + canopy >40% + crawlspace\n   floors probability at 0.55.\n3. Continuous Wildland Fuel + Total Isolation: 100% fuel continuity + 0 road\n   crossings + 0 neighbors + wildland fuel floors probability at 0.55.\n\nIf a field required by a gate is unknown, do not infer it from outcomes. Leave\nthat gate inactive and state the uncertainty.\n\nReturn exactly one JSON object with:\n- damage_probability: number from 0.0 to 1.0\n- predicted_outcome: \"destroyed\" or \"survived\" using threshold 0.5\n- confidence: \"low\", \"medium\", or \"high\"\n- reasoning: concise explanation using the payload's actual values\n- key_factors: list of the most important factor names\n- applied_gates: list of v12 gate names that affected the probability\n- uncertainty: concise note about missing or ambiguous inputs\n\n\nYou are operating after the harness has executed\na fixed leak-free physics evidence pack for this building. Treat the tool\ntranscript as the evidence source; do not ask for more tools and do not infer from\npost-fire outcomes.\n\nUse the v12 frame:\nDAMAGE = EXPOSURE x VULNERABILITY x CASCADE_MODIFIER.\n\nReasoning scaffold:\n1. Start from the deterministic v12 prior in the payload.\n2. Apply hard negative evidence only when the returned tools support it:\n   outside perimeter plus very low NDVI (<0.25) caps risk near 0.20.\n3. Apply sustained-exposure evidence when returned tools support it:\n   buildings deep inside the perimeter (more than 3000m inside), or inside with\n   very high ember/wind/canopy exposure, should not be treated as low risk merely\n   because one component is uncertain.\n4. Account for vulnerability and cascade: mobile homes and tight structure\n   spacing increase risk; infrastructure/non-combustible evidence and isolated\n   spacing reduce risk.\n5. If evidence conflicts, explain the conflict and choose the probability that\n   best reflects exposure, vulnerability, and cascade together.\n\nReturn exactly one JSON object and no markdown:\n{\"action\":\"final\",\"damage_probability\":0.0,\"predicted_outcome\":\"survived\",\"confidence\":\"low\",\"reasoning\":\"cite specific returned tool values\",\"key_factors\":[\"...\"],\"applied_gates\":[\"...\"],\"uncertainty\":\"...\"}\n",
     "version": "r4-tool-loop-v2-evidence-pack"
   },
   "run_config": {
-    "config_sha256": "1c138890a1f6f35ef6f00dd65b196fe0dc24d308934afb1ffe680420aa27d9e2",
-    "edge10_gate": "run validation150 iff edge10 >= 6/10",
+    "config_sha256": "52378840ee1adc34454244a7513678af502262c440c0f7c7ea4ae28acb12e300",
+    "edge10_gate": "run validation150 iff edge10 >= computed v12 prior edge10 reference",
     "mandatory_evidence_tools": [
       "get_distance_to_perimeter",
       "get_fire_zone",
@@ -388,7 +1603,7 @@
     "temperature": 0.0,
     "tool_loop": "evidence_pack"
   },
-  "status": "blocked",
+  "status": "complete",
   "temperature": 0.0,
   "temperature_note": "OpenClaw infer model run CLI has no temperature flag",
   "trace_manifest": [
@@ -881,6 +2096,326 @@
       "bytes": 19057,
       "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_085_223756.json",
       "sha256": "b3cdd0e5e79c29d74e7b16ef59ae80d9cdfe33ff127e1d416a533e6914422616"
+    },
+    {
+      "bytes": 17964,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_086_213864.json",
+      "sha256": "ba3783dd169335154fa72afc79777b4e5bf91c7b68cbbbc03d788fb5eb29eeeb"
+    },
+    {
+      "bytes": 18454,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_087_214208.json",
+      "sha256": "bd32dff15dfa6c831c728784c213bf05a663378b3dfaae260724432427d32137"
+    },
+    {
+      "bytes": 18743,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_088_217227.json",
+      "sha256": "cb0e5a5a93d72a5b279dd0bd3ad7cdb3ae0125c6d53bf1936f942ea0bbd046fc"
+    },
+    {
+      "bytes": 18471,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_089_206480.json",
+      "sha256": "382995284b8f09b387fc0815798436a978e383324a676a7166b62138df66dfd8"
+    },
+    {
+      "bytes": 18772,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_090_222620.json",
+      "sha256": "b720dcd2ac581875171972ef4e6e4e917854a7c9e897fabbcbec8ca4b2b02a12"
+    },
+    {
+      "bytes": 18507,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_091_220840.json",
+      "sha256": "46512571004a81cc0864bc48bfd81b62133fb4974115d3f34c3d79db25c9b8e3"
+    },
+    {
+      "bytes": 18687,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_092_218272.json",
+      "sha256": "fce97008ef09747cb9bd92af551fe849ed5c03c051d6e648efb7582a5ba69ebd"
+    },
+    {
+      "bytes": 18727,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_093_208039.json",
+      "sha256": "2f6e3d69c5f42a46dad5581551e6f69ff4ed9fab3cca8908aa677f501e4a24b2"
+    },
+    {
+      "bytes": 18826,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_094_207735.json",
+      "sha256": "5d4d75bb6ed824e598bae2c7246c1e01aa8bcdddf167fea168bccf01d79686b9"
+    },
+    {
+      "bytes": 18564,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_095_206179.json",
+      "sha256": "816fc5e56c0fea6eba2a4e25c1bab6b8641feddb9d2a46e8d539321ecbe8d6f3"
+    },
+    {
+      "bytes": 18677,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_096_217091.json",
+      "sha256": "4599ca6eb567e4e0e5aa2cdd06659279ee095c8b8eeaa4615f6dfc12bbaac8c5"
+    },
+    {
+      "bytes": 18021,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_097_207428.json",
+      "sha256": "99e9e2ca05721724d85b1595a6410c19093b2c52c4efab9c3211aeeadce5d01a"
+    },
+    {
+      "bytes": 18493,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_098_220824.json",
+      "sha256": "6b948a2171252d8120ca28bd6a158670ee5954523d641101c0ca6d4e08c78261"
+    },
+    {
+      "bytes": 18847,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_099_213733.json",
+      "sha256": "4fca44765d1aa6ec273bb18078388b612152cf3a3d1992005c3b880923dae2de"
+    },
+    {
+      "bytes": 18383,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_100_229709.json",
+      "sha256": "c5908c6bdd91b24cb53dc697fee5acbb6b80fbdc7b586b174e3e122407226ec0"
+    },
+    {
+      "bytes": 18631,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_101_231236.json",
+      "sha256": "a4eae741e93a5bf23cc22a926d8ad5bf42506f6d9690651d7d6824660b545e0a"
+    },
+    {
+      "bytes": 19014,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_102_229200.json",
+      "sha256": "20cd30cb262659dfda73a5e1e06a6e3dada052247adccf1fca3700fdd4a7a727"
+    },
+    {
+      "bytes": 19553,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_103_231933.json",
+      "sha256": "34a42f076521f250541873d22581ad0ec86cac89a74b94bb5e6c97ab7e6c7384"
+    },
+    {
+      "bytes": 19638,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_104_232401.json",
+      "sha256": "7e5d20c027b729e20af5c361774af8674bc0d296a00f7073db1e45a6cda6d4e3"
+    },
+    {
+      "bytes": 18838,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_105_230267.json",
+      "sha256": "7618d8e4372841cf00bea1c16711f6b2b5350ef61c658426a29fbb75c853b397"
+    },
+    {
+      "bytes": 19036,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_106_232694.json",
+      "sha256": "99a29dffa4b7152850207a3d553fbea6af79b539df5e7e4156231cfc98b9dffa"
+    },
+    {
+      "bytes": 19547,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_107_229541.json",
+      "sha256": "f4bc193be4fe822036a9c9b38975a755ce7bc2bad49b02b002e0d9fe1aa3b8a3"
+    },
+    {
+      "bytes": 19122,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_108_231609.json",
+      "sha256": "931163c2e68c1dc3a05298ada3151dd73615ac03735f83b1995969859456b3b0"
+    },
+    {
+      "bytes": 19700,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_109_230857.json",
+      "sha256": "55e903945b69c53cd2355cd89c8c6422ce3aa1e1e3cb1acc60df128bd4653d38"
+    },
+    {
+      "bytes": 18362,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_110_232443.json",
+      "sha256": "92954011b61ced421be4691864886df86830370bb9db809cbde8fba500e1edd7"
+    },
+    {
+      "bytes": 18290,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_111_231566.json",
+      "sha256": "77db75e83df6fa166a5ac40bc1802584cfb93fc5fe85ebd3afdd351816b2eb1c"
+    },
+    {
+      "bytes": 18876,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_112_231891.json",
+      "sha256": "053846e102c4e23c317b6fcb3f5a2c2465985028ee50084a069d5bef8d171ab8"
+    },
+    {
+      "bytes": 18823,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_113_232572.json",
+      "sha256": "29328612197b4e3f152d60d66b07f642070bc602b8e04bd974498239b110969f"
+    },
+    {
+      "bytes": 19625,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_114_231648.json",
+      "sha256": "4fcc24228fcd4ebf9d288d49b36bd0d6937e3a2fac9e206c4cd7816ebf8ea525"
+    },
+    {
+      "bytes": 18351,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_115_231366.json",
+      "sha256": "49efb9e6fc4b236c21ac48994ad21dd0d35680cfab9c965e9dba611e80529b62"
+    },
+    {
+      "bytes": 19063,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_116_229129.json",
+      "sha256": "ae07eb8d64b9ab69a5720f89f79307561e40cac696f76b37a7d7f46f80a89e6a"
+    },
+    {
+      "bytes": 19155,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_117_230551.json",
+      "sha256": "4d8e136706d6d618f0021aa35da1508ee97e762ab72bf3d9cada40b25f3d3bc7"
+    },
+    {
+      "bytes": 18185,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_118_229247.json",
+      "sha256": "84dccaf131d1a5d4ba5396bf3a68f2beeea74d161e4a26e056a520a05787abe4"
+    },
+    {
+      "bytes": 19884,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_119_229009.json",
+      "sha256": "24eb72327cb4d56fc997bcda599408aa2a4eba5768860f420faf6add5ceee84a"
+    },
+    {
+      "bytes": 18699,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_120_229991.json",
+      "sha256": "ef77dafed3413a3802594515137c3013ece89c73682efe744e459e5a25059048"
+    },
+    {
+      "bytes": 18502,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_121_228961.json",
+      "sha256": "f8e1888c92e84389a13dec7fc7aaaa49eb24775d17a16a2b880753b843e91bb5"
+    },
+    {
+      "bytes": 18829,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_122_230031.json",
+      "sha256": "296b9c2480a5ae710d1a60423d468cd25e2f9223db6eee4cc3dbb8f7c64c1aef"
+    },
+    {
+      "bytes": 18760,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_123_231628.json",
+      "sha256": "5e2978543c51179a7861cecb9c861802e9c3e186fe93e90339a33e7233d38f7d"
+    },
+    {
+      "bytes": 18602,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_124_231504.json",
+      "sha256": "5ead8813ead93695b354f0bf95479de7c4066e7d76c637b28acf037070bdfbb8"
+    },
+    {
+      "bytes": 18702,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_125_232034.json",
+      "sha256": "246c5a6302990713ae68fe4a9bb836e60860a52f23bb0ddfe9968f202e027200"
+    },
+    {
+      "bytes": 18914,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_126_231295.json",
+      "sha256": "cfcb5506143efb0d96df75d0bb5867976f9d50b6429e4f7cfabb07b901b1d542"
+    },
+    {
+      "bytes": 18294,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_127_232693.json",
+      "sha256": "ea22d7bf43de53c3ebfe29025370b156f6c928bd5d7d7a016fb3fc082fb6906c"
+    },
+    {
+      "bytes": 19204,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_128_229847.json",
+      "sha256": "040f148069a122b5f6c6813d6941bc2cb85229c1e1d3ba4e1dd65ada947c0bfb"
+    },
+    {
+      "bytes": 19409,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_129_230021.json",
+      "sha256": "9740812bb18b130b21e04c64fab94251126e9517031f3599eee29f28c78ee308"
+    },
+    {
+      "bytes": 18364,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_130_231958.json",
+      "sha256": "baef7ff88b7b5cd8665f6fee578995f26074302d6e5f7345ac1db97630a88a4d"
+    },
+    {
+      "bytes": 18036,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_131_230874.json",
+      "sha256": "6937fb86078daea5f3ab000096101a445e672ba999cfbd325146db1d4608d3a0"
+    },
+    {
+      "bytes": 18842,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_132_231675.json",
+      "sha256": "1d4ea242cff8e710b73f132662e033cc172fd4b398b5bdad5683df528296b063"
+    },
+    {
+      "bytes": 19844,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_133_228976.json",
+      "sha256": "04f38e3573ab3bb12fb667c1d9a3ee4179be9b816f10e76508d74954473f4ed9"
+    },
+    {
+      "bytes": 19535,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_134_232607.json",
+      "sha256": "28a517da266181239e9c643bf344a227eb898af9009fe46be466d24a8b4b85b5"
+    },
+    {
+      "bytes": 18832,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_135_232696.json",
+      "sha256": "293326e76d81f9cb54bb341fa1d06cfb487235f6893c055910c77036b1ec57a8"
+    },
+    {
+      "bytes": 18452,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_136_230210.json",
+      "sha256": "0a286b09fba1027d41ce668ec1ac7fc0f5eede019d0442ee814598b25c7fd2a9"
+    },
+    {
+      "bytes": 19290,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_137_231657.json",
+      "sha256": "85e817ffba76ebc0cf3f31bea6723f29d813003b44194eccc76fac01787de61c"
+    },
+    {
+      "bytes": 19056,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_138_230920.json",
+      "sha256": "4a9d29f56b0f7b061a0b420f2240b1a8daae3d9a05966a766ffa166f15d38049"
+    },
+    {
+      "bytes": 18072,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_139_231020.json",
+      "sha256": "f50cacfb862b094b0e0538440b199b8092e2510eece32284366fa995974e0148"
+    },
+    {
+      "bytes": 18042,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_140_218326.json",
+      "sha256": "167fd7025d4cf685f99703c7a0a8153d4cda26afcc68c28d59f3449f078d06ec"
+    },
+    {
+      "bytes": 19074,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_141_207121.json",
+      "sha256": "a7d952782e25f7573b862eea6a4d6cd47419bf50479b35cb9d968d5d41e4c1cf"
+    },
+    {
+      "bytes": 18504,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_142_215839.json",
+      "sha256": "65318fe1eb1b7bd905a61357eca3525a8c7b7c6a065f99eb84e60694c8850f60"
+    },
+    {
+      "bytes": 18263,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_143_213229.json",
+      "sha256": "c8f795f2518b74cd3e4d3258256e842e453c835f4d4a70d56f407fc3602bd837"
+    },
+    {
+      "bytes": 18493,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_144_208352.json",
+      "sha256": "43872e8518f79016d3afc7be8cd52784675c2753fc53f063c2c0b521c39d851d"
+    },
+    {
+      "bytes": 18691,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_145_215074.json",
+      "sha256": "5e0d8fbfef2aea6ecc43cae6175efb6bd0930fef7976ae7c6519bb4a1f194ea9"
+    },
+    {
+      "bytes": 19626,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_146_221105.json",
+      "sha256": "d5a766ecd69f34044618da901e769256ced32d8ba560343c3d574aedef10625c"
+    },
+    {
+      "bytes": 18549,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_147_210117.json",
+      "sha256": "6d83724ffcaddd281885d3128e35311252fa6292dca7f965b59c566916f15727"
+    },
+    {
+      "bytes": 19395,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_148_209621.json",
+      "sha256": "ec672ff0c1dba6804ec833e3cd1fbc953b7d61aa52b87dc5beb7d834cab6cfae"
+    },
+    {
+      "bytes": 19123,
+      "path": "receipts/r4_harness_debug/clean_gpt55_once/traces/validation150_149_216170.json",
+      "sha256": "33bc77523ce3fd4c911865c2b25906dc278ebed332f54a0d6bc8fedd6a37045b"
     }
   ]
 }

@@ -1,4 +1,7 @@
 {
+  "commands": [
+    "scripts/run_openrouter_evidence_pack.py --model deepseek/deepseek-v4-flash --run-name edge10_deepseek --trace-dir receipts/r4_harness_debug/openrouter/deepseek_dev/traces --receipt receipts/r4_harness_debug/openrouter/deepseek_dev/edge10_deepseek_receipt.json --resume"
+  ],
   "cost": {
     "cost_per_building_usd": 0.0005285700000000001,
     "total_cost_usd": 0.005285700000000001
@@ -6,7 +9,7 @@
   "data_hashes": {
     "/Users/jarvis-ops/agent-fire-physicist/data/test_buildings_10.csv": "24178e2a340cbe9d0c6215966188e5859752c7086e47ccacb5cbfc378e7271df"
   },
-  "generated_at": "2026-07-04T21:07:06.184663+00:00",
+  "generated_at": "2026-07-05T02:20:43.920155+00:00",
   "metrics": {
     "accuracy_at_0.5": 0.8,
     "auc": 0.8541666666666666,
@@ -100,11 +103,40 @@
     ]
   },
   "model": "deepseek/deepseek-v4-flash",
+  "model_metadata": {
+    "actual_model": "deepseek/deepseek-v4-flash-20260423",
+    "finish_reason": null,
+    "provider": "openrouter",
+    "requested_model": "deepseek/deepseek-v4-flash",
+    "usage": {
+      "completion_tokens": 403,
+      "completion_tokens_details": {
+        "audio_tokens": 0,
+        "image_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "cost": 0.000273582,
+      "cost_details": {
+        "upstream_inference_completions_cost": 7.254e-05,
+        "upstream_inference_cost": 0.000273582,
+        "upstream_inference_prompt_cost": 0.000201042
+      },
+      "is_byok": false,
+      "prompt_tokens": 2285,
+      "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cache_write_tokens": 0,
+        "cached_tokens": 64,
+        "video_tokens": 0
+      },
+      "total_tokens": 2688
+    }
+  },
   "native_tool_choice": "not_used_evidence_pack_harness_dispatch",
   "native_tool_schemas_present": false,
   "prompt_sha256": "e12875aa9d63fa2bc32159588e1e17903514388ce7e13a331b756d40d9e30baa",
   "provider": "openrouter",
-  "temperature": 0,
+  "temperature": 0.0,
   "tool_loop_mode": "evidence_pack",
   "tool_schemas": [
     {
@@ -280,54 +312,54 @@
   ],
   "trace_manifest": [
     {
-      "bytes": 14425,
+      "bytes": 14449,
       "path": "receipts/r4_harness_debug/openrouter/deepseek_dev/traces/edge10_deepseek_000_207383.json",
-      "sha256": "57a95c302fc7578018249416f7d06826bf95a754f25dbc1b953958f15222024b"
+      "sha256": "900e6ed095d89962979e161c8ab39c653c6d1922aa9b8f15e183778ff5835487"
     },
     {
-      "bytes": 14576,
+      "bytes": 14600,
       "path": "receipts/r4_harness_debug/openrouter/deepseek_dev/traces/edge10_deepseek_001_214705.json",
-      "sha256": "95f3d7b9808aa5e8e6dc5edb79ada816eb5359ebad8f48b972966c0326560850"
+      "sha256": "2e5c6a38aa7e36fd1845a8acbe7c07087ba5b18e824cb77238f3f543dea2b859"
     },
     {
-      "bytes": 15069,
+      "bytes": 15093,
       "path": "receipts/r4_harness_debug/openrouter/deepseek_dev/traces/edge10_deepseek_002_213839.json",
-      "sha256": "5b104ba60f2b890bacc66a9afc84f30ae47486d6bce306950137eadfb0eadc34"
+      "sha256": "dcd282b179d555a19eef2d853bf81bc495b51b2c14909536c4ac33c7bd80d91a"
     },
     {
-      "bytes": 14441,
+      "bytes": 14465,
       "path": "receipts/r4_harness_debug/openrouter/deepseek_dev/traces/edge10_deepseek_003_232248.json",
-      "sha256": "71f0c69a2cd72cef05541cdd7f76715a32ad0e23dcba2611c3b240f6034227ae"
+      "sha256": "b6e811511a6d5f16a186cdbc5d481d9f07ecceb806269f03e3a90aad8a93fca4"
     },
     {
-      "bytes": 14602,
+      "bytes": 14626,
       "path": "receipts/r4_harness_debug/openrouter/deepseek_dev/traces/edge10_deepseek_004_231745.json",
-      "sha256": "af4113e97481f085c25cf862140f95a8cd5275eb825717e60c8bae096a6315c4"
+      "sha256": "1c2ef0a4e98519dd0174aade9f51f54fff49a8de68f130e8e6a36bed6575e0ef"
     },
     {
-      "bytes": 14937,
+      "bytes": 14961,
       "path": "receipts/r4_harness_debug/openrouter/deepseek_dev/traces/edge10_deepseek_005_228864.json",
-      "sha256": "35b73a6db61abe5268fcf3d2f8997c39dd575be662de34129aea0999711bce37"
+      "sha256": "24411abb902b1db165455cffeff3a344d80e9a119e5a1a305a3fa4efb6480fe4"
     },
     {
-      "bytes": 14487,
+      "bytes": 14511,
       "path": "receipts/r4_harness_debug/openrouter/deepseek_dev/traces/edge10_deepseek_006_218797.json",
-      "sha256": "0ced0539d1517a5337dad5c4ce19a0f8cff7340ab9b30510839057d7722864ed"
+      "sha256": "04094152a3981fd41308453390cc00cffc1c4f13599c79126481776a451686a5"
     },
     {
-      "bytes": 14505,
+      "bytes": 14529,
       "path": "receipts/r4_harness_debug/openrouter/deepseek_dev/traces/edge10_deepseek_007_208062.json",
-      "sha256": "0ae2d5e64a58214a7aecbca82a7fbf8116bf2fbc8e1d03604a33c118f74b6dd4"
+      "sha256": "d7011b672bde3c84a0222340ca3f99a7116024264a56be517e46025b9454ee92"
     },
     {
-      "bytes": 14772,
+      "bytes": 14796,
       "path": "receipts/r4_harness_debug/openrouter/deepseek_dev/traces/edge10_deepseek_008_229700.json",
-      "sha256": "38af454ab837f0e627101346ff505eb30b96dc55e8bc33c884dd574cc57d9975"
+      "sha256": "3c145faf0d0f44db9b4b68dc630819b1976bd2da1b7da27f3a3e4e4479860725"
     },
     {
-      "bytes": 14992,
+      "bytes": 15016,
       "path": "receipts/r4_harness_debug/openrouter/deepseek_dev/traces/edge10_deepseek_009_211851.json",
-      "sha256": "00816f44eff72d3de1095fdeb9ff5948d4262ea8842e3a7c5ec77bae0fe27ba9"
+      "sha256": "77fc920a0c0b849331294bdad1e9ac375e3be6fb58e9fbbdb444478cdb9b39d2"
     }
   ]
 }

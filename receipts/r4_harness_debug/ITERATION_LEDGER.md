@@ -27,10 +27,10 @@ The dev set is the frozen edge-case set. The clean gpt-5.5 dev score is
 
 ## Held-Out Execution
 
-gpt-5.5 held-out status: blocked; 86 traces.
+gpt-5.5 held-out status: complete; 150 traces.
 
-If complete, the gpt-5.5 held-out AUC is `n/a` and
-P@20 is `n/a`. If blocked, no gpt-5.5 held-out AUC is
+If complete, the gpt-5.5 held-out AUC is `0.6446` and
+P@20 is `0.7556`. If blocked, no gpt-5.5 held-out AUC is
 claimed.
 
 ## OpenRouter Bench
@@ -40,7 +40,7 @@ per-building traces plus token-cost receipts.
 
 | Model | Dev score | Dev AUC | Held-out status | Held-out AUC | P@20 | Cost/building |
 |---|---:|---:|---|---:|---:|---:|
-| `openai/gpt-5.5` via OpenClaw | 9/10 | 0.8750 | blocked; 86 traces | n/a | n/a | not surfaced by provider |
+| `openai/gpt-5.5` via OpenClaw | 9/10 | 0.8750 | complete; 150 traces | 0.6446 | 0.7556 | not surfaced by provider |
 | `qwen/qwen3.7-max` via OpenRouter | 6/10 | 0.5417 | not run; lower open-model dev score | n/a | n/a | $0.012427 |
 | `deepseek/deepseek-v4-flash` via OpenRouter | 8/10 | 0.8542 | complete; 150 traces | 0.5884 | 0.7000 | $0.000843 |
 
