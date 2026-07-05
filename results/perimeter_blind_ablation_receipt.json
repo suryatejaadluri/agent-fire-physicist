@@ -1,0 +1,182 @@
+{
+  "analysis": "perimeter_blind_ablation",
+  "data": {
+    "destroyed": 18804,
+    "documented_exclusion": "load_ground_truth excludes 29 non-Camp Fire rows",
+    "edge_n": 2695,
+    "n": 23624
+  },
+  "data_hashes": {
+    "external/dem/paradise_dem_3dep.tif": {
+      "actual_sha256": "2d15b723184b9be8252ce227a8f0a09bf0e498e5c86d42bdf6cd649e3d2b6061",
+      "exists": true,
+      "manifest_sha256": "2d15b723184b9be8252ce227a8f0a09bf0e498e5c86d42bdf6cd649e3d2b6061",
+      "matches_manifest": true,
+      "path": "/Users/jarvis-ops/agent-fire-physicist/data/external/dem/paradise_dem_3dep.tif"
+    },
+    "external/landfire/fbfm40.tif": {
+      "actual_sha256": "e28d524ef585e658e840392bb2d3409f6f32979765e4d0c510cde70561570e6a",
+      "exists": true,
+      "manifest_sha256": "e28d524ef585e658e840392bb2d3409f6f32979765e4d0c510cde70561570e6a",
+      "matches_manifest": true,
+      "path": "/Users/jarvis-ops/agent-fire-physicist/data/external/landfire/fbfm40.tif"
+    },
+    "external/ndvi/camp_fire_ndvi_pre.tif": {
+      "actual_sha256": "0b2934d27813880445daf6dece01fd1dfea0673b55043c0f58fb5d600cf20bdf",
+      "exists": true,
+      "manifest_sha256": "0b2934d27813880445daf6dece01fd1dfea0673b55043c0f58fb5d600cf20bdf",
+      "matches_manifest": true,
+      "path": "/Users/jarvis-ops/agent-fire-physicist/data/external/ndvi/camp_fire_ndvi_pre.tif"
+    },
+    "external/nlcd/tree_canopy_cover.tif": {
+      "actual_sha256": "3d37cd84de2e090d126f5c6c530393df639add35f80ab2267b6b9c46aaa6d8ab",
+      "exists": true,
+      "manifest_sha256": "3d37cd84de2e090d126f5c6c530393df639add35f80ab2267b6b9c46aaa6d8ab",
+      "matches_manifest": true,
+      "path": "/Users/jarvis-ops/agent-fire-physicist/data/external/nlcd/tree_canopy_cover.tif"
+    },
+    "processed/camp_fire_final.geojson": {
+      "actual_sha256": "ee7ee6fb39fb443b4274c66f107e2aab2233af2355160d9864c72c0a684c6098",
+      "exists": true,
+      "manifest_sha256": "ee7ee6fb39fb443b4274c66f107e2aab2233af2355160d9864c72c0a684c6098",
+      "matches_manifest": true,
+      "path": "/Users/jarvis-ops/agent-fire-physicist/data/processed/camp_fire_final.geojson"
+    },
+    "raw/camp_fire_full_with_addresses.csv": {
+      "actual_sha256": "8a657611436cbb6e4a7215837cc4e12e1a9d46b64593bf9eaa9a28c2b8ef3dea",
+      "exists": true,
+      "manifest_sha256": "8a657611436cbb6e4a7215837cc4e12e1a9d46b64593bf9eaa9a28c2b8ef3dea",
+      "matches_manifest": true,
+      "path": "/Users/jarvis-ops/agent-fire-physicist/data/raw/camp_fire_full_with_addresses.csv"
+    }
+  },
+  "data_root": "/Users/jarvis-ops/agent-fire-physicist/data",
+  "delta_table": [
+    {
+      "edge_auc": 0.8141053437356544,
+      "edge_delta_vs_hindcast": 0.0,
+      "edge_n": 2695,
+      "leg": "hindcast_final_perimeter",
+      "overall_auc": 0.7103912736850374,
+      "overall_delta_vs_hindcast": 0.0
+    },
+    {
+      "edge_auc": 0.7424089999271515,
+      "edge_delta_vs_hindcast": -0.07169634380850287,
+      "edge_n": 2695,
+      "leg": "ignition_point_only",
+      "overall_auc": 0.670801281796669,
+      "overall_delta_vs_hindcast": -0.039589991888368425
+    },
+    {
+      "edge_auc": 0.6294520048982026,
+      "edge_delta_vs_hindcast": -0.18465333883745172,
+      "edge_n": 2695,
+      "leg": "ignition_wind_cone",
+      "overall_auc": 0.6314909712862364,
+      "overall_delta_vs_hindcast": -0.07890030239880097
+    }
+  ],
+  "environment": {
+    "platform": "macOS-26.3-arm64-arm-64bit",
+    "python": "3.11.9 (main, Apr  1 2026, 15:10:12) [Clang 17.0.0 (clang-1700.6.4.2)]"
+  },
+  "final_perimeter_access_assertion": {
+    "blind_legs_load_final_perimeter": false,
+    "blind_scoring_input_paths": [
+      "raw/camp_fire_full_with_addresses.csv",
+      "external/dem/paradise_dem_3dep.tif",
+      "external/landfire/fbfm40.tif",
+      "external/nlcd/tree_canopy_cover.tif",
+      "external/ndvi/camp_fire_ndvi_pre.tif"
+    ],
+    "final_perimeter_path": "processed/camp_fire_final.geojson",
+    "final_perimeter_used_for_edge_eval_and_hindcast_reference": true,
+    "forbidden_blind_source_tokens": [
+      "camp_fire_final.geojson",
+      "compute_wind_exposure_perimeter",
+      "load_fire_perimeter",
+      "signed_distance_to_perimeter"
+    ]
+  },
+  "generated_at": "2026-07-05T07:08:03.559733+00:00",
+  "geometry_legs": {
+    "hindcast_final_perimeter": {
+      "purpose": "frozen benchmark reference and edge-zone subset",
+      "scoring_uses_final_perimeter": true
+    },
+    "ignition_point_only": {
+      "distance_decay_m": 6300.0,
+      "geometry": "Camp Fire origin near Pulga only",
+      "scoring_uses_final_perimeter": false
+    },
+    "ignition_wind_cone": {
+      "distance_decay_m": 6300.0,
+      "geometry": "Camp Fire origin plus wind-push cone",
+      "half_angle_deg": 45.0,
+      "scoring_uses_final_perimeter": false,
+      "wind_direction_deg": 45,
+      "wind_speed_kmh": 80
+    }
+  },
+  "interpretation": {
+    "does_not_invalidate_hindcast": true,
+    "headline": "The frozen Camp Fire benchmark is a hindcast conditional on the final perimeter; the blind legs estimate pre-event geometry performance."
+  },
+  "metrics": {
+    "hindcast_final_perimeter": {
+      "edge": {
+        "auc": 0.8141053437356544,
+        "n": 2695,
+        "p10": 0.7222222222222222,
+        "spearman": 0.5309844517483256
+      },
+      "overall": {
+        "auc": 0.7103912736850374,
+        "n": 23624,
+        "p10": 0.9204401184934405,
+        "p_value": 0.0,
+        "spearman": 0.2937064963864192
+      }
+    },
+    "ignition_point_only": {
+      "edge": {
+        "auc": 0.7424089999271515,
+        "n": 2695,
+        "p10": 0.6333333333333333,
+        "spearman": 0.4097842093176965
+      },
+      "overall": {
+        "auc": 0.670801281796669,
+        "n": 23624,
+        "p10": 0.8798137960220059,
+        "p_value": 3.454542151047106e-290,
+        "spearman": 0.23843881533750508
+      }
+    },
+    "ignition_wind_cone": {
+      "edge": {
+        "auc": 0.6294520048982026,
+        "n": 2695,
+        "p10": 0.6074074074074074,
+        "spearman": 0.21883423258931126
+      },
+      "overall": {
+        "auc": 0.6314909712862364,
+        "n": 23624,
+        "p10": 0.9212865002115954,
+        "p_value": 1.2453632868411875e-176,
+        "spearman": 0.18356156986217392
+      }
+    }
+  },
+  "provenance": {
+    "command": "scripts/ablation_perimeter_blind.py --data-root /Users/jarvis-ops/agent-fire-physicist/data --receipt results/perimeter_blind_ablation_receipt.json --summary results/perimeter_blind_ablation_summary.md",
+    "git_branch": "agent/perimeter-blind-ablation",
+    "git_commit": "e4c203f36ff80fe85fa6dd81484032a9a7d95170",
+    "git_dirty": true,
+    "origin_main": "1f172243365d94bdeb06d5fc7544f8bd17db9e3f"
+  },
+  "schema_version": 1,
+  "status": "complete"
+}

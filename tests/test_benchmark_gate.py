@@ -8,6 +8,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 GATE_PATHS = [
     PROJECT_ROOT / "scripts" / "benchmark_gate.py",
     PROJECT_ROOT / "scripts" / "validate_reconstruction.py",
+    PROJECT_ROOT / "scripts" / "ablation_perimeter_blind.py",
 ]
 BANNED_IMPORT_PREFIXES = {
     "sklearn.ensemble",
