@@ -6,9 +6,10 @@ import numpy as np
 import pandas as pd
 
 from scripts.run_blind_spot_agent_probe import (
+    DEFAULT_MODEL,
+    _extract_json,
     allocate_intermediate_counts,
     build_probe_sample,
-    openclaw_temperature_flag,
     write_sample_inputs,
 )
 
@@ -118,24 +119,14 @@ def test_write_sample_inputs_keeps_agent_csv_label_free(tmp_path) -> None:
     assert {"damage_class", "damage_ordinal", "is_intermediate"} <= set(labels[0])
 
 
-def test_openclaw_temperature_flag_detects_supported_cli_option() -> None:
-    help_text = """
-    Options:
-      --json
-      --model <provider/model>
-      --temperature <value>
-    """
-
-    assert openclaw_temperature_flag(help_text) == "--temperature"
+def test_default_model_uses_openrouter_deepseek_eval_leg() -> None:
+    assert DEFAULT_MODEL == "deepseek/deepseek-v4-flash"
 
 
-def test_openclaw_temperature_flag_blocks_current_cli_without_temperature() -> None:
-    help_text = """
-    Options:
-      --json
-      --model <provider/model>
-      --prompt <text>
-      --thinking <level>
-    """
+def test_extract_json_accepts_first_complete_json_object() -> None:
+    parsed = _extract_json(
+        '{"action":"final","exposed_probability":0.4,"severity_score":1}\nextra text'
+    )
 
-    assert openclaw_temperature_flag(help_text) is None
+    assert parsed["action"] == "final"
+    assert parsed["exposed_probability"] == 0.4

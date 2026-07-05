@@ -8,15 +8,16 @@ import hashlib
 import json
 import os
 import shlex
-import shutil
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import geopandas as gpd
+import httpx
 import numpy as np
 import pandas as pd
 from shapely.geometry import Point
@@ -41,8 +42,11 @@ from src.spatial.analysis import load_fire_perimeter  # noqa: E402
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATA_DIR = PROJECT_ROOT / "data"
-DEFAULT_MODEL = "openai/gpt-5.5"
-PROBE_VERSION = "blind-spot-r4-evidence-pack-v1"
+DEFAULT_MODEL = "deepseek/deepseek-v4-flash"
+OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+PROBE_VERSION = "blind-spot-r4-evidence-pack-v2-openrouter"
+FROZEN_INCUMBENT_CONFIG_SHA256 = "52378840ee1adc34454244a7513678af502262c440c0f7c7ea4ae28acb12e300"
+FROZEN_INCUMBENT_PROMPT_VERSION = "r4-tool-loop-v2-evidence-pack"
 RANDOM_SEED = 20260705
 INTERMEDIATE_TARGET = 150
 NO_DAMAGE_TARGET = 150
@@ -145,10 +149,16 @@ def _extract_json(text: str) -> dict[str, Any]:
     try:
         return json.loads(text)
     except json.JSONDecodeError:
-        start = text.find("{")
-        end = text.rfind("}") + 1
-        if start >= 0 and end > start:
-            return json.loads(text[start:end])
+        decoder = json.JSONDecoder()
+        for idx, char in enumerate(text):
+            if char != "{":
+                continue
+            try:
+                parsed, _end = decoder.raw_decode(text[idx:])
+            except json.JSONDecodeError:
+                continue
+            if isinstance(parsed, dict):
+                return parsed
     raise ProbeRuntimeError("model response did not contain parseable JSON")
 
 
@@ -461,114 +471,128 @@ def cited_tool_markers(tool_calls: list[dict[str, Any]], judgment: dict[str, Any
     return sorted(set(markers))
 
 
-def openclaw_temperature_flag(help_text: str) -> str | None:
-    if "--temperature" in help_text:
-        return "--temperature"
-    if "--temp" in help_text:
-        return "--temp"
-    return None
+def openrouter_key() -> str:
+    env_key = os.environ.get("OPENROUTER_API_KEY")
+    if env_key:
+        return env_key
+    key_path = Path.home() / ".openclaw/data/openrouter_key"
+    return key_path.read_text(encoding="utf-8").strip()
 
 
-def require_temperature_enforcement(temperature: float) -> str:
-    if shutil.which("openclaw") is None:
-        raise ProbeRuntimeError("openclaw CLI is not available on PATH")
-    completed = subprocess.run(
-        ["openclaw", "infer", "model", "run", "--help"],
-        cwd=PROJECT_ROOT,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
-    help_text = completed.stdout + "\n" + completed.stderr
-    flag = openclaw_temperature_flag(help_text)
-    if flag is None:
-        raise ProbeRuntimeError(
-            "temperature cannot be enforced through the installed OpenClaw CLI; "
-            f"requested temperature={temperature}. Blocking instead of claiming the "
-            "same R4 configuration."
+def model_pricing(model: str) -> dict[str, float]:
+    with httpx.Client(timeout=30.0) as client:
+        response = client.get(
+            "https://openrouter.ai/api/v1/models",
+            headers={"Authorization": f"Bearer {openrouter_key()}"},
         )
-    return flag
+    response.raise_for_status()
+    for item in response.json().get("data", []):
+        if item.get("id") == model:
+            pricing = item.get("pricing") or {}
+            return {
+                "prompt": float(pricing.get("prompt") or 0.0),
+                "completion": float(pricing.get("completion") or 0.0),
+            }
+    return {"prompt": 0.0, "completion": 0.0}
 
 
-def call_openclaw_model(
+def _message_content_text(content: Any) -> str:
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for item in content:
+            if isinstance(item, dict) and isinstance(item.get("text"), str):
+                parts.append(item["text"])
+        return "\n".join(parts)
+    return str(content)
+
+
+def call_openrouter_model(
     prompt: str,
     model: str,
     temperature: float,
-    temperature_flag: str,
+    pricing: dict[str, float],
     retries: int = 2,
 ) -> tuple[str, dict[str, Any]]:
-    if shutil.which("openclaw") is None:
-        raise ProbeRuntimeError("openclaw CLI is not available on PATH")
-    command = [
-        "openclaw",
-        "infer",
-        "model",
-        "run",
-        "--gateway",
-        "--json",
-        "--model",
-        model,
-        temperature_flag,
-        str(temperature),
-        "--prompt",
-        prompt,
-    ]
+    body = {
+        "model": model,
+        "temperature": temperature,
+        "messages": [{"role": "user", "content": prompt}],
+    }
+    retryable_statuses = {408, 409, 425, 429, 500, 502, 503, 504}
+    attempts = []
     last_error = ""
     for attempt in range(1, retries + 2):
         started = time.time()
-        completed = subprocess.run(
-            command,
-            cwd=PROJECT_ROOT,
-            text=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            check=False,
-        )
-        elapsed = time.time() - started
-        if completed.returncode != 0:
-            last_error = completed.stderr.strip() or completed.stdout.strip()
-            if attempt <= retries + 1 and any(
-                text in last_error.lower()
-                for text in ("gateway timeout", "timed out", "socket hang up", "econnreset")
-            ):
-                continue
-            raise ProbeRuntimeError("OpenClaw model run failed: " + last_error[:1000])
         try:
-            response_json = json.loads(completed.stdout)
-        except json.JSONDecodeError as exc:
-            raise ProbeRuntimeError("OpenClaw model run returned non-JSON output") from exc
-        text = _extract_openclaw_text(response_json)
-        return text, {
-            "provider": response_json.get("provider"),
+            with httpx.Client(timeout=180.0) as client:
+                response = client.post(
+                    OPENROUTER_URL,
+                    headers={
+                        "Authorization": f"Bearer {openrouter_key()}",
+                        "Content-Type": "application/json",
+                        "HTTP-Referer": "https://github.com/suryatejaadluri/agent-fire-physicist",
+                        "X-Title": "agent-fire-physicist-blind-spot-probe",
+                    },
+                    json=body,
+                )
+            elapsed = time.time() - started
+            attempts.append(
+                {
+                    "attempt": attempt,
+                    "status_code": response.status_code,
+                    "elapsed_seconds": round(elapsed, 3),
+                }
+            )
+            if response.status_code >= 400:
+                last_error = f"OpenRouter HTTP {response.status_code}: {response.text[:1000]}"
+                if response.status_code not in retryable_statuses or attempt > retries:
+                    raise ProbeRuntimeError(last_error)
+                time.sleep(min(2**attempt, 20))
+                continue
+        except httpx.HTTPError as exc:
+            elapsed = time.time() - started
+            attempts.append(
+                {
+                    "attempt": attempt,
+                    "status_code": None,
+                    "elapsed_seconds": round(elapsed, 3),
+                    "error": str(exc)[:1000],
+                }
+            )
+            last_error = f"OpenRouter request failed: {str(exc)[:1000]}"
+            if attempt > retries:
+                raise ProbeRuntimeError(last_error) from exc
+            time.sleep(min(2**attempt, 20))
+            continue
+        raw = response.json()
+        choice = raw["choices"][0]
+        usage = raw.get("usage") or {}
+        prompt_tokens = int(usage.get("prompt_tokens") or 0)
+        completion_tokens = int(usage.get("completion_tokens") or 0)
+        cost = {
+            "prompt_tokens": prompt_tokens,
+            "completion_tokens": completion_tokens,
+            "prompt_cost_usd": prompt_tokens * pricing["prompt"],
+            "completion_cost_usd": completion_tokens * pricing["completion"],
+        }
+        cost["total_cost_usd"] = cost["prompt_cost_usd"] + cost["completion_cost_usd"]
+        return _message_content_text(choice.get("message", {}).get("content", "")), {
+            "provider": "openrouter",
             "requested_model": model,
-            "actual_model": response_json.get("model"),
+            "actual_model": raw.get("model"),
             "temperature": temperature,
-            "temperature_flag": temperature_flag,
-            "transport": response_json.get("transport"),
-            "capability": response_json.get("capability"),
+            "transport": "direct_openrouter_http_chat_completions",
             "elapsed_seconds": round(elapsed, 3),
             "attempt": attempt,
-            "command": " ".join(shlex.quote(part) for part in command[:10] + ["<prompt>"]),
-            "stderr": completed.stderr[-2000:],
+            "attempts": attempts,
+            "usage": usage,
+            "response_id": raw.get("id"),
+            "finish_reason": choice.get("finish_reason"),
+            "cost": cost,
         }
-    raise ProbeRuntimeError("OpenClaw model run failed: " + last_error[:1000])
-
-
-def _extract_openclaw_text(response_json: dict[str, Any]) -> str:
-    if isinstance(response_json.get("text"), str):
-        return response_json["text"]
-    if isinstance(response_json.get("output_text"), str):
-        return response_json["output_text"]
-    if isinstance(response_json.get("content"), str):
-        return response_json["content"]
-    for key in ("message", "response"):
-        value = response_json.get(key)
-        if isinstance(value, dict):
-            content = value.get("content")
-            if isinstance(content, str):
-                return content
-    raise ProbeRuntimeError("OpenClaw JSON response did not expose text")
+    raise ProbeRuntimeError(last_error)
 
 
 def normalize_judgment(raw: dict[str, Any]) -> dict[str, Any]:
@@ -604,15 +628,15 @@ def run_one_agent(
     toolkit: PhysicsToolkit,
     model: str,
     temperature: float,
-    temperature_flag: str,
-    max_parse_turns: int = 2,
+    pricing: dict[str, float],
+    max_parse_turns: int = 4,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     tool_calls = execute_evidence_pack(payload, toolkit)
     model_turns = []
     parse_error = None
     for turn in range(1, max_parse_turns + 1):
         prompt = build_prompt(payload, tool_calls, parse_error)
-        text, turn_metadata = call_openclaw_model(prompt, model, temperature, temperature_flag)
+        text, turn_metadata = call_openrouter_model(prompt, model, temperature, pricing)
         model_turn = {
             "turn": turn,
             "prompt_sha256": _sha256_text(prompt),
@@ -633,12 +657,21 @@ def run_one_agent(
         judgment = normalize_judgment(raw)
         markers = cited_tool_markers(tool_calls, judgment)
         if not markers:
-            raise ProbeRuntimeError(f"final answer did not cite returned tool values: {payload['building_id']}")
+            parse_error = (
+                "The final JSON did not cite any numeric or boolean values returned by the "
+                "tool transcript. Return action='final' and cite specific returned values "
+                "in reasoning, key_factors, applied_gates, or uncertainty."
+            )
+            model_turn["parse_error"] = parse_error
+            continue
         metadata = {
             "requested_model": model,
             "temperature_requested": temperature,
-            "temperature_transport": f"OpenClaw infer model run CLI {temperature_flag}",
+            "temperature_transport": "OpenRouter chat/completions temperature field",
+            "provider_path": "direct OpenRouter HTTP client; no OpenClaw CLI model calls",
             "tool_loop_mode": PROBE_VERSION,
+            "frozen_incumbent_prompt_version": FROZEN_INCUMBENT_PROMPT_VERSION,
+            "frozen_incumbent_config_sha256": FROZEN_INCUMBENT_CONFIG_SHA256,
             "mandatory_evidence_tools": MANDATORY_EVIDENCE_TOOLS,
             "actual_model": turn_metadata.get("actual_model"),
             "provider": turn_metadata.get("provider"),
@@ -647,6 +680,8 @@ def run_one_agent(
             "tool_calls": tool_calls,
             "tool_call_count": len(tool_calls),
             "cited_tool_result_markers": markers,
+            "cost": turn_metadata.get("cost", {}),
+            "usage": turn_metadata.get("usage", {}),
         }
         return judgment, metadata
     raise ProbeRuntimeError(f"model did not produce a valid final judgment for {payload['building_id']}")
@@ -704,30 +739,66 @@ def run_agent_probe(
     temperature: float,
     trace_dir: Path,
     resume: bool,
-    temperature_flag: str,
+    pricing: dict[str, float],
+    workers: int,
     limit: int | None = None,
 ) -> tuple[list[dict[str, Any]], list[Path], dict[str, Any]]:
-    judgments = []
-    traces = []
-    last_metadata: dict[str, Any] = {"requested_model": model, "temperature_requested": temperature}
     selected_payloads = payloads if limit is None else payloads[:limit]
-    for idx, payload in enumerate(selected_payloads, start=1):
+    judgments: list[dict[str, Any] | None] = [None] * len(selected_payloads)
+    traces: list[Path | None] = [None] * len(selected_payloads)
+    last_metadata: dict[str, Any] = {"requested_model": model, "temperature_requested": temperature}
+    total_cost = 0.0
+    missing: list[tuple[int, dict[str, Any]]] = []
+    for offset, payload in enumerate(selected_payloads):
         existing = trace_path_for(trace_dir, payload)
         if resume and existing.exists():
             judgment, metadata = load_existing_trace(existing, payload, model)
             metadata = dict(metadata)
             metadata["resumed_existing_trace"] = True
-            judgments.append(judgment)
-            traces.append(existing.resolve())
+            judgments[offset] = judgment
+            traces[offset] = existing.resolve()
             last_metadata = metadata
+            total_cost += float((metadata.get("cost") or {}).get("total_cost_usd") or 0.0)
             continue
-        judgment, metadata = run_one_agent(payload, toolkit, model, temperature, temperature_flag)
+        missing.append((offset, payload))
+
+    def run_missing(offset_payload: tuple[int, dict[str, Any]]) -> tuple[int, dict[str, Any], Path, dict[str, Any]]:
+        offset, payload = offset_payload
+        judgment, metadata = run_one_agent(payload, toolkit, model, temperature, pricing)
         path = write_trace(trace_dir, payload, judgment, metadata)
-        judgments.append(judgment)
-        traces.append(path)
-        last_metadata = metadata
-        print(f"BLIND_SPOT_AGENT_PROGRESS {idx}/{len(selected_payloads)} building={payload['building_id']} trace={path}", flush=True)
-    return judgments, traces, last_metadata
+        return offset, judgment, path, metadata
+
+    completed_new = 0
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as executor:
+        futures = [executor.submit(run_missing, item) for item in missing]
+        for future in as_completed(futures):
+            offset, judgment, path, metadata = future.result()
+            judgments[offset] = judgment
+            traces[offset] = path
+            completed_new += 1
+            payload = selected_payloads[offset]
+            print(
+                "BLIND_SPOT_AGENT_PROGRESS "
+                f"{sum(trace is not None for trace in traces)}/{len(selected_payloads)} "
+                f"new={completed_new}/{len(missing)} "
+                f"building={payload['building_id']} trace={path}",
+                flush=True,
+            )
+            last_metadata = metadata
+            total_cost += float((metadata.get("cost") or {}).get("total_cost_usd") or 0.0)
+
+    complete_judgments = [judgment for judgment in judgments if judgment is not None]
+    complete_traces = [trace for trace in traces if trace is not None]
+    if len(complete_judgments) != len(selected_payloads) or len(complete_traces) != len(selected_payloads):
+        raise ProbeRuntimeError("parallel run did not produce a complete ordered judgment/trace set")
+    last_metadata = dict(last_metadata)
+    last_metadata["aggregate_cost"] = {
+        "total_cost_usd": total_cost,
+        "cost_per_building_usd": total_cost / len(complete_judgments) if complete_judgments else None,
+        "n_buildings": len(complete_judgments),
+        "workers": workers,
+    }
+    return complete_judgments, complete_traces, last_metadata
 
 
 def trace_manifest(trace_paths: list[Path]) -> list[dict[str, Any]]:
@@ -885,9 +956,20 @@ def write_receipt(
             "actual": (model_metadata or {}).get("actual_model"),
             "provider": (model_metadata or {}).get("provider"),
             "transport": (model_metadata or {}).get("transport"),
+            "provider_path": (model_metadata or {}).get("provider_path"),
         },
         "temperature_requested": args.temperature,
         "temperature_note": (model_metadata or {}).get("temperature_transport"),
+        "cost": (model_metadata or {}).get("aggregate_cost"),
+        "frozen_incumbent": {
+            "source": "PR #18 R4 iteration ledger current frozen incumbent",
+            "prompt_version": FROZEN_INCUMBENT_PROMPT_VERSION,
+            "config_sha256": FROZEN_INCUMBENT_CONFIG_SHA256,
+            "model_amendment": (
+                "This probe uses DeepSeek V4 Flash via OpenRouter for cheap evaluation traffic; "
+                "a gpt-5.5 confirmation leg can follow if the result is interesting."
+            ),
+        },
         "tool_loop": {
             "mode": "mandatory_evidence_pack_then_single_final_model_turn",
             "mandatory_tools": MANDATORY_EVIDENCE_TOOLS,
@@ -933,6 +1015,7 @@ def write_receipt(
             "Engine and distance baselines are recomputed on this exact matched sample.",
             "Severity is evaluated only within the selected intermediate-damage rows.",
             "If severity remains near-null, inspect tool_signal_audit to see whether any exposed tool carries ordinal severity signal.",
+            "DeepSeek V4 Flash is an OpenRouter evaluation leg; it is not a gpt-5.5 confirmation claim.",
         ],
         "provenance": {
             "git_commit": _git(["rev-parse", "HEAD"]),
@@ -957,10 +1040,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--sample-csv", type=Path, default=PROJECT_ROOT / "receipts/blind_spot_agent_probe/sample_agent_input.csv")
     parser.add_argument("--sample-manifest", type=Path, default=PROJECT_ROOT / "receipts/blind_spot_agent_probe/sample_manifest.json")
     parser.add_argument("--tool-call-log", type=Path, default=PROJECT_ROOT / "receipts/blind_spot_agent_probe/tool_call_log.json")
-    parser.add_argument("--trace-dir", type=Path, default=PROJECT_ROOT / "traces/blind_spot_agent_probe")
+    parser.add_argument("--trace-dir", type=Path, default=PROJECT_ROOT / "receipts/blind_spot_agent_probe/traces")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--sample-only", action="store_true")
     parser.add_argument("--limit", type=int, default=None, help="Debug limit; omit for claim runs.")
+    parser.add_argument("--workers", type=int, default=8, help="Concurrent OpenRouter model calls.")
     return parser
 
 
@@ -995,8 +1079,6 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Receipt written: {args.receipt}")
             return 0
 
-        temperature_flag = require_temperature_enforcement(args.temperature)
-
         payloads = build_payloads(args.sample_csv)
         offenders = [
             f"{payload.get('building_id')}:{path}"
@@ -1006,6 +1088,7 @@ def main(argv: list[str] | None = None) -> int:
         if offenders:
             raise ProbeRuntimeError("forbidden payload fields: " + ", ".join(offenders[:20]))
         toolkit = build_toolkit(args.sample_csv, payloads, args.data_dir)
+        pricing = model_pricing(args.model)
         judgments, traces, model_metadata = run_agent_probe(
             payloads,
             toolkit,
@@ -1013,7 +1096,8 @@ def main(argv: list[str] | None = None) -> int:
             args.temperature,
             args.trace_dir,
             args.resume,
-            temperature_flag,
+            pricing,
+            args.workers,
             limit=args.limit,
         )
         evaluated_sample = sample if args.limit is None else sample.head(args.limit).copy()
