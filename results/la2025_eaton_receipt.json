@@ -1,6 +1,23 @@
 {
-  "auc": 0.7713581083365563,
+  "auc": 0.7690262692916904,
+  "baselines": {
+    "distance_only": {
+      "all_parcels": {
+        "auc": 0.8520285320370253,
+        "p10": 0.8100922409115573,
+        "spearman": 0.6095803748000187
+      },
+      "description": "Same-sample perimeter-distance shortcut; evaluation-only baseline.",
+      "edge_zone": {
+        "auc": 0.8612052104031745,
+        "n": 15992,
+        "p10": 0.819375,
+        "spearman": 0.6241494032501151
+      }
+    }
+  },
   "command": "scripts/validate_la_fires.py --fire eaton --receipt results/la2025_eaton_receipt.json",
+  "condition": "HINDCAST: final public fire perimeter is supplied as an input, matching the Camp Fire frozen benchmark condition. Perimeter-blind ablation is a separate Camp Fire experiment.",
   "config": "D",
   "data_hashes": {
     "data/MANIFEST-la2025.sha256": "d36b3fc9e9eda2a3ae577d47f5303829e654bb56604de85cdaccef331e457cd3",
@@ -10,18 +27,18 @@
     "data/external/la2025/eaton/rasters/eaton_fbfm40.tif": "5df9f3658bba3afe0f921e501b0a8b305f7b4fcc02e06868ef9fc2881555f177",
     "data/external/la2025/eaton/rasters/eaton_tree_canopy_cover.tif": "ab88e8d524896f096648939a9ceaf328529cc7c3a8f2bea4828c78b08992aea2"
   },
-  "edge_auc": 0.7766277049055769,
+  "edge_auc": 0.7749158378659161,
   "edge_zone": {
-    "auc": 0.7766277049055769,
+    "auc": 0.7749158378659161,
     "n": 15992,
-    "p10": 0.51375,
-    "spearman": 0.4780025646540915
+    "p10": 0.499375,
+    "spearman": 0.47504452097013034
   },
   "engine": "src.engine.reconstructor.reconstruct_fire_exposure",
-  "engine_commit": "b5cb8adb972807f6ae8181caae0b6c93e7c6c9d7",
+  "engine_commit": "1f172243365d94bdeb06d5fc7544f8bd17db9e3f",
   "environment": {
-    "cwd": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-validation-la-fires",
-    "executable": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-validation-la-fires/.venv/bin/python",
+    "cwd": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/la-fires-generalization-backtest",
+    "executable": "/Users/jarvis-ops/agent-fire-physicist/.venv/bin/python",
     "platform": "macOS-26.3-arm64-arm-64bit",
     "python": "3.11.9 (main, Apr  1 2026, 15:10:12) [Clang 17.0.0 (clang-1700.6.4.2)]"
   },

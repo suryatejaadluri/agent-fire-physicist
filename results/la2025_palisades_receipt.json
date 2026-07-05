@@ -1,6 +1,23 @@
 {
-  "auc": 0.6372010149434634,
+  "auc": 0.6440698239585362,
+  "baselines": {
+    "distance_only": {
+      "all_parcels": {
+        "auc": 0.7234287433015574,
+        "p10": 0.6013234077750207,
+        "spearman": 0.3835423528883483
+      },
+      "description": "Same-sample perimeter-distance shortcut; evaluation-only baseline.",
+      "edge_zone": {
+        "auc": 0.7366057637740149,
+        "n": 11757,
+        "p10": 0.641156462585034,
+        "spearman": 0.406128718454817
+      }
+    }
+  },
   "command": "scripts/validate_la_fires.py --fire palisades --receipt results/la2025_palisades_receipt.json",
+  "condition": "HINDCAST: final public fire perimeter is supplied as an input, matching the Camp Fire frozen benchmark condition. Perimeter-blind ablation is a separate Camp Fire experiment.",
   "config": "D",
   "data_hashes": {
     "data/MANIFEST-la2025.sha256": "d36b3fc9e9eda2a3ae577d47f5303829e654bb56604de85cdaccef331e457cd3",
@@ -10,18 +27,18 @@
     "data/external/la2025/palisades/rasters/palisades_fbfm40.tif": "d5e25330645eea6ddfb935bb7d6ab522342b430766350a6b2b55b48f236384e3",
     "data/external/la2025/palisades/rasters/palisades_tree_canopy_cover.tif": "aac466d9b6725b2315c6b866054f4ec4f6ca666152db73fcc656560791de482d"
   },
-  "edge_auc": 0.6466386235207663,
+  "edge_auc": 0.6523787074026952,
   "edge_zone": {
-    "auc": 0.6466386235207663,
+    "auc": 0.6523787074026952,
     "n": 11757,
-    "p10": 0.3945578231292517,
-    "spearman": 0.25170205195384987
+    "p10": 0.5153061224489796,
+    "spearman": 0.2615547828154711
   },
   "engine": "src.engine.reconstructor.reconstruct_fire_exposure",
-  "engine_commit": "b5cb8adb972807f6ae8181caae0b6c93e7c6c9d7",
+  "engine_commit": "1f172243365d94bdeb06d5fc7544f8bd17db9e3f",
   "environment": {
-    "cwd": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-validation-la-fires",
-    "executable": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-validation-la-fires/.venv/bin/python",
+    "cwd": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/la-fires-generalization-backtest",
+    "executable": "/Users/jarvis-ops/agent-fire-physicist/.venv/bin/python",
     "platform": "macOS-26.3-arm64-arm-64bit",
     "python": "3.11.9 (main, Apr  1 2026, 15:10:12) [Clang 17.0.0 (clang-1700.6.4.2)]"
   },
