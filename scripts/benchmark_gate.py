@@ -1,9 +1,18 @@
 #!/usr/bin/env python3
-"""Frozen benchmark gate for the Camp Fire physics-layer receipt.
+"""Frozen dual-lane benchmark gate for the Camp Fire physics layer.
 
-The gate is intentionally evaluation-only: verify locked data, recompute the
-Config D reconstruction metrics, and compare them to the committed receipt.
-It must never train or fit a model.
+The gate is intentionally evaluation-only: it verifies locked data and then
+recomputes and freezes TWO receipts, never training or fitting a model.
+
+  - forecast_receipt.json (PRIMARY / headline): the perimeter-blind forecast.
+    The gate re-runs scripts/ablation_perimeter_blind.py and reads its
+    ignition_point_only leg (overall ~0.6708 / edge ~0.7424).
+  - reconstruction_receipt.json (hindcast lane): the Config D reconstruction that
+    conditions on the observed final perimeter (overall ~0.7104 / edge ~0.8141).
+    Recomputed via scripts/validate_reconstruction.py --config D.
+
+Both receipts are tolerance-capped and manifest-bound. The gate fails if either
+lane drifts.
 """
 
 from __future__ import annotations
@@ -20,7 +29,8 @@ from typing import Any
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_RECEIPT = PROJECT_ROOT / "benchmark_receipt.json"
+FORECAST_RECEIPT = PROJECT_ROOT / "forecast_receipt.json"
+RECONSTRUCTION_RECEIPT = PROJECT_ROOT / "reconstruction_receipt.json"
 
 # Hard ceiling on the pass/fail tolerance. The receipt is PR-editable, so it may
 # request a *tighter* tolerance but never a looser one. A receipt asking for
@@ -142,8 +152,29 @@ def compare_metrics(receipt: dict[str, Any], validation_report: dict[str, Any]) 
     ]
 
 
-def print_comparison_table(results: list[GateResult]) -> None:
-    print("\n== Frozen benchmark comparison ==")
+def compare_forecast(receipt: dict[str, Any], ablation_report: dict[str, Any]) -> list[GateResult]:
+    """Compare forecast_receipt to the ablation's perimeter-blind ignition-only leg."""
+    expected = receipt["expected"]
+    tolerance = effective_tolerance(receipt)
+    leg = ablation_report["metrics"]["ignition_point_only"]
+    return [
+        GateResult(
+            name="overall_auc",
+            actual=metric_value(leg, "overall", "auc"),
+            expected=float(expected["overall_auc"]),
+            tolerance=tolerance,
+        ),
+        GateResult(
+            name="edge_auc",
+            actual=metric_value(leg, "edge", "auc"),
+            expected=float(expected["edge_auc"]),
+            tolerance=tolerance,
+        ),
+    ]
+
+
+def print_comparison_table(title: str, results: list[GateResult]) -> None:
+    print(f"\n== {title} ==")
     print(f"{'metric':<14} {'actual':>8} {'expected':>9} {'delta':>8} {'tol':>8} {'status':>8}")
     for result in results:
         status = "PASS" if result.passed else "FAIL"
@@ -157,31 +188,51 @@ def print_comparison_table(results: list[GateResult]) -> None:
         )
 
 
+def _guard_receipt(name: str, receipt: dict[str, Any]) -> str | None:
+    """Tolerance-cap and manifest-binding checks shared by both lanes."""
+    tol_error = tolerance_error(receipt)
+    if tol_error is not None:
+        return f"{name} receipt: {tol_error}"
+    binding_error = manifest_binding_error(receipt, PROJECT_ROOT)
+    if binding_error is not None:
+        return f"{name} receipt: {binding_error}"
+    return None
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--receipt",
+        "--forecast-receipt",
         type=Path,
-        default=DEFAULT_RECEIPT,
-        help="Frozen benchmark receipt JSON. Defaults to benchmark_receipt.json.",
+        default=FORECAST_RECEIPT,
+        help="Primary (headline) forecast receipt JSON. Defaults to forecast_receipt.json.",
+    )
+    parser.add_argument(
+        "--reconstruction-receipt",
+        type=Path,
+        default=RECONSTRUCTION_RECEIPT,
+        help="Hindcast reconstruction receipt JSON. Defaults to reconstruction_receipt.json.",
     )
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    receipt_path = args.receipt if args.receipt.is_absolute() else PROJECT_ROOT / args.receipt
-    receipt = load_json(receipt_path)
 
-    tol_error = tolerance_error(receipt)
-    if tol_error is not None:
-        print(f"\nBENCHMARK GATE: FAIL ({tol_error})")
-        return 1
+    def _resolve(path: Path) -> Path:
+        return path if path.is_absolute() else PROJECT_ROOT / path
 
-    binding_error = manifest_binding_error(receipt, PROJECT_ROOT)
-    if binding_error is not None:
-        print(f"\nBENCHMARK GATE: FAIL ({binding_error})")
-        return 1
+    forecast_receipt = load_json(_resolve(args.forecast_receipt))
+    reconstruction_receipt = load_json(_resolve(args.reconstruction_receipt))
+
+    for name, receipt in (
+        ("forecast", forecast_receipt),
+        ("reconstruction", reconstruction_receipt),
+    ):
+        error = _guard_receipt(name, receipt)
+        if error is not None:
+            print(f"\nBENCHMARK GATE: FAIL ({error})")
+            return 1
 
     python = sys.executable
     verify = run_step("Data manifest verification", [python, "scripts/acquire_verify.py"])
@@ -190,9 +241,32 @@ def main(argv: list[str] | None = None) -> int:
         return verify.returncode
 
     with tempfile.TemporaryDirectory(prefix="benchmark-gate-") as tmp_dir:
-        validation_json = Path(tmp_dir) / "validate_reconstruction_config_d.json"
+        tmp = Path(tmp_dir)
+
+        # Forecast lane (PRIMARY): re-run the perimeter-blind ablation and read
+        # its ignition-only leg.
+        ablation_json = tmp / "perimeter_blind_ablation.json"
+        ablation_summary = tmp / "perimeter_blind_ablation.md"
+        ablation = run_step(
+            "Perimeter-blind forecast (ablation)",
+            [
+                python,
+                "scripts/ablation_perimeter_blind.py",
+                "--receipt",
+                str(ablation_json),
+                "--summary",
+                str(ablation_summary),
+            ],
+        )
+        if ablation.returncode != 0:
+            print("\nBENCHMARK GATE: FAIL (forecast ablation command failed)")
+            return ablation.returncode
+        forecast_results = compare_forecast(forecast_receipt, load_json(ablation_json))
+
+        # Reconstruction lane (hindcast): Config D reconstruction.
+        validation_json = tmp / "validate_reconstruction_config_d.json"
         validate = run_step(
-            "Config D reconstruction",
+            "Config D reconstruction (hindcast)",
             [
                 python,
                 "scripts/validate_reconstruction.py",
@@ -205,16 +279,22 @@ def main(argv: list[str] | None = None) -> int:
         if validate.returncode != 0:
             print("\nBENCHMARK GATE: FAIL (reconstruction command failed)")
             return validate.returncode
+        reconstruction_results = compare_metrics(reconstruction_receipt, load_json(validation_json))
 
-        validation_report = load_json(validation_json)
+    print_comparison_table("FORECAST lane (perimeter-blind, PRIMARY headline)", forecast_results)
+    print_comparison_table("RECONSTRUCTION lane (hindcast, post-event)", reconstruction_results)
 
-    results = compare_metrics(receipt, validation_report)
-    print_comparison_table(results)
-    if all(result.passed for result in results):
-        print("\nBENCHMARK GATE: PASS")
+    all_results = forecast_results + reconstruction_results
+    if all(result.passed for result in all_results):
+        print("\nBENCHMARK GATE: PASS (both lanes)")
         return 0
 
-    print("\nBENCHMARK GATE: FAIL (frozen metric mismatch)")
+    failed_lanes = []
+    if not all(r.passed for r in forecast_results):
+        failed_lanes.append("forecast")
+    if not all(r.passed for r in reconstruction_results):
+        failed_lanes.append("reconstruction")
+    print(f"\nBENCHMARK GATE: FAIL (frozen metric mismatch in {', '.join(failed_lanes)} lane)")
     return 1
 
 

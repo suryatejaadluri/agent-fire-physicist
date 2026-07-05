@@ -35,14 +35,33 @@ layer. It is never a part of the product. The product trains nothing.
 ## What is proven so far
 
 Every number here comes with where it came from. Nothing is quoted without a
-receipt.
+receipt. AUC is a 0.5-to-1.0 score for how well the ranking separates burned from
+unburned buildings; 0.5 is a coin flip, 1.0 is perfect.
 
-- **Physics engine — Camp Fire 2018.** AUC 0.739 overall, 0.827 on the hard edge
-  zone (the buildings near the fire's edge, where the call is hardest). AUC is a
-  0.5-to-1.0 score for how well the ranking separates burned from unburned
-  buildings; 0.5 is a coin flip, 1.0 is perfect. First achieved in March 2026 and
-  **reproduced exactly on 2026-07-02** from clean code, hashed data, and a pinned
-  environment. Full recipe and hashes: `REPRODUCTION.md`.
+**Two lanes, and it matters which one a number comes from.** The engine can score
+a building two ways, and they are never mixed silently
+(`reconstruct_fire_exposure` takes an explicit `mode`):
+
+- **Forecast lane (the default, and the headline).** Scores from the ignition
+  point, the event wind, and pre-event layers only — it never sees the final fire
+  perimeter, so it is what the product could actually have said *during* the fire.
+  **Any default capability claim quotes this number.**
+- **Reconstruction lane (hindcast, post-event).** Conditions on the observed final
+  perimeter. Useful for post-event analysis, but it is an after-the-fact estimate
+  of where the fire burned, **not a forecast** — so its numbers always carry the
+  hindcast label.
+
+On the **Camp Fire 2018**:
+
+- **Forecast — AUC 0.6708 overall, 0.7424 on the hard edge zone** (the buildings
+  near the fire's edge, where the call is hardest). Perimeter-blind. Recomputed by
+  the gate from `scripts/ablation_perimeter_blind.py`; receipt:
+  `forecast_receipt.json`.
+- **Reconstruction (hindcast) — AUC 0.7104 overall, 0.8141 edge.** Conditions on
+  the final perimeter; receipt: `reconstruction_receipt.json`. An earlier
+  pure-physics hindcast (0.739 / 0.827) was reproduced exactly on 2026-07-02 and
+  is documented in `REPRODUCTION.md`; it too is a hindcast reference, not a
+  forecast.
 
 - **Reasoning agent — April 2026.** On 10 hard edge cases it went from 6/10 to
   9/10. On the 150-building validation set it reported AUC 0.820 and 95%
@@ -76,7 +95,12 @@ bypass the process by sitting in the root commit.
 
 Short version: run the reconstruction script against the hashed Camp Fire data in
 the pinned environment. If your inputs hash to the values listed in
-`REPRODUCTION.md`, you should get 0.739 / 0.827 back.
+`REPRODUCTION.md`, you should get the 0.739 / 0.827 pure-physics hindcast back.
+
+Both lanes are frozen by one gate: `scripts/benchmark_gate.py` verifies the
+forecast receipt (perimeter-blind, headline) **and** the reconstruction receipt
+(hindcast) on every run and fails if either drifts. The forecast lane is the one
+the product ships; the reconstruction lane is retained for post-event analysis.
 
 ## Engineering rules
 

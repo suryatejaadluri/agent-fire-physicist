@@ -235,6 +235,7 @@ def load_scored_data(paths: dict[str, Path], max_records: int | None = None) -> 
         fuel_path=paths["fuel"],
         canopy_path=paths["canopy"],
         ndvi_path=paths["ndvi"],
+        mode="reconstruction",
     )
 
     df = pd.concat([gt_df.reset_index(drop=True), scores.reset_index(drop=True)], axis=1)

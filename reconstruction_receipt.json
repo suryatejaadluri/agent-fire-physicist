@@ -1,5 +1,8 @@
 {
   "receipt": "camp_fire_reconstruction_config_d_r3_ember_wind",
+  "lane": "reconstruction",
+  "headline": false,
+  "description": "HINDCAST (post-event) lane. Conditions on the observed final fire perimeter, so this is an after-the-fact reconstruction of exposure given where the fire burned -- NOT a forecast. It is not the default headline number; that is forecast_receipt.json (overall 0.6708 / edge 0.7424). Renamed from benchmark_receipt.json (git history preserved).",
   "reproduction_doc": "REPRODUCTION.md",
   "command": ".venv/bin/python scripts/benchmark_gate.py",
   "validator_command": ".venv/bin/python scripts/validate_reconstruction.py --config D --json-output <tmp>",

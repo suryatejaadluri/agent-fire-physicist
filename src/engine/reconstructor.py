@@ -1,20 +1,24 @@
 """
-Core fire reconstruction engine (HINDCAST).
+Core fire exposure engine -- two explicit lanes.
 
-Single entry point that scores fire-intensity exposure per building. Its inputs
-are pre-event building and landscape attributes (fuel, canopy, NDVI, terrain,
-neighborhood spacing) PLUS two observed event fields: the final fire perimeter
-and the event wind. Because it conditions on where the fire actually burned, its
-output is a HINDCAST reconstruction -- an after-the-fact estimate given the
-perimeter -- and NOT a pre-event forecast. It trains no model on destruction
-labels and reads no post-fire damage or inspection fields.
+`reconstruct_fire_exposure` scores fire-intensity exposure per building in one of
+two modes, and the mode is never implicit:
 
-For the perimeter-blind FORECAST path -- scoring from the ignition point and
-event wind only, with no final perimeter -- see
-``scripts/ablation_perimeter_blind.py`` and its receipt
-(``results/perimeter_blind_ablation_receipt.json``). The ignition-only forecast
-leg scores AUC 0.6708 overall / 0.7424 edge on the 2018 Camp Fire, against the
-0.7104 / 0.8141 that this engine's perimeter-conditioned hindcast produces.
+  - mode="forecast" (DEFAULT): the product lane. Scores from an ignition point,
+    the event wind, and pre-event landscape/structure layers only. It REFUSES a
+    final fire perimeter -- passing one raises -- so it is structurally
+    impossible to condition on where the fire actually burned. It delegates to
+    `src.engine.forecast.score_forecast_exposure` (the same code the
+    perimeter-blind ablation measures). Camp Fire: AUC 0.6708 / 0.7424 edge.
+
+  - mode="reconstruction": the HINDCAST lane. Requires the observed final fire
+    perimeter and conditions on it, so its output is an after-the-fact estimate
+    given where the fire burned, useful for post-event analysis -- never a
+    forecast. Camp Fire: AUC 0.7104 / 0.8141 edge.
+
+Neither lane trains on destruction labels or reads post-fire damage/inspection
+fields. All DEFAULT capability claims quote the forecast numbers; reconstruction
+numbers always carry the hindcast label.
 
 Physics basis:
   - Byram's fireline intensity (I = H * w * R)
@@ -206,41 +210,88 @@ def compute_cascade_potential(
 
 def reconstruct_fire_exposure(
     parcels_gdf: gpd.GeoDataFrame,
-    fire_perimeter,
-    wind_dir_deg: float,
-    wind_speed_kmh: float,
+    fire_perimeter=None,
+    wind_dir_deg: float = None,
+    wind_speed_kmh: float = None,
     dem_path: Path = None,
     fuel_path: Path = None,
     canopy_path: Path = None,
     ndvi_path: Path = None,
+    *,
+    mode: str = "forecast",
+    ignition_point: tuple[float, float] = None,
 ) -> pd.DataFrame:
     """
-    Reconstruct fire-intensity exposure per building (HINDCAST).
+    Score fire-intensity exposure per building in an explicit mode.
 
-    Conditions on the observed final fire perimeter and event wind together with
-    pre-event building/landscape attributes. The output is therefore a hindcast
-    reconstruction of exposure given where the fire burned, not a pre-event
-    forecast. For the perimeter-blind forecast path (ignition point + event wind
-    only), see ``scripts/ablation_perimeter_blind.py``.
+    mode="forecast" (DEFAULT): the product lane. Refuses ``fire_perimeter`` and
+    scores from ``ignition_point`` + event wind + pre-event layers only, by
+    delegating to ``src.engine.forecast.score_forecast_exposure``. This is the
+    canonical forecast path; it cannot condition on where the fire burned.
 
-    Inputs are pre-event and event-observed only: no post-fire damage or
-    inspection field enters any path, and nothing is trained on destruction
-    labels.
+    mode="reconstruction": the hindcast lane. Requires the observed final
+    ``fire_perimeter`` and conditions on it. For post-event analysis only; its
+    numbers must always carry the hindcast label.
 
     Args:
         parcels_gdf: GeoDataFrame with building/parcel locations (EPSG:4326 geometry).
-        fire_perimeter: Shapely geometry of the observed final fire perimeter
-            (an event observation, not a pre-event input).
+        fire_perimeter: Observed final fire perimeter geometry. Required for
+            mode="reconstruction"; must be None for mode="forecast".
         wind_dir_deg: Wind direction during fire (meteorological, degrees).
         wind_speed_kmh: Wind speed during fire (km/h).
         dem_path: Optional path to DEM GeoTIFF.
         fuel_path: Optional path to fuel model raster.
         canopy_path: Optional path to canopy cover raster.
         ndvi_path: Optional path to NDVI raster.
+        mode: "forecast" (default) or "reconstruction". No silent third path.
+        ignition_point: (lon, lat) ignition location. Required for
+            mode="forecast".
 
     Returns:
         DataFrame indexed like parcels_gdf with fire exposure columns.
+
+    Raises:
+        ValueError: for an unknown mode, a perimeter passed to forecast mode, a
+            perimeter missing in reconstruction mode, or a missing ignition point
+            in forecast mode.
     """
+    if mode == "forecast":
+        if fire_perimeter is not None:
+            raise ValueError(
+                "mode='forecast' refuses a fire_perimeter: the forecast lane must "
+                "not condition on the observed perimeter. Use mode='reconstruction' "
+                "for the hindcast lane."
+            )
+        if ignition_point is None:
+            raise ValueError("mode='forecast' requires ignition_point=(lon, lat)")
+        if wind_dir_deg is None or wind_speed_kmh is None:
+            raise ValueError("mode='forecast' requires wind_dir_deg and wind_speed_kmh")
+        # Lazy import avoids an import cycle: forecast imports physics helpers
+        # defined in this module.
+        from src.engine.forecast import load_rasters_from_paths, score_forecast_exposure
+
+        rasters = load_rasters_from_paths(
+            dem_path=dem_path,
+            fuel_path=fuel_path,
+            canopy_path=canopy_path,
+            ndvi_path=ndvi_path,
+        )
+        logger.info("Forecasting fire exposure for %d parcels (perimeter-blind)", len(parcels_gdf))
+        return score_forecast_exposure(
+            parcels_gdf,
+            rasters,
+            ignition_point=ignition_point,
+            wind_dir_deg=wind_dir_deg,
+            wind_speed_kmh=wind_speed_kmh,
+            use_wind_cone=False,
+        )
+
+    if mode != "reconstruction":
+        raise ValueError(f"unknown mode {mode!r}; expected 'forecast' or 'reconstruction'")
+
+    if fire_perimeter is None:
+        raise ValueError("mode='reconstruction' requires the observed final fire_perimeter")
+
     n_parcels = len(parcels_gdf)
     logger.info(f"Reconstructing fire exposure for {n_parcels} parcels")
 
