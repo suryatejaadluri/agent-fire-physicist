@@ -2,7 +2,7 @@
   "command": "scripts/analyze_feature_attribution.py --la-data-dir /Users/jarvis-ops/agent-fire-physicist/data/external/la2025 --la-manifest data/MANIFEST-la2025.sha256 --json-output results/feature_attribution_summary.json --markdown-output results/feature_attribution_summary.md",
   "condition": "HINDCAST: final public fire perimeter is supplied as an input, matching the Camp Fire and LA PR #23 validation condition.",
   "distance_quantity": "scripts.validate_reconstruction.distance_baseline(result_df), derived from result_df['distance_to_edge_m']; higher means closer/deeper inside final perimeter",
-  "engine_commit": "875a1780d2eab23005835f37d6d6df63b5596721",
+  "engine_commit": "4505ab10118e9b8521bd32172669f970b68d0e0f",
   "environment": {
     "cwd": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-feature-attribution-analysis",
     "executable": "/Users/jarvis-ops/agent-fire-physicist/.venv/bin/python",
@@ -986,7 +986,7 @@
       "n_destroyed": 9419
     }
   ],
-  "generated_at": "2026-07-05T13:05:31+00:00",
+  "generated_at": "2026-07-05T13:25:14+00:00",
   "generator": "scripts/analyze_feature_attribution.py",
   "hypothesis_summary": {
     "hypothesis_read": "Partially confirmed: Camp has positive orthogonal rank signal, but at least one LA fire also has a positive incremental feature.",
