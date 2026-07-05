@@ -1,6 +1,22 @@
 {
+  "case_slice": {
+    "end_index": null,
+    "selected_source_row_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "start_index": null
+  },
   "commands": [
-    "scripts/run_openrouter_evidence_pack.py --model qwen/qwen3.7-max --run-name edge10_qwen --trace-dir receipts/r4_harness_debug/openrouter/qwen_dev/traces --receipt receipts/r4_harness_debug/openrouter/qwen_dev/edge10_qwen_receipt.json --resume"
+    "scripts/run_openrouter_evidence_pack.py --model qwen/qwen3.7-max --run-name edge10_qwen --trace-dir receipts/r4_harness_debug/openrouter/qwen_dev/traces --receipt receipts/r4_harness_debug/openrouter/qwen_dev/edge10_qwen_receipt.json --harness-variant frozen --resume"
   ],
   "cost": {
     "cost_per_building_usd": 0.012427125,
@@ -9,7 +25,8 @@
   "data_hashes": {
     "/Users/jarvis-ops/agent-fire-physicist/data/test_buildings_10.csv": "24178e2a340cbe9d0c6215966188e5859752c7086e47ccacb5cbfc378e7271df"
   },
-  "generated_at": "2026-07-05T02:20:43.910005+00:00",
+  "generated_at": "2026-07-05T03:57:41.622849+00:00",
+  "harness_variant": "frozen",
   "metrics": {
     "accuracy_at_0.5": 0.6,
     "auc": 0.5416666666666667,
@@ -361,5 +378,21 @@
       "path": "receipts/r4_harness_debug/openrouter/qwen_dev/traces/edge10_qwen_009_211851.json",
       "sha256": "c73e47ac5c19020b88914137d45da6e7676dad99b3a04a7f4ab53ad201796764"
     }
-  ]
+  ],
+  "variant_design": {
+    "label": "Frozen R4 evidence-pack incumbent",
+    "rationale": "The already confirmed R4 incumbent: fixed leak-free evidence pack, then one final model judgment using the v12 scaffold.",
+    "tool_order": [
+      "get_distance_to_perimeter",
+      "get_fire_zone",
+      "get_vegetation_dryness",
+      "get_canopy_cover",
+      "get_fuel_model",
+      "get_ember_exposure",
+      "get_wind_exposure",
+      "get_terrain_features",
+      "get_neighborhood",
+      "get_cascade_potential"
+    ]
+  }
 }

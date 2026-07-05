@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 import time
@@ -16,7 +17,9 @@ import httpx
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.agent.orchestrator import (
+    MANDATORY_EVIDENCE_TOOLS,
     PROJECT_ROOT,
+    SYSTEM_PROMPT,
     _extract_json,
     _json_dumps,
     _normalize_judgment,
@@ -29,17 +32,240 @@ from src.agent.orchestrator import (
     build_toolkit,
     cited_tool_markers,
     evaluate_predictions,
-    execute_evidence_pack,
     load_ground_truth_150,
     load_ground_truth_from_csv,
     load_existing_trace,
-    expected_resume_prompt_sha256,
     tool_schema_receipt,
     validate_existing_trace_prompt,
 )
 
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+
+VARIANT_SPECS: dict[str, dict[str, Any]] = {
+    "frozen": {
+        "label": "Frozen R4 evidence-pack incumbent",
+        "rationale": (
+            "The already confirmed R4 incumbent: fixed leak-free evidence pack, "
+            "then one final model judgment using the v12 scaffold."
+        ),
+        "instructions": None,
+        "tool_order": MANDATORY_EVIDENCE_TOOLS,
+    },
+    "round1_gate_matrix": {
+        "label": "Gate-first component matrix",
+        "rationale": (
+            "Tests whether a structured exposure/vulnerability/cascade matrix "
+            "helps the model apply hard negative gates before assigning risk."
+        ),
+        "tool_order": [
+            "get_distance_to_perimeter",
+            "get_fire_zone",
+            "get_fuel_model",
+            "get_vegetation_dryness",
+            "get_canopy_cover",
+            "get_ember_exposure",
+            "get_wind_exposure",
+            "get_terrain_features",
+            "get_neighborhood",
+            "get_cascade_potential",
+        ],
+        "instructions": """You are operating after the harness has executed a
+fixed leak-free physics evidence pack for this building. Treat the tool
+transcript as the evidence source; do not ask for more tools and do not infer
+from post-fire outcomes.
+
+Use a gate-first component matrix:
+1. Exposure: distance/fire-zone, ember, wind, and terrain values.
+2. Fuel and vulnerability: LANDFIRE fuel, NDVI dryness, canopy, and pre-fire
+   structure context.
+3. Cascade: neighborhood density/spacing and cascade potential.
+4. Hard negative gates: outside perimeter with low fuel/NDVI/canopy, weak
+   ember/wind, or isolated spacing can cap risk. Cite the specific returned
+   values that justify any cap.
+5. Sustained exposure gates: deep inside the perimeter or inside with strong
+   ember/wind/canopy/cascade should remain elevated unless multiple returned
+   tools contradict it.
+
+Return exactly one JSON object and no markdown:
+{"action":"final","damage_probability":0.0,"predicted_outcome":"survived","confidence":"low","component_matrix":{"exposure":"...","vulnerability":"...","cascade":"...","hard_gates":"..."},"reasoning":"cite specific returned tool values","key_factors":["..."],"applied_gates":["..."],"uncertainty":"..."}
+""",
+    },
+    "round1_counterevidence": {
+        "label": "Counter-evidence ledger",
+        "rationale": (
+            "Tests whether separating destroy and survive evidence reduces "
+            "over-copying of the deterministic prior and makes conflicts explicit."
+        ),
+        "tool_order": [
+            "get_distance_to_perimeter",
+            "get_ember_exposure",
+            "get_wind_exposure",
+            "get_terrain_features",
+            "get_vegetation_dryness",
+            "get_canopy_cover",
+            "get_fuel_model",
+            "get_neighborhood",
+            "get_cascade_potential",
+            "get_fire_zone",
+        ],
+        "instructions": """You are operating after the harness has executed a
+fixed leak-free physics evidence pack for this building. Treat the tool
+transcript as the evidence source; do not ask for more tools and do not infer
+from post-fire outcomes.
+
+Use the v12 frame, but make a counter-evidence ledger before deciding:
+- Evidence for destruction: returned values showing direct exposure, ember/wind
+  exposure, burnable fuel/vegetation, vulnerable structure context, or cascade.
+- Evidence for survival: returned values showing outside/edge exposure, weak
+  ember/wind, sparse fuels/canopy, non-burnable fuel, or isolation.
+- Conflict rule: one weak component cannot erase strong multi-tool exposure;
+  likewise the deterministic prior cannot override multiple hard negative
+  returned values.
+- Final probability should be the balance of this ledger, not a threshold tuned
+  to one building.
+
+Return exactly one JSON object and no markdown:
+{"action":"final","damage_probability":0.0,"predicted_outcome":"survived","confidence":"low","evidence_for_destruction":["..."],"evidence_for_survival":["..."],"reasoning":"cite specific returned tool values","key_factors":["..."],"applied_gates":["..."],"uncertainty":"..."}
+""",
+    },
+    "round1_cascade_first": {
+        "label": "Cascade-first exposure integration",
+        "rationale": (
+            "Tests whether moving neighborhood/cascade evidence earlier improves "
+            "edge-zone calls where structure-to-structure spread can dominate."
+        ),
+        "tool_order": [
+            "get_distance_to_perimeter",
+            "get_fire_zone",
+            "get_neighborhood",
+            "get_cascade_potential",
+            "get_ember_exposure",
+            "get_wind_exposure",
+            "get_canopy_cover",
+            "get_vegetation_dryness",
+            "get_fuel_model",
+            "get_terrain_features",
+        ],
+        "instructions": """You are operating after the harness has executed a
+fixed leak-free physics evidence pack for this building. Treat the tool
+transcript as the evidence source; do not ask for more tools and do not infer
+from post-fire outcomes.
+
+Use a cascade-first interpretation of DAMAGE = EXPOSURE x VULNERABILITY x
+CASCADE_MODIFIER:
+1. Establish the exposure spine from perimeter distance and fire zone.
+2. Inspect neighborhood and cascade before assigning the final probability.
+3. Then adjust with ember, wind, canopy, NDVI, fuel, and terrain.
+4. Tight spacing/high cascade can lift risk when exposure is credible; isolated
+   spacing can reduce risk when exposure is marginal.
+5. Do not let cascade alone create damage if the exposure/fuel tools rule fire
+   out. Cite the returned values either way.
+
+Return exactly one JSON object and no markdown:
+{"action":"final","damage_probability":0.0,"predicted_outcome":"survived","confidence":"low","cascade_read":"...","exposure_read":"...","vulnerability_read":"...","reasoning":"cite specific returned tool values","key_factors":["..."],"applied_gates":["..."],"uncertainty":"..."}
+""",
+    },
+}
+
+
+def variant_spec(name: str) -> dict[str, Any]:
+    try:
+        return VARIANT_SPECS[name]
+    except KeyError as exc:
+        choices = ", ".join(sorted(VARIANT_SPECS))
+        raise ValueError(f"Unknown harness variant {name!r}; choose one of {choices}") from exc
+
+
+def execute_variant_evidence_pack(
+    payload: dict[str, Any],
+    toolkit: Any,
+    variant: str,
+) -> list[dict[str, Any]]:
+    tool_calls = []
+    for turn, tool_name in enumerate(variant_spec(variant)["tool_order"], start=1):
+        tool_input = {"building_id": payload["building_id"]}
+        result = toolkit.dispatch_dict(tool_name, tool_input)
+        tool_calls.append(
+            {
+                "turn": turn,
+                "tool_name": tool_name,
+                "tool_input": tool_input,
+                "reason": f"mandatory_evidence_pack:{variant}",
+                "result": result,
+            }
+        )
+    return tool_calls
+
+
+def build_variant_prompt(
+    payload: dict[str, Any],
+    tool_calls: list[dict[str, Any]],
+    variant: str,
+) -> str:
+    if variant == "frozen":
+        return build_evidence_pack_prompt(payload, tool_calls)
+
+    body = {
+        "task": "Assess one building from the executed leak-free physics evidence pack.",
+        "harness_variant": variant,
+        "variant_design": {
+            "label": variant_spec(variant)["label"],
+            "rationale": variant_spec(variant)["rationale"],
+            "tool_order": variant_spec(variant)["tool_order"],
+        },
+        "building_payload_without_precomputed_tool_outputs": _safe_agent_payload(payload),
+        "executed_tool_transcript": [
+            {
+                "tool_name": call["tool_name"],
+                "tool_input": call["tool_input"],
+                "result": call["result"],
+            }
+            for call in tool_calls
+        ],
+        "parse_error_to_fix": None,
+    }
+    return SYSTEM_PROMPT + "\n\n" + variant_spec(variant)["instructions"] + "\n\n" + _json_dumps(body)
+
+
+def extract_model_json(content: str) -> dict[str, Any]:
+    try:
+        return _extract_json(content)
+    except Exception:
+        decoder = json.JSONDecoder()
+        for idx, char in enumerate(content):
+            if char != "{":
+                continue
+            try:
+                parsed, _end = decoder.raw_decode(content[idx:])
+            except json.JSONDecodeError:
+                continue
+            if isinstance(parsed, dict):
+                return parsed
+        raise
+
+
+def select_payload_slice(
+    payloads: list[dict[str, Any]],
+    start_index: int | None,
+    end_index: int | None,
+) -> list[dict[str, Any]]:
+    if start_index is not None and start_index < 0:
+        raise ValueError("--start-index must be non-negative")
+    if end_index is not None and end_index < 0:
+        raise ValueError("--end-index must be non-negative")
+    if start_index is not None and end_index is not None and end_index <= start_index:
+        raise ValueError("--end-index must be greater than --start-index")
+
+    selected = [
+        payload
+        for payload in payloads
+        if (start_index is None or int(payload["source_row_index"]) >= start_index)
+        and (end_index is None or int(payload["source_row_index"]) < end_index)
+    ]
+    if not selected:
+        raise ValueError("Selected payload slice is empty")
+    return selected
 
 
 def openrouter_key() -> str:
@@ -67,27 +293,67 @@ def model_pricing(model: str) -> dict[str, float]:
     return {"prompt": 0.0, "completion": 0.0}
 
 
-def call_openrouter(prompt: str, model: str, temperature: float) -> tuple[str, dict[str, Any]]:
+def call_openrouter(
+    prompt: str,
+    model: str,
+    temperature: float,
+    retries: int = 3,
+) -> tuple[str, dict[str, Any]]:
     body = {
         "model": model,
         "temperature": temperature,
         "messages": [{"role": "user", "content": prompt}],
     }
-    started = time.time()
-    with httpx.Client(timeout=180.0) as client:
-        response = client.post(
-            OPENROUTER_URL,
-            headers={
-                "Authorization": f"Bearer {openrouter_key()}",
-                "Content-Type": "application/json",
-                "HTTP-Referer": "https://github.com/suryatejaadluri/agent-fire-physicist",
-                "X-Title": "agent-fire-physicist-r4",
-            },
-            json=body,
-        )
-    elapsed = time.time() - started
-    if response.status_code >= 400:
-        raise RuntimeError(f"OpenRouter HTTP {response.status_code}: {response.text[:1000]}")
+    retryable_statuses = {408, 409, 425, 429, 500, 502, 503, 504}
+    attempts = []
+    last_error = ""
+    for attempt in range(1, retries + 2):
+        started = time.time()
+        try:
+            with httpx.Client(timeout=180.0) as client:
+                response = client.post(
+                    OPENROUTER_URL,
+                    headers={
+                        "Authorization": f"Bearer {openrouter_key()}",
+                        "Content-Type": "application/json",
+                        "HTTP-Referer": "https://github.com/suryatejaadluri/agent-fire-physicist",
+                        "X-Title": "agent-fire-physicist-r4",
+                    },
+                    json=body,
+                )
+            elapsed = time.time() - started
+            attempts.append(
+                {
+                    "attempt": attempt,
+                    "status_code": response.status_code,
+                    "elapsed_seconds": round(elapsed, 3),
+                }
+            )
+            if response.status_code < 400:
+                break
+            last_error = response.text[:1000]
+            if response.status_code not in retryable_statuses or attempt > retries:
+                raise RuntimeError(
+                    f"OpenRouter HTTP {response.status_code}: {response.text[:1000]}"
+                )
+        except httpx.HTTPError as exc:
+            elapsed = time.time() - started
+            attempts.append(
+                {
+                    "attempt": attempt,
+                    "status_code": None,
+                    "elapsed_seconds": round(elapsed, 3),
+                    "error": str(exc)[:1000],
+                }
+            )
+            last_error = str(exc)[:1000]
+            if attempt > retries:
+                raise RuntimeError(f"OpenRouter request failed: {last_error}") from exc
+        time.sleep(min(2**attempt, 20))
+    else:
+        raise RuntimeError(f"OpenRouter request failed: {last_error}")
+
+    elapsed = attempts[-1]["elapsed_seconds"]
     raw = response.json()
     choice = raw["choices"][0]
     return choice["message"]["content"], {
@@ -96,6 +362,7 @@ def call_openrouter(prompt: str, model: str, temperature: float) -> tuple[str, d
         "actual_model": raw.get("model"),
         "temperature": temperature,
         "elapsed_seconds": round(elapsed, 3),
+        "attempts": attempts,
         "usage": raw.get("usage", {}),
         "response_id": raw.get("id"),
         "finish_reason": choice.get("finish_reason"),
@@ -123,10 +390,14 @@ def run_dataset(
     trace_dir: Path,
     limit: int | None,
     resume: bool,
+    harness_variant: str,
+    start_index: int | None,
+    end_index: int | None,
 ) -> tuple[list[dict[str, Any]], list[Path], dict[str, Any]]:
-    payloads = build_payloads(buildings_path, limit=limit)
-    assert_payloads_leak_free(payloads)
-    toolkit = build_toolkit(buildings_path, payloads)
+    all_payloads = build_payloads(buildings_path, limit=limit)
+    assert_payloads_leak_free(all_payloads)
+    payloads = select_payload_slice(all_payloads, start_index, end_index)
+    toolkit = build_toolkit(buildings_path, all_payloads)
     pricing = model_pricing(model)
     trace_dir.mkdir(parents=True, exist_ok=True)
 
@@ -137,6 +408,13 @@ def run_dataset(
     for payload in payloads:
         path = trace_path(trace_dir, run_name, payload)
         if resume and path.exists():
+            expected_prompt = _sha256_text(
+                build_variant_prompt(
+                    payload,
+                    execute_variant_evidence_pack(payload, toolkit, harness_variant),
+                    harness_variant,
+                )
+            )
             trace = load_existing_trace(
                 path,
                 expected_payload=payload,
@@ -145,21 +423,17 @@ def run_dataset(
                 temperature=temperature,
                 tool_loop_mode="evidence_pack",
             )
-            validate_existing_trace_prompt(
-                trace,
-                path,
-                expected_resume_prompt_sha256(payload, toolkit, "evidence_pack"),
-            )
+            validate_existing_trace_prompt(trace, path, expected_prompt)
             judgments.append(trace["final_judgment"])
             traces.append(path.resolve())
             last_metadata = trace.get("model_metadata", {})
             costs.append(last_metadata.get("cost", {}))
             continue
 
-        tool_calls = execute_evidence_pack(payload, toolkit)
-        prompt = build_evidence_pack_prompt(payload, tool_calls)
+        tool_calls = execute_variant_evidence_pack(payload, toolkit, harness_variant)
+        prompt = build_variant_prompt(payload, tool_calls, harness_variant)
         content, metadata = call_openrouter(prompt, model, temperature)
-        raw = _extract_json(content)
+        raw = extract_model_json(content)
         judgment = _normalize_judgment(raw, float(payload["v12_prior"]["probability_after_gates"]))
         markers = cited_tool_markers(tool_calls, judgment)
         if not markers:
@@ -177,6 +451,12 @@ def run_dataset(
         metadata = {
             **metadata,
             "tool_loop_mode": "evidence_pack",
+            "harness_variant": harness_variant,
+            "variant_design": {
+                "label": variant_spec(harness_variant)["label"],
+                "rationale": variant_spec(harness_variant)["rationale"],
+                "tool_order": variant_spec(harness_variant)["tool_order"],
+            },
             "prompt_sha256": _sha256_text(prompt),
             "tool_calls": tool_calls,
             "tool_call_count": len(tool_calls),
@@ -186,6 +466,7 @@ def run_dataset(
         trace = {
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "run_name": run_name,
+            "harness_variant": harness_variant,
             "building_id": payload["building_id"],
             "input_fingerprint": payload["input_fingerprint"],
             "tools_called": [call["tool_name"] for call in tool_calls],
@@ -227,8 +508,27 @@ def main() -> int:
     parser.add_argument("--receipt", type=Path, required=True)
     parser.add_argument("--temperature", type=float, default=0.0)
     parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument(
+        "--start-index",
+        type=int,
+        default=None,
+        help="Optional inclusive source_row_index for sharded execution.",
+    )
+    parser.add_argument(
+        "--end-index",
+        type=int,
+        default=None,
+        help="Optional exclusive source_row_index for sharded execution.",
+    )
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument(
+        "--harness-variant",
+        default="frozen",
+        choices=sorted(VARIANT_SPECS),
+        help="Prompt/tool-order variant to evaluate; default preserves the frozen incumbent.",
+    )
     args = parser.parse_args()
+    variant_spec(args.harness_variant)
 
     judgments, traces, metrics = run_dataset(
         args.buildings,
@@ -239,6 +539,9 @@ def main() -> int:
         args.trace_dir,
         args.limit,
         args.resume,
+        args.harness_variant,
+        args.start_index,
+        args.end_index,
     )
     del judgments
     payloads = metrics.pop("payloads")
@@ -255,10 +558,24 @@ def main() -> int:
         "model": args.model,
         "temperature": args.temperature,
         "tool_loop_mode": "evidence_pack",
+        "harness_variant": args.harness_variant,
+        "case_slice": {
+            "start_index": args.start_index,
+            "end_index": args.end_index,
+            "selected_source_row_indices": [
+                int(payload["source_row_index"]) for payload in payloads
+            ],
+        },
+        "variant_design": {
+            "label": variant_spec(args.harness_variant)["label"],
+            "rationale": variant_spec(args.harness_variant)["rationale"],
+            "tool_order": variant_spec(args.harness_variant)["tool_order"],
+        },
         "prompt_sha256": _sha256_text(
-            build_evidence_pack_prompt(
+            build_variant_prompt(
                 payloads[0],
-                execute_evidence_pack(payloads[0], toolkit),
+                execute_variant_evidence_pack(payloads[0], toolkit, args.harness_variant),
+                args.harness_variant,
             )
         ),
         "tool_schemas": tool_schema_receipt(toolkit.tool_names()),
