@@ -239,12 +239,14 @@ def assemble_intensity_score(
     fireline_intensity = byram_fireline_intensity(fuel_model, spread_rate_m_min)
     flame_length = byram_flame_length(fireline_intensity)
 
-    # Radiant heat stand-off distance from the flame front. Buildings outside
-    # the perimeter use their true stand-off (floored at 1 m); buildings at or
-    # inside the perimeter are evaluated at a fixed 10 m. NOTE: this is not
-    # monotone across the boundary (a building just outside is scored closer to
-    # the flame than one just inside) -- see the M2 heat-flux fix.
-    heat_dist = max(abs(distance_to_edge_m), 1.0) if distance_to_edge_m > 0 else 10.0
+    # Radiant heat stand-off distance from the flame front. Monotone in signed
+    # distance: buildings at or inside the perimeter (distance <= 0) are engulfed
+    # and sit at the 1 m floor (peak flux); buildings outside use their true
+    # stand-off. This removes the previous ~100x boundary discontinuity, where an
+    # inside building was evaluated at a fixed 10 m while a building 0.1 m outside
+    # was evaluated at 1 m -- i.e. the just-outside building saw far MORE heat
+    # than the engulfed one, which is backwards (M2 fix).
+    heat_dist = max(distance_to_edge_m, 1.0)
     heat_flux = stefan_boltzmann_heat_flux(
         1000.0, heat_dist, flame_length if flame_length > 0 else 10.0
     )
