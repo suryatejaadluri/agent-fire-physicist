@@ -1,0 +1,490 @@
+{
+  "building_id": "218551",
+  "cited_tool_result_markers": [
+    "0",
+    "0.07",
+    "0.2",
+    "0.238",
+    "0.6",
+    "1",
+    "1.0",
+    "90.3"
+  ],
+  "final_judgment": {
+    "applied_gates": [],
+    "confidence": "medium",
+    "damage_probability": 0.6,
+    "key_factors": [
+      "distance to perimeter (4239m inside)",
+      "direct flame zone",
+      "high wind speed",
+      "ember exposure",
+      "NDVI",
+      "isolated spacing"
+    ],
+    "predicted_outcome": "destroyed",
+    "reasoning": "Building is deep inside the fire perimeter (4239m) in DIRECT_FLAME zone, with high wind (90.3 km/h) and downwind ember exposure (1.0). NDVI of 0.238 indicates dry vegetation. Vulnerability is moderate (0.6) due to pre-1997 construction. Neighborhood is isolated with low cascade potential (0.07), reducing cascade risk. The v12 prior probability of 0.3449 is adjusted upward to reflect the extreme sustained exposure from being in the direct flame zone, resulting in a damage probability of 0.6.",
+    "uncertainty": "No uncertainty about perimeter and zone; foundation type B is ambiguous but not required for gates; no crawlspace or fuel continuity data available."
+  },
+  "generated_at": "2026-07-04T21:41:20.269648+00:00",
+  "input_fingerprint": "514ce107b7d0e877de660e06fb9bdd40c2b2d97455c8702c21b7cf41b134379a",
+  "model_metadata": {
+    "actual_model": "deepseek/deepseek-v4-flash-20260423",
+    "cited_tool_result_markers": [
+      "0",
+      "0.07",
+      "0.2",
+      "0.238",
+      "0.6",
+      "1",
+      "1.0",
+      "90.3"
+    ],
+    "cost": {
+      "completion_cost_usd": 0.00090486,
+      "completion_tokens": 5027,
+      "prompt_cost_usd": 0.00020925,
+      "prompt_tokens": 2325,
+      "total_cost_usd": 0.00111411
+    },
+    "elapsed_seconds": 34.418,
+    "prompt_sha256": "809eceeac3465de58e5b1db7ddbd69bc904ca9fd42850ab32fe0a13f1883496d",
+    "provider": "openrouter",
+    "requested_model": "deepseek/deepseek-v4-flash",
+    "response_id": "gen-1783201245-5Jf0nqIcAOO7GDvZBn3t",
+    "temperature": 0.0,
+    "tool_call_count": 10,
+    "tool_calls": [
+      {
+        "reason": "mandatory_evidence_pack",
+        "result": {
+          "distance_to_edge_m": -4239.0,
+          "inside_perimeter": true,
+          "interpretation": "Inside perimeter by 4239m"
+        },
+        "tool_input": {
+          "building_id": "218551"
+        },
+        "tool_name": "get_distance_to_perimeter",
+        "turn": 1
+      },
+      {
+        "reason": "mandatory_evidence_pack",
+        "result": {
+          "distance_to_edge_m": -4239.0,
+          "fire_zone": 1,
+          "wind_exposure": 0.364,
+          "zone_description": "DIRECT_FLAME \u2014 Inside fire perimeter, fully engulfed area. Survival depends on structure hardening and defensible space.",
+          "zone_name": "DIRECT_FLAME"
+        },
+        "tool_input": {
+          "building_id": "218551"
+        },
+        "tool_name": "get_fire_zone",
+        "turn": 2
+      },
+      {
+        "reason": "mandatory_evidence_pack",
+        "result": {
+          "data_source": "Sentinel-2",
+          "dryness_score": 0.6,
+          "interpretation": "DRY",
+          "ndvi": 0.238
+        },
+        "tool_input": {
+          "building_id": "218551"
+        },
+        "tool_name": "get_vegetation_dryness",
+        "turn": 3
+      },
+      {
+        "reason": "mandatory_evidence_pack",
+        "result": {
+          "canopy_cover_pct": 29.0,
+          "data_source": "NLCD",
+          "interpretation": "LOW \u2014 limited canopy fuel"
+        },
+        "tool_input": {
+          "building_id": "218551"
+        },
+        "tool_name": "get_canopy_cover",
+        "turn": 4
+      },
+      {
+        "reason": "mandatory_evidence_pack",
+        "result": {
+          "data_source": "LANDFIRE FBFM40",
+          "effective_fuel_model": 185,
+          "is_non_burnable_class": false,
+          "raw_fuel_model": 185
+        },
+        "tool_input": {
+          "building_id": "218551"
+        },
+        "tool_name": "get_fuel_model",
+        "turn": 5
+      },
+      {
+        "reason": "mandatory_evidence_pack",
+        "result": {
+          "ember_probability": 1.0,
+          "ember_zone": "INSIDE_PERIMETER",
+          "is_downwind": true,
+          "note": "IBHS research: 90% of WUI ignitions from embers. Fixed formula weights ember at only 5% (inside) / 15% (outside).",
+          "wind_speed_kmh": 80
+        },
+        "tool_input": {
+          "building_id": "218551"
+        },
+        "tool_name": "get_ember_exposure",
+        "turn": 6
+      },
+      {
+        "reason": "mandatory_evidence_pack",
+        "result": {
+          "base_wind_speed_kmh": 80,
+          "effective_wind_speed_kmh": 90.3,
+          "is_downwind": true,
+          "prevailing_wind_dir_deg": 45,
+          "terrain_wind_multiplier": 1.13,
+          "wind_exposure_score": 0.364
+        },
+        "tool_input": {
+          "building_id": "218551"
+        },
+        "tool_name": "get_wind_exposure",
+        "turn": 7
+      },
+      {
+        "reason": "mandatory_evidence_pack",
+        "result": {
+          "aspect_degrees": 194.4,
+          "data_source": "DEM",
+          "elevation_m": 427.4,
+          "slope_degrees": 2.4,
+          "terrain_class": "lower_slope/valley",
+          "wind_acceleration_factor": 1.13
+        },
+        "tool_input": {
+          "building_id": "218551"
+        },
+        "tool_name": "get_terrain_features",
+        "turn": 8
+      },
+      {
+        "reason": "mandatory_evidence_pack",
+        "result": {
+          "building_spacing_score": 0.175,
+          "cluster_density_per_hectare": 1.6,
+          "density_classification": "ISOLATED \u2014 minimal cascade risk",
+          "mean_distance_5_nearest_m": 47.1,
+          "neighbors_within_100m": 5,
+          "neighbors_within_10m": 0,
+          "neighbors_within_30m": 1,
+          "note": "0 structures within 10m radiant heat ignition zone (12.5+ kW/m\u00b2 threshold)."
+        },
+        "tool_input": {
+          "building_id": "218551"
+        },
+        "tool_name": "get_neighborhood",
+        "turn": 9
+      },
+      {
+        "reason": "mandatory_evidence_pack",
+        "result": {
+          "cascade_potential": 0.07,
+          "ignitable_fraction": 0.0,
+          "interpretation": "LOW",
+          "neighbors_in_ignition_zone": 0
+        },
+        "tool_input": {
+          "building_id": "218551"
+        },
+        "tool_name": "get_cascade_potential",
+        "turn": 10
+      }
+    ],
+    "tool_loop_mode": "evidence_pack",
+    "usage": {
+      "completion_tokens": 5027,
+      "completion_tokens_details": {
+        "audio_tokens": 0,
+        "image_tokens": 0,
+        "reasoning_tokens": 4769
+      },
+      "cost": 0.001658786,
+      "cost_details": {
+        "upstream_inference_completions_cost": 0.001347236,
+        "upstream_inference_cost": 0.001658786,
+        "upstream_inference_prompt_cost": 0.00031155
+      },
+      "is_byok": false,
+      "prompt_tokens": 2325,
+      "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cache_write_tokens": 0,
+        "cached_tokens": 0,
+        "video_tokens": 0
+      },
+      "total_tokens": 7352
+    }
+  },
+  "payload_leakage_check": {
+    "forbidden_payload_keys": [],
+    "visible_payload_omits_precomputed_tool_outputs": true
+  },
+  "payload_visible_to_agent": {
+    "building_id": "218551",
+    "fire_event": {
+      "name": "Camp Fire 2018",
+      "start_date": "2018-11-08",
+      "wind_direction_deg": 45,
+      "wind_speed_kmh": 80
+    },
+    "input_fingerprint": "514ce107b7d0e877de660e06fb9bdd40c2b2d97455c8702c21b7cf41b134379a",
+    "location": {
+      "address": "3806  GRANDA VISTA DR   PARADISE CA 95969",
+      "latitude": 39.74230588,
+      "longitude": -121.65433423
+    },
+    "pre_fire_building": {
+      "code_era": "pre-1997",
+      "nsi": {
+        "foundation_type": "B",
+        "foundation_type_known": true,
+        "match_distance_m": 30.4,
+        "num_stories": 1,
+        "source": "NSI",
+        "sqft": 1074.0
+      },
+      "structural_vulnerability": 0.6,
+      "structure_type": "Single Family Residence Single Story",
+      "year_built": 1988.0
+    },
+    "source_row_index": 47,
+    "v12_prior": {
+      "components": {
+        "cascade_modifier": 0.7937,
+        "exposure": 0.7243,
+        "vulnerability": 0.6
+      },
+      "framework": "DAMAGE = EXPOSURE x VULNERABILITY x CASCADE_MODIFIER",
+      "gates": [
+        {
+          "applied": false,
+          "effect": "cap_probability_at_0.20",
+          "name": "No Fuel, No Fire",
+          "reason": "condition not met or NDVI unavailable"
+        },
+        {
+          "applied": false,
+          "effect": "floor_probability_at_0.55",
+          "name": "Extreme Sustained Exposure + Crawlspace",
+          "reason": "condition not met or crawlspace/canopy unavailable"
+        },
+        {
+          "applied": false,
+          "effect": "floor_probability_at_0.55",
+          "name": "Continuous Wildland Fuel + Total Isolation",
+          "reason": "condition not met or fuel-connectivity fields unavailable"
+        }
+      ],
+      "probability_after_gates": 0.3449,
+      "raw_probability": 0.3449
+    }
+  },
+  "run_name": "validation150_deepseek",
+  "tool_call_count": 10,
+  "tool_returns": [
+    {
+      "reason": "mandatory_evidence_pack",
+      "result": {
+        "distance_to_edge_m": -4239.0,
+        "inside_perimeter": true,
+        "interpretation": "Inside perimeter by 4239m"
+      },
+      "tool_input": {
+        "building_id": "218551"
+      },
+      "tool_name": "get_distance_to_perimeter",
+      "turn": 1
+    },
+    {
+      "reason": "mandatory_evidence_pack",
+      "result": {
+        "distance_to_edge_m": -4239.0,
+        "fire_zone": 1,
+        "wind_exposure": 0.364,
+        "zone_description": "DIRECT_FLAME \u2014 Inside fire perimeter, fully engulfed area. Survival depends on structure hardening and defensible space.",
+        "zone_name": "DIRECT_FLAME"
+      },
+      "tool_input": {
+        "building_id": "218551"
+      },
+      "tool_name": "get_fire_zone",
+      "turn": 2
+    },
+    {
+      "reason": "mandatory_evidence_pack",
+      "result": {
+        "data_source": "Sentinel-2",
+        "dryness_score": 0.6,
+        "interpretation": "DRY",
+        "ndvi": 0.238
+      },
+      "tool_input": {
+        "building_id": "218551"
+      },
+      "tool_name": "get_vegetation_dryness",
+      "turn": 3
+    },
+    {
+      "reason": "mandatory_evidence_pack",
+      "result": {
+        "canopy_cover_pct": 29.0,
+        "data_source": "NLCD",
+        "interpretation": "LOW \u2014 limited canopy fuel"
+      },
+      "tool_input": {
+        "building_id": "218551"
+      },
+      "tool_name": "get_canopy_cover",
+      "turn": 4
+    },
+    {
+      "reason": "mandatory_evidence_pack",
+      "result": {
+        "data_source": "LANDFIRE FBFM40",
+        "effective_fuel_model": 185,
+        "is_non_burnable_class": false,
+        "raw_fuel_model": 185
+      },
+      "tool_input": {
+        "building_id": "218551"
+      },
+      "tool_name": "get_fuel_model",
+      "turn": 5
+    },
+    {
+      "reason": "mandatory_evidence_pack",
+      "result": {
+        "ember_probability": 1.0,
+        "ember_zone": "INSIDE_PERIMETER",
+        "is_downwind": true,
+        "note": "IBHS research: 90% of WUI ignitions from embers. Fixed formula weights ember at only 5% (inside) / 15% (outside).",
+        "wind_speed_kmh": 80
+      },
+      "tool_input": {
+        "building_id": "218551"
+      },
+      "tool_name": "get_ember_exposure",
+      "turn": 6
+    },
+    {
+      "reason": "mandatory_evidence_pack",
+      "result": {
+        "base_wind_speed_kmh": 80,
+        "effective_wind_speed_kmh": 90.3,
+        "is_downwind": true,
+        "prevailing_wind_dir_deg": 45,
+        "terrain_wind_multiplier": 1.13,
+        "wind_exposure_score": 0.364
+      },
+      "tool_input": {
+        "building_id": "218551"
+      },
+      "tool_name": "get_wind_exposure",
+      "turn": 7
+    },
+    {
+      "reason": "mandatory_evidence_pack",
+      "result": {
+        "aspect_degrees": 194.4,
+        "data_source": "DEM",
+        "elevation_m": 427.4,
+        "slope_degrees": 2.4,
+        "terrain_class": "lower_slope/valley",
+        "wind_acceleration_factor": 1.13
+      },
+      "tool_input": {
+        "building_id": "218551"
+      },
+      "tool_name": "get_terrain_features",
+      "turn": 8
+    },
+    {
+      "reason": "mandatory_evidence_pack",
+      "result": {
+        "building_spacing_score": 0.175,
+        "cluster_density_per_hectare": 1.6,
+        "density_classification": "ISOLATED \u2014 minimal cascade risk",
+        "mean_distance_5_nearest_m": 47.1,
+        "neighbors_within_100m": 5,
+        "neighbors_within_10m": 0,
+        "neighbors_within_30m": 1,
+        "note": "0 structures within 10m radiant heat ignition zone (12.5+ kW/m\u00b2 threshold)."
+      },
+      "tool_input": {
+        "building_id": "218551"
+      },
+      "tool_name": "get_neighborhood",
+      "turn": 9
+    },
+    {
+      "reason": "mandatory_evidence_pack",
+      "result": {
+        "cascade_potential": 0.07,
+        "ignitable_fraction": 0.0,
+        "interpretation": "LOW",
+        "neighbors_in_ignition_zone": 0
+      },
+      "tool_input": {
+        "building_id": "218551"
+      },
+      "tool_name": "get_cascade_potential",
+      "turn": 10
+    }
+  ],
+  "tools_called": [
+    "get_distance_to_perimeter",
+    "get_fire_zone",
+    "get_vegetation_dryness",
+    "get_canopy_cover",
+    "get_fuel_model",
+    "get_ember_exposure",
+    "get_wind_exposure",
+    "get_terrain_features",
+    "get_neighborhood",
+    "get_cascade_potential"
+  ],
+  "v12_prior": {
+    "components": {
+      "cascade_modifier": 0.7937,
+      "exposure": 0.7243,
+      "vulnerability": 0.6
+    },
+    "framework": "DAMAGE = EXPOSURE x VULNERABILITY x CASCADE_MODIFIER",
+    "gates": [
+      {
+        "applied": false,
+        "effect": "cap_probability_at_0.20",
+        "name": "No Fuel, No Fire",
+        "reason": "condition not met or NDVI unavailable"
+      },
+      {
+        "applied": false,
+        "effect": "floor_probability_at_0.55",
+        "name": "Extreme Sustained Exposure + Crawlspace",
+        "reason": "condition not met or crawlspace/canopy unavailable"
+      },
+      {
+        "applied": false,
+        "effect": "floor_probability_at_0.55",
+        "name": "Continuous Wildland Fuel + Total Isolation",
+        "reason": "condition not met or fuel-connectivity fields unavailable"
+      }
+    ],
+    "probability_after_gates": 0.3449,
+    "raw_probability": 0.3449
+  }
+}

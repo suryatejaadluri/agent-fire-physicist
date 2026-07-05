@@ -164,3 +164,30 @@ merge without founder sign-off.
 - `receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_edge_aux_receipt.json`
 - `receipts/r4_harness_debug/v2_rounds/auxiliary_dev/aux30_buildings.csv`
 - `receipts/r4_harness_debug/v2_rounds/auxiliary_dev/edge10_plus_aux30_buildings.csv`
+
+## Trace Artifacts
+
+The claim-proof script re-derives displayed scores, AUC, accuracy, and P@20
+from committed per-building trace JSON plus the committed label-source manifest.
+Receipt metric fields are checked against the trace-derived values and the script
+fails if they disagree.
+
+Label-source manifest: `receipts/r4_harness_debug/trace_label_sources.json`
+
+| Claim | Trace count | Label source | Trace selector |
+|---|---:|---|---|
+| `gpt_dev.edge10` | 10 | `data/test_buildings_10.csv` | `edge10_` |
+| `gpt_holdout.edge10` | 10 | `data/test_buildings_10.csv` | `edge10_` |
+| `gpt_holdout.validation150` | 150 | `data/ground_truth_150.json` | `validation150_` |
+| `qwen_dev` | 10 | `data/test_buildings_10.csv` | all manifest traces |
+| `qwen_holdout` | 150 | `data/ground_truth_150.json` | all manifest traces |
+| `deepseek_dev` | 10 | `data/test_buildings_10.csv` | all manifest traces |
+| `deepseek_holdout` | 150 | `data/ground_truth_150.json` | all manifest traces |
+| `round1_gate_matrix` | 10 | `data/test_buildings_10.csv` | all manifest traces |
+| `round1_counterevidence` | 10 | `data/test_buildings_10.csv` | all manifest traces |
+| `round1_cascade_first` | 10 | `data/test_buildings_10.csv` | all manifest traces |
+| `round2_frozen_aux30` | 30 | `receipts/r4_harness_debug/v2_rounds/auxiliary_dev/aux30_buildings.csv` | all manifest traces |
+| `round2_calibrated_gates` | 40 | `receipts/r4_harness_debug/v2_rounds/auxiliary_dev/edge10_plus_aux30_buildings.csv` | all manifest traces |
+| `round2_structured_uncertainty` | 40 | `receipts/r4_harness_debug/v2_rounds/auxiliary_dev/edge10_plus_aux30_buildings.csv` | all manifest traces |
+| `round2_self_consistency` | 40 | `receipts/r4_harness_debug/v2_rounds/auxiliary_dev/edge10_plus_aux30_buildings.csv` | all manifest traces |
+| `round2_self_consistency_gpt` | 40 | `receipts/r4_harness_debug/v2_rounds/auxiliary_dev/edge10_plus_aux30_buildings.csv` | all manifest traces |

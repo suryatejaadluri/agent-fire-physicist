@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -11,12 +12,427 @@ from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 R4_DIR = PROJECT_ROOT / "receipts" / "r4_harness_debug"
+TRACE_LABEL_SOURCES_PATH = R4_DIR / "trace_label_sources.json"
+
+TRACE_METRIC_SPECS: dict[str, dict[str, Any]] = {
+    "gpt_dev": {
+        "container": "computed_metrics",
+        "metrics": {
+            "edge10": {
+                "label_source": "data/test_buildings_10.csv",
+                "trace_prefix": "edge10_",
+            },
+        },
+    },
+    "gpt_holdout": {
+        "container": "computed_metrics",
+        "metrics": {
+            "edge10": {
+                "label_source": "data/test_buildings_10.csv",
+                "trace_prefix": "edge10_",
+            },
+            "validation150": {
+                "label_source": "data/ground_truth_150.json",
+                "trace_prefix": "validation150_",
+            },
+        },
+    },
+    "qwen_dev": {
+        "container": "metrics",
+        "label_source": "data/test_buildings_10.csv",
+    },
+    "qwen_holdout": {
+        "container": "metrics",
+        "label_source": "data/ground_truth_150.json",
+    },
+    "deepseek_dev": {
+        "container": "metrics",
+        "label_source": "data/test_buildings_10.csv",
+    },
+    "deepseek_holdout": {
+        "container": "metrics",
+        "label_source": "data/ground_truth_150.json",
+    },
+    "round1_gate_matrix": {
+        "container": "metrics",
+        "label_source": "data/test_buildings_10.csv",
+    },
+    "round1_counterevidence": {
+        "container": "metrics",
+        "label_source": "data/test_buildings_10.csv",
+    },
+    "round1_cascade_first": {
+        "container": "metrics",
+        "label_source": "data/test_buildings_10.csv",
+    },
+    "round2_frozen_aux30": {
+        "container": "metrics",
+        "label_source": "receipts/r4_harness_debug/v2_rounds/auxiliary_dev/aux30_buildings.csv",
+    },
+    "round2_calibrated_gates": {
+        "container": "metrics",
+        "label_source": (
+            "receipts/r4_harness_debug/v2_rounds/auxiliary_dev/"
+            "edge10_plus_aux30_buildings.csv"
+        ),
+    },
+    "round2_structured_uncertainty": {
+        "container": "metrics",
+        "label_source": (
+            "receipts/r4_harness_debug/v2_rounds/auxiliary_dev/"
+            "edge10_plus_aux30_buildings.csv"
+        ),
+    },
+    "round2_self_consistency": {
+        "container": "metrics",
+        "label_source": (
+            "receipts/r4_harness_debug/v2_rounds/auxiliary_dev/"
+            "edge10_plus_aux30_buildings.csv"
+        ),
+    },
+    "round2_self_consistency_gpt": {
+        "container": "metrics",
+        "label_source": (
+            "receipts/r4_harness_debug/v2_rounds/auxiliary_dev/"
+            "edge10_plus_aux30_buildings.csv"
+        ),
+    },
+}
 
 
 def load_json(path: Path) -> dict[str, Any]:
     if not path.exists():
         return {}
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def normalize_project_path(path_value: str) -> str:
+    path = Path(path_value)
+    if path.is_absolute():
+        try:
+            return str(path.resolve().relative_to(PROJECT_ROOT))
+        except ValueError:
+            return str(path)
+    return str(path)
+
+
+def load_label_sources(
+    path: Path = TRACE_LABEL_SOURCES_PATH,
+) -> dict[str, dict[int, dict[str, Any]]]:
+    raw = load_json(path)
+    sources: dict[str, dict[int, dict[str, Any]]] = {}
+    for source in raw.get("sources", []):
+        source_path = normalize_project_path(str(source["path"]))
+        sources[source_path] = {
+            int(row["source_row_index"]): row for row in source.get("rows", [])
+        }
+    return sources
+
+
+def load_label_source_shas(path: Path = TRACE_LABEL_SOURCES_PATH) -> dict[str, str]:
+    raw = load_json(path)
+    return {
+        normalize_project_path(str(source["path"])): str(source.get("sha256", "not recorded"))
+        for source in raw.get("sources", [])
+    }
+
+
+def _trace_manifest_items(
+    receipt: dict[str, Any],
+    trace_prefix: str | None,
+) -> list[dict[str, Any]]:
+    items = receipt.get("trace_manifest") or []
+    if not isinstance(items, list):
+        return []
+    return [
+        item
+        for item in items
+        if isinstance(item, dict)
+        and (
+            trace_prefix is None
+            or Path(str(item.get("path", ""))).name.startswith(trace_prefix)
+        )
+    ]
+
+
+def _trace_source_row_index(trace: dict[str, Any]) -> int:
+    if trace.get("source_row_index") is not None:
+        return int(trace["source_row_index"])
+    payload = trace.get("payload_visible_to_agent")
+    if isinstance(payload, dict) and payload.get("source_row_index") is not None:
+        return int(payload["source_row_index"])
+    raise ValueError(
+        f"Trace for building {trace.get('building_id')} is missing source_row_index"
+    )
+
+
+def _trace_score(trace: dict[str, Any]) -> float:
+    if trace.get("damage_probability") is not None:
+        return float(trace["damage_probability"])
+    judgment = trace.get("final_judgment")
+    if isinstance(judgment, dict) and judgment.get("damage_probability") is not None:
+        return float(judgment["damage_probability"])
+    raise ValueError(
+        f"Trace for building {trace.get('building_id')} is missing damage_probability"
+    )
+
+
+def _trace_model(trace: dict[str, Any]) -> str:
+    metadata = trace.get("model_metadata")
+    if not isinstance(metadata, dict):
+        return "not recorded"
+    return str(
+        metadata.get("requested_model")
+        or metadata.get("actual_model")
+        or metadata.get("model")
+        or "not recorded"
+    )
+
+
+def _trace_prompt_hash(trace: dict[str, Any]) -> str:
+    metadata = trace.get("model_metadata")
+    if isinstance(metadata, dict):
+        if metadata.get("prompt_sha256"):
+            return str(metadata["prompt_sha256"])
+        turns = metadata.get("model_turns")
+        if isinstance(turns, list) and turns:
+            first_turn = turns[0]
+            if isinstance(first_turn, dict) and first_turn.get("prompt_sha256"):
+                return str(first_turn["prompt_sha256"])
+    return "not recorded"
+
+
+def _trace_tool_values(trace: dict[str, Any]) -> list[dict[str, Any]]:
+    metadata = trace.get("model_metadata")
+    calls = metadata.get("tool_calls") if isinstance(metadata, dict) else None
+    if not isinstance(calls, list):
+        calls = trace.get("tool_returns")
+    if not isinstance(calls, list):
+        return []
+    compact = []
+    for call in calls:
+        if isinstance(call, dict) and "value" in call and isinstance(call["value"], dict):
+            call = call["value"]
+        if not isinstance(call, dict):
+            continue
+        compact.append(
+            {
+                "tool_name": call.get("tool_name"),
+                "result": call.get("result"),
+            }
+        )
+    return compact
+
+
+def compute_auc(labels: list[int], scores: list[float]) -> float | None:
+    positives = sum(1 for label in labels if label == 1)
+    negatives = len(labels) - positives
+    if positives == 0 or negatives == 0:
+        return None
+
+    order = sorted(range(len(scores)), key=lambda idx: scores[idx])
+    ranks = [0.0] * len(scores)
+    idx = 0
+    while idx < len(order):
+        end = idx + 1
+        while end < len(order) and scores[order[end]] == scores[order[idx]]:
+            end += 1
+        average_rank = (idx + 1 + end) / 2
+        for rank_idx in range(idx, end):
+            ranks[order[rank_idx]] = average_rank
+        idx = end
+
+    positive_rank_sum = sum(ranks[idx] for idx, label in enumerate(labels) if label == 1)
+    return (positive_rank_sum - positives * (positives + 1) / 2) / (positives * negatives)
+
+
+def precision_at_20(labels: list[int], scores: list[float]) -> dict[str, Any] | None:
+    if not scores:
+        return None
+    threshold_idx = int(len(scores) * (1 - 20 / 100))
+    threshold = sorted(scores)[threshold_idx]
+    top_indices = [idx for idx, score in enumerate(scores) if score >= threshold]
+    destroyed = sum(labels[idx] for idx in top_indices)
+    count = len(top_indices)
+    return {
+        "precision": float(destroyed / count) if count else 0.0,
+        "count": int(count),
+        "destroyed": int(destroyed),
+    }
+
+
+def metrics_from_rows(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    labels = [int(row["ground_truth_destroyed"]) for row in rows]
+    scores = [float(row["damage_probability"]) for row in rows]
+    return {
+        "n": len(rows),
+        "per_building": rows,
+        "accuracy_at_0.5": (
+            sum(1 for row in rows if row["correct"]) / len(rows) if rows else None
+        ),
+        "auc": compute_auc(labels, scores) if rows else None,
+        "p_at_20": precision_at_20(labels, scores) if rows else None,
+    }
+
+
+def derive_metrics_from_traces(
+    receipt: dict[str, Any],
+    label_source_path: str,
+    *,
+    trace_prefix: str | None = None,
+    label_sources: dict[str, dict[int, dict[str, Any]]] | None = None,
+    label_source_shas: dict[str, str] | None = None,
+    root: Path = PROJECT_ROOT,
+) -> dict[str, Any]:
+    label_sources = label_sources or load_label_sources()
+    label_source_shas = label_source_shas or load_label_source_shas()
+    normalized_label_source = normalize_project_path(label_source_path)
+    label_rows = label_sources.get(normalized_label_source)
+    if label_rows is None:
+        raise ValueError(f"Missing label source manifest for {normalized_label_source}")
+
+    trace_items = _trace_manifest_items(receipt, trace_prefix)
+    if not trace_items:
+        raise ValueError(f"No trace manifest entries found for {normalized_label_source}")
+
+    rows = []
+    for item in trace_items:
+        trace_path = root / normalize_project_path(str(item["path"]))
+        if not trace_path.exists():
+            raise FileNotFoundError(f"Missing trace artifact: {trace_path}")
+        expected_sha = str(item.get("sha256", ""))
+        actual_sha = sha256_file(trace_path)
+        if actual_sha != expected_sha:
+            raise ValueError(
+                f"Trace sha256 mismatch for {trace_path}: expected {expected_sha}, got {actual_sha}"
+            )
+        expected_bytes = item.get("bytes")
+        if expected_bytes is not None and int(expected_bytes) != trace_path.stat().st_size:
+            raise ValueError(f"Trace byte-count mismatch for {trace_path}")
+
+        trace = load_json(trace_path)
+        source_row_index = _trace_source_row_index(trace)
+        if source_row_index not in label_rows:
+            raise ValueError(
+                f"Trace {trace_path} references row {source_row_index}, "
+                f"not present in {normalized_label_source}"
+            )
+        label_row = label_rows[source_row_index]
+        building_id = str(trace.get("building_id") or "")
+        if str(label_row.get("building_id")) != building_id:
+            raise ValueError(
+                f"Trace {trace_path} building_id {building_id} does not match "
+                f"{normalized_label_source} row {source_row_index}"
+            )
+
+        score = _trace_score(trace)
+        ground_truth = int(label_row["ground_truth_destroyed"])
+        predicted = 1 if score >= 0.5 else 0
+        rows.append(
+            {
+                "source_row_index": source_row_index,
+                "building_id": building_id,
+                "model": _trace_model(trace),
+                "prompt_sha256": _trace_prompt_hash(trace),
+                "tool_values_used": _trace_tool_values(trace),
+                "ground_truth_destroyed": ground_truth,
+                "label_source_reference": {
+                    "path": normalized_label_source,
+                    "sha256": label_source_shas.get(normalized_label_source, "not recorded"),
+                    "source_row_index": source_row_index,
+                },
+                "damage_probability": score,
+                "predicted_destroyed": predicted,
+                "correct": predicted == ground_truth,
+                "trace_path": normalize_project_path(str(item["path"])),
+                "trace_sha256": actual_sha,
+            }
+        )
+
+    rows.sort(key=lambda row: int(row["source_row_index"]))
+    metrics = metrics_from_rows(rows)
+    metrics["trace_proof"] = {
+        "trace_count": len(rows),
+        "trace_prefix": trace_prefix,
+        "label_source": normalized_label_source,
+        "all_trace_sha256_verified": True,
+    }
+    return metrics
+
+
+def _assert_display_metric_matches(
+    existing: dict[str, Any] | None,
+    derived: dict[str, Any],
+    claim_name: str,
+) -> None:
+    if not existing:
+        return
+    checks = {
+        "n": (existing.get("n"), derived.get("n")),
+        "score": (metric_score(existing), metric_score(derived)),
+        "auc": (metric_auc(existing), metric_auc(derived)),
+        "p_at_20": (metric_p20(existing), metric_p20(derived)),
+        "accuracy_at_0.5": (metric_accuracy(existing), metric_accuracy(derived)),
+    }
+    mismatches = {}
+    for name, values in checks.items():
+        if values[0] not in (None, "n/a") and values[0] != values[1]:
+            mismatches[name] = values
+    if mismatches:
+        raise ValueError(
+            f"Trace-derived metrics disagree with receipt for {claim_name}: {mismatches}"
+        )
+
+
+def apply_trace_derived_claim_metrics(data: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    label_sources = load_label_sources()
+    label_source_shas = load_label_source_shas()
+    for receipt_name, spec in TRACE_METRIC_SPECS.items():
+        receipt = data.get(receipt_name)
+        if not receipt:
+            continue
+        container = str(spec["container"])
+        metric_specs = spec.get("metrics")
+        if isinstance(metric_specs, dict):
+            existing_metrics = receipt.get(container)
+            updated = dict(existing_metrics) if isinstance(existing_metrics, dict) else {}
+            for metric_name, metric_spec in metric_specs.items():
+                derived = derive_metrics_from_traces(
+                    receipt,
+                    str(metric_spec["label_source"]),
+                    trace_prefix=metric_spec.get("trace_prefix"),
+                    label_sources=label_sources,
+                    label_source_shas=label_source_shas,
+                )
+                existing_metric = updated.get(metric_name)
+                _assert_display_metric_matches(
+                    existing_metric if isinstance(existing_metric, dict) else None,
+                    derived,
+                    f"{receipt_name}.{metric_name}",
+                )
+                updated[metric_name] = derived
+            receipt[container] = updated
+            continue
+
+        derived = derive_metrics_from_traces(
+            receipt,
+            str(spec["label_source"]),
+            trace_prefix=spec.get("trace_prefix"),
+            label_sources=label_sources,
+            label_source_shas=label_source_shas,
+        )
+        existing = receipt.get(container)
+        _assert_display_metric_matches(
+            existing if isinstance(existing, dict) else None,
+            derived,
+            receipt_name,
+        )
+        receipt[container] = derived
+    return data
 
 
 def metric_rows(metrics: dict[str, Any] | None) -> list[dict[str, Any]]:
@@ -177,7 +593,8 @@ def receipt_paths() -> dict[str, Path]:
 
 
 def load_receipts() -> dict[str, dict[str, Any]]:
-    return {name: load_json(path) for name, path in receipt_paths().items()}
+    data = {name: load_json(path) for name, path in receipt_paths().items()}
+    return apply_trace_derived_claim_metrics(data)
 
 
 def relative(path: Path) -> str:
@@ -519,6 +936,59 @@ def receipts_section() -> str:
     return "\n".join(lines)
 
 
+def _trace_proof_rows(data: dict[str, dict[str, Any]]) -> list[list[str]]:
+    rows = []
+    for receipt_name, spec in TRACE_METRIC_SPECS.items():
+        receipt = data.get(receipt_name, {})
+        container = str(spec["container"])
+        metric_specs = spec.get("metrics")
+        if isinstance(metric_specs, dict):
+            metrics_by_name = receipt.get(container)
+            if not isinstance(metrics_by_name, dict):
+                continue
+            for metric_name in metric_specs:
+                metrics = metrics_by_name.get(metric_name)
+                if isinstance(metrics, dict):
+                    rows.append(_trace_proof_row(f"{receipt_name}.{metric_name}", metrics))
+            continue
+        metrics = receipt.get(container)
+        if isinstance(metrics, dict):
+            rows.append(_trace_proof_row(receipt_name, metrics))
+    return rows
+
+
+def _trace_proof_row(claim_name: str, metrics: dict[str, Any]) -> list[str]:
+    proof = metrics.get("trace_proof")
+    if not isinstance(proof, dict):
+        return [f"`{claim_name}`", "n/a", "n/a", "n/a"]
+    prefix = proof.get("trace_prefix")
+    return [
+        f"`{claim_name}`",
+        str(proof.get("trace_count", "n/a")),
+        f"`{proof.get('label_source', 'n/a')}`",
+        f"`{prefix}`" if prefix else "all manifest traces",
+    ]
+
+
+def trace_artifacts_section(data: dict[str, dict[str, Any]]) -> str:
+    rows = _trace_proof_rows(data)
+    lines = [
+        "## Trace Artifacts",
+        "",
+        "The claim-proof script re-derives displayed scores, AUC, accuracy, and P@20",
+        "from committed per-building trace JSON plus the committed label-source manifest.",
+        "Receipt metric fields are checked against the trace-derived values and the script",
+        "fails if they disagree.",
+        "",
+        f"Label-source manifest: `{relative(TRACE_LABEL_SOURCES_PATH)}`",
+        "",
+        "| Claim | Trace count | Label source | Trace selector |",
+        "|---|---:|---|---|",
+    ]
+    lines.extend("| " + " | ".join(row) + " |" for row in rows)
+    return "\n".join(lines)
+
+
 def build_ledger(data: dict[str, dict[str, Any]]) -> str:
     gpt_dev = data.get("gpt_dev", {})
     gpt_holdout = data.get("gpt_holdout", {})
@@ -579,6 +1049,8 @@ per-building traces plus token-cost receipts.
 {final_verdict_section(data)}
 
 {receipts_section()}
+
+{trace_artifacts_section(data)}
 """
 
 
@@ -620,7 +1092,8 @@ Main outcome:
   {status_for_holdout(deepseek_holdout, deepseek_validation, "validation150_deepseek_")}.
 
 All table values below are rendered by `scripts/build_r4_claim_proof.py` from
-the receipt JSON and trace manifests.
+committed per-building trace JSON and the committed label-source manifest.
+Receipt metric fields are checked against those trace-derived values.
 
 ## Frozen Config
 
@@ -656,12 +1129,14 @@ confirmation, and Qwen holdout sections, is generated from receipts at:
 
 {receipts_section()}
 
+{trace_artifacts_section(data)}
+
 ## Verification
 
 Commands run locally:
-- `python scripts/build_r4_claim_proof.py --ledger receipts/r4_harness_debug/ITERATION_LEDGER.md --pr-body /tmp/pr18-body.md`
-- `python -m ruff check .`
-- `python -m pytest`
+- `./.venv/bin/python scripts/build_r4_claim_proof.py --ledger receipts/r4_harness_debug/ITERATION_LEDGER.md --pr-body /tmp/pr18-body.md`
+- `./.venv/bin/python -m ruff check .`
+- `./.venv/bin/python -m pytest`
 
 ## Decision Gate
 

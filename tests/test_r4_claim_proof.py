@@ -1,6 +1,19 @@
 from __future__ import annotations
 
-from scripts.build_r4_claim_proof import build_ledger, build_pr_body
+import hashlib
+import json
+
+import pytest
+
+from scripts.build_r4_claim_proof import (
+    PROJECT_ROOT,
+    build_ledger,
+    build_pr_body,
+    derive_metrics_from_traces,
+    normalize_project_path,
+    receipt_paths,
+    sha256_file,
+)
 
 
 def _metrics(scores: list[tuple[bool, float]], auc: float) -> dict[str, object]:
@@ -12,6 +25,114 @@ def _metrics(scores: list[tuple[bool, float]], auc: float) -> dict[str, object]:
             {"correct": correct, "damage_probability": score} for correct, score in scores
         ],
     }
+
+
+def _write_json(path, payload: dict[str, object]) -> str:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload) + "\n", encoding="utf-8")
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _trace(building_id: str, source_row_index: int, score: float) -> dict[str, object]:
+    return {
+        "building_id": building_id,
+        "payload_visible_to_agent": {"source_row_index": source_row_index},
+        "final_judgment": {"damage_probability": score},
+        "model_metadata": {
+            "requested_model": "test-model",
+            "prompt_sha256": "prompt-hash",
+            "tool_calls": [
+                {"tool_name": "get_fire_zone", "result": {"fire_zone": 1}},
+            ],
+        },
+    }
+
+
+def test_trace_metric_derivation_requires_committed_trace_files(tmp_path) -> None:
+    receipt = {
+        "trace_manifest": [
+            {
+                "path": "missing_trace.json",
+                "sha256": "deadbeef",
+                "bytes": 1,
+            }
+        ]
+    }
+
+    with pytest.raises(FileNotFoundError):
+        derive_metrics_from_traces(
+            receipt,
+            "labels.csv",
+            root=tmp_path,
+            label_sources={
+                "labels.csv": {
+                    0: {
+                        "building_id": "a",
+                        "ground_truth_destroyed": 1,
+                        "source_row_index": 0,
+                    }
+                }
+            },
+            label_source_shas={"labels.csv": "label-sha"},
+        )
+
+
+def test_trace_metric_derivation_rebuilds_metrics_from_trace_json(tmp_path) -> None:
+    first = tmp_path / "traces" / "run_000_a.json"
+    second = tmp_path / "traces" / "run_001_b.json"
+    first_sha = _write_json(first, _trace("a", 0, 0.9))
+    second_sha = _write_json(second, _trace("b", 1, 0.1))
+
+    receipt = {
+        "trace_manifest": [
+            {
+                "path": "traces/run_000_a.json",
+                "sha256": first_sha,
+                "bytes": first.stat().st_size,
+            },
+            {
+                "path": "traces/run_001_b.json",
+                "sha256": second_sha,
+                "bytes": second.stat().st_size,
+            },
+        ]
+    }
+
+    metrics = derive_metrics_from_traces(
+        receipt,
+        "labels.csv",
+        root=tmp_path,
+        label_sources={
+            "labels.csv": {
+                0: {"building_id": "a", "ground_truth_destroyed": 1, "source_row_index": 0},
+                1: {"building_id": "b", "ground_truth_destroyed": 0, "source_row_index": 1},
+            }
+        },
+        label_source_shas={"labels.csv": "label-sha"},
+    )
+
+    assert metrics["n"] == 2
+    assert metrics["auc"] == 1.0
+    assert metrics["accuracy_at_0.5"] == 1.0
+    assert metrics["p_at_20"] == {"precision": 1.0, "count": 1, "destroyed": 1}
+    assert metrics["per_building"][0]["trace_sha256"] == first_sha
+    assert metrics["per_building"][0]["tool_values_used"] == [
+        {"tool_name": "get_fire_zone", "result": {"fire_zone": 1}},
+    ]
+
+
+def test_r4_receipt_trace_manifests_have_artifacts_with_matching_hashes() -> None:
+    checked = 0
+    for receipt_path in receipt_paths().values():
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        for item in receipt.get("trace_manifest", []):
+            trace_path = PROJECT_ROOT / normalize_project_path(str(item["path"]))
+            assert trace_path.exists(), trace_path
+            assert sha256_file(trace_path) == item["sha256"]
+            assert trace_path.stat().st_size == item["bytes"]
+            checked += 1
+
+    assert checked > 0
 
 
 def test_r4_claim_proof_renders_values_from_receipts() -> None:

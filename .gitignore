@@ -12,6 +12,10 @@ cache/
 derived/
 traces/
 *_traces/
+!receipts/r4_harness_debug/**/traces/
+!receipts/r4_harness_debug/**/traces/*.json
+!receipts/r4_harness_debug/**/*_traces/
+!receipts/r4_harness_debug/**/*_traces/*.json
 .DS_Store
 nohup.out
 *.log
