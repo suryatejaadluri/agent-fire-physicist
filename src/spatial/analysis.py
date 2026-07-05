@@ -29,7 +29,7 @@ def _geojson_geometries(data: dict):
         yield shape(data)
 
 
-def load_fire_perimeter(filepath: Path):
+def load_fire_perimeter(filepath: Path, expected_bounds=None, expected_name: str = "Camp Fire"):
     """Load fire perimeter and return Shapely geometry."""
     with open(filepath) as f:
         data = json.load(f)
@@ -42,10 +42,14 @@ def load_fire_perimeter(filepath: Path):
     perimeter = make_valid(unary_union(geometries))
     if perimeter.is_empty:
         raise ValueError(f"{filepath} produced an empty perimeter geometry")
-    if not perimeter.intersects(CAMP_FIRE_EXPECTED_BBOX):
+    expected_bbox = CAMP_FIRE_EXPECTED_BBOX
+    if expected_bounds is not None:
+        expected_bbox = box(*expected_bounds)
+
+    if not perimeter.intersects(expected_bbox):
         raise ValueError(
-            f"{filepath} does not intersect the expected Camp Fire bounds "
-            f"{tuple(CAMP_FIRE_EXPECTED_BBOX.bounds)}"
+            f"{filepath} does not intersect the expected {expected_name} bounds "
+            f"{tuple(expected_bbox.bounds)}"
         )
     return perimeter
 

@@ -51,7 +51,12 @@ def write_ndvi_raster(path, data, *, crs, transform, rasterio_module=None):
         dst.write(ndvi, 1)
 
 
-def try_planetary_computer(output_path=DEFAULT_OUTPUT_PATH):
+def try_planetary_computer(
+    output_path=DEFAULT_OUTPUT_PATH,
+    *,
+    bbox: dict[str, float] | None = None,
+    datetime_range: str = "2018-10-01/2018-10-31",
+):
     """Download from Planetary Computer STAC API, mosaicking multiple tiles."""
     import numpy as np
     import pystac_client
@@ -64,17 +69,25 @@ def try_planetary_computer(output_path=DEFAULT_OUTPUT_PATH):
     import tempfile
     import os
 
+    target_bbox = bbox or BBOX
+    target_bbox_list = [
+        target_bbox["min_lon"],
+        target_bbox["min_lat"],
+        target_bbox["max_lon"],
+        target_bbox["max_lat"],
+    ]
+
     print("Connecting to Planetary Computer STAC API...")
     catalog = pystac_client.Client.open(
         "https://planetarycomputer.microsoft.com/api/stac/v1",
         modifier=planetary_computer.sign_inplace,
     )
 
-    print("Searching for Sentinel-2 L2A scenes: October 2018, cloud cover < 20%...")
+    print(f"Searching for Sentinel-2 L2A scenes: {datetime_range}, cloud cover < 20%...")
     search = catalog.search(
         collections=["sentinel-2-l2a"],
-        bbox=bbox_list,
-        datetime="2018-10-01/2018-10-31",
+        bbox=target_bbox_list,
+        datetime=datetime_range,
         query={"eo:cloud_cover": {"lt": 20}},
     )
 
@@ -119,8 +132,8 @@ def try_planetary_computer(output_path=DEFAULT_OUTPUT_PATH):
             src_crs = nir_src.crs
             left, bottom, right, top = transform_bounds(
                 "EPSG:4326", src_crs,
-                BBOX["min_lon"], BBOX["min_lat"],
-                BBOX["max_lon"], BBOX["max_lat"],
+                target_bbox["min_lon"], target_bbox["min_lat"],
+                target_bbox["max_lon"], target_bbox["max_lat"],
             )
             # Clip to source bounds
             sb = nir_src.bounds
@@ -288,7 +301,7 @@ def verify_raster(path):
 
         # Bbox coverage check
         b = src.bounds
-        target = BBOX
+        target = getattr(verify_raster, "target_bbox", BBOX)
         covers_lon = b.left <= target["min_lon"] and b.right >= target["max_lon"]
         covers_lat = b.bottom <= target["min_lat"] and b.top >= target["max_lat"]
         print(f"  Covers target lon: {covers_lon} (raster: [{b.left:.4f}, {b.right:.4f}], target: [{target['min_lon']}, {target['max_lon']}])")
@@ -303,6 +316,18 @@ def build_parser() -> argparse.ArgumentParser:
         default=DEFAULT_OUTPUT_PATH,
         help="Output GeoTIFF path. Defaults to untracked derived/external/ndvi/.",
     )
+    parser.add_argument(
+        "--bbox",
+        type=float,
+        nargs=4,
+        metavar=("MIN_LON", "MIN_LAT", "MAX_LON", "MAX_LAT"),
+        help="WGS84 bbox. Defaults to Camp Fire bbox.",
+    )
+    parser.add_argument(
+        "--datetime",
+        default="2018-10-01/2018-10-31",
+        help="STAC datetime range. Defaults to October 2018 for Camp Fire.",
+    )
     add_update_manifest_arg(parser)
     return parser
 
@@ -312,13 +337,27 @@ def main(argv=None) -> int:
     output_path = resolve_repo_path(args.output)
     guard_manifest_locked_output(output_path, update_manifest=args.update_manifest)
 
+    target_bbox = BBOX
+    if args.bbox:
+        target_bbox = {
+            "min_lon": args.bbox[0],
+            "min_lat": args.bbox[1],
+            "max_lon": args.bbox[2],
+            "max_lat": args.bbox[3],
+        }
+    verify_raster.target_bbox = target_bbox
+
     if output_path.exists():
         print(f"Existing NDVI raster found: {output_path}")
         verify_raster(output_path)
         return 0
 
     try:
-        success = try_planetary_computer(output_path)
+        success = try_planetary_computer(
+            output_path,
+            bbox=target_bbox,
+            datetime_range=args.datetime,
+        )
     except Exception as e:
         print(f"\nPlanetary Computer failed: {e}")
         success = False
