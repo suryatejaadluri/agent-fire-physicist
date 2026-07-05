@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from scripts.analyze_feature_attribution import (
     FEATURE_SPECS,
@@ -33,6 +34,11 @@ def test_rank_average_blend_is_fixed_half_distance_half_feature() -> None:
 
 
 def test_feature_mapping_has_required_families_and_unavailable_rows() -> None:
+    # AUC comes from the eval-only sklearn.metrics exemption; sklearn is a
+    # dev dependency and is deliberately absent from CI, so skip there like the
+    # other dependency-gated tests rather than weakening the guardrail.
+    pytest.importorskip("sklearn.metrics")
+
     required = {
         "ndvi / canopy / vegetation",
         "slope / terrain",
