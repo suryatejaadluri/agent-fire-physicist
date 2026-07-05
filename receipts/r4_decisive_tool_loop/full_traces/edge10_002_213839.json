@@ -1,0 +1,275 @@
+{
+  "building_id": "213839",
+  "cited_tool_result_markers": [
+    "-770.7",
+    "0.1",
+    "0.779",
+    "true"
+  ],
+  "final_judgment": {
+    "applied_gates": [],
+    "confidence": "medium",
+    "damage_probability": 0.5522,
+    "key_factors": [
+      "inside_perimeter",
+      "distance_to_edge_m",
+      "structural_vulnerability",
+      "exposure",
+      "cascade_modifier",
+      "pre_fire_ndvi"
+    ],
+    "predicted_outcome": "destroyed",
+    "reasoning": "Using v12 DAMAGE = EXPOSURE x VULNERABILITY x CASCADE_MODIFIER: exposure 0.7715 x vulnerability 0.92 x cascade_modifier 0.778 = 0.5522. Tool outputs show the building was inside the perimeter by 770.7 m (distance_to_edge_m -770.7, inside_perimeter true), so the outside-perimeter No Fuel gate does not apply. Pre-fire NDVI was 0.779 with dryness_score 0.1, so vegetation was green rather than low-fuel. The structure is a 1973 pre-1997 single-wide mobile home with high structural_vulnerability 0.92, pushing the probability just above the 0.5 destroyed threshold.",
+    "uncertainty": "Canopy cover, fuel model, crawlspace/foundation type, road crossings, neighbor count, and fuel continuity were not available in returned tool outputs, so the two floor gates remain inactive."
+  },
+  "generated_at": "2026-07-04T18:10:25.376468+00:00",
+  "input_fingerprint": "0ec9624e316c39923002bf7800d00016d49df279f96d2ab25e7f2f8d0d5f0503",
+  "model_metadata": {
+    "actual_model": "gpt-5.5",
+    "capability": "model.run",
+    "cited_tool_result_markers": [
+      "-770.7",
+      "0.1",
+      "0.779",
+      "true"
+    ],
+    "model_turns": [
+      {
+        "metadata": {
+          "actual_model": "gpt-5.5",
+          "capability": "model.run",
+          "command": "openclaw infer model run --gateway --json --model openai/gpt-5.5 '<prompt>'",
+          "elapsed_seconds": 19.98,
+          "provider": "openai",
+          "requested_model": "openai/gpt-5.5",
+          "stderr": "",
+          "transport": "gateway"
+        },
+        "parsed_action": {
+          "action": "tool",
+          "building_id": "213839",
+          "reason": "v12 gates and exposure require signed distance to perimeter and inside/outside status, including whether the structure is more than 3 km deep or outside the fire perimeter.",
+          "tool_name": "get_distance_to_perimeter"
+        },
+        "prompt_sha256": "a4a7c9e8f0a391a1491492696dc508c507bd9179f89ef4983f3d03953d947156",
+        "raw_text": "{\"action\":\"tool\",\"tool_name\":\"get_distance_to_perimeter\",\"building_id\":\"213839\",\"reason\":\"v12 gates and exposure require signed distance to perimeter and inside/outside status, including whether the structure is more than 3 km deep or outside the fire perimeter.\"}",
+        "turn": 1
+      },
+      {
+        "metadata": {
+          "actual_model": "gpt-5.5",
+          "capability": "model.run",
+          "command": "openclaw infer model run --gateway --json --model openai/gpt-5.5 '<prompt>'",
+          "elapsed_seconds": 20.11,
+          "provider": "openai",
+          "requested_model": "openai/gpt-5.5",
+          "stderr": "",
+          "transport": "gateway"
+        },
+        "parsed_action": {
+          "action": "tool",
+          "building_id": "213839",
+          "reason": "No Fuel, No Fire gate requires pre-fire NDVI, and exposure scoring needs vegetation dryness without using outcomes or post-fire data.",
+          "tool_name": "get_vegetation_dryness"
+        },
+        "prompt_sha256": "1365570d9fb70229a1f2fa148bc1551e4e0d57fd7c717d292ac834b3967d1af7",
+        "raw_text": "{\"action\":\"tool\",\"tool_name\":\"get_vegetation_dryness\",\"building_id\":\"213839\",\"reason\":\"No Fuel, No Fire gate requires pre-fire NDVI, and exposure scoring needs vegetation dryness without using outcomes or post-fire data.\"}",
+        "turn": 2
+      },
+      {
+        "metadata": {
+          "actual_model": "gpt-5.5",
+          "capability": "model.run",
+          "command": "openclaw infer model run --gateway --json --model openai/gpt-5.5 '<prompt>'",
+          "elapsed_seconds": 25.13,
+          "provider": "openai",
+          "requested_model": "openai/gpt-5.5",
+          "stderr": "",
+          "transport": "gateway"
+        },
+        "parsed_action": {
+          "action": "final",
+          "applied_gates": [],
+          "confidence": "medium",
+          "damage_probability": 0.5522,
+          "key_factors": [
+            "inside_perimeter",
+            "distance_to_edge_m",
+            "structural_vulnerability",
+            "exposure",
+            "cascade_modifier",
+            "pre_fire_ndvi"
+          ],
+          "predicted_outcome": "destroyed",
+          "reasoning": "Using v12 DAMAGE = EXPOSURE x VULNERABILITY x CASCADE_MODIFIER: exposure 0.7715 x vulnerability 0.92 x cascade_modifier 0.778 = 0.5522. Tool outputs show the building was inside the perimeter by 770.7 m (distance_to_edge_m -770.7, inside_perimeter true), so the outside-perimeter No Fuel gate does not apply. Pre-fire NDVI was 0.779 with dryness_score 0.1, so vegetation was green rather than low-fuel. The structure is a 1973 pre-1997 single-wide mobile home with high structural_vulnerability 0.92, pushing the probability just above the 0.5 destroyed threshold.",
+          "uncertainty": "Canopy cover, fuel model, crawlspace/foundation type, road crossings, neighbor count, and fuel continuity were not available in returned tool outputs, so the two floor gates remain inactive."
+        },
+        "prompt_sha256": "a2d2567d3c401d004c8bbcedba4e951f6deb2ad925537cba9724b54f5a427b27",
+        "raw_text": "{\"action\":\"final\",\"damage_probability\":0.5522,\"predicted_outcome\":\"destroyed\",\"confidence\":\"medium\",\"reasoning\":\"Using v12 DAMAGE = EXPOSURE x VULNERABILITY x CASCADE_MODIFIER: exposure 0.7715 x vulnerability 0.92 x cascade_modifier 0.778 = 0.5522. Tool outputs show the building was inside the perimeter by 770.7 m (distance_to_edge_m -770.7, inside_perimeter true), so the outside-perimeter No Fuel gate does not apply. Pre-fire NDVI was 0.779 with dryness_score 0.1, so vegetation was green rather than low-fuel. The structure is a 1973 pre-1997 single-wide mobile home with high structural_vulnerability 0.92, pushing the probability just above the 0.5 destroyed threshold.\",\"key_factors\":[\"inside_perimeter\",\"distance_to_edge_m\",\"structural_vulnerability\",\"exposure\",\"cascade_modifier\",\"pre_fire_ndvi\"],\"applied_gates\":[],\"uncertainty\":\"Canopy cover, fuel model, crawlspace/foundation type, road crossings, neighbor count, and fuel continuity were not available in returned tool outputs, so the two floor gates remain inactive.\"}",
+        "turn": 3
+      }
+    ],
+    "provider": "openai",
+    "provider_path": "openclaw infer model run --gateway via Codex subscription OAuth",
+    "requested_model": "openai/gpt-5.5",
+    "temperature_requested": 0.0,
+    "temperature_transport": "OpenClaw infer model run CLI has no temperature flag",
+    "tool_call_count": 2,
+    "tool_calls": [
+      {
+        "reason": "v12 gates and exposure require signed distance to perimeter and inside/outside status, including whether the structure is more than 3 km deep or outside the fire perimeter.",
+        "result": {
+          "distance_to_edge_m": -770.7,
+          "inside_perimeter": true,
+          "interpretation": "Inside perimeter by 771m"
+        },
+        "tool_input": {
+          "building_id": "213839"
+        },
+        "tool_name": "get_distance_to_perimeter",
+        "turn": 1
+      },
+      {
+        "reason": "No Fuel, No Fire gate requires pre-fire NDVI, and exposure scoring needs vegetation dryness without using outcomes or post-fire data.",
+        "result": {
+          "data_source": "Sentinel-2",
+          "dryness_score": 0.1,
+          "interpretation": "GREEN",
+          "ndvi": 0.779
+        },
+        "tool_input": {
+          "building_id": "213839"
+        },
+        "tool_name": "get_vegetation_dryness",
+        "turn": 2
+      }
+    ],
+    "transport": "gateway"
+  },
+  "payload_leakage_check": {
+    "forbidden_payload_keys": [],
+    "visible_payload_omits_precomputed_tool_outputs": true
+  },
+  "payload_visible_to_agent": {
+    "building_id": "213839",
+    "fire_event": {
+      "name": "Camp Fire 2018",
+      "start_date": "2018-11-08",
+      "wind_direction_deg": 45,
+      "wind_speed_kmh": 80
+    },
+    "input_fingerprint": "0ec9624e316c39923002bf7800d00016d49df279f96d2ab25e7f2f8d0d5f0503",
+    "location": {
+      "address": "6212  CALVARY CT   MAGALIA CA 95954",
+      "latitude": 39.81751463,
+      "longitude": -121.60634746
+    },
+    "pre_fire_building": {
+      "code_era": "pre-1997",
+      "nsi": {
+        "foundation_type_known": false,
+        "match_distance_m": null
+      },
+      "structural_vulnerability": 0.92,
+      "structure_type": "Mobile Home Single Wide",
+      "year_built": 1973.0
+    },
+    "source_row_index": 2,
+    "v12_prior": {
+      "components": {
+        "cascade_modifier": 0.778,
+        "exposure": 0.7715,
+        "vulnerability": 0.92
+      },
+      "framework": "DAMAGE = EXPOSURE x VULNERABILITY x CASCADE_MODIFIER",
+      "gates": [
+        {
+          "applied": false,
+          "effect": "cap_probability_at_0.20",
+          "name": "No Fuel, No Fire",
+          "reason": "condition not met or NDVI unavailable"
+        },
+        {
+          "applied": false,
+          "effect": "floor_probability_at_0.55",
+          "name": "Extreme Sustained Exposure + Crawlspace",
+          "reason": "condition not met or crawlspace/canopy unavailable"
+        },
+        {
+          "applied": false,
+          "effect": "floor_probability_at_0.55",
+          "name": "Continuous Wildland Fuel + Total Isolation",
+          "reason": "condition not met or fuel-connectivity fields unavailable"
+        }
+      ],
+      "probability_after_gates": 0.5522,
+      "raw_probability": 0.5522
+    }
+  },
+  "reasoning": "Using v12 DAMAGE = EXPOSURE x VULNERABILITY x CASCADE_MODIFIER: exposure 0.7715 x vulnerability 0.92 x cascade_modifier 0.778 = 0.5522. Tool outputs show the building was inside the perimeter by 770.7 m (distance_to_edge_m -770.7, inside_perimeter true), so the outside-perimeter No Fuel gate does not apply. Pre-fire NDVI was 0.779 with dryness_score 0.1, so vegetation was green rather than low-fuel. The structure is a 1973 pre-1997 single-wide mobile home with high structural_vulnerability 0.92, pushing the probability just above the 0.5 destroyed threshold.",
+  "run_name": "edge10",
+  "tool_call_count": 2,
+  "tool_returns": [
+    {
+      "reason": "v12 gates and exposure require signed distance to perimeter and inside/outside status, including whether the structure is more than 3 km deep or outside the fire perimeter.",
+      "result": {
+        "distance_to_edge_m": -770.7,
+        "inside_perimeter": true,
+        "interpretation": "Inside perimeter by 771m"
+      },
+      "tool_input": {
+        "building_id": "213839"
+      },
+      "tool_name": "get_distance_to_perimeter",
+      "turn": 1
+    },
+    {
+      "reason": "No Fuel, No Fire gate requires pre-fire NDVI, and exposure scoring needs vegetation dryness without using outcomes or post-fire data.",
+      "result": {
+        "data_source": "Sentinel-2",
+        "dryness_score": 0.1,
+        "interpretation": "GREEN",
+        "ndvi": 0.779
+      },
+      "tool_input": {
+        "building_id": "213839"
+      },
+      "tool_name": "get_vegetation_dryness",
+      "turn": 2
+    }
+  ],
+  "tools_called": [
+    "get_distance_to_perimeter",
+    "get_vegetation_dryness"
+  ],
+  "v12_prior": {
+    "components": {
+      "cascade_modifier": 0.778,
+      "exposure": 0.7715,
+      "vulnerability": 0.92
+    },
+    "framework": "DAMAGE = EXPOSURE x VULNERABILITY x CASCADE_MODIFIER",
+    "gates": [
+      {
+        "applied": false,
+        "effect": "cap_probability_at_0.20",
+        "name": "No Fuel, No Fire",
+        "reason": "condition not met or NDVI unavailable"
+      },
+      {
+        "applied": false,
+        "effect": "floor_probability_at_0.55",
+        "name": "Extreme Sustained Exposure + Crawlspace",
+        "reason": "condition not met or crawlspace/canopy unavailable"
+      },
+      {
+        "applied": false,
+        "effect": "floor_probability_at_0.55",
+        "name": "Continuous Wildland Fuel + Total Isolation",
+        "reason": "condition not met or fuel-connectivity fields unavailable"
+      }
+    ],
+    "probability_after_gates": 0.5522,
+    "raw_probability": 0.5522
+  }
+}
