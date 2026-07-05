@@ -1,0 +1,34 @@
+name: base-branch-guard
+
+# STAGED WORKFLOW -- NOT ACTIVE at this path. Activate by moving it into
+# .github/workflows/ (one command):
+#   git mv ops/ci/base-branch-guard.yml .github/workflows/base-branch-guard.yml
+# That push requires a token with `workflow` scope; the overnight builder token
+# lacked it, so the file is parked here with its logic and tests intact. Once
+# moved, it runs as described below. See AGENTS.md.
+#
+# Runs on EVERY pull request regardless of its base branch (no `branches:`
+# filter). This is deliberate: the `tests` workflow only triggers for PRs
+# targeting `main`, so a PR opened against a feature branch runs no gate and
+# looks green because nothing ran. This guard always runs and fails any PR whose
+# base is not `main`, making a wrong-base PR loudly red instead of silently
+# ungated. See AGENTS.md.
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+jobs:
+  enforce-base-main:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require PR base to be main
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          echo "PR base branch: '$BASE_REF'"
+          if [ "$BASE_REF" != "main" ]; then
+            echo "::error::PR base is '$BASE_REF' but must be 'main'. Re-target this PR to main (see AGENTS.md). A non-main base silently skips the tests gate."
+            exit 1
+          fi
+          echo "PR base is 'main'. OK."

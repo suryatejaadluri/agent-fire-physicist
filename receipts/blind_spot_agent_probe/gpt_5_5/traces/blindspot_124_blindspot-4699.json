@@ -1,0 +1,571 @@
+{
+  "building_id": "blindspot-4699",
+  "cited_tool_result_markers": [
+    "-5688.3",
+    "0.2",
+    "0.27",
+    "0.272",
+    "0.6",
+    "0.68",
+    "0.683",
+    "0.7",
+    "1",
+    "1.0",
+    "10",
+    "102",
+    "2.4",
+    "9.0",
+    "false"
+  ],
+  "final_judgment": {
+    "applied_gates": [],
+    "confidence": "medium",
+    "exposed_call": "exposed",
+    "exposed_probability": 0.74,
+    "key_factors": [
+      "inside_perimeter_5688m",
+      "DIRECT_FLAME_zone",
+      "ember_probability_1.0",
+      "burnable_fuel_model_102",
+      "dry_NDVI_0.272",
+      "low_canopy_cover_9pct",
+      "wind_exposure_score_0.0",
+      "cascade_potential_0.683",
+      "one_neighbor_within_10m"
+    ],
+    "reasoning": "The building was well inside the fire perimeter: distance_to_edge_m = -5688.3 and fire_zone = DIRECT_FLAME. Ember exposure was high with ember_probability = 1.0, and fuels were burnable with fuel_model 102 and is_non_burnable_class = false. Vegetation was dry but not extreme: NDVI = 0.272 and dryness_score = 0.6. Negative/moderating factors include low canopy cover at 9.0%, wind_exposure_score = 0.0, flat terrain with slope 2.4 degrees, and an isolated density classification. Cascade evidence is mixed: only 1 neighbor within 10m and density is isolated, but cascade_potential = 0.683 with 1 neighbor in the ignition zone. Overall, the evidence supports physical exposure likely consistent with some non-destroying damage, but the tools do not separate affected vs minor vs major with high precision.",
+    "severity_band": "minor",
+    "severity_score": 2.0,
+    "uncertainty": "No direct pre-fire-safe measurement indicates actual intermediate damage severity. Fuel continuity and road-crossing fields for the total-isolation gate were not provided, and severity differentiation beyond generic exposure is uncertain."
+  },
+  "generated_at": "2026-07-05T07:19:07.866924+00:00",
+  "input_fingerprint": "c32665b436ae8d496dbe2932ce03da5d79ca9408084954010f4b963162fa727d",
+  "model_metadata": {
+    "actual_model": "openai/gpt-5.5-20260423",
+    "cited_tool_result_markers": [
+      "-5688.3",
+      "0.2",
+      "0.27",
+      "0.272",
+      "0.6",
+      "0.68",
+      "0.683",
+      "0.7",
+      "1",
+      "1.0",
+      "10",
+      "102",
+      "2.4",
+      "9.0",
+      "false"
+    ],
+    "cost": {
+      "completion_cost_usd": 0.02349,
+      "completion_tokens": 783,
+      "prompt_cost_usd": 0.011935000000000001,
+      "prompt_tokens": 2387,
+      "total_cost_usd": 0.035425
+    },
+    "frozen_incumbent_config_sha256": "52378840ee1adc34454244a7513678af502262c440c0f7c7ea4ae28acb12e300",
+    "frozen_incumbent_prompt_version": "r4-tool-loop-v2-evidence-pack",
+    "mandatory_evidence_tools": [
+      "get_distance_to_perimeter",
+      "get_fire_zone",
+      "get_vegetation_dryness",
+      "get_canopy_cover",
+      "get_fuel_model",
+      "get_ember_exposure",
+      "get_wind_exposure",
+      "get_terrain_features",
+      "get_neighborhood",
+      "get_cascade_potential"
+    ],
+    "model_turns": [
+      {
+        "metadata": {
+          "actual_model": "openai/gpt-5.5-20260423",
+          "attempt": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "elapsed_seconds": 11.329,
+              "status_code": 200
+            }
+          ],
+          "cost": {
+            "completion_cost_usd": 0.02349,
+            "completion_tokens": 783,
+            "prompt_cost_usd": 0.011935000000000001,
+            "prompt_tokens": 2387,
+            "total_cost_usd": 0.035425
+          },
+          "elapsed_seconds": 11.329,
+          "finish_reason": "stop",
+          "provider": "openrouter",
+          "requested_model": "openai/gpt-5.5",
+          "response_id": "gen-1783235936-PqxBB3PN1u2RtSk07ivq",
+          "temperature": 0.0,
+          "transport": "direct_openrouter_http_chat_completions",
+          "usage": {
+            "completion_tokens": 783,
+            "completion_tokens_details": {
+              "audio_tokens": 0,
+              "image_tokens": 0,
+              "reasoning_tokens": 421
+            },
+            "cost": 0.035425,
+            "cost_details": {
+              "upstream_inference_completions_cost": 0.02349,
+              "upstream_inference_cost": 0.035425,
+              "upstream_inference_prompt_cost": 0.011935
+            },
+            "is_byok": false,
+            "prompt_tokens": 2387,
+            "prompt_tokens_details": {
+              "audio_tokens": 0,
+              "cache_write_tokens": 0,
+              "cached_tokens": 0,
+              "video_tokens": 0
+            },
+            "total_tokens": 3170
+          }
+        },
+        "parsed_action": {
+          "action": "final",
+          "applied_gates": [],
+          "confidence": "medium",
+          "exposed_call": "exposed",
+          "exposed_probability": 0.74,
+          "key_factors": [
+            "inside_perimeter_5688m",
+            "DIRECT_FLAME_zone",
+            "ember_probability_1.0",
+            "burnable_fuel_model_102",
+            "dry_NDVI_0.272",
+            "low_canopy_cover_9pct",
+            "wind_exposure_score_0.0",
+            "cascade_potential_0.683",
+            "one_neighbor_within_10m"
+          ],
+          "reasoning": "The building was well inside the fire perimeter: distance_to_edge_m = -5688.3 and fire_zone = DIRECT_FLAME. Ember exposure was high with ember_probability = 1.0, and fuels were burnable with fuel_model 102 and is_non_burnable_class = false. Vegetation was dry but not extreme: NDVI = 0.272 and dryness_score = 0.6. Negative/moderating factors include low canopy cover at 9.0%, wind_exposure_score = 0.0, flat terrain with slope 2.4 degrees, and an isolated density classification. Cascade evidence is mixed: only 1 neighbor within 10m and density is isolated, but cascade_potential = 0.683 with 1 neighbor in the ignition zone. Overall, the evidence supports physical exposure likely consistent with some non-destroying damage, but the tools do not separate affected vs minor vs major with high precision.",
+          "severity_band": "minor",
+          "severity_score": 2.0,
+          "uncertainty": "No direct pre-fire-safe measurement indicates actual intermediate damage severity. Fuel continuity and road-crossing fields for the total-isolation gate were not provided, and severity differentiation beyond generic exposure is uncertain."
+        },
+        "prompt_sha256": "9aa246c6b4e9326616a59a84848c4e9ad91d4d5cd686ea1b4373ba99e08078ec",
+        "raw_text": "{\"action\":\"final\",\"exposed_probability\":0.74,\"exposed_call\":\"exposed\",\"severity_score\":2.0,\"severity_band\":\"minor\",\"confidence\":\"medium\",\"reasoning\":\"The building was well inside the fire perimeter: distance_to_edge_m = -5688.3 and fire_zone = DIRECT_FLAME. Ember exposure was high with ember_probability = 1.0, and fuels were burnable with fuel_model 102 and is_non_burnable_class = false. Vegetation was dry but not extreme: NDVI = 0.272 and dryness_score = 0.6. Negative/moderating factors include low canopy cover at 9.0%, wind_exposure_score = 0.0, flat terrain with slope 2.4 degrees, and an isolated density classification. Cascade evidence is mixed: only 1 neighbor within 10m and density is isolated, but cascade_potential = 0.683 with 1 neighbor in the ignition zone. Overall, the evidence supports physical exposure likely consistent with some non-destroying damage, but the tools do not separate affected vs minor vs major with high precision.\",\"key_factors\":[\"inside_perimeter_5688m\",\"DIRECT_FLAME_zone\",\"ember_probability_1.0\",\"burnable_fuel_model_102\",\"dry_NDVI_0.272\",\"low_canopy_cover_9pct\",\"wind_exposure_score_0.0\",\"cascade_potential_0.683\",\"one_neighbor_within_10m\"],\"applied_gates\":[],\"uncertainty\":\"No direct pre-fire-safe measurement indicates actual intermediate damage severity. Fuel continuity and road-crossing fields for the total-isolation gate were not provided, and severity differentiation beyond generic exposure is uncertain.\"}",
+        "turn": 1
+      }
+    ],
+    "provider": "openrouter",
+    "provider_path": "direct OpenRouter HTTP client; no OpenClaw CLI model calls",
+    "requested_model": "openai/gpt-5.5",
+    "temperature_requested": 0.0,
+    "temperature_transport": "OpenRouter chat/completions temperature field",
+    "tool_call_count": 10,
+    "tool_calls": [
+      {
+        "reason": "mandatory_blind_spot_evidence_pack",
+        "result": {
+          "distance_to_edge_m": -5688.3,
+          "inside_perimeter": true,
+          "interpretation": "Inside perimeter by 5688m"
+        },
+        "tool_input": {
+          "building_id": "blindspot-4699"
+        },
+        "tool_name": "get_distance_to_perimeter",
+        "turn": 1
+      },
+      {
+        "reason": "mandatory_blind_spot_evidence_pack",
+        "result": {
+          "distance_to_edge_m": -5688.3,
+          "fire_zone": 1,
+          "wind_exposure": 0.0,
+          "zone_description": "DIRECT_FLAME \u2014 Inside fire perimeter, fully engulfed area. Survival depends on structure hardening and defensible space.",
+          "zone_name": "DIRECT_FLAME"
+        },
+        "tool_input": {
+          "building_id": "blindspot-4699"
+        },
+        "tool_name": "get_fire_zone",
+        "turn": 2
+      },
+      {
+        "reason": "mandatory_blind_spot_evidence_pack",
+        "result": {
+          "data_source": "Sentinel-2",
+          "dryness_score": 0.6,
+          "interpretation": "DRY",
+          "ndvi": 0.272
+        },
+        "tool_input": {
+          "building_id": "blindspot-4699"
+        },
+        "tool_name": "get_vegetation_dryness",
+        "turn": 3
+      },
+      {
+        "reason": "mandatory_blind_spot_evidence_pack",
+        "result": {
+          "canopy_cover_pct": 9.0,
+          "data_source": "NLCD",
+          "interpretation": "LOW \u2014 limited canopy fuel"
+        },
+        "tool_input": {
+          "building_id": "blindspot-4699"
+        },
+        "tool_name": "get_canopy_cover",
+        "turn": 4
+      },
+      {
+        "reason": "mandatory_blind_spot_evidence_pack",
+        "result": {
+          "data_source": "LANDFIRE FBFM40",
+          "effective_fuel_model": 102,
+          "is_non_burnable_class": false,
+          "raw_fuel_model": 102
+        },
+        "tool_input": {
+          "building_id": "blindspot-4699"
+        },
+        "tool_name": "get_fuel_model",
+        "turn": 5
+      },
+      {
+        "reason": "mandatory_blind_spot_evidence_pack",
+        "result": {
+          "ember_probability": 1.0,
+          "ember_zone": "INSIDE_PERIMETER",
+          "is_downwind": false,
+          "note": "IBHS research: 90% of WUI ignitions from embers. Fixed formula weights ember at only 5% (inside) / 15% (outside).",
+          "wind_speed_kmh": 80
+        },
+        "tool_input": {
+          "building_id": "blindspot-4699"
+        },
+        "tool_name": "get_ember_exposure",
+        "turn": 6
+      },
+      {
+        "reason": "mandatory_blind_spot_evidence_pack",
+        "result": {
+          "base_wind_speed_kmh": 80,
+          "effective_wind_speed_kmh": 80.0,
+          "is_downwind": false,
+          "prevailing_wind_dir_deg": 45,
+          "terrain_wind_multiplier": 1.0,
+          "wind_exposure_score": 0.0
+        },
+        "tool_input": {
+          "building_id": "blindspot-4699"
+        },
+        "tool_name": "get_wind_exposure",
+        "turn": 7
+      },
+      {
+        "reason": "mandatory_blind_spot_evidence_pack",
+        "result": {
+          "aspect_degrees": 228.4,
+          "data_source": "DEM",
+          "elevation_m": 600.6,
+          "slope_degrees": 2.4,
+          "terrain_class": "open_flat",
+          "wind_acceleration_factor": 1.0
+        },
+        "tool_input": {
+          "building_id": "blindspot-4699"
+        },
+        "tool_name": "get_terrain_features",
+        "turn": 8
+      },
+      {
+        "reason": "mandatory_blind_spot_evidence_pack",
+        "result": {
+          "building_spacing_score": 0.207,
+          "cluster_density_per_hectare": 3.2,
+          "density_classification": "ISOLATED \u2014 minimal cascade risk",
+          "mean_distance_5_nearest_m": 38.4,
+          "neighbors_within_100m": 10,
+          "neighbors_within_10m": 1,
+          "neighbors_within_30m": 1,
+          "note": "1 structures within 10m radiant heat ignition zone (12.5+ kW/m\u00b2 threshold)."
+        },
+        "tool_input": {
+          "building_id": "blindspot-4699"
+        },
+        "tool_name": "get_neighborhood",
+        "turn": 9
+      },
+      {
+        "reason": "mandatory_blind_spot_evidence_pack",
+        "result": {
+          "cascade_potential": 0.683,
+          "ignitable_fraction": 1.0,
+          "interpretation": "HIGH",
+          "neighbors_in_ignition_zone": 1
+        },
+        "tool_input": {
+          "building_id": "blindspot-4699"
+        },
+        "tool_name": "get_cascade_potential",
+        "turn": 10
+      }
+    ],
+    "tool_loop_mode": "blind-spot-r4-evidence-pack-v2-openrouter",
+    "transport": "direct_openrouter_http_chat_completions",
+    "usage": {
+      "completion_tokens": 783,
+      "completion_tokens_details": {
+        "audio_tokens": 0,
+        "image_tokens": 0,
+        "reasoning_tokens": 421
+      },
+      "cost": 0.035425,
+      "cost_details": {
+        "upstream_inference_completions_cost": 0.02349,
+        "upstream_inference_cost": 0.035425,
+        "upstream_inference_prompt_cost": 0.011935
+      },
+      "is_byok": false,
+      "prompt_tokens": 2387,
+      "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cache_write_tokens": 0,
+        "cached_tokens": 0,
+        "video_tokens": 0
+      },
+      "total_tokens": 3170
+    }
+  },
+  "payload_leakage_check": {
+    "forbidden_payload_keys": [],
+    "visible_payload_omits_precomputed_tool_outputs": true
+  },
+  "payload_visible_to_agent": {
+    "building_id": "blindspot-4699",
+    "fire_event": {
+      "name": "Camp Fire 2018",
+      "start_date": "2018-11-08",
+      "wind_direction_deg": 45,
+      "wind_speed_kmh": 80
+    },
+    "input_fingerprint": "c32665b436ae8d496dbe2932ce03da5d79ca9408084954010f4b963162fa727d",
+    "location": {
+      "address": null,
+      "latitude": 39.76642455,
+      "longitude": -121.57710442
+    },
+    "pre_fire_building": {
+      "code_era": "unknown",
+      "nsi": {
+        "foundation_type": "C",
+        "foundation_type_known": true,
+        "match_distance_m": 0.3,
+        "num_stories": 1,
+        "source": "NSI",
+        "sqft": 2076.0
+      },
+      "structural_vulnerability": 0.65,
+      "structure_type": null,
+      "year_built": null
+    },
+    "source_row_index": 124,
+    "v12_prior": {
+      "components": {
+        "cascade_modifier": 0.9206,
+        "exposure": 0.6552,
+        "vulnerability": 0.65
+      },
+      "framework": "DAMAGE = EXPOSURE x VULNERABILITY x CASCADE_MODIFIER",
+      "gates": [
+        {
+          "applied": false,
+          "effect": "cap_probability_at_0.20",
+          "name": "No Fuel, No Fire",
+          "reason": "condition not met or NDVI unavailable"
+        },
+        {
+          "applied": false,
+          "effect": "floor_probability_at_0.55",
+          "name": "Extreme Sustained Exposure + Crawlspace",
+          "reason": "condition not met or crawlspace/canopy unavailable"
+        },
+        {
+          "applied": false,
+          "effect": "floor_probability_at_0.55",
+          "name": "Continuous Wildland Fuel + Total Isolation",
+          "reason": "condition not met or fuel-connectivity fields unavailable"
+        }
+      ],
+      "probability_after_gates": 0.3921,
+      "raw_probability": 0.3921
+    }
+  },
+  "probe_version": "blind-spot-r4-evidence-pack-v2-openrouter",
+  "source_row_index": 124,
+  "tool_call_count": 10,
+  "tool_returns": [
+    {
+      "reason": "mandatory_blind_spot_evidence_pack",
+      "result": {
+        "distance_to_edge_m": -5688.3,
+        "inside_perimeter": true,
+        "interpretation": "Inside perimeter by 5688m"
+      },
+      "tool_input": {
+        "building_id": "blindspot-4699"
+      },
+      "tool_name": "get_distance_to_perimeter",
+      "turn": 1
+    },
+    {
+      "reason": "mandatory_blind_spot_evidence_pack",
+      "result": {
+        "distance_to_edge_m": -5688.3,
+        "fire_zone": 1,
+        "wind_exposure": 0.0,
+        "zone_description": "DIRECT_FLAME \u2014 Inside fire perimeter, fully engulfed area. Survival depends on structure hardening and defensible space.",
+        "zone_name": "DIRECT_FLAME"
+      },
+      "tool_input": {
+        "building_id": "blindspot-4699"
+      },
+      "tool_name": "get_fire_zone",
+      "turn": 2
+    },
+    {
+      "reason": "mandatory_blind_spot_evidence_pack",
+      "result": {
+        "data_source": "Sentinel-2",
+        "dryness_score": 0.6,
+        "interpretation": "DRY",
+        "ndvi": 0.272
+      },
+      "tool_input": {
+        "building_id": "blindspot-4699"
+      },
+      "tool_name": "get_vegetation_dryness",
+      "turn": 3
+    },
+    {
+      "reason": "mandatory_blind_spot_evidence_pack",
+      "result": {
+        "canopy_cover_pct": 9.0,
+        "data_source": "NLCD",
+        "interpretation": "LOW \u2014 limited canopy fuel"
+      },
+      "tool_input": {
+        "building_id": "blindspot-4699"
+      },
+      "tool_name": "get_canopy_cover",
+      "turn": 4
+    },
+    {
+      "reason": "mandatory_blind_spot_evidence_pack",
+      "result": {
+        "data_source": "LANDFIRE FBFM40",
+        "effective_fuel_model": 102,
+        "is_non_burnable_class": false,
+        "raw_fuel_model": 102
+      },
+      "tool_input": {
+        "building_id": "blindspot-4699"
+      },
+      "tool_name": "get_fuel_model",
+      "turn": 5
+    },
+    {
+      "reason": "mandatory_blind_spot_evidence_pack",
+      "result": {
+        "ember_probability": 1.0,
+        "ember_zone": "INSIDE_PERIMETER",
+        "is_downwind": false,
+        "note": "IBHS research: 90% of WUI ignitions from embers. Fixed formula weights ember at only 5% (inside) / 15% (outside).",
+        "wind_speed_kmh": 80
+      },
+      "tool_input": {
+        "building_id": "blindspot-4699"
+      },
+      "tool_name": "get_ember_exposure",
+      "turn": 6
+    },
+    {
+      "reason": "mandatory_blind_spot_evidence_pack",
+      "result": {
+        "base_wind_speed_kmh": 80,
+        "effective_wind_speed_kmh": 80.0,
+        "is_downwind": false,
+        "prevailing_wind_dir_deg": 45,
+        "terrain_wind_multiplier": 1.0,
+        "wind_exposure_score": 0.0
+      },
+      "tool_input": {
+        "building_id": "blindspot-4699"
+      },
+      "tool_name": "get_wind_exposure",
+      "turn": 7
+    },
+    {
+      "reason": "mandatory_blind_spot_evidence_pack",
+      "result": {
+        "aspect_degrees": 228.4,
+        "data_source": "DEM",
+        "elevation_m": 600.6,
+        "slope_degrees": 2.4,
+        "terrain_class": "open_flat",
+        "wind_acceleration_factor": 1.0
+      },
+      "tool_input": {
+        "building_id": "blindspot-4699"
+      },
+      "tool_name": "get_terrain_features",
+      "turn": 8
+    },
+    {
+      "reason": "mandatory_blind_spot_evidence_pack",
+      "result": {
+        "building_spacing_score": 0.207,
+        "cluster_density_per_hectare": 3.2,
+        "density_classification": "ISOLATED \u2014 minimal cascade risk",
+        "mean_distance_5_nearest_m": 38.4,
+        "neighbors_within_100m": 10,
+        "neighbors_within_10m": 1,
+        "neighbors_within_30m": 1,
+        "note": "1 structures within 10m radiant heat ignition zone (12.5+ kW/m\u00b2 threshold)."
+      },
+      "tool_input": {
+        "building_id": "blindspot-4699"
+      },
+      "tool_name": "get_neighborhood",
+      "turn": 9
+    },
+    {
+      "reason": "mandatory_blind_spot_evidence_pack",
+      "result": {
+        "cascade_potential": 0.683,
+        "ignitable_fraction": 1.0,
+        "interpretation": "HIGH",
+        "neighbors_in_ignition_zone": 1
+      },
+      "tool_input": {
+        "building_id": "blindspot-4699"
+      },
+      "tool_name": "get_cascade_potential",
+      "turn": 10
+    }
+  ],
+  "tools_called": [
+    "get_distance_to_perimeter",
+    "get_fire_zone",
+    "get_vegetation_dryness",
+    "get_canopy_cover",
+    "get_fuel_model",
+    "get_ember_exposure",
+    "get_wind_exposure",
+    "get_terrain_features",
+    "get_neighborhood",
+    "get_cascade_potential"
+  ]
+}
