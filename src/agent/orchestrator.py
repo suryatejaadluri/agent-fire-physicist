@@ -16,7 +16,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-import httpx
 import geopandas as gpd
 import numpy as np
 import pandas as pd
@@ -734,6 +733,8 @@ def call_openai_agent(
     api_key: str,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Call an OpenAI-compatible chat completions endpoint."""
+    import httpx
+
     if not api_key:
         raise AgentRuntimeError("OPENAI_API_KEY is not set")
 
