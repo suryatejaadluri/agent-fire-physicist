@@ -1,9 +1,20 @@
 """
-Core fire reconstruction engine.
+Core fire reconstruction engine (HINDCAST).
 
-Single entry point that takes pre-event inputs and outputs a fire intensity
-estimate per building. Uses ONLY pre-event data -- no satellite imagery,
-no ground truth outcomes, no ML trained on destruction labels.
+Single entry point that scores fire-intensity exposure per building. Its inputs
+are pre-event building and landscape attributes (fuel, canopy, NDVI, terrain,
+neighborhood spacing) PLUS two observed event fields: the final fire perimeter
+and the event wind. Because it conditions on where the fire actually burned, its
+output is a HINDCAST reconstruction -- an after-the-fact estimate given the
+perimeter -- and NOT a pre-event forecast. It trains no model on destruction
+labels and reads no post-fire damage or inspection fields.
+
+For the perimeter-blind FORECAST path -- scoring from the ignition point and
+event wind only, with no final perimeter -- see
+``scripts/ablation_perimeter_blind.py`` and its receipt
+(``results/perimeter_blind_ablation_receipt.json``). The ignition-only forecast
+leg scores AUC 0.6708 overall / 0.7424 edge on the 2018 Camp Fire, against the
+0.7104 / 0.8141 that this engine's perimeter-conditioned hindcast produces.
 
 Physics basis:
   - Byram's fireline intensity (I = H * w * R)
@@ -204,11 +215,22 @@ def reconstruct_fire_exposure(
     ndvi_path: Path = None,
 ) -> pd.DataFrame:
     """
-    Reconstruct fire intensity exposure per building using ONLY pre-event data.
+    Reconstruct fire-intensity exposure per building (HINDCAST).
+
+    Conditions on the observed final fire perimeter and event wind together with
+    pre-event building/landscape attributes. The output is therefore a hindcast
+    reconstruction of exposure given where the fire burned, not a pre-event
+    forecast. For the perimeter-blind forecast path (ignition point + event wind
+    only), see ``scripts/ablation_perimeter_blind.py``.
+
+    Inputs are pre-event and event-observed only: no post-fire damage or
+    inspection field enters any path, and nothing is trained on destruction
+    labels.
 
     Args:
         parcels_gdf: GeoDataFrame with building/parcel locations (EPSG:4326 geometry).
-        fire_perimeter: Shapely geometry of the final fire perimeter.
+        fire_perimeter: Shapely geometry of the observed final fire perimeter
+            (an event observation, not a pre-event input).
         wind_dir_deg: Wind direction during fire (meteorological, degrees).
         wind_speed_kmh: Wind speed during fire (km/h).
         dem_path: Optional path to DEM GeoTIFF.
