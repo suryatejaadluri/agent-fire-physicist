@@ -23,6 +23,7 @@ from src.validation.metrics import precision_at_k
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MODEL = "openai/gpt-5.5"
 DEFAULT_BASE_URL = "https://api.openai.com/v1"
+R4_MANIFEST = PROJECT_ROOT / "data" / "MANIFEST-r4.sha256"
 
 
 class AgentRuntimeError(RuntimeError):
@@ -39,6 +40,56 @@ def _sha256_file(path: Path) -> str:
         for chunk in iter(lambda: f.read(1024 * 1024), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def verify_r4_inputs(manifest: Path = R4_MANIFEST) -> str:
+    """Verify the R4 product inputs against the locked manifest at run start.
+
+    R4 receipts are only re-derivable if the exact input bytes are pinned, so
+    the harness checks every product input against ``data/MANIFEST-r4.sha256``
+    before doing any work.
+
+    Returns:
+        "verified" -- every manifest input is present and its sha256 matches.
+        "skipped"  -- the manifest or its inputs are absent in this checkout
+                      (e.g. a data-less CI runner), or the skip env var is set.
+
+    Raises:
+        AgentRuntimeError -- an input is present but its hash does not match, so
+        the run must not proceed and emit a receipt over drifted inputs.
+
+    Set ``R4_SKIP_MANIFEST_VERIFY=1`` to force-skip. This mirrors the report-only
+    posture of the GitHub CI workflows: the data-less runner skips, while the
+    full hash gate runs on the Mac Mini review gate.
+    """
+    if os.environ.get("R4_SKIP_MANIFEST_VERIFY") == "1":
+        print("R4 manifest verification skipped (R4_SKIP_MANIFEST_VERIFY=1)")
+        return "skipped"
+    if not manifest.exists():
+        print(f"R4 manifest verification skipped: {manifest.name} absent")
+        return "skipped"
+
+    from scripts.acquire_verify import parse_manifest, sha256_file
+
+    entries = parse_manifest(manifest)
+    missing = [entry.path for entry in entries if not entry.absolute_path.exists()]
+    if missing:
+        print(
+            "R4 manifest verification skipped: "
+            f"{len(missing)}/{len(entries)} product input(s) absent in this checkout"
+        )
+        return "skipped"
+
+    mismatched = [
+        entry.path for entry in entries if sha256_file(entry.absolute_path) != entry.sha256
+    ]
+    if mismatched:
+        raise AgentRuntimeError(
+            "R4 product inputs failed manifest verification (hash mismatch): "
+            + ", ".join(mismatched)
+        )
+    print(f"R4 manifest verified: {len(entries)} product inputs match {manifest.name}")
+    return "verified"
 
 
 def _git_commit() -> str | None:
@@ -292,6 +343,7 @@ def write_receipt(
     runs: dict[str, Any],
     model_metadata: dict[str, Any] | None = None,
     blocker: str | None = None,
+    manifest_status: str | None = None,
 ) -> None:
     receipt = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -302,6 +354,10 @@ def write_receipt(
         },
         "temperature": temperature,
         "payload_generator_commit": _git_commit(),
+        "input_manifest": {
+            "manifest": str(R4_MANIFEST.relative_to(PROJECT_ROOT)),
+            "status": manifest_status,
+        },
         "data_hashes": {
             str(path.relative_to(PROJECT_ROOT)): _sha256_file(path)
             for path in data_files
@@ -327,11 +383,19 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Generate and leak-check payloads without live model calls.",
     )
+    parser.add_argument(
+        "--skip-manifest-verify",
+        action="store_true",
+        help="Skip the run-start R4 input manifest verification (CI / data-less runner).",
+    )
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.skip_manifest_verify:
+        os.environ["R4_SKIP_MANIFEST_VERIFY"] = "1"
+    manifest_status = verify_r4_inputs()
     api_key = os.environ.get("OPENAI_API_KEY", "")
     data_10 = PROJECT_ROOT / "data/test_buildings_10.csv"
     data_150 = PROJECT_ROOT / "data/test_buildings_150.csv"
@@ -392,6 +456,7 @@ def main(argv: list[str] | None = None) -> int:
             runs,
             model_metadata=model_metadata,
             blocker=str(exc),
+            manifest_status=manifest_status,
         )
         print(f"AGENT VALIDATION BLOCKED: {exc}", file=sys.stderr)
         return 2
@@ -405,6 +470,7 @@ def main(argv: list[str] | None = None) -> int:
         all_traces,
         runs,
         model_metadata=model_metadata,
+        manifest_status=manifest_status,
     )
     print(_json_dumps(runs))
     print(f"Receipt written to {args.receipt}")
