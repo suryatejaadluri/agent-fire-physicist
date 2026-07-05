@@ -1,0 +1,1147 @@
+{
+  "command": "scripts/analyze_feature_attribution.py --json-output results/feature_attribution_summary.json --markdown-output results/feature_attribution_summary.md",
+  "condition": "HINDCAST: final public fire perimeter is supplied as an input, matching the Camp Fire and LA PR #23 validation condition.",
+  "distance_quantity": "scripts.validate_reconstruction.distance_baseline(result_df), derived from result_df['distance_to_edge_m']; higher means closer/deeper inside final perimeter",
+  "engine_commit": "fa5da436da409ffbe1457d62e2dfca131b3180e7",
+  "environment": {
+    "cwd": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-feature-attribution-analysis",
+    "executable": "/Users/jarvis-ops/agent-fire-physicist/.venv/bin/python",
+    "platform": "macOS-26.3-arm64-arm-64bit",
+    "python": "3.11.9 (main, Apr  1 2026, 15:10:12) [Clang 17.0.0 (clang-1700.6.4.2)]"
+  },
+  "feature_mapping": [
+    {
+      "description": "tree canopy cover percent",
+      "feature_family": "ndvi / canopy / vegetation",
+      "source_columns": [
+        "canopy_cover_pct"
+      ]
+    },
+    {
+      "description": "pre-fire NDVI or engine fallback",
+      "feature_family": "ndvi / canopy / vegetation",
+      "source_columns": [
+        "ndvi"
+      ]
+    },
+    {
+      "description": "dryness transform of NDVI or fallback NDVI",
+      "feature_family": "ndvi / canopy / vegetation",
+      "source_columns": [
+        "vegetation_dryness"
+      ]
+    },
+    {
+      "description": "terrain slope degrees; not emitted by engine",
+      "feature_family": "slope / terrain",
+      "source_columns": [
+        "slope_deg"
+      ]
+    },
+    {
+      "description": "terrain acceleration multiplier from DEM-derived class/aspect",
+      "feature_family": "slope / terrain",
+      "source_columns": [
+        "terrain_wind_multiplier"
+      ]
+    },
+    {
+      "description": "Camp wind speed after terrain multiplier",
+      "feature_family": "slope / terrain",
+      "source_columns": [
+        "effective_wind_speed"
+      ]
+    },
+    {
+      "description": "near-neighbor count; not emitted by engine",
+      "feature_family": "spacing / cascade",
+      "source_columns": [
+        "n_within_10m"
+      ]
+    },
+    {
+      "description": "pre-event neighbor count within 30m",
+      "feature_family": "spacing / cascade",
+      "source_columns": [
+        "n_within_30m"
+      ]
+    },
+    {
+      "description": "pre-event structure spacing score",
+      "feature_family": "spacing / cascade",
+      "source_columns": [
+        "building_spacing_score"
+      ]
+    },
+    {
+      "description": "pre-event cascade potential",
+      "feature_family": "spacing / cascade",
+      "source_columns": [
+        "cascade_potential"
+      ]
+    },
+    {
+      "description": "zone-based ember exposure",
+      "feature_family": "ember",
+      "source_columns": [
+        "ember_exposure"
+      ]
+    },
+    {
+      "description": "perimeter-relative wind exposure",
+      "feature_family": "wind exposure",
+      "source_columns": [
+        "wind_exposure"
+      ]
+    },
+    {
+      "description": "fuel model after WUI non-burnable adjustment",
+      "feature_family": "fuel",
+      "source_columns": [
+        "fuel_model"
+      ]
+    },
+    {
+      "description": "raw raster fuel model before WUI adjustment",
+      "feature_family": "fuel",
+      "source_columns": [
+        "raw_fuel_model"
+      ]
+    },
+    {
+      "description": "fuel load used by fireline calculation",
+      "feature_family": "fuel",
+      "source_columns": [
+        "fuel_load_kg_m2"
+      ]
+    },
+    {
+      "description": "Rothermel spread rate",
+      "feature_family": "fuel",
+      "source_columns": [
+        "spread_rate_m_min"
+      ]
+    },
+    {
+      "description": "Byram fireline intensity",
+      "feature_family": "fuel",
+      "source_columns": [
+        "fireline_intensity_kw_m"
+      ]
+    },
+    {
+      "description": "Byram flame length",
+      "feature_family": "fire intensity / heat",
+      "source_columns": [
+        "flame_length_m"
+      ]
+    },
+    {
+      "description": "radiant heat flux",
+      "feature_family": "fire intensity / heat",
+      "source_columns": [
+        "estimated_heat_flux_kw"
+      ]
+    }
+  ],
+  "fires": [
+    {
+      "auc_distance": 0.6758446379820308,
+      "distance_quantity": "scripts.validate_reconstruction.distance_baseline(result_df), derived from result_df['distance_to_edge_m']; higher means closer/deeper inside final perimeter",
+      "event": "Camp 2018",
+      "feature_rows": [
+        {
+          "auc_distance": 0.6758446379820308,
+          "auc_distance_plus_feature": 0.725064936082285,
+          "description": "tree canopy cover percent",
+          "feature_family": "ndvi / canopy / vegetation",
+          "incremental_auc": 0.04922029810025419,
+          "missing_data_notes": "",
+          "n": 23624,
+          "source_columns": [
+            "canopy_cover_pct"
+          ],
+          "spearman_feature_vs_distance_score": -0.11708163296386234
+        },
+        {
+          "auc_distance": 0.6758446379820308,
+          "auc_distance_plus_feature": 0.736411174544835,
+          "description": "pre-fire NDVI or engine fallback",
+          "feature_family": "ndvi / canopy / vegetation",
+          "incremental_auc": 0.060566536562804196,
+          "missing_data_notes": "",
+          "n": 23624,
+          "source_columns": [
+            "ndvi"
+          ],
+          "spearman_feature_vs_distance_score": -0.10767728533504409
+        },
+        {
+          "auc_distance": 0.6758446379820308,
+          "auc_distance_plus_feature": 0.5089005572664419,
+          "description": "dryness transform of NDVI or fallback NDVI",
+          "feature_family": "ndvi / canopy / vegetation",
+          "incremental_auc": -0.16694408071558886,
+          "missing_data_notes": "",
+          "n": 23624,
+          "source_columns": [
+            "vegetation_dryness"
+          ],
+          "spearman_feature_vs_distance_score": 0.073309204243608
+        },
+        {
+          "auc_distance": 0.6758446379820308,
+          "auc_distance_plus_feature": null,
+          "description": "terrain slope degrees; not emitted by engine",
+          "feature_family": "slope / terrain",
+          "incremental_auc": null,
+          "missing_data_notes": "unavailable: column is not emitted by current deterministic engine output",
+          "n": 0,
+          "source_columns": [
+            "slope_deg"
+          ],
+          "spearman_feature_vs_distance_score": null
+        },
+        {
+          "auc_distance": 0.6758446379820308,
+          "auc_distance_plus_feature": 0.6008126140284445,
+          "description": "terrain acceleration multiplier from DEM-derived class/aspect",
+          "feature_family": "slope / terrain",
+          "incremental_auc": -0.07503202395358621,
+          "missing_data_notes": "",
+          "n": 23624,
+          "source_columns": [
+            "terrain_wind_multiplier"
+          ],
+          "spearman_feature_vs_distance_score": -0.09683649566420852
+        },
+        {
+          "auc_distance": 0.6758446379820308,
+          "auc_distance_plus_feature": 0.6008126140284445,
+          "description": "Camp wind speed after terrain multiplier",
+          "feature_family": "slope / terrain",
+          "incremental_auc": -0.07503202395358621,
+          "missing_data_notes": "",
+          "n": 23624,
+          "source_columns": [
+            "effective_wind_speed"
+          ],
+          "spearman_feature_vs_distance_score": -0.09683649566420852
+        },
+        {
+          "auc_distance": 0.6758446379820308,
+          "auc_distance_plus_feature": null,
+          "description": "near-neighbor count; not emitted by engine",
+          "feature_family": "spacing / cascade",
+          "incremental_auc": null,
+          "missing_data_notes": "unavailable: column is not emitted by current deterministic engine output",
+          "n": 0,
+          "source_columns": [
+            "n_within_10m"
+          ],
+          "spearman_feature_vs_distance_score": null
+        },
+        {
+          "auc_distance": 0.6758446379820308,
+          "auc_distance_plus_feature": 0.72756594893291,
+          "description": "pre-event neighbor count within 30m",
+          "feature_family": "spacing / cascade",
+          "incremental_auc": 0.051721310950879285,
+          "missing_data_notes": "",
+          "n": 23624,
+          "source_columns": [
+            "n_within_30m"
+          ],
+          "spearman_feature_vs_distance_score": 0.06382304083553052
+        },
+        {
+          "auc_distance": 0.6758446379820308,
+          "auc_distance_plus_feature": 0.7336684401482514,
+          "description": "pre-event structure spacing score",
+          "feature_family": "spacing / cascade",
+          "incremental_auc": 0.05782380216622063,
+          "missing_data_notes": "",
+          "n": 23624,
+          "source_columns": [
+            "building_spacing_score"
+          ],
+          "spearman_feature_vs_distance_score": 0.08757762199236872
+        },
+        {
+          "auc_distance": 0.6758446379820308,
+          "auc_distance_plus_feature": 0.7301554648476841,
+          "description": "pre-event cascade potential",
+          "feature_family": "spacing / cascade",
+          "incremental_auc": 0.05431082686565336,
+          "missing_data_notes": "",
+          "n": 23624,
+          "source_columns": [
+            "cascade_potential"
+          ],
+          "spearman_feature_vs_distance_score": 0.06729033481801151
+        },
+        {
+          "auc_distance": 0.6758446379820308,
+          "auc_distance_plus_feature": 0.6758468777279664,
+          "description": "zone-based ember exposure",
+          "feature_family": "ember",
+          "incremental_auc": 2.2397459356060523e-06,
+          "missing_data_notes": "",
+          "n": 23624,
+          "source_columns": [
+            "ember_exposure"
+          ],
+          "spearman_feature_vs_distance_score": 0.30468858126837645
+        },
+        {
+          "auc_distance": 0.6758446379820308,
+          "auc_distance_plus_feature": 0.6185424373378667,
+          "description": "perimeter-relative wind exposure",
+          "feature_family": "wind exposure",
+          "incremental_auc": -0.057302200644164025,
+          "missing_data_notes": "",
+          "n": 23624,
+          "source_columns": [
+            "wind_exposure"
+          ],
+          "spearman_feature_vs_distance_score": -0.1108474722966916
+        },
+        {
+          "auc_distance": 0.6758446379820308,
+          "auc_distance_plus_feature": 0.6848866026562725,
+          "description": "fuel model after WUI non-burnable adjustment",
+          "feature_family": "fuel",
+          "incremental_auc": 0.009041964674241787,
+          "missing_data_notes": "",
+          "n": 23624,
+          "source_columns": [
+            "fuel_model"
+          ],
+          "spearman_feature_vs_distance_score": -0.10462149943558686
+        },
+        {
+          "auc_distance": 0.6758446379820308,
+          "auc_distance_plus_feature": 0.6843413955360429,
+          "description": "raw raster fuel model before WUI adjustment",
+          "feature_family": "fuel",
+          "incremental_auc": 0.008496757554012135,
+          "missing_data_notes": "",
+          "n": 23624,
+          "source_columns": [
+            "raw_fuel_model"
+          ],
+          "spearman_feature_vs_distance_score": -0.104699182002089
+        },
+        {
+          "auc_distance": 0.6758446379820308,
+          "auc_distance_plus_feature": 0.651039622760585,
+          "description": "fuel load used by fireline calculation",
+          "feature_family": "fuel",
+          "incremental_auc": -0.024805015221445736,
+          "missing_data_notes": "",
+          "n": 23624,
+          "source_columns": [
+            "fuel_load_kg_m2"
+          ],
+          "spearman_feature_vs_distance_score": -0.14856566778803904
+        },
+        {
+          "auc_distance": 0.6758446379820308,
+          "auc_distance_plus_feature": 0.5290677261657933,
+          "description": "Rothermel spread rate",
+          "feature_family": "fuel",
+          "incremental_auc": -0.14677691181623742,
+          "missing_data_notes": "",
+          "n": 23624,
+          "source_columns": [
+            "spread_rate_m_min"
+          ],
+          "spearman_feature_vs_distance_score": -0.1124633233108193
+        },
+        {
+          "auc_distance": 0.6758446379820308,
+          "auc_distance_plus_feature": 0.5900306094933452,
+          "description": "Byram fireline intensity",
+          "feature_family": "fuel",
+          "incremental_auc": -0.08581402848868558,
+          "missing_data_notes": "",
+          "n": 23624,
+          "source_columns": [
+            "fireline_intensity_kw_m"
+          ],
+          "spearman_feature_vs_distance_score": -0.16319490982628584
+        },
+        {
+          "auc_distance": 0.6758446379820308,
+          "auc_distance_plus_feature": 0.5900306094933452,
+          "description": "Byram flame length",
+          "feature_family": "fire intensity / heat",
+          "incremental_auc": -0.08581402848868558,
+          "missing_data_notes": "",
+          "n": 23624,
+          "source_columns": [
+            "flame_length_m"
+          ],
+          "spearman_feature_vs_distance_score": -0.16319490982628584
+        },
+        {
+          "auc_distance": 0.6758446379820308,
+          "auc_distance_plus_feature": 0.6182391834614511,
+          "description": "radiant heat flux",
+          "feature_family": "fire intensity / heat",
+          "incremental_auc": -0.057605454520579635,
+          "missing_data_notes": "",
+          "n": 23624,
+          "source_columns": [
+            "estimated_heat_flux_kw"
+          ],
+          "spearman_feature_vs_distance_score": -0.06310809733636241
+        }
+      ],
+      "fire": "camp",
+      "fire_name": "Camp Fire",
+      "inputs": {
+        "perimeter": "data/processed/camp_fire_final.geojson",
+        "points": "data/raw/camp_fire_full_with_addresses.csv",
+        "rasters": {
+          "canopy": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-feature-attribution-analysis/data/external/nlcd/tree_canopy_cover.tif",
+          "dem": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-feature-attribution-analysis/data/external/dem/paradise_dem_3dep.tif",
+          "fuel": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-feature-attribution-analysis/data/external/landfire/fbfm40.tif",
+          "ndvi": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/openclaw-worktree-feature-attribution-analysis/data/external/ndvi/camp_fire_ndvi_pre.tif"
+        }
+      },
+      "n": 23624,
+      "n_destroyed": 18804
+    },
+    {
+      "auc_distance": 0.7234287433015574,
+      "data_hashes": {
+        "data/MANIFEST-la2025.sha256": "d36b3fc9e9eda2a3ae577d47f5303829e654bb56604de85cdaccef331e457cd3",
+        "data/external/la2025/palisades/palisades_dins_points.csv": "da001b8b47e3132f0f06d3c78af637be5b8ac0e8d1d3c946b555326c1c1ba91c",
+        "data/external/la2025/palisades/palisades_frap_perimeter.geojson": "5f3e980557a3c318aa5349b3cacec611382ea848af8cccd77d189509fe7c1bd6",
+        "data/external/la2025/palisades/rasters/palisades_dem_3dep.tif": "cfbee08c64453c24988676ddb3cefafdf506bfc8c5608bde6c325dd2bd504bad",
+        "data/external/la2025/palisades/rasters/palisades_fbfm40.tif": "d5e25330645eea6ddfb935bb7d6ab522342b430766350a6b2b55b48f236384e3",
+        "data/external/la2025/palisades/rasters/palisades_tree_canopy_cover.tif": "aac466d9b6725b2315c6b866054f4ec4f6ca666152db73fcc656560791de482d"
+      },
+      "distance_quantity": "scripts.validate_reconstruction.distance_baseline(result_df), derived from result_df['distance_to_edge_m']; higher means closer/deeper inside final perimeter",
+      "event": "Palisades 2025",
+      "exclusions": {
+        "point_records": [],
+        "raster_inputs": [
+          {
+            "input": "ndvi",
+            "reason": "missing raster data/external/la2025/palisades/rasters/palisades_ndvi_pre.tif"
+          }
+        ]
+      },
+      "feature_rows": [
+        {
+          "auc_distance": 0.7234287433015574,
+          "auc_distance_plus_feature": 0.4949479526188588,
+          "description": "tree canopy cover percent",
+          "feature_family": "ndvi / canopy / vegetation",
+          "incremental_auc": -0.22848079068269855,
+          "missing_data_notes": "",
+          "n": 12081,
+          "source_columns": [
+            "canopy_cover_pct"
+          ],
+          "spearman_feature_vs_distance_score": -0.3095268680377803
+        },
+        {
+          "auc_distance": 0.7234287433015574,
+          "auc_distance_plus_feature": null,
+          "description": "pre-fire NDVI or engine fallback",
+          "feature_family": "ndvi / canopy / vegetation",
+          "incremental_auc": null,
+          "missing_data_notes": "NDVI raster unavailable; engine fallback/default values analyzed; unavailable: feature has no non-missing variation",
+          "n": 12081,
+          "source_columns": [
+            "ndvi"
+          ],
+          "spearman_feature_vs_distance_score": null
+        },
+        {
+          "auc_distance": 0.7234287433015574,
+          "auc_distance_plus_feature": null,
+          "description": "dryness transform of NDVI or fallback NDVI",
+          "feature_family": "ndvi / canopy / vegetation",
+          "incremental_auc": null,
+          "missing_data_notes": "NDVI raster unavailable; engine fallback/default values analyzed; unavailable: feature has no non-missing variation",
+          "n": 12081,
+          "source_columns": [
+            "vegetation_dryness"
+          ],
+          "spearman_feature_vs_distance_score": null
+        },
+        {
+          "auc_distance": 0.7234287433015574,
+          "auc_distance_plus_feature": null,
+          "description": "terrain slope degrees; not emitted by engine",
+          "feature_family": "slope / terrain",
+          "incremental_auc": null,
+          "missing_data_notes": "unavailable: column is not emitted by current deterministic engine output",
+          "n": 0,
+          "source_columns": [
+            "slope_deg"
+          ],
+          "spearman_feature_vs_distance_score": null
+        },
+        {
+          "auc_distance": 0.7234287433015574,
+          "auc_distance_plus_feature": 0.6290001205343018,
+          "description": "terrain acceleration multiplier from DEM-derived class/aspect",
+          "feature_family": "slope / terrain",
+          "incremental_auc": -0.09442862276725561,
+          "missing_data_notes": "",
+          "n": 12081,
+          "source_columns": [
+            "terrain_wind_multiplier"
+          ],
+          "spearman_feature_vs_distance_score": -0.12397942442519082
+        },
+        {
+          "auc_distance": 0.7234287433015574,
+          "auc_distance_plus_feature": 0.6290001205343018,
+          "description": "Camp wind speed after terrain multiplier",
+          "feature_family": "slope / terrain",
+          "incremental_auc": -0.09442862276725561,
+          "missing_data_notes": "",
+          "n": 12081,
+          "source_columns": [
+            "effective_wind_speed"
+          ],
+          "spearman_feature_vs_distance_score": -0.12397942442519082
+        },
+        {
+          "auc_distance": 0.7234287433015574,
+          "auc_distance_plus_feature": null,
+          "description": "near-neighbor count; not emitted by engine",
+          "feature_family": "spacing / cascade",
+          "incremental_auc": null,
+          "missing_data_notes": "unavailable: column is not emitted by current deterministic engine output",
+          "n": 0,
+          "source_columns": [
+            "n_within_10m"
+          ],
+          "spearman_feature_vs_distance_score": null
+        },
+        {
+          "auc_distance": 0.7234287433015574,
+          "auc_distance_plus_feature": 0.8036248738156528,
+          "description": "pre-event neighbor count within 30m",
+          "feature_family": "spacing / cascade",
+          "incremental_auc": 0.08019613051409547,
+          "missing_data_notes": "",
+          "n": 12081,
+          "source_columns": [
+            "n_within_30m"
+          ],
+          "spearman_feature_vs_distance_score": 0.12603052967983983
+        },
+        {
+          "auc_distance": 0.7234287433015574,
+          "auc_distance_plus_feature": 0.8116916319619022,
+          "description": "pre-event structure spacing score",
+          "feature_family": "spacing / cascade",
+          "incremental_auc": 0.08826288866034482,
+          "missing_data_notes": "",
+          "n": 12081,
+          "source_columns": [
+            "building_spacing_score"
+          ],
+          "spearman_feature_vs_distance_score": 0.1319044446726858
+        },
+        {
+          "auc_distance": 0.7234287433015574,
+          "auc_distance_plus_feature": 0.8065092708176969,
+          "description": "pre-event cascade potential",
+          "feature_family": "spacing / cascade",
+          "incremental_auc": 0.08308052751613948,
+          "missing_data_notes": "",
+          "n": 12081,
+          "source_columns": [
+            "cascade_potential"
+          ],
+          "spearman_feature_vs_distance_score": 0.12296858902237208
+        },
+        {
+          "auc_distance": 0.7234287433015574,
+          "auc_distance_plus_feature": 0.7234564773515489,
+          "description": "zone-based ember exposure",
+          "feature_family": "ember",
+          "incremental_auc": 2.7734049991567922e-05,
+          "missing_data_notes": "",
+          "n": 12081,
+          "source_columns": [
+            "ember_exposure"
+          ],
+          "spearman_feature_vs_distance_score": 0.7085280287936404
+        },
+        {
+          "auc_distance": 0.7234287433015574,
+          "auc_distance_plus_feature": 0.6389109697933227,
+          "description": "perimeter-relative wind exposure",
+          "feature_family": "wind exposure",
+          "incremental_auc": -0.08451777350823464,
+          "missing_data_notes": "",
+          "n": 12081,
+          "source_columns": [
+            "wind_exposure"
+          ],
+          "spearman_feature_vs_distance_score": -0.1595168936020897
+        },
+        {
+          "auc_distance": 0.7234287433015574,
+          "auc_distance_plus_feature": 0.677631135461024,
+          "description": "fuel model after WUI non-burnable adjustment",
+          "feature_family": "fuel",
+          "incremental_auc": -0.04579760784053333,
+          "missing_data_notes": "",
+          "n": 12081,
+          "source_columns": [
+            "fuel_model"
+          ],
+          "spearman_feature_vs_distance_score": -0.03215977020762722
+        },
+        {
+          "auc_distance": 0.7234287433015574,
+          "auc_distance_plus_feature": 0.6781724516621178,
+          "description": "raw raster fuel model before WUI adjustment",
+          "feature_family": "fuel",
+          "incremental_auc": -0.04525629163943956,
+          "missing_data_notes": "",
+          "n": 12081,
+          "source_columns": [
+            "raw_fuel_model"
+          ],
+          "spearman_feature_vs_distance_score": 0.00033961745193895036
+        },
+        {
+          "auc_distance": 0.7234287433015574,
+          "auc_distance_plus_feature": 0.6790784120275375,
+          "description": "fuel load used by fireline calculation",
+          "feature_family": "fuel",
+          "incremental_auc": -0.04435033127401988,
+          "missing_data_notes": "",
+          "n": 12081,
+          "source_columns": [
+            "fuel_load_kg_m2"
+          ],
+          "spearman_feature_vs_distance_score": -0.031764603085166224
+        },
+        {
+          "auc_distance": 0.7234287433015574,
+          "auc_distance_plus_feature": 0.5725113154365937,
+          "description": "Rothermel spread rate",
+          "feature_family": "fuel",
+          "incremental_auc": -0.15091742786496365,
+          "missing_data_notes": "",
+          "n": 12081,
+          "source_columns": [
+            "spread_rate_m_min"
+          ],
+          "spearman_feature_vs_distance_score": 0.008061438959680945
+        },
+        {
+          "auc_distance": 0.7234287433015574,
+          "auc_distance_plus_feature": 0.5602800971640399,
+          "description": "Byram fireline intensity",
+          "feature_family": "fuel",
+          "incremental_auc": -0.16314864613751745,
+          "missing_data_notes": "",
+          "n": 12081,
+          "source_columns": [
+            "fireline_intensity_kw_m"
+          ],
+          "spearman_feature_vs_distance_score": -0.020533176157590448
+        },
+        {
+          "auc_distance": 0.7234287433015574,
+          "auc_distance_plus_feature": 0.5602800971640399,
+          "description": "Byram flame length",
+          "feature_family": "fire intensity / heat",
+          "incremental_auc": -0.16314864613751745,
+          "missing_data_notes": "",
+          "n": 12081,
+          "source_columns": [
+            "flame_length_m"
+          ],
+          "spearman_feature_vs_distance_score": -0.020533176157590448
+        },
+        {
+          "auc_distance": 0.7234287433015574,
+          "auc_distance_plus_feature": 0.6333870250404432,
+          "description": "radiant heat flux",
+          "feature_family": "fire intensity / heat",
+          "incremental_auc": -0.09004171826111418,
+          "missing_data_notes": "",
+          "n": 12081,
+          "source_columns": [
+            "estimated_heat_flux_kw"
+          ],
+          "spearman_feature_vs_distance_score": 0.4045838149916815
+        }
+      ],
+      "fire": "palisades",
+      "fire_name": "Palisades",
+      "inputs": {
+        "manifest": "data/MANIFEST-la2025.sha256",
+        "perimeter": "data/external/la2025/palisades/palisades_frap_perimeter.geojson",
+        "points": "data/external/la2025/palisades/palisades_dins_points.csv",
+        "rasters": {
+          "canopy": "data/external/la2025/palisades/rasters/palisades_tree_canopy_cover.tif",
+          "dem": "data/external/la2025/palisades/rasters/palisades_dem_3dep.tif",
+          "fuel": "data/external/la2025/palisades/rasters/palisades_fbfm40.tif",
+          "ndvi": null
+        }
+      },
+      "n": 12081,
+      "n_destroyed": 6845
+    },
+    {
+      "auc_distance": 0.8520285320370253,
+      "data_hashes": {
+        "data/MANIFEST-la2025.sha256": "d36b3fc9e9eda2a3ae577d47f5303829e654bb56604de85cdaccef331e457cd3",
+        "data/external/la2025/eaton/eaton_dins_points.csv": "a0a4d7e1dc1f82345c8fecdb0a574becda64624f74878b165de3123d9ec69b05",
+        "data/external/la2025/eaton/eaton_frap_perimeter.geojson": "72c7561ca016f94c7a2fb3874fa0260d0cc742710227127628eafa0dfef5724e",
+        "data/external/la2025/eaton/rasters/eaton_dem_3dep.tif": "75071a36b25d290afb0a328ea71626e068666d929937744f9a29825be9c4fb18",
+        "data/external/la2025/eaton/rasters/eaton_fbfm40.tif": "5df9f3658bba3afe0f921e501b0a8b305f7b4fcc02e06868ef9fc2881555f177",
+        "data/external/la2025/eaton/rasters/eaton_tree_canopy_cover.tif": "ab88e8d524896f096648939a9ceaf328529cc7c3a8f2bea4828c78b08992aea2"
+      },
+      "distance_quantity": "scripts.validate_reconstruction.distance_baseline(result_df), derived from result_df['distance_to_edge_m']; higher means closer/deeper inside final perimeter",
+      "event": "Eaton 2025",
+      "exclusions": {
+        "point_records": [],
+        "raster_inputs": [
+          {
+            "input": "ndvi",
+            "reason": "missing raster data/external/la2025/eaton/rasters/eaton_ndvi_pre.tif"
+          }
+        ]
+      },
+      "feature_rows": [
+        {
+          "auc_distance": 0.8520285320370253,
+          "auc_distance_plus_feature": 0.5658365769842573,
+          "description": "tree canopy cover percent",
+          "feature_family": "ndvi / canopy / vegetation",
+          "incremental_auc": -0.28619195505276807,
+          "missing_data_notes": "",
+          "n": 18428,
+          "source_columns": [
+            "canopy_cover_pct"
+          ],
+          "spearman_feature_vs_distance_score": -0.363295231839065
+        },
+        {
+          "auc_distance": 0.8520285320370253,
+          "auc_distance_plus_feature": null,
+          "description": "pre-fire NDVI or engine fallback",
+          "feature_family": "ndvi / canopy / vegetation",
+          "incremental_auc": null,
+          "missing_data_notes": "NDVI raster unavailable; engine fallback/default values analyzed; unavailable: feature has no non-missing variation",
+          "n": 18428,
+          "source_columns": [
+            "ndvi"
+          ],
+          "spearman_feature_vs_distance_score": null
+        },
+        {
+          "auc_distance": 0.8520285320370253,
+          "auc_distance_plus_feature": null,
+          "description": "dryness transform of NDVI or fallback NDVI",
+          "feature_family": "ndvi / canopy / vegetation",
+          "incremental_auc": null,
+          "missing_data_notes": "NDVI raster unavailable; engine fallback/default values analyzed; unavailable: feature has no non-missing variation",
+          "n": 18428,
+          "source_columns": [
+            "vegetation_dryness"
+          ],
+          "spearman_feature_vs_distance_score": null
+        },
+        {
+          "auc_distance": 0.8520285320370253,
+          "auc_distance_plus_feature": null,
+          "description": "terrain slope degrees; not emitted by engine",
+          "feature_family": "slope / terrain",
+          "incremental_auc": null,
+          "missing_data_notes": "unavailable: column is not emitted by current deterministic engine output",
+          "n": 0,
+          "source_columns": [
+            "slope_deg"
+          ],
+          "spearman_feature_vs_distance_score": null
+        },
+        {
+          "auc_distance": 0.8520285320370253,
+          "auc_distance_plus_feature": 0.782632550707718,
+          "description": "terrain acceleration multiplier from DEM-derived class/aspect",
+          "feature_family": "slope / terrain",
+          "incremental_auc": -0.06939598132930735,
+          "missing_data_notes": "",
+          "n": 18428,
+          "source_columns": [
+            "terrain_wind_multiplier"
+          ],
+          "spearman_feature_vs_distance_score": 0.053307948515652424
+        },
+        {
+          "auc_distance": 0.8520285320370253,
+          "auc_distance_plus_feature": 0.782632550707718,
+          "description": "Camp wind speed after terrain multiplier",
+          "feature_family": "slope / terrain",
+          "incremental_auc": -0.06939598132930735,
+          "missing_data_notes": "",
+          "n": 18428,
+          "source_columns": [
+            "effective_wind_speed"
+          ],
+          "spearman_feature_vs_distance_score": 0.053307948515652424
+        },
+        {
+          "auc_distance": 0.8520285320370253,
+          "auc_distance_plus_feature": null,
+          "description": "near-neighbor count; not emitted by engine",
+          "feature_family": "spacing / cascade",
+          "incremental_auc": null,
+          "missing_data_notes": "unavailable: column is not emitted by current deterministic engine output",
+          "n": 0,
+          "source_columns": [
+            "n_within_10m"
+          ],
+          "spearman_feature_vs_distance_score": null
+        },
+        {
+          "auc_distance": 0.8520285320370253,
+          "auc_distance_plus_feature": 0.804647576650974,
+          "description": "pre-event neighbor count within 30m",
+          "feature_family": "spacing / cascade",
+          "incremental_auc": -0.04738095538605136,
+          "missing_data_notes": "",
+          "n": 18428,
+          "source_columns": [
+            "n_within_30m"
+          ],
+          "spearman_feature_vs_distance_score": 0.019672232571145618
+        },
+        {
+          "auc_distance": 0.8520285320370253,
+          "auc_distance_plus_feature": 0.8067777381929626,
+          "description": "pre-event structure spacing score",
+          "feature_family": "spacing / cascade",
+          "incremental_auc": -0.04525079384406272,
+          "missing_data_notes": "",
+          "n": 18428,
+          "source_columns": [
+            "building_spacing_score"
+          ],
+          "spearman_feature_vs_distance_score": 0.03571503340038132
+        },
+        {
+          "auc_distance": 0.8520285320370253,
+          "auc_distance_plus_feature": 0.8026169428122926,
+          "description": "pre-event cascade potential",
+          "feature_family": "spacing / cascade",
+          "incremental_auc": -0.049411589224732766,
+          "missing_data_notes": "",
+          "n": 18428,
+          "source_columns": [
+            "cascade_potential"
+          ],
+          "spearman_feature_vs_distance_score": 0.03192568738899149
+        },
+        {
+          "auc_distance": 0.8520285320370253,
+          "auc_distance_plus_feature": 0.8520553068806598,
+          "description": "zone-based ember exposure",
+          "feature_family": "ember",
+          "incremental_auc": 2.6774843634447265e-05,
+          "missing_data_notes": "",
+          "n": 18428,
+          "source_columns": [
+            "ember_exposure"
+          ],
+          "spearman_feature_vs_distance_score": 0.7910847153298551
+        },
+        {
+          "auc_distance": 0.8520285320370253,
+          "auc_distance_plus_feature": 0.6839048578086693,
+          "description": "perimeter-relative wind exposure",
+          "feature_family": "wind exposure",
+          "incremental_auc": -0.16812367422835606,
+          "missing_data_notes": "",
+          "n": 18428,
+          "source_columns": [
+            "wind_exposure"
+          ],
+          "spearman_feature_vs_distance_score": -0.4982892700761583
+        },
+        {
+          "auc_distance": 0.8520285320370253,
+          "auc_distance_plus_feature": 0.8020229761391244,
+          "description": "fuel model after WUI non-burnable adjustment",
+          "feature_family": "fuel",
+          "incremental_auc": -0.0500055558979009,
+          "missing_data_notes": "",
+          "n": 18428,
+          "source_columns": [
+            "fuel_model"
+          ],
+          "spearman_feature_vs_distance_score": 0.08566727245260798
+        },
+        {
+          "auc_distance": 0.8520285320370253,
+          "auc_distance_plus_feature": 0.802008569340558,
+          "description": "raw raster fuel model before WUI adjustment",
+          "feature_family": "fuel",
+          "incremental_auc": -0.05001996269646736,
+          "missing_data_notes": "",
+          "n": 18428,
+          "source_columns": [
+            "raw_fuel_model"
+          ],
+          "spearman_feature_vs_distance_score": 0.08536974198562212
+        },
+        {
+          "auc_distance": 0.8520285320370253,
+          "auc_distance_plus_feature": 0.8024681373763015,
+          "description": "fuel load used by fireline calculation",
+          "feature_family": "fuel",
+          "incremental_auc": -0.04956039466072382,
+          "missing_data_notes": "",
+          "n": 18428,
+          "source_columns": [
+            "fuel_load_kg_m2"
+          ],
+          "spearman_feature_vs_distance_score": 0.08762484952714611
+        },
+        {
+          "auc_distance": 0.8520285320370253,
+          "auc_distance_plus_feature": 0.7453193195310194,
+          "description": "Rothermel spread rate",
+          "feature_family": "fuel",
+          "incremental_auc": -0.10670921250600596,
+          "missing_data_notes": "",
+          "n": 18428,
+          "source_columns": [
+            "spread_rate_m_min"
+          ],
+          "spearman_feature_vs_distance_score": 0.2720736383292199
+        },
+        {
+          "auc_distance": 0.8520285320370253,
+          "auc_distance_plus_feature": 0.7395778243532782,
+          "description": "Byram fireline intensity",
+          "feature_family": "fuel",
+          "incremental_auc": -0.1124507076837471,
+          "missing_data_notes": "",
+          "n": 18428,
+          "source_columns": [
+            "fireline_intensity_kw_m"
+          ],
+          "spearman_feature_vs_distance_score": 0.29570312476593685
+        },
+        {
+          "auc_distance": 0.8520285320370253,
+          "auc_distance_plus_feature": 0.7395778243532782,
+          "description": "Byram flame length",
+          "feature_family": "fire intensity / heat",
+          "incremental_auc": -0.1124507076837471,
+          "missing_data_notes": "",
+          "n": 18428,
+          "source_columns": [
+            "flame_length_m"
+          ],
+          "spearman_feature_vs_distance_score": 0.29570312476593685
+        },
+        {
+          "auc_distance": 0.8520285320370253,
+          "auc_distance_plus_feature": 0.7984348524745595,
+          "description": "radiant heat flux",
+          "feature_family": "fire intensity / heat",
+          "incremental_auc": -0.05359367956246586,
+          "missing_data_notes": "",
+          "n": 18428,
+          "source_columns": [
+            "estimated_heat_flux_kw"
+          ],
+          "spearman_feature_vs_distance_score": 0.7037477757485308
+        }
+      ],
+      "fire": "eaton",
+      "fire_name": "Eaton",
+      "inputs": {
+        "manifest": "data/MANIFEST-la2025.sha256",
+        "perimeter": "data/external/la2025/eaton/eaton_frap_perimeter.geojson",
+        "points": "data/external/la2025/eaton/eaton_dins_points.csv",
+        "rasters": {
+          "canopy": "data/external/la2025/eaton/rasters/eaton_tree_canopy_cover.tif",
+          "dem": "data/external/la2025/eaton/rasters/eaton_dem_3dep.tif",
+          "fuel": "data/external/la2025/eaton/rasters/eaton_fbfm40.tif",
+          "ndvi": null
+        }
+      },
+      "n": 18428,
+      "n_destroyed": 9419
+    }
+  ],
+  "generated_at": "2026-07-05T13:01:13+00:00",
+  "generator": "scripts/analyze_feature_attribution.py",
+  "hypothesis_summary": {
+    "hypothesis_read": "Partially confirmed: Camp has positive orthogonal rank signal, but at least one LA fire also has a positive incremental feature.",
+    "rows": [
+      {
+        "best_feature_family": "ndvi / canopy / vegetation",
+        "best_incremental_auc": 0.060566536562804196,
+        "best_source_columns": [
+          "ndvi"
+        ],
+        "best_spearman_feature_vs_distance_score": -0.10767728533504409,
+        "fire": "camp",
+        "fire_name": "Camp Fire",
+        "n_positive_incremental_features": 8,
+        "positive_features": [
+          {
+            "feature_family": "ndvi / canopy / vegetation",
+            "incremental_auc": 0.060566536562804196,
+            "source_columns": [
+              "ndvi"
+            ],
+            "spearman_feature_vs_distance_score": -0.10767728533504409
+          },
+          {
+            "feature_family": "spacing / cascade",
+            "incremental_auc": 0.05782380216622063,
+            "source_columns": [
+              "building_spacing_score"
+            ],
+            "spearman_feature_vs_distance_score": 0.08757762199236872
+          },
+          {
+            "feature_family": "spacing / cascade",
+            "incremental_auc": 0.05431082686565336,
+            "source_columns": [
+              "cascade_potential"
+            ],
+            "spearman_feature_vs_distance_score": 0.06729033481801151
+          },
+          {
+            "feature_family": "spacing / cascade",
+            "incremental_auc": 0.051721310950879285,
+            "source_columns": [
+              "n_within_30m"
+            ],
+            "spearman_feature_vs_distance_score": 0.06382304083553052
+          },
+          {
+            "feature_family": "ndvi / canopy / vegetation",
+            "incremental_auc": 0.04922029810025419,
+            "source_columns": [
+              "canopy_cover_pct"
+            ],
+            "spearman_feature_vs_distance_score": -0.11708163296386234
+          },
+          {
+            "feature_family": "fuel",
+            "incremental_auc": 0.009041964674241787,
+            "source_columns": [
+              "fuel_model"
+            ],
+            "spearman_feature_vs_distance_score": -0.10462149943558686
+          },
+          {
+            "feature_family": "fuel",
+            "incremental_auc": 0.008496757554012135,
+            "source_columns": [
+              "raw_fuel_model"
+            ],
+            "spearman_feature_vs_distance_score": -0.104699182002089
+          },
+          {
+            "feature_family": "ember",
+            "incremental_auc": 2.2397459356060523e-06,
+            "source_columns": [
+              "ember_exposure"
+            ],
+            "spearman_feature_vs_distance_score": 0.30468858126837645
+          }
+        ]
+      },
+      {
+        "best_feature_family": "spacing / cascade",
+        "best_incremental_auc": 0.08826288866034482,
+        "best_source_columns": [
+          "building_spacing_score"
+        ],
+        "best_spearman_feature_vs_distance_score": 0.1319044446726858,
+        "fire": "palisades",
+        "fire_name": "Palisades",
+        "n_positive_incremental_features": 4,
+        "positive_features": [
+          {
+            "feature_family": "spacing / cascade",
+            "incremental_auc": 0.08826288866034482,
+            "source_columns": [
+              "building_spacing_score"
+            ],
+            "spearman_feature_vs_distance_score": 0.1319044446726858
+          },
+          {
+            "feature_family": "spacing / cascade",
+            "incremental_auc": 0.08308052751613948,
+            "source_columns": [
+              "cascade_potential"
+            ],
+            "spearman_feature_vs_distance_score": 0.12296858902237208
+          },
+          {
+            "feature_family": "spacing / cascade",
+            "incremental_auc": 0.08019613051409547,
+            "source_columns": [
+              "n_within_30m"
+            ],
+            "spearman_feature_vs_distance_score": 0.12603052967983983
+          },
+          {
+            "feature_family": "ember",
+            "incremental_auc": 2.7734049991567922e-05,
+            "source_columns": [
+              "ember_exposure"
+            ],
+            "spearman_feature_vs_distance_score": 0.7085280287936404
+          }
+        ]
+      },
+      {
+        "best_feature_family": "ember",
+        "best_incremental_auc": 2.6774843634447265e-05,
+        "best_source_columns": [
+          "ember_exposure"
+        ],
+        "best_spearman_feature_vs_distance_score": 0.7910847153298551,
+        "fire": "eaton",
+        "fire_name": "Eaton",
+        "n_positive_incremental_features": 1,
+        "positive_features": [
+          {
+            "feature_family": "ember",
+            "incremental_auc": 2.6774843634447265e-05,
+            "source_columns": [
+              "ember_exposure"
+            ],
+            "spearman_feature_vs_distance_score": 0.7910847153298551
+          }
+        ]
+      }
+    ]
+  },
+  "leakage_statement": "Damage labels are used only for AUC evaluation. Engine feature inputs are deterministic pre/during-fire validation outputs.",
+  "rank_blend": {
+    "distance_weight": 0.5,
+    "feature_weight": 0.5,
+    "fitting": "none",
+    "rank_method": "pandas average rank normalized to [0, 1]"
+  },
+  "study": "Feature attribution over distance-only baseline"
+}
