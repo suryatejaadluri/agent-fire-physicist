@@ -1,0 +1,50 @@
+{
+  "study": "Camp Fire 2018 reconstruction single-config validation",
+  "condition": "HINDCAST: final public fire perimeter is supplied as an input. Perimeter-blind ablation is a separate Camp Fire experiment.",
+  "config": "D",
+  "description": "Full vegetation (fuel + canopy + NDVI)",
+  "engine_commit": "1f172243365d94bdeb06d5fc7544f8bd17db9e3f",
+  "command": "scripts/validate_reconstruction.py --config D --json-output results/camp_fire_config_d_receipt.json",
+  "environment": {
+    "python": "3.11.9 (main, Apr  1 2026, 15:10:12) [Clang 17.0.0 (clang-1700.6.4.2)]",
+    "executable": "/Users/jarvis-ops/agent-fire-physicist/.venv/bin/python",
+    "platform": "macOS-26.3-arm64-arm-64bit",
+    "cwd": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/la-fires-generalization-backtest"
+  },
+  "n_parcels": 23624,
+  "n_destroyed": 18804,
+  "destruction_rate": 0.7959701997968168,
+  "rasters_available": {
+    "dem": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/la-fires-generalization-backtest/data/external/dem/paradise_dem_3dep.tif",
+    "fuel": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/la-fires-generalization-backtest/data/external/landfire/fbfm40.tif",
+    "canopy": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/la-fires-generalization-backtest/data/external/nlcd/tree_canopy_cover.tif",
+    "ndvi": "/Users/jarvis-ops/agent-fire-physicist/.worktrees/la-fires-generalization-backtest/data/external/ndvi/camp_fire_ndvi_pre.tif"
+  },
+  "all_parcels": {
+    "auc": 0.7103912736850374,
+    "spearman": 0.2937064963864192,
+    "p10": 0.9204401184934405
+  },
+  "edge_zone": {
+    "auc": 0.8141053437356544,
+    "spearman": 0.5309844517483256,
+    "p10": 0.7222222222222222,
+    "n": 2695
+  },
+  "baselines": {
+    "distance_only": {
+      "description": "Same-sample perimeter-distance shortcut; evaluation-only baseline.",
+      "all_parcels": {
+        "auc": 0.6758446379820308,
+        "spearman": 0.245479347244018,
+        "p10": 0.8760050782903089
+      },
+      "edge_zone": {
+        "auc": 0.7854145491421786,
+        "spearman": 0.48248363461399024,
+        "p10": 0.6259259259259259,
+        "n": 2695
+      }
+    }
+  }
+}

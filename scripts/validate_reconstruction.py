@@ -23,6 +23,9 @@ Usage:
 import argparse
 import json
 import math
+import os
+import platform
+import subprocess
 import sys
 import logging
 from pathlib import Path
@@ -300,6 +303,20 @@ def compute_edge_metrics(df, score_col, label_col="is_destroyed"):
     return {"auc": auc, "spearman": spearman, "p10": p10, "n": len(scores)}
 
 
+def git_commit() -> str | None:
+    result = subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        cwd=PROJECT_ROOT,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        check=False,
+    )
+    if result.returncode != 0:
+        return None
+    return result.stdout.strip()
+
+
 # ---------------------------------------------------------------------------
 # Main pipeline
 # ---------------------------------------------------------------------------
@@ -442,15 +459,34 @@ def run_single_config(config: str, json_output: Path | None = None):
     metrics = compute_metrics(scores, labels, name=f"Config {config}")
     edge = compute_edge_metrics(merged, "config_score")
 
+    distance_scores = distance_baseline(result_df)
+    merged["score_distance"] = distance_scores
+    distance_metrics = compute_metrics(distance_scores, labels, name="Distance-only baseline")
+    distance_edge = compute_edge_metrics(merged, "score_distance")
+
     print(f"\n--- Config {config}: {CONFIGS[config]} ---")
     print(f"AUC:      {format_val(metrics['auc'])}")
     print(f"Spearman: {format_val(metrics['spearman'], '+.3f')}")
     print(f"Edge AUC: {format_val(edge['auc'])} (n={edge['n']})")
+    print(f"Distance baseline AUC: {format_val(distance_metrics['auc'])}")
+    print(f"Distance baseline edge AUC: {format_val(distance_edge['auc'])} (n={distance_edge['n']})")
 
     report = {
         "study": "Camp Fire 2018 reconstruction single-config validation",
+        "condition": (
+            "HINDCAST: final public fire perimeter is supplied as an input. "
+            "Perimeter-blind ablation is a separate Camp Fire experiment."
+        ),
         "config": config,
         "description": CONFIGS[config],
+        "engine_commit": git_commit(),
+        "command": " ".join(sys.argv),
+        "environment": {
+            "python": sys.version,
+            "executable": sys.executable,
+            "platform": platform.platform(),
+            "cwd": os.getcwd(),
+        },
         "n_parcels": int(len(labels)),
         "n_destroyed": int(labels.sum()),
         "destruction_rate": float(labels.mean()),
@@ -461,6 +497,17 @@ def run_single_config(config: str, json_output: Path | None = None):
             "p10": metrics["p10"],
         },
         "edge_zone": edge,
+        "baselines": {
+            "distance_only": {
+                "description": "Same-sample perimeter-distance shortcut; evaluation-only baseline.",
+                "all_parcels": {
+                    "auc": distance_metrics["auc"],
+                    "spearman": distance_metrics["spearman"],
+                    "p10": distance_metrics["p10"],
+                },
+                "edge_zone": distance_edge,
+            }
+        },
     }
     if json_output is not None:
         json_output.parent.mkdir(parents=True, exist_ok=True)
