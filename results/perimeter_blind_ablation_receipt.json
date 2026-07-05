@@ -99,7 +99,7 @@
       "signed_distance_to_perimeter"
     ]
   },
-  "generated_at": "2026-07-05T07:08:03.559733+00:00",
+  "generated_at": "2026-07-05T07:09:34.739492+00:00",
   "geometry_legs": {
     "hindcast_final_perimeter": {
       "purpose": "frozen benchmark reference and edge-zone subset",
@@ -173,8 +173,8 @@
   "provenance": {
     "command": "scripts/ablation_perimeter_blind.py --data-root /Users/jarvis-ops/agent-fire-physicist/data --receipt results/perimeter_blind_ablation_receipt.json --summary results/perimeter_blind_ablation_summary.md",
     "git_branch": "agent/perimeter-blind-ablation",
-    "git_commit": "e4c203f36ff80fe85fa6dd81484032a9a7d95170",
-    "git_dirty": true,
+    "git_commit": "8e8bc059e702ab1b5404be52f55ccb76470764ea",
+    "git_dirty": false,
     "origin_main": "1f172243365d94bdeb06d5fc7544f8bd17db9e3f"
   },
   "schema_version": 1,
