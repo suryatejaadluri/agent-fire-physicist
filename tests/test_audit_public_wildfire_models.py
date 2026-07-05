@@ -26,9 +26,35 @@ def test_forecast_reference_is_pre_event_comparator() -> None:
     ref = audit.FORECAST_MODE_REFERENCE
     assert 0.0 < ref["camp_overall_auc"] < 1.0
     assert 0.0 < ref["camp_edge_auc"] < 1.0
-    # Pre-event legs must sit below the hindcast benchmark they are compared to.
-    assert ref["camp_overall_auc"] < 0.7104
-    assert ref["camp_edge_auc"] < 0.8141
+    # Both sides are read from the ablation receipt; the blind leg must sit below
+    # the hindcast (final-perimeter) leg it is compared against. No literals.
+    assert ref["camp_overall_auc"] < ref["hindcast_overall_auc"]
+    assert ref["camp_edge_auc"] < ref["hindcast_edge_auc"]
+
+
+def test_forecast_reference_reads_from_ablation_receipt() -> None:
+    """Guard against re-hardcoding: every forecast-mode number must equal a value
+    in the committed ablation receipt, selected by its own final-perimeter flags."""
+    import json
+
+    receipt = json.loads(
+        audit.PERIMETER_BLIND_ABLATION_RECEIPT.read_text(encoding="utf-8")
+    )
+    legs = {row["leg"]: row for row in receipt["delta_table"]}
+    ref = audit.FORECAST_MODE_REFERENCE
+    # Best blind leg = highest overall AUC among legs that never load the perimeter.
+    blind = [
+        leg
+        for leg, spec in receipt["geometry_legs"].items()
+        if leg in legs and not spec.get("scoring_uses_final_perimeter")
+    ]
+    expected_best = max(blind, key=lambda leg: legs[leg]["overall_auc"])
+    assert ref["best_blind_leg"] == expected_best
+    assert receipt["geometry_legs"][ref["hindcast_leg"]]["scoring_uses_final_perimeter"]
+    assert ref["camp_overall_auc"] == legs[expected_best]["overall_auc"]
+    assert ref["camp_edge_auc"] == legs[expected_best]["edge_auc"]
+    assert ref["hindcast_overall_auc"] == legs[ref["hindcast_leg"]]["overall_auc"]
+    assert ref["hindcast_edge_auc"] == legs[ref["hindcast_leg"]]["edge_auc"]
 
 
 def _write_wrc_like_raster(path: Path) -> tuple[float, float, int]:

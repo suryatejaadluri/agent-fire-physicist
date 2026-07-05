@@ -141,22 +141,71 @@ FIRSTSTREET_NOTE = {
     "public_access": "https://riskfactor.com (per-address, human-facing, non-bulk)",
 }
 
-# Perimeter-blind (forecast-mode) Camp Fire reference, recomputed by the
-# separate perimeter-blind ablation experiment (PR #21,
-# results/perimeter_blind_ablation_receipt.json, best blind leg). Cited here as
-# the fair pre-event comparator for the pre-event WRC products; NOT recomputed
-# by this script.
-FORECAST_MODE_REFERENCE = {
-    "source": "perimeter_blind_ablation (PR #21) best blind leg",
-    "camp_overall_auc": 0.670801281796669,
-    "camp_edge_auc": 0.7424089999271515,
-    "note": (
-        "Our engine's estimate of pre-event (no final perimeter) Camp Fire "
-        "performance. This is the honest apples-to-apples comparator for the "
-        "pre-event WRC products; the hindcast benchmark (0.7104 / 0.8141) uses "
-        "the final perimeter as input."
-    ),
-}
+# Perimeter-blind (forecast-mode) Camp Fire reference. Every number is READ from
+# the perimeter-blind ablation receipt (PR #21), which itself regenerates via
+# scripts/ablation_perimeter_blind.py -- nothing below is a typed literal. The
+# best blind leg (highest overall AUC among legs that never load the final
+# perimeter) is the honest pre-event comparator for the pre-event WRC products;
+# the hindcast leg is reported only as the perimeter-conditional upper bound.
+PERIMETER_BLIND_ABLATION_RECEIPT = (
+    PROJECT_ROOT / "results" / "perimeter_blind_ablation_receipt.json"
+)
+
+
+def load_forecast_mode_reference(
+    receipt_path: Path = PERIMETER_BLIND_ABLATION_RECEIPT,
+) -> dict[str, Any]:
+    """Derive the pre-event (forecast-mode) comparator from the ablation receipt.
+
+    The perimeter-blind ablation scores the Camp Fire under several ignition-only
+    geometries plus a hindcast leg that uses the final perimeter. We read that
+    receipt rather than restate its numbers: the best blind leg (highest overall
+    AUC among legs that never load the final perimeter) is the fair pre-event
+    comparator; the hindcast leg is the perimeter-conditional upper bound. Both
+    the leg selection and its AUCs come from the receipt's own delta_table and
+    per-leg final-perimeter access flags, so the comparator cannot drift from
+    the ablation it cites.
+    """
+    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    uses_perimeter = {
+        leg: bool(spec.get("scoring_uses_final_perimeter"))
+        for leg, spec in receipt["geometry_legs"].items()
+    }
+    legs = {row["leg"]: row for row in receipt["delta_table"]}
+    blind = [name for name in legs if name in uses_perimeter and not uses_perimeter[name]]
+    hindcast = [name for name in legs if uses_perimeter.get(name)]
+    if not blind or not hindcast:
+        raise ValueError(
+            f"{receipt_path} lacks both a blind and a hindcast leg with "
+            "final-perimeter access flags; cannot derive the comparator."
+        )
+    best_blind = max(blind, key=lambda name: legs[name]["overall_auc"])
+    hindcast_leg = hindcast[0]
+    try:
+        source_receipt = str(receipt_path.resolve().relative_to(PROJECT_ROOT.resolve()))
+    except ValueError:
+        source_receipt = str(receipt_path)
+    hindcast_overall = float(legs[hindcast_leg]["overall_auc"])
+    hindcast_edge = float(legs[hindcast_leg]["edge_auc"])
+    return {
+        "source": f"perimeter_blind_ablation (PR #21) best blind leg: {best_blind}",
+        "source_receipt": source_receipt,
+        "best_blind_leg": best_blind,
+        "hindcast_leg": hindcast_leg,
+        "camp_overall_auc": float(legs[best_blind]["overall_auc"]),
+        "camp_edge_auc": float(legs[best_blind]["edge_auc"]),
+        "hindcast_overall_auc": hindcast_overall,
+        "hindcast_edge_auc": hindcast_edge,
+        "note": (
+            "Our engine's estimate of pre-event (no final perimeter) Camp Fire "
+            "performance. This is the honest apples-to-apples comparator for the "
+            f"pre-event WRC products; the hindcast benchmark ({hindcast_overall:.4f}"
+            f" / {hindcast_edge:.4f}) uses the final perimeter as input."
+        ),
+    }
+
+
+FORECAST_MODE_REFERENCE = load_forecast_mode_reference()
 
 
 def sha256_file(path: Path) -> str:
@@ -602,6 +651,13 @@ def _fmt(value: Any) -> str:
     return "  N/A" if value is None else f"{value:.4f}"
 
 
+def _served(value: Any) -> str:
+    """Compact render of a served WRC pixel value for prose (e.g. 25.0 -> '25')."""
+    if value is None or (isinstance(value, float) and np.isnan(value)):
+        return "N/A"
+    return f"{float(value):g}"
+
+
 def render_summary(receipt: dict[str, Any]) -> str:
     lines: list[str] = []
     lines.append("# Public Wildfire Model Audit — USFS Wildfire Risk to Communities\n")
@@ -712,24 +768,42 @@ def build_interpretation(receipt: dict[str, Any]) -> str:
             f"hindcast engine at {_fmt(eng)}. BP–distance rank-collinearity "
             f"Spearman {_fmt(cbp)}."
         )
+    # Every summary number below is derived from the scored receipt, never typed.
+    bp_auc = {f["fire"]: f["overall_auc"]["wrc_bp"]["auc"] for f in receipt["fires"]}
+    bp_vs_distance = {
+        f["fire"]: f["collinearity_with_distance"]["wrc_bp"]["spearman_vs_distance_only_score"]
+        for f in receipt["fires"]
+    }
+    orientation = {
+        f["fire"]: (
+            f["orientation_probe"]["urban_point"]["bp"],
+            f["orientation_probe"]["wildland_point"]["bp"],
+        )
+        for f in receipt["fires"]
+    }
+    spearman_phrase = ", ".join(f"{name} {_fmt(v)}" for name, v in bp_vs_distance.items())
+    auc_phrase = ", ".join(f"{name} {_fmt(v)}" for name, v in bp_auc.items())
+    orientation_phrase = "; ".join(
+        f"{name} developed core {_served(u)} vs adjacent wildland {_served(w)}"
+        for name, (u, w) in orientation.items()
+    )
     parts.append(
         "distance collapse: WRC is NOT a hidden distance proxy. Its rank-"
         "collinearity with the distance-to-final-perimeter shortcut is weak or "
-        "negative (Camp BP Spearman about -0.45; Palisades and Eaton about "
-        "+0.10 to +0.33), so it is not secretly measuring distance to the fire "
-        "edge. It carries differently-shaped, pre-event information."
+        f"negative (per-fire WRC BP vs distance Spearman: {spearman_phrase}), so "
+        "it is not secretly measuring distance to the fire edge. It carries "
+        "differently-shaped, pre-event information."
     )
     parts.append(
-        "mechanism (verified, not assumed): on all three events WRC BP/RPS AUC "
-        "is at or below chance for structure loss (0.32 / 0.35 / 0.54 overall; "
+        "mechanism (verified, not assumed): on all three events WRC BP AUC for "
+        f"structure loss is at or below chance (per-fire WRC BP AUC: {auc_phrase}; "
         "worse on the edge zone), i.e. LOW WRC risk predicted destruction. The "
         "orientation probe in each fire's record confirms WRC rates the dense "
-        "developed core far below the adjacent wildland (e.g. Paradise core BP "
-        "about 1 vs forest about 25; Pacific Palisades about 2 vs chaparral "
-        "about 180). These were urban conflagrations: homes were destroyed "
-        "inside the developed cores by structure-to-structure spread, exactly "
-        "where WRC's wildland-fuel burn-probability model assigns near-zero "
-        "risk. WRC measures landscape wildfire likelihood, not urban-core "
+        "developed core far below the adjacent wildland (served BP: "
+        f"{orientation_phrase}). These were urban conflagrations: homes were "
+        "destroyed inside the developed cores by structure-to-structure spread, "
+        "exactly where WRC's wildland-fuel burn-probability model assigns near-"
+        "zero risk. WRC measures landscape wildfire likelihood, not urban-core "
         "conflagration, so it is honestly blind to the dominant loss mechanism "
         "here."
     )
