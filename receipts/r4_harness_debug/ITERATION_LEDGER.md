@@ -48,92 +48,60 @@ per-building traces plus token-cost receipts.
 
 Founder directive v2 split iteration traffic so dev-set variant evaluation used
 OpenRouter DeepSeek V4 Flash, while Codex kept code changes and round judgment.
-The frozen gpt-5.5 incumbent remained `9/10` on the dev set; the frozen
-DeepSeek incumbent was `8/10`.
-
-Three distinct variants were evaluated on the 10-case dev set with DeepSeek V4
-Flash:
+The frozen DeepSeek incumbent was `8/10` on the dev set.
 
 | Variant | Design rationale | DeepSeek dev score | Dev AUC | Cost/building | Receipt |
 |---|---|---:|---:|---:|---|
-| `round1_gate_matrix` | Gate-first exposure / vulnerability / cascade matrix to force hard-negative checks before risk assignment. | 7/10 | 0.8333 | $0.000721 | `receipts/r4_harness_debug/v2_rounds/round1/gate_matrix/deepseek_receipt.json` |
-| `round1_counterevidence` | Separate destroy evidence from survive evidence so conflicts are explicit before final probability. | 7/10 | 0.7292 | $0.000537 | `receipts/r4_harness_debug/v2_rounds/round1/counterevidence/deepseek_receipt.json` |
-| `round1_cascade_first` | Move neighborhood and cascade evidence earlier for edge-zone cases where structure-to-structure spread can dominate. | 6/10 | 0.7917 | $0.001052 | `receipts/r4_harness_debug/v2_rounds/round1/cascade_first/deepseek_receipt.json` |
+| `round1_gate_matrix` | Tests whether a structured exposure/vulnerability/cascade matrix helps the model apply hard negative gates before assigning risk. | 7/10 | 0.8333 | $0.000721 | `receipts/r4_harness_debug/v2_rounds/round1/gate_matrix/deepseek_receipt.json` |
+| `round1_counterevidence` | Tests whether separating destroy and survive evidence reduces over-copying of the deterministic prior and makes conflicts explicit. | 7/10 | 0.7292 | $0.000537 | `receipts/r4_harness_debug/v2_rounds/round1/counterevidence/deepseek_receipt.json` |
+| `round1_cascade_first` | Tests whether moving neighborhood/cascade evidence earlier improves edge-zone calls where structure-to-structure spread can dominate. | 6/10 | 0.7917 | $0.001052 | `receipts/r4_harness_debug/v2_rounds/round1/cascade_first/deepseek_receipt.json` |
 
-The per-building results for each variant are in the receipt `metrics.per_building`
-arrays. No variant beat the frozen DeepSeek incumbent score of `8/10`, so v2 did
-not trigger a gpt-5.5 confirmation run. Because the already-confirmed frozen
-gpt-5.5 incumbent was at the target band (`9/10`), the incumbent config stayed
-frozen at hash `52378840ee1adc34454244a7513678af502262c440c0f7c7ea4ae28acb12e300`.
+No round-1 variant beat the frozen DeepSeek incumbent, so v2 did
+not trigger a gpt-5.5 confirmation run in round 1.
 
 ## Iteration Directive v2 Auxiliary Dev Slice
 
-Round 2 uses the founder-approved one-time random auxiliary development slice to
-reduce edge-10 overfit. The slice was drawn before any round-2 scoring from
-`data/test_buildings_2000.csv`, excluding object IDs from both
-`data/test_buildings_10.csv` and `data/test_buildings_150.csv`. The selected
-rows had no overlap with either excluded set.
+Round 2 used the founder-approved one-time random auxiliary development slice
+to reduce edge-set overfit. The draw receipt records the source pool, excluded
+edge/holdout files, overlap checks, random seed, selected IDs, and output hashes.
 
-Auxiliary draw receipt:
-`receipts/r4_harness_debug/v2_rounds/auxiliary_dev/aux30_draw_receipt.json`
+Auxiliary draw receipt: `receipts/r4_harness_debug/v2_rounds/auxiliary_dev/aux30_draw_receipt.json`
 
-Auxiliary CSV:
-`receipts/r4_harness_debug/v2_rounds/auxiliary_dev/aux30_buildings.csv`
+Auxiliary count: `30`
 
-Combined edge+aux CSV:
-`receipts/r4_harness_debug/v2_rounds/auxiliary_dev/edge10_plus_aux30_buildings.csv`
-
-Random seed:
-`257033529458476374411928263540101009898`
+Random seed: `257033529458476374411928263540101009898`
 
 Auxiliary building IDs in draw order:
-`224000`, `230467`, `231026`, `218842`, `222760`, `223749`, `221331`,
-`229450`, `231432`, `209281`, `206090`, `223712`, `208742`, `230345`,
-`205874`, `213870`, `206259`, `217129`, `218419`, `211900`, `221350`,
-`210251`, `206029`, `205193`, `229592`, `214570`, `231406`, `220036`,
-`208191`, `205345`.
+`224000`, `230467`, `231026`, `218842`, `222760`, `223749`, `221331`
+`229450`, `231432`, `209281`, `206090`, `223712`, `208742`, `230345`
+`205874`, `213870`, `206259`, `217129`, `218419`, `211900`, `221350`
+`210251`, `206029`, `205193`, `229592`, `214570`, `231406`, `220036`
+`208191`, `205345`
 
 ## Iteration Directive v2 Round 2
 
 Round 2 treated round 1 as evidence that orchestration-order variants were
-likely exhausted. The three round-2 variants kept the same mandatory evidence
-tool order as the frozen config and instead tested different reasoning
-dimensions:
+likely exhausted. The three round-2 variants kept the frozen evidence tool
+order and instead tested gate calibration, structured uncertainty, and
+self-consistency reasoning.
 
-- `round2_calibrated_gates`: explicit per-gate calibration of hard physics caps,
-  exposure floors, cascade floors, and contradiction handling.
-- `round2_structured_uncertainty`: lower/central/upper risk bands plus a
-  conflict register before the final probability.
-- `round2_self_consistency`: separate exposure, vulnerability, and cascade
-  passes followed by a final consistency check.
-
-The frozen DeepSeek incumbent remained `8/10` on the original edge set. The
-auxiliary frozen baseline scored `17/30`, so the frozen edge+aux reference was
-`25/40`. Round-2 variants were scored with DeepSeek V4 Flash on the combined
-edge+aux dev view:
+The frozen DeepSeek edge incumbent was `8/10`.
+The frozen auxiliary DeepSeek baseline was `17/30`.
+The frozen edge+aux reference was `25/40`.
 
 | Variant | Dimension tested | DeepSeek edge score | DeepSeek aux score | DeepSeek edge+aux score | Edge+aux AUC | Cost/building | Receipt |
 |---|---|---:|---:|---:|---:|---:|---|
-| `round2_calibrated_gates` | Per-gate physics calibration. | 7/10 | 20/30 | 27/40 | 0.7586 | $0.000962 | `receipts/r4_harness_debug/v2_rounds/round2/calibrated_gates/deepseek_edge_aux_receipt.json` |
-| `round2_structured_uncertainty` | Structured uncertainty and conflict bands. | 8/10 | 14/30 | 22/40 | 0.6599 | $0.001112 | `receipts/r4_harness_debug/v2_rounds/round2/structured_uncertainty/deepseek_edge_aux_receipt.json` |
-| `round2_self_consistency` | Three-pass self-consistency judge. | 9/10 | 18/30 | 27/40 | 0.7586 | $0.000941 | `receipts/r4_harness_debug/v2_rounds/round2/self_consistency/deepseek_edge_aux_receipt.json` |
+| `round2_calibrated_gates` | Per-gate calibrated physics ledger | 7/10 | 20/30 | 27/40 | 0.7586 | $0.000962 | `receipts/r4_harness_debug/v2_rounds/round2/calibrated_gates/deepseek_edge_aux_receipt.json` |
+| `round2_structured_uncertainty` | Structured uncertainty and conflict bands | 8/10 | 14/30 | 22/40 | 0.6599 | $0.001112 | `receipts/r4_harness_debug/v2_rounds/round2/structured_uncertainty/deepseek_edge_aux_receipt.json` |
+| `round2_self_consistency` | Three-pass self-consistency judge | 9/10 | 18/30 | 27/40 | 0.7586 | $0.000941 | `receipts/r4_harness_debug/v2_rounds/round2/self_consistency/deepseek_edge_aux_receipt.json` |
 
-Tie-breaker: `round2_calibrated_gates` and `round2_self_consistency` tied on
-the 40-building combined score. Only `round2_self_consistency` beat the frozen
-DeepSeek edge incumbent of `8/10`, so it was the single round-2 variant eligible
-for gpt-5.5 confirmation.
+gpt-5.5 confirmation on `round2_self_consistency` scored `6/10` on edge, `13/30` on aux, and `19/40` combined with edge+aux AUC `0.7335`.
 
-gpt-5.5 confirmation on `round2_self_consistency` scored `6/10` on edge,
-`13/30` on aux, and `19/40` combined with edge+aux AUC `0.7335`.
+Confirmation receipt: `receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_edge_aux_receipt.json`
 
-Confirmation receipt:
-`receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_edge_aux_receipt.json`
-
-Round verdict: DeepSeek found one candidate above the edge gate, but gpt-5.5 did
-not confirm it. The incumbent therefore remains the frozen gpt-5.5 config
-(`9/10` clean edge dev, config hash
-`52378840ee1adc34454244a7513678af502262c440c0f7c7ea4ae28acb12e300`). No
-validation150 holdout run was made in round 2.
+Round verdict: DeepSeek found one candidate above the edge gate, but gpt-5.5
+did not confirm it. The incumbent therefore remains the frozen gpt-5.5 config.
+No validation150 holdout run was made in round 2.
 
 Convergence verdict: rounds 1 and 2 are two consecutive rounds with no
 gpt-5.5-confirmed improvement. Per the founder convergence rule, R4 harness
@@ -142,37 +110,57 @@ round.
 
 ## Qwen Holdout Completion
 
-Directive v2 asked for a Qwen validation150 leg in the final 3-way table, so
-Qwen was run once on the frozen config after the incumbent stayed unchanged.
-The completed Qwen receipt reports 150 traces, AUC `0.6656`, P@20 `0.7419`,
-accuracy `0.6867`, and cost/building `$0.011914`.
+Directive v2 asked for a Qwen validation150 leg in the final 3-way table,
+so Qwen was run once on the frozen config after the incumbent stayed unchanged.
+The completed Qwen receipt reports `150`
+traces, AUC `0.6656`, P@20 `0.7419`, accuracy
+`0.6867`, and cost/building `$0.011914`.
 
-Receipt:
-`receipts/r4_harness_debug/openrouter/qwen_holdout/validation150_qwen_receipt.json`
+Receipt: `receipts/r4_harness_debug/openrouter/qwen_holdout/validation150_qwen_receipt.json`
 
 Sharding note: a first Qwen sharded attempt was rejected by the full resume
 validator because sliced shards built a sliced toolkit context, producing prompt
 hash mismatches. Those stale traces were moved out of the repo and not claimed.
-The runner now builds the full toolkit context before selecting shard rows; the
-final Qwen receipt was written only after the full 150-trace resume validation
+The final Qwen receipt was written only after the full trace resume validation
 passed.
+
+## Final Verdict
+
+Founder decision on 2026-07-05: the R4 iteration thread is terminated.
+The historical receipt is valuable: the tool loop was fixed and proven,
+but per-building reasoning did not beat the deterministic prior on this data.
+
+- Clean gpt-5.5 edge-dev score was `9/10` with AUC `0.8750`; this was edge-case-specific.
+- Held-out gpt-5.5 AUC was `0.6446` with P@20 `0.7556`.
+- Held-out Qwen AUC was `0.6656` with P@20 `0.7419`.
+- Held-out DeepSeek V4 Flash AUC was `0.5884` with P@20 `0.7000`.
+- Round 1 variant scores were `7/10, 7/10, 6/10` and did not beat the
+frozen incumbent.
+- Round 2 produced one DeepSeek candidate, but gpt-5.5 confirmation rejected it;
+the incumbent stayed frozen.
+- Companion blind-spot receipts show severity remains near-null across three
+intelligence tiers, supporting the data-gap interpretation: reasoning cannot
+extract signal that the available inputs do not carry.
+
+This PR is final historical evidence. Do not continue iterating it and do not
+merge without founder sign-off.
 
 ## Receipts
 
 - `receipts/r4_harness_debug/clean_gpt55_once/dev_resume_receipt.json`
 - `receipts/r4_harness_debug/clean_gpt55_once/holdout150_gpt55_receipt.json`
 - `receipts/r4_harness_debug/openrouter/qwen_dev/edge10_qwen_receipt.json`
+- `receipts/r4_harness_debug/openrouter/qwen_holdout/validation150_qwen_receipt.json`
 - `receipts/r4_harness_debug/openrouter/deepseek_dev/edge10_deepseek_receipt.json`
 - `receipts/r4_harness_debug/openrouter/deepseek_holdout/validation150_deepseek_receipt.json`
-- `receipts/r4_harness_debug/openrouter/qwen_holdout/validation150_qwen_receipt.json`
 - `receipts/r4_harness_debug/v2_rounds/round1/gate_matrix/deepseek_receipt.json`
 - `receipts/r4_harness_debug/v2_rounds/round1/counterevidence/deepseek_receipt.json`
 - `receipts/r4_harness_debug/v2_rounds/round1/cascade_first/deepseek_receipt.json`
 - `receipts/r4_harness_debug/v2_rounds/auxiliary_dev/aux30_draw_receipt.json`
-- `receipts/r4_harness_debug/v2_rounds/auxiliary_dev/aux30_buildings.csv`
-- `receipts/r4_harness_debug/v2_rounds/auxiliary_dev/edge10_plus_aux30_buildings.csv`
 - `receipts/r4_harness_debug/v2_rounds/round2/frozen_aux30/deepseek_aux30_receipt.json`
 - `receipts/r4_harness_debug/v2_rounds/round2/calibrated_gates/deepseek_edge_aux_receipt.json`
 - `receipts/r4_harness_debug/v2_rounds/round2/structured_uncertainty/deepseek_edge_aux_receipt.json`
 - `receipts/r4_harness_debug/v2_rounds/round2/self_consistency/deepseek_edge_aux_receipt.json`
 - `receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_edge_aux_receipt.json`
+- `receipts/r4_harness_debug/v2_rounds/auxiliary_dev/aux30_buildings.csv`
+- `receipts/r4_harness_debug/v2_rounds/auxiliary_dev/edge10_plus_aux30_buildings.csv`
