@@ -255,11 +255,28 @@ def execute_sealed_run(
 
     context: AbstractContextManager[Any]
     context = NetworkBlocker() if block_network else _NullContext()
+    executed_payload_hashes: list[dict[str, Any]] = []
     with context:
         for artifact in manifest["artifacts"]:
             if artifact["role"] != "payload":
                 continue
-            payload = store.read_json(_payload_relative_path(artifact["sealed_path"]))
+            payload_path = store.resolve(_payload_relative_path(artifact["sealed_path"]))
+            payload_sha256 = sha256_file(payload_path)
+            if payload_sha256 != artifact["sha256"]:
+                raise SealedInputError(
+                    f"sealed payload hash mismatch for {artifact['artifact_id']}: "
+                    f"manifest sha256 {artifact['sha256']} != executed sha256 {payload_sha256}; "
+                    "sealed payload may be tampered"
+                )
+            executed_payload_hashes.append(
+                {
+                    "artifact_id": artifact["artifact_id"],
+                    "sha256": payload_sha256,
+                    "bytes": payload_path.stat().st_size,
+                    "sealed_path": artifact["sealed_path"],
+                }
+            )
+            payload = json.loads(payload_path.read_text(encoding="utf-8"))
             result = runner(payload, store, config)
             output = result.get("output", result)
             output_record = {
@@ -282,14 +299,7 @@ def execute_sealed_run(
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "run_id": config.run_id,
         "sealed_manifest_hash": sha256_file(manifest_path),
-        "sealed_payload_hashes": [
-            {
-                "artifact_id": artifact["artifact_id"],
-                "sha256": artifact["sha256"],
-                "sealed_path": artifact["sealed_path"],
-            }
-            for artifact in manifest["artifacts"]
-        ],
+        "sealed_payload_hashes": executed_payload_hashes,
         "config_hash": manifest["config_hash"],
         "model_id": config.model_id,
         "temperature": config.temperature,

@@ -163,3 +163,21 @@ def test_sealed_replay_blocks_runtime_network_access(tmp_path: Path) -> None:
 
     with pytest.raises(SealedInputError, match="network access is disabled"):
         execute_sealed_run(tmp_path / "sealed", config, network_runner)
+
+
+def test_execute_sealed_run_rejects_tampered_payload_before_receipt(tmp_path: Path) -> None:
+    source = _payload(tmp_path / "pre_fire_payload.json")
+    config = _config(run_id="tamper-check")
+    seal_run_inputs(
+        [CandidateArtifact("valid-pre-fire", source, PRE_FIRE, PRE_FIRE)],
+        config,
+        tmp_path / "sealed",
+    )
+
+    sealed_payload = tmp_path / "sealed" / "payloads" / "valid-pre-fire.json"
+    tampered = json.loads(sealed_payload.read_text(encoding="utf-8"))
+    tampered["v12_prior"]["probability_after_gates"] = 0.99
+    sealed_payload.write_text(json.dumps(tampered), encoding="utf-8")
+
+    with pytest.raises(SealedInputError, match="hash mismatch|tamper"):
+        execute_sealed_run(tmp_path / "sealed", config, _runner)
