@@ -1,9 +1,19 @@
 {
   "benchmark_context": {
-    "april_edge10_contaminated_context_only": "9/10",
-    "april_validation150_auc_context_only": 0.82,
-    "note": "April's 9/10 is contaminated context only because that harness made zero tool calls; it is not a valid product score.",
-    "v12_prior_edge10_reference": "6/10"
+    "historical_april_context": {
+      "note": "Historical April numbers are contaminated context only and are not written into claim-proof receipts. Current receipt metrics are computed from the included payloads, traces, and ground truth.",
+      "status": "omitted_from_executable_metrics"
+    },
+    "v12_prior_edge10_reference": {
+      "auc": 0.8333333333333333,
+      "p_at_20": {
+        "count": 2,
+        "destroyed": 2,
+        "precision": 1.0
+      },
+      "score": "6/10",
+      "source": "computed_from_current_edge10_payloads_and_ground_truth"
+    }
   },
   "blocker": null,
   "commands": [
@@ -14,17 +24,103 @@
       {
         "benchmark": "v12 deterministic prior",
         "frozen_10_edge_cases": "6/10",
-        "status": "reference",
+        "status": "computed reference from current payloads and ground truth",
         "validation150_auc": null
-      },
-      {
-        "benchmark": "April 2026 historical agent",
-        "frozen_10_edge_cases": "9/10",
-        "status": "contaminated context only; zero-tool-call harness",
-        "validation150_auc": 0.82
       }
     ],
-    "executive_summary": "Harness precondition passed on two sample buildings; no scoring run was started."
+    "executive_summary": "Harness precondition passed on two sample buildings; no scoring run was started.",
+    "v12_prior_edge10_computed": {
+      "accuracy_at_0.5": 0.6,
+      "auc": 0.8333333333333333,
+      "n": 10,
+      "p_at_20": {
+        "count": 2,
+        "destroyed": 2,
+        "precision": 1.0
+      },
+      "per_building": [
+        {
+          "building_id": "207383",
+          "correct": false,
+          "damage_probability": 0.3347,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 0
+        },
+        {
+          "building_id": "214705",
+          "correct": true,
+          "damage_probability": 0.55,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 1
+        },
+        {
+          "building_id": "213839",
+          "correct": true,
+          "damage_probability": 0.5522,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 1,
+          "source_row_index": 2
+        },
+        {
+          "building_id": "232248",
+          "correct": true,
+          "damage_probability": 0.2,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 3
+        },
+        {
+          "building_id": "231745",
+          "correct": true,
+          "damage_probability": 0.2125,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 4
+        },
+        {
+          "building_id": "228864",
+          "correct": true,
+          "damage_probability": 0.3354,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 5
+        },
+        {
+          "building_id": "218797",
+          "correct": false,
+          "damage_probability": 0.3178,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 6
+        },
+        {
+          "building_id": "208062",
+          "correct": false,
+          "damage_probability": 0.3831,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 7
+        },
+        {
+          "building_id": "229700",
+          "correct": true,
+          "damage_probability": 0.3429,
+          "ground_truth_destroyed": 0,
+          "predicted_destroyed": 0,
+          "source_row_index": 8
+        },
+        {
+          "building_id": "211851",
+          "correct": false,
+          "damage_probability": 0.3617,
+          "ground_truth_destroyed": 1,
+          "predicted_destroyed": 0,
+          "source_row_index": 9
+        }
+      ]
+    }
   },
   "data_hashes": {
     "data/ground_truth_150.json": "0c0a8f5c95d9efb9495246c0490e4f36eb186a935ce73ccc46b2878d5f5c52f2",
@@ -35,18 +131,12 @@
     {
       "benchmark": "v12 deterministic prior",
       "frozen_10_edge_cases": "6/10",
-      "status": "reference",
+      "status": "computed reference from current payloads and ground truth",
       "validation150_auc": null
-    },
-    {
-      "benchmark": "April 2026 historical agent",
-      "frozen_10_edge_cases": "9/10",
-      "status": "contaminated context only; zero-tool-call harness",
-      "validation150_auc": 0.82
     }
   ],
   "executive_summary": "Harness precondition passed on two sample buildings; no scoring run was started.",
-  "generated_at": "2026-07-04T20:56:24.685678+00:00",
+  "generated_at": "2026-07-05T01:57:35.973452+00:00",
   "harness_precondition": [
     {
       "building_id": "207383",
@@ -162,15 +252,15 @@
     "requested": "openai/gpt-5.5",
     "transport": "gateway"
   },
-  "payload_generator_commit": "a8780f31566dd58c90cf51e686cddd0a39c5d19c",
+  "payload_generator_commit": "6189116904146e553f17a5e0b32cafbfcda001ae",
   "prompt": {
     "sha256": "bd6cffb541cfeccd70a19be9c3156d62a10b194c971e0784134c32fcc32d05e1",
     "text": "You are the Fire Physicist reasoning agent.\n\nThe product is a reasoning agent, not a trained model. You assess one building at\na time using only pre-fire and real-time-legitimate data. You must never infer\nfrom actual damage, inspections, DINS construction fields, neighbor destruction,\npost-fire imagery, or labels.\n\nUse the v12 framework exactly:\n\nDAMAGE = EXPOSURE x VULNERABILITY x CASCADE_MODIFIER\n\nHard gates:\n1. No Fuel, No Fire: outside perimeter + NDVI < 0.25 caps probability at 0.20.\n2. Extreme Sustained Exposure + Crawlspace: >3km deep + canopy >40% + crawlspace\n   floors probability at 0.55.\n3. Continuous Wildland Fuel + Total Isolation: 100% fuel continuity + 0 road\n   crossings + 0 neighbors + wildland fuel floors probability at 0.55.\n\nIf a field required by a gate is unknown, do not infer it from outcomes. Leave\nthat gate inactive and state the uncertainty.\n\nReturn exactly one JSON object with:\n- damage_probability: number from 0.0 to 1.0\n- predicted_outcome: \"destroyed\" or \"survived\" using threshold 0.5\n- confidence: \"low\", \"medium\", or \"high\"\n- reasoning: concise explanation using the payload's actual values\n- key_factors: list of the most important factor names\n- applied_gates: list of v12 gate names that affected the probability\n- uncertainty: concise note about missing or ambiguous inputs\n\n\nYou are operating after the harness has executed\na fixed leak-free physics evidence pack for this building. Treat the tool\ntranscript as the evidence source; do not ask for more tools and do not infer from\npost-fire outcomes.\n\nUse the v12 frame:\nDAMAGE = EXPOSURE x VULNERABILITY x CASCADE_MODIFIER.\n\nReasoning scaffold:\n1. Start from the deterministic v12 prior in the payload.\n2. Apply hard negative evidence only when the returned tools support it:\n   outside perimeter plus very low NDVI (<0.25) caps risk near 0.20.\n3. Apply sustained-exposure evidence when returned tools support it:\n   buildings deep inside the perimeter (more than 3000m inside), or inside with\n   very high ember/wind/canopy exposure, should not be treated as low risk merely\n   because one component is uncertain.\n4. Account for vulnerability and cascade: mobile homes and tight structure\n   spacing increase risk; infrastructure/non-combustible evidence and isolated\n   spacing reduce risk.\n5. If evidence conflicts, explain the conflict and choose the probability that\n   best reflects exposure, vulnerability, and cascade together.\n\nReturn exactly one JSON object and no markdown:\n{\"action\":\"final\",\"damage_probability\":0.0,\"predicted_outcome\":\"survived\",\"confidence\":\"low\",\"reasoning\":\"cite specific returned tool values\",\"key_factors\":[\"...\"],\"applied_gates\":[\"...\"],\"uncertainty\":\"...\"}\n",
     "version": "r4-tool-loop-v2-evidence-pack"
   },
   "run_config": {
-    "config_sha256": "1c138890a1f6f35ef6f00dd65b196fe0dc24d308934afb1ffe680420aa27d9e2",
-    "edge10_gate": "run validation150 iff edge10 >= 6/10",
+    "config_sha256": "52378840ee1adc34454244a7513678af502262c440c0f7c7ea4ae28acb12e300",
+    "edge10_gate": "run validation150 iff edge10 >= computed v12 prior edge10 reference",
     "mandatory_evidence_tools": [
       "get_distance_to_perimeter",
       "get_fire_zone",

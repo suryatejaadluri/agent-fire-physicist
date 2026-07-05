@@ -35,9 +35,6 @@ DEFAULT_MODEL = "openai/gpt-5.5"
 DEFAULT_BASE_URL = "https://api.openai.com/v1"
 R4_MANIFEST = PROJECT_ROOT / "data" / "MANIFEST-r4.sha256"
 DEFAULT_PROVIDER = "openclaw"
-V12_PRIOR_EDGE10_REFERENCE = 6
-APRIL_EDGE10_CONTEXT = 9
-APRIL_VALIDATION150_AUC_CONTEXT = 0.820
 
 TOOL_LOOP_PROMPT_VERSION = "r4-tool-loop-v2-evidence-pack"
 TOOL_LOOP_INSTRUCTIONS = """You are operating inside a tool loop.
@@ -243,6 +240,32 @@ def evidence_pack_prompt_text() -> str:
 
 def config_hash(config: dict[str, Any]) -> str:
     return _sha256_text(json.dumps(config, sort_keys=True, separators=(",", ":"), default=str))
+
+
+def _score_label(metrics: dict[str, Any] | None) -> str | None:
+    if not metrics or metrics.get("n") is None:
+        return None
+    return f"{_accuracy_count(metrics)}/{metrics.get('n')}"
+
+
+def _benchmark_context(runs: dict[str, Any]) -> dict[str, Any]:
+    v12_metrics = runs.get("v12_prior_edge10_computed")
+    return {
+        "v12_prior_edge10_reference": {
+            "source": "computed_from_current_edge10_payloads_and_ground_truth",
+            "score": _score_label(v12_metrics),
+            "auc": v12_metrics.get("auc") if v12_metrics else None,
+            "p_at_20": v12_metrics.get("p_at_20") if v12_metrics else None,
+        },
+        "historical_april_context": {
+            "status": "omitted_from_executable_metrics",
+            "note": (
+                "Historical April numbers are contaminated context only and are not "
+                "written into claim-proof receipts. Current receipt metrics are "
+                "computed from the included payloads, traces, and ground truth."
+            ),
+        },
+    }
 
 
 def _safe_agent_payload(payload: dict[str, Any]) -> dict[str, Any]:
@@ -966,10 +989,22 @@ def run_payloads(
         if resume_traces:
             existing = trace_path_for(trace_dir, run_name, payload)
             if existing.exists():
-                trace = load_existing_trace(existing)
+                trace = load_existing_trace(
+                    existing,
+                    expected_payload=payload,
+                    run_name=run_name,
+                    model=model,
+                    temperature=temperature,
+                    tool_loop_mode=tool_loop_mode,
+                )
+                validate_existing_trace_prompt(
+                    trace,
+                    existing,
+                    expected_resume_prompt_sha256(payload, toolkit, tool_loop_mode),
+                )
                 judgments.append(trace["final_judgment"])
                 traces.append(existing.resolve())
-                model_metadata = trace.get("model_metadata", model_metadata)
+                model_metadata = dict(trace.get("model_metadata") or model_metadata)
                 model_metadata["resumed_existing_traces"] = (
                     int(model_metadata.get("resumed_existing_traces", 0)) + 1
                 )
@@ -1003,7 +1038,60 @@ def trace_path_for(trace_dir: Path, run_name: str, payload: dict[str, Any]) -> P
     )
 
 
-def load_existing_trace(path: Path) -> dict[str, Any]:
+def expected_resume_prompt_sha256(
+    payload: dict[str, Any],
+    toolkit: PhysicsToolkit,
+    tool_loop_mode: str,
+) -> str:
+    if tool_loop_mode == "evidence_pack":
+        return _sha256_text(build_evidence_pack_prompt(payload, execute_evidence_pack(payload, toolkit)))
+    return _sha256_text(build_turn_prompt(payload, toolkit.tool_names(), []))
+
+
+def _trace_prompt_sha256(trace: dict[str, Any]) -> str | None:
+    metadata = trace.get("model_metadata") or {}
+    if metadata.get("prompt_sha256"):
+        return str(metadata["prompt_sha256"])
+    turns = metadata.get("model_turns") or []
+    if turns and turns[0].get("prompt_sha256"):
+        return str(turns[0]["prompt_sha256"])
+    return None
+
+
+def _trace_temperature(trace: dict[str, Any]) -> float | None:
+    metadata = trace.get("model_metadata") or {}
+    for key in ("temperature", "temperature_requested"):
+        if metadata.get(key) is not None:
+            return float(metadata[key])
+    return None
+
+
+def _stale_trace(path: Path, detail: str) -> AgentRuntimeError:
+    return AgentRuntimeError(f"Existing trace is stale for current payload: {path} ({detail})")
+
+
+def validate_existing_trace_prompt(
+    trace: dict[str, Any],
+    path: Path,
+    expected_prompt_sha256: str,
+) -> None:
+    actual = _trace_prompt_sha256(trace)
+    if actual != expected_prompt_sha256:
+        raise _stale_trace(
+            path,
+            "prompt/config hash mismatch; trace was not produced from the current prompt",
+        )
+
+
+def load_existing_trace(
+    path: Path,
+    *,
+    expected_payload: dict[str, Any] | None = None,
+    run_name: str | None = None,
+    model: str | None = None,
+    temperature: float | None = None,
+    tool_loop_mode: str | None = None,
+) -> dict[str, Any]:
     trace = json.loads(path.read_text(encoding="utf-8"))
     if int(trace.get("tool_call_count", 0)) < 1:
         raise AgentRuntimeError(f"Existing trace has zero tool calls: {path}")
@@ -1011,6 +1099,27 @@ def load_existing_trace(path: Path) -> dict[str, Any]:
         raise AgentRuntimeError(f"Existing trace lacks cited tool result markers: {path}")
     if not trace.get("final_judgment"):
         raise AgentRuntimeError(f"Existing trace lacks final judgment: {path}")
+    if expected_payload is not None:
+        expected_fingerprint = expected_payload.get("input_fingerprint")
+        if expected_fingerprint and trace.get("input_fingerprint") != expected_fingerprint:
+            raise _stale_trace(
+                path,
+                "input_fingerprint mismatch; trace does not match the current payload",
+            )
+        expected_building = str(expected_payload.get("building_id"))
+        if trace.get("building_id") != expected_building:
+            raise _stale_trace(path, "building_id mismatch")
+    if run_name is not None and trace.get("run_name") != run_name:
+        raise _stale_trace(path, "run_name mismatch")
+    metadata = trace.get("model_metadata") or {}
+    if model is not None and metadata.get("requested_model") != model:
+        raise _stale_trace(path, "requested_model mismatch")
+    if temperature is not None:
+        actual_temperature = _trace_temperature(trace)
+        if actual_temperature is None or abs(actual_temperature - float(temperature)) > 1e-9:
+            raise _stale_trace(path, "temperature mismatch")
+    if tool_loop_mode is not None and metadata.get("tool_loop_mode") != tool_loop_mode:
+        raise _stale_trace(path, "tool_loop_mode mismatch")
     return trace
 
 
@@ -1120,22 +1229,16 @@ def write_receipt(
         "mandatory_evidence_tools": MANDATORY_EVIDENCE_TOOLS
         if tool_loop_mode == "evidence_pack"
         else [],
-        "edge10_gate": f"run validation150 iff edge10 >= {V12_PRIOR_EDGE10_REFERENCE}/10",
+        "edge10_gate": (
+            "run validation150 iff edge10 >= computed v12 prior edge10 reference"
+        ),
     }
     receipt = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "status": status,
         "executive_summary": runs.get("executive_summary"),
         "delta_table": runs.get("delta_table"),
-        "benchmark_context": {
-            "v12_prior_edge10_reference": f"{V12_PRIOR_EDGE10_REFERENCE}/10",
-            "april_edge10_contaminated_context_only": f"{APRIL_EDGE10_CONTEXT}/10",
-            "april_validation150_auc_context_only": APRIL_VALIDATION150_AUC_CONTEXT,
-            "note": (
-                "April's 9/10 is contaminated context only because that harness made "
-                "zero tool calls; it is not a valid product score."
-            ),
-        },
+        "benchmark_context": _benchmark_context(runs),
         "run_config": {
             **run_config,
             "config_sha256": config_hash(run_config),
@@ -1276,21 +1379,16 @@ def _dedupe_paths(paths: list[Path]) -> list[Path]:
 
 
 def _delta_table(
+    v12_prior_edge_metrics: dict[str, Any] | None,
     edge_metrics: dict[str, Any] | None,
     validation_metrics: dict[str, Any] | None,
 ) -> list[dict[str, Any]]:
     rows = [
         {
             "benchmark": "v12 deterministic prior",
-            "frozen_10_edge_cases": f"{V12_PRIOR_EDGE10_REFERENCE}/10",
+            "frozen_10_edge_cases": _score_label(v12_prior_edge_metrics),
             "validation150_auc": None,
-            "status": "reference",
-        },
-        {
-            "benchmark": "April 2026 historical agent",
-            "frozen_10_edge_cases": f"{APRIL_EDGE10_CONTEXT}/10",
-            "validation150_auc": APRIL_VALIDATION150_AUC_CONTEXT,
-            "status": "contaminated context only; zero-tool-call harness",
+            "status": "computed reference from current payloads and ground truth",
         },
     ]
     if edge_metrics is not None:
@@ -1309,6 +1407,7 @@ def _delta_table(
 
 def _executive_summary(
     precondition: list[dict[str, Any]],
+    v12_prior_edge_metrics: dict[str, Any] | None,
     edge_metrics: dict[str, Any] | None,
     validation_triggered: bool,
 ) -> str:
@@ -1320,7 +1419,7 @@ def _executive_summary(
         "Harness precondition passed with real tool use "
         f"(sample tool-call counts: {tool_counts}). Frozen 10 edge-case result: "
         f"{edge_score}/{edge_metrics.get('n')} versus v12 prior reference "
-        f"{V12_PRIOR_EDGE10_REFERENCE}/10. 150-building validation "
+        f"{_score_label(v12_prior_edge_metrics)}. 150-building validation "
         f"{'was triggered' if validation_triggered else 'was not triggered'}."
     )
 
@@ -1365,6 +1464,9 @@ def main(argv: list[str] | None = None) -> int:
 
         payloads_10 = build_payloads(data_10, limit=args.limit)
         assert_payloads_leak_free(payloads_10)
+        gt_10 = load_ground_truth_from_csv(data_10)
+        runs["v12_prior_edge10_computed"] = evaluate_v12_prior(payloads_10, gt_10)
+        v12_reference_count = _accuracy_count(runs["v12_prior_edge10_computed"])
         toolkit_10 = build_toolkit(data_10, payloads_10)
         if args.request_debug_receipt:
             write_request_debug_receipt(
@@ -1393,7 +1495,7 @@ def main(argv: list[str] | None = None) -> int:
             runs["executive_summary"] = (
                 "Harness precondition passed on two sample buildings; no scoring run was started."
             )
-            runs["delta_table"] = _delta_table(None, None)
+            runs["delta_table"] = _delta_table(runs["v12_prior_edge10_computed"], None, None)
             write_receipt(
                 args.receipt,
                 "precondition_passed",
@@ -1427,26 +1529,25 @@ def main(argv: list[str] | None = None) -> int:
             tool_loop_mode=args.tool_loop_mode,
         )
         all_traces.extend(traces_10)
-        gt_10 = load_ground_truth_from_csv(data_10)
         runs["edge10"] = evaluate_predictions(
             payloads_10,
             judgments_10,
             gt_10,
         )
-        runs["v12_prior_edge10_computed"] = evaluate_v12_prior(payloads_10, gt_10)
         edge_score = _accuracy_count(runs["edge10"])
-        should_run_150 = (edge_score >= V12_PRIOR_EDGE10_REFERENCE) and not args.dev_only
+        should_run_150 = (edge_score >= v12_reference_count) and not args.dev_only
         leakage_check = _leakage_check({"edge10": payloads_10})
-        runs["delta_table"] = _delta_table(runs["edge10"], None)
+        runs["delta_table"] = _delta_table(runs["v12_prior_edge10_computed"], runs["edge10"], None)
         runs["executive_summary"] = _executive_summary(
             precondition,
+            runs["v12_prior_edge10_computed"],
             runs["edge10"],
             should_run_150,
         )
         print(
             "EDGE_CASE_STATUS: "
             f"tool_loop_proof=passed score={edge_score}/{runs['edge10']['n']} "
-            f"prior_reference={V12_PRIOR_EDGE10_REFERENCE}/10 "
+            f"prior_reference={_score_label(runs['v12_prior_edge10_computed'])} "
             f"validation150={'start' if should_run_150 else 'skip'} "
             f"receipt={args.receipt}"
         )
@@ -1473,9 +1574,14 @@ def main(argv: list[str] | None = None) -> int:
                 load_ground_truth_150(gt_150_path),
             )
             leakage_check = _leakage_check({"edge10": payloads_10, "validation150": payloads_150})
-            runs["delta_table"] = _delta_table(runs["edge10"], runs["validation150"])
+            runs["delta_table"] = _delta_table(
+                runs["v12_prior_edge10_computed"],
+                runs["edge10"],
+                runs["validation150"],
+            )
             runs["executive_summary"] = _executive_summary(
                 precondition,
+                runs["v12_prior_edge10_computed"],
                 runs["edge10"],
                 True,
             )

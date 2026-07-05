@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import sys
 import time
@@ -33,7 +32,10 @@ from src.agent.orchestrator import (
     execute_evidence_pack,
     load_ground_truth_150,
     load_ground_truth_from_csv,
+    load_existing_trace,
+    expected_resume_prompt_sha256,
     tool_schema_receipt,
+    validate_existing_trace_prompt,
 )
 
 
@@ -135,7 +137,19 @@ def run_dataset(
     for payload in payloads:
         path = trace_path(trace_dir, run_name, payload)
         if resume and path.exists():
-            trace = json.loads(path.read_text(encoding="utf-8"))
+            trace = load_existing_trace(
+                path,
+                expected_payload=payload,
+                run_name=run_name,
+                model=model,
+                temperature=temperature,
+                tool_loop_mode="evidence_pack",
+            )
+            validate_existing_trace_prompt(
+                trace,
+                path,
+                expected_resume_prompt_sha256(payload, toolkit, "evidence_pack"),
+            )
             judgments.append(trace["final_judgment"])
             traces.append(path.resolve())
             last_metadata = trace.get("model_metadata", {})
