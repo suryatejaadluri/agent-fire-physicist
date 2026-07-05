@@ -932,6 +932,35 @@ def write_tool_call_log(path: Path, trace_paths: list[Path]) -> None:
     path.write_text(_json_dumps({"tool_calls": records}) + "\n", encoding="utf-8")
 
 
+def _model_amendment(model: str) -> str:
+    if model == DEFAULT_MODEL:
+        return (
+            "This probe uses DeepSeek V4 Flash via OpenRouter for cheap evaluation traffic; "
+            "a gpt-5.5 confirmation leg can follow if the result is interesting."
+        )
+    return (
+        f"This probe uses {model} via the same OpenRouter gateway path as the "
+        "DeepSeek evaluation leg, preserving the frozen evidence-pack config."
+    )
+
+
+def _interpretation_notes(model: str) -> list[str]:
+    notes = [
+        "Engine and distance baselines are recomputed on this exact matched sample.",
+        "Severity is evaluated only within the selected intermediate-damage rows.",
+        "If severity remains near-null, inspect tool_signal_audit to see whether any exposed tool carries ordinal severity signal.",
+    ]
+    if model == DEFAULT_MODEL:
+        notes.append(
+            "DeepSeek V4 Flash is an OpenRouter evaluation leg; it is not a gpt-5.5 confirmation claim."
+        )
+    else:
+        notes.append(
+            f"{model} is a confirmation leg on the same frozen sample/config, not a product component."
+        )
+    return notes
+
+
 def write_receipt(
     path: Path,
     *,
@@ -965,10 +994,7 @@ def write_receipt(
             "source": "PR #18 R4 iteration ledger current frozen incumbent",
             "prompt_version": FROZEN_INCUMBENT_PROMPT_VERSION,
             "config_sha256": FROZEN_INCUMBENT_CONFIG_SHA256,
-            "model_amendment": (
-                "This probe uses DeepSeek V4 Flash via OpenRouter for cheap evaluation traffic; "
-                "a gpt-5.5 confirmation leg can follow if the result is interesting."
-            ),
+            "model_amendment": _model_amendment(args.model),
         },
         "tool_loop": {
             "mode": "mandatory_evidence_pack_then_single_final_model_turn",
@@ -1011,12 +1037,7 @@ def write_receipt(
             "dins_damage_fields_evaluation_only": True,
             "post_fire_fields_as_inputs": False,
         },
-        "interpretation_notes": [
-            "Engine and distance baselines are recomputed on this exact matched sample.",
-            "Severity is evaluated only within the selected intermediate-damage rows.",
-            "If severity remains near-null, inspect tool_signal_audit to see whether any exposed tool carries ordinal severity signal.",
-            "DeepSeek V4 Flash is an OpenRouter evaluation leg; it is not a gpt-5.5 confirmation claim.",
-        ],
+        "interpretation_notes": _interpretation_notes(args.model),
         "provenance": {
             "git_commit": _git(["rev-parse", "HEAD"]),
             "git_branch": _git(["branch", "--show-current"]),
