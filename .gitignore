@@ -11,6 +11,7 @@ cache/
 .worktrees/
 derived/
 traces/
+*_traces/
 .DS_Store
 nohup.out
 *.log

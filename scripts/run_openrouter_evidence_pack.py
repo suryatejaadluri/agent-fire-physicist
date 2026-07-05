@@ -30,6 +30,7 @@ from src.agent.orchestrator import (
     build_evidence_pack_prompt,
     build_payloads,
     build_toolkit,
+    call_openclaw_model,
     cited_tool_markers,
     evaluate_predictions,
     load_ground_truth_150,
@@ -164,6 +165,96 @@ CASCADE_MODIFIER:
 
 Return exactly one JSON object and no markdown:
 {"action":"final","damage_probability":0.0,"predicted_outcome":"survived","confidence":"low","cascade_read":"...","exposure_read":"...","vulnerability_read":"...","reasoning":"cite specific returned tool values","key_factors":["..."],"applied_gates":["..."],"uncertainty":"..."}
+""",
+    },
+    "round2_calibrated_gates": {
+        "label": "Per-gate calibrated physics ledger",
+        "rationale": (
+            "Tests whether explicit calibration of hard physics gates, exposure "
+            "floors, and contradiction rules improves generalization beyond the "
+            "edge-case dev set without changing the deterministic physics code."
+        ),
+        "tool_order": MANDATORY_EVIDENCE_TOOLS,
+        "instructions": """You are operating after the harness has executed a
+fixed leak-free physics evidence pack for this building. Treat the tool
+transcript as the evidence source; do not ask for more tools and do not infer
+from post-fire outcomes.
+
+Use a calibrated physics-gate ledger. Assign the final probability from returned
+tool values only:
+- No fuel, no fire: if the returned fuel, NDVI dryness, canopy, ember, wind, and
+  perimeter values jointly rule out sustained burning, cap risk and say which
+  returned values triggered the cap.
+- Exposure floor: inside perimeter, strong ember exposure, strong downwind
+  alignment, or intense terrain/wind values can keep risk elevated even when one
+  vulnerability field looks favorable.
+- Cascade floor: dense/close neighbors and high cascade can lift credible
+  exposure, but cascade cannot create damage if exposure/fuel tools rule fire
+  out.
+- Contradiction rule: when tools conflict, prefer the gate supported by the
+  larger number of independent returned physics values, not the most dramatic
+  single value.
+
+Return exactly one JSON object and no markdown:
+{"action":"final","damage_probability":0.0,"predicted_outcome":"survived","confidence":"low","calibrated_gates":{"fuel_gate":"...","exposure_gate":"...","cascade_gate":"...","contradictions":"..."},"reasoning":"cite specific returned tool values","key_factors":["..."],"applied_gates":["..."],"uncertainty":"..."}
+""",
+    },
+    "round2_structured_uncertainty": {
+        "label": "Structured uncertainty and conflict bands",
+        "rationale": (
+            "Tests whether forcing lower/central/upper risk estimates and an "
+            "explicit conflict register reduces overconfident edge decisions."
+        ),
+        "tool_order": MANDATORY_EVIDENCE_TOOLS,
+        "instructions": """You are operating after the harness has executed a
+fixed leak-free physics evidence pack for this building. Treat the tool
+transcript as the evidence source; do not ask for more tools and do not infer
+from post-fire outcomes.
+
+Use structured uncertainty:
+1. Build a lower-bound risk from only the strongest survival evidence returned
+   by the tools.
+2. Build an upper-bound risk from only the strongest destruction evidence
+   returned by the tools.
+3. Choose a central probability by reconciling the bound with DAMAGE =
+   EXPOSURE x VULNERABILITY x CASCADE, using hard physics gates first.
+4. If evidence conflicts, do not average blindly. Name the conflict and choose
+   the side with more independent returned support.
+5. Confidence is high only when the lower and upper reads point to the same
+   outcome and cite returned values.
+
+Return exactly one JSON object and no markdown:
+{"action":"final","damage_probability":0.0,"predicted_outcome":"survived","confidence":"low","risk_interval":{"lower":0.0,"central":0.0,"upper":0.0},"conflict_register":["..."],"reasoning":"cite specific returned tool values","key_factors":["..."],"applied_gates":["..."],"uncertainty":"..."}
+""",
+    },
+    "round2_self_consistency": {
+        "label": "Three-pass self-consistency judge",
+        "rationale": (
+            "Tests whether independent exposure, vulnerability, and cascade "
+            "passes followed by a final consistency check improves robustness "
+            "without additional tool calls or label feedback."
+        ),
+        "tool_order": MANDATORY_EVIDENCE_TOOLS,
+        "instructions": """You are operating after the harness has executed a
+fixed leak-free physics evidence pack for this building. Treat the tool
+transcript as the evidence source; do not ask for more tools and do not infer
+from post-fire outcomes.
+
+Run three independent passes inside your reasoning before the final JSON:
+- Pass A, exposure only: perimeter distance, fire zone, ember, wind, and terrain.
+- Pass B, vulnerability only: fuel model, NDVI dryness, canopy, and pre-fire
+  structure context.
+- Pass C, cascade only: neighborhood spacing, density, and cascade potential.
+
+Then reconcile the passes with hard physics rules:
+- A low exposure pass can veto B/C unless ember, wind, or perimeter evidence
+  restores credible exposure.
+- A low vulnerability pass can veto risk only when fuel/vegetation values also
+  support low burnability.
+- A high cascade pass can amplify but cannot replace exposure.
+
+Return exactly one JSON object and no markdown:
+{"action":"final","damage_probability":0.0,"predicted_outcome":"survived","confidence":"low","pass_votes":{"exposure":"...","vulnerability":"...","cascade":"...","final_consistency_check":"..."},"reasoning":"cite specific returned tool values","key_factors":["..."],"applied_gates":["..."],"uncertainty":"..."}
 """,
     },
 }
@@ -369,6 +460,15 @@ def call_openrouter(
     }
 
 
+def call_model(prompt: str, provider: str, model: str, temperature: float) -> tuple[str, dict[str, Any]]:
+    if provider == "openrouter":
+        return call_openrouter(prompt, model, temperature)
+    if provider == "openclaw":
+        content, metadata = call_openclaw_model(prompt, model)
+        return content, metadata | {"temperature": temperature}
+    raise ValueError(f"Unknown provider {provider!r}")
+
+
 def trace_path(trace_dir: Path, run_name: str, payload: dict[str, Any]) -> Path:
     return trace_dir / f"{run_name}_{payload['source_row_index']:03d}_{payload['building_id']}.json"
 
@@ -385,6 +485,7 @@ def run_dataset(
     buildings_path: Path,
     ground_truth_path: Path | None,
     run_name: str,
+    provider: str,
     model: str,
     temperature: float,
     trace_dir: Path,
@@ -398,7 +499,7 @@ def run_dataset(
     assert_payloads_leak_free(all_payloads)
     payloads = select_payload_slice(all_payloads, start_index, end_index)
     toolkit = build_toolkit(buildings_path, all_payloads)
-    pricing = model_pricing(model)
+    pricing = model_pricing(model) if provider == "openrouter" else {"prompt": 0.0, "completion": 0.0}
     trace_dir.mkdir(parents=True, exist_ok=True)
 
     judgments = []
@@ -432,7 +533,7 @@ def run_dataset(
 
         tool_calls = execute_variant_evidence_pack(payload, toolkit, harness_variant)
         prompt = build_variant_prompt(payload, tool_calls, harness_variant)
-        content, metadata = call_openrouter(prompt, model, temperature)
+        content, metadata = call_model(prompt, provider, model, temperature)
         raw = extract_model_json(content)
         judgment = _normalize_judgment(raw, float(payload["v12_prior"]["probability_after_gates"]))
         markers = cited_tool_markers(tool_calls, judgment)
@@ -450,6 +551,7 @@ def run_dataset(
         cost["total_cost_usd"] = cost["prompt_cost_usd"] + cost["completion_cost_usd"]
         metadata = {
             **metadata,
+            "provider": metadata.get("provider", provider),
             "tool_loop_mode": "evidence_pack",
             "harness_variant": harness_variant,
             "variant_design": {
@@ -500,6 +602,7 @@ def run_dataset(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--provider", choices=["openrouter", "openclaw"], default="openrouter")
     parser.add_argument("--model", required=True)
     parser.add_argument("--run-name", required=True)
     parser.add_argument("--buildings", type=Path, default=PROJECT_ROOT / "data/test_buildings_10.csv")
@@ -534,6 +637,7 @@ def main() -> int:
         args.buildings,
         args.ground_truth,
         args.run_name,
+        args.provider,
         args.model,
         args.temperature,
         args.trace_dir,
@@ -554,7 +658,7 @@ def main() -> int:
         data_hashes[rel_project(args.ground_truth)] = _sha256_file(args.ground_truth)
     receipt = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "provider": "openrouter",
+        "provider": args.provider,
         "model": args.model,
         "temperature": args.temperature,
         "tool_loop_mode": "evidence_pack",

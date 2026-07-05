@@ -39,6 +39,17 @@ def test_round1_variants_are_distinct_designs() -> None:
     assert len({tuple(VARIANT_SPECS[name]["tool_order"]) for name in variants}) == 3
 
 
+def test_round2_variants_keep_tool_order_and_change_reasoning_design() -> None:
+    variants = [
+        "round2_calibrated_gates",
+        "round2_structured_uncertainty",
+        "round2_self_consistency",
+    ]
+
+    assert len({VARIANT_SPECS[name]["instructions"] for name in variants}) == 3
+    assert all(VARIANT_SPECS[name]["tool_order"] == MANDATORY_EVIDENCE_TOOLS for name in variants)
+
+
 def test_variant_prompts_and_tool_orders_are_receiptable() -> None:
     payload = _payload()
     toolkit = _FakeToolkit()
@@ -55,6 +66,21 @@ def test_variant_prompts_and_tool_orders_are_receiptable() -> None:
     assert frozen_prompt != cascade_prompt
     assert "post-fire outcomes" in cascade_prompt
     assert "executed_tool_transcript" in cascade_prompt
+
+
+def test_round2_variant_prompt_is_not_an_order_variant() -> None:
+    payload = _payload()
+    toolkit = _FakeToolkit()
+
+    frozen_calls = execute_variant_evidence_pack(payload, toolkit, "frozen")
+    calibrated_calls = execute_variant_evidence_pack(payload, toolkit, "round2_calibrated_gates")
+    calibrated_prompt = build_variant_prompt(payload, calibrated_calls, "round2_calibrated_gates")
+
+    assert [call["tool_name"] for call in calibrated_calls] == [
+        call["tool_name"] for call in frozen_calls
+    ]
+    assert "Per-gate calibrated physics ledger" in calibrated_prompt
+    assert "No fuel, no fire" in calibrated_prompt
 
 
 def test_extract_model_json_accepts_first_complete_object() -> None:
