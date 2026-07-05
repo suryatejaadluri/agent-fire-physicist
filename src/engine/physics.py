@@ -23,9 +23,20 @@ from src.engine.wind import compute_wind_exposure_perimeter
 
 def rothermel_rate_of_spread(fuel_model: int, wind_speed_kmh: float, slope_degrees: float) -> float:
     """
-    Rothermel (1972) fire spread rate.
+    Rothermel (1972)-shaped fire spread INDEX.
 
     R = R0 * (1 + phi_w + phi_s)
+
+    IMPORTANT -- this returns a monotone ranking index, not a calibrated
+    physical spread rate. The true Rothermel wind factor phi_w carries a
+    fuel-dependent exponent B (~1.4-2.5, Rothermel 1972 Eq. 47-49), not the
+    fixed 0.02*U^0.5 used here, and the magnitudes are far below reality: at
+    Camp Fire's ~80 km/h this yields ~2 m/min for fuel model 9, whereas the
+    fire's recorded peak spread was ~550 m/min (config.peak_spread_rate_kmh =
+    33). The value is only ever consumed downstream as a rank feature (Byram
+    intensity -> flame length -> heat), so absolute magnitude does not change
+    the ranking; calibrating phi_w to physical units would be a result-claiming
+    physics change with a receipt update and founder sign-off.
 
     Args:
         fuel_model: Anderson fuel model code (1-13)
@@ -33,12 +44,14 @@ def rothermel_rate_of_spread(fuel_model: int, wind_speed_kmh: float, slope_degre
         slope_degrees: Terrain slope in degrees
 
     Returns:
-        Rate of spread in m/min.
+        Spread-rate index (nominal m/min; not calibrated -- see note above).
     """
     R0 = FUEL_MODELS.get(fuel_model, (1.0, ""))[0]
 
-    # Wind factor: empirical approximation
-    # phi_w proportional to wind_speed^1.5 (simplified from Rothermel)
+    # Wind factor: simplified index phi_w = 0.02 * U^0.5 (U in m/min). This is a
+    # deliberately rank-preserving stand-in for the fuel-dependent Rothermel
+    # phi_w, not the physical relation -- see the docstring note. (Prior comment
+    # here claimed a ^1.5 exponent, which did not match this code.)
     wind_speed_m_min = wind_speed_kmh * 1000 / 60
     phi_w = 0.02 * (wind_speed_m_min ** 0.5) if wind_speed_m_min > 0 else 0
 

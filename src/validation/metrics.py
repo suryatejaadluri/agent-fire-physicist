@@ -40,7 +40,17 @@ def calculate_precision_recall(matched_df, score_col: str = "physics_score") -> 
 
 def precision_at_k(scores: np.ndarray, labels: np.ndarray, k_percentages: list = None) -> dict:
     """
-    Calculate precision at top K% of predictions.
+    Calculate precision at exactly the top K% of predictions.
+
+    Ties are handled conservatively (pessimistically): when several predictions
+    share the boundary score, survivors (label 0) are ranked ahead of destroyed
+    (label 1), so a tie fills the top-K with survivors first. This yields the
+    LOWEST precision consistent with the scores and never inflates the metric.
+
+    The previous implementation used a ``scores >= threshold`` mask, which
+    admitted *every* prediction tied at the boundary -- with this scorer's heavy
+    plateaus that let "top 10%" silently contain far more than 10% of parcels
+    and overstated precision. Here ``count`` is always exactly round(n * k%).
 
     Args:
         scores: Predicted scores (higher = more damage expected)
@@ -48,28 +58,32 @@ def precision_at_k(scores: np.ndarray, labels: np.ndarray, k_percentages: list =
         k_percentages: List of K values (default: [10, 20, 30, 50])
 
     Returns:
-        Dict of k -> precision.
+        Dict of k -> {precision, count, destroyed}.
     """
     if k_percentages is None:
         k_percentages = [10, 20, 30, 50]
 
-    scores = np.asarray(scores).ravel()
-    labels = np.asarray(labels).ravel()
+    scores = np.asarray(scores, dtype=float).ravel()
+    labels = np.asarray(labels, dtype=float).ravel()
+    n = len(scores)
+
+    # Rank by descending score; break ties by ascending label so survivors
+    # (0) are taken into the top-K before destroyed (1) -- the pessimistic
+    # ordering. np.lexsort's last key is primary, so negate scores for descend.
+    order = np.lexsort((labels, -scores))
 
     results = {}
     for k in k_percentages:
-        threshold_idx = int(len(scores) * (1 - k / 100))
-        threshold = np.sort(scores)[threshold_idx]
-
-        top_k_mask = scores >= threshold
-        top_k_destroyed = labels[top_k_mask].sum()
-        top_k_total = top_k_mask.sum()
-
-        precision = top_k_destroyed / top_k_total if top_k_total > 0 else 0
+        k_count = int(round(n * k / 100.0))
+        if k_count <= 0:
+            results[k] = {"precision": 0.0, "count": 0, "destroyed": 0}
+            continue
+        top_k = order[:k_count]
+        top_k_destroyed = int(labels[top_k].sum())
         results[k] = {
-            "precision": float(precision),
-            "count": int(top_k_total),
-            "destroyed": int(top_k_destroyed),
+            "precision": float(top_k_destroyed / k_count),
+            "count": int(k_count),
+            "destroyed": top_k_destroyed,
         }
 
     return results
