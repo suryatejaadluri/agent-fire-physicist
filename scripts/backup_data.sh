@@ -13,14 +13,19 @@ if [ ! -f "$MANIFEST" ]; then
   exit 1
 fi
 
+# -aL dereferences symlinks so the snapshot stores real bytes. With a bare
+# `rsync -a`, a symlink farm is copied as symlinks and the verify step below then
+# hashes *through* the links back to the originals -- reporting correct digests
+# while the snapshot itself holds zero real bytes. Dereferencing makes the backup
+# self-contained.
 mkdir -p "$SNAPSHOT"
-rsync -a "$SOURCE/data/" "$SNAPSHOT/data/"
+rsync -aL "$SOURCE/data/" "$SNAPSHOT/data/"
 
 for receipt in "$SOURCE"/*receipt*.json "$SOURCE"/REPRODUCTION.md "$SOURCE"/data/MANIFEST.sha256; do
   [ -e "$receipt" ] || continue
   rel="${receipt#$SOURCE/}"
   mkdir -p "$SNAPSHOT/$(dirname "$rel")"
-  rsync -a "$receipt" "$SNAPSHOT/$rel"
+  rsync -aL "$receipt" "$SNAPSHOT/$rel"
 done
 
 while IFS= read -r line; do
@@ -28,8 +33,10 @@ while IFS= read -r line; do
   digest="$(printf '%s\n' "$line" | awk '{print $1}')"
   rel="$(printf '%s\n' "$line" | cut -d ' ' -f 2- | sed 's/^ *//')"
   copied="$SNAPSHOT/$rel"
-  if [ ! -f "$copied" ]; then
-    echo "backup verify failed: missing $rel" >&2
+  # Assert the snapshot entry is a real regular file, not a surviving symlink.
+  # This is the belt to the -L suspenders: hashing must run on stored bytes.
+  if [ -L "$copied" ] || [ ! -f "$copied" ]; then
+    echo "backup verify failed: not a regular file (symlink or missing) $rel" >&2
     exit 1
   fi
   actual="$(shasum -a 256 "$copied" | awk '{print $1}')"
