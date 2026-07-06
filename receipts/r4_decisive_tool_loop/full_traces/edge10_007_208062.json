@@ -1,0 +1,275 @@
+{
+  "building_id": "208062",
+  "cited_tool_result_markers": [
+    "0.1",
+    "0.68",
+    "0.683",
+    "0.7"
+  ],
+  "final_judgment": {
+    "applied_gates": [],
+    "confidence": "medium",
+    "damage_probability": 0.3831,
+    "key_factors": [
+      "exposure",
+      "structural_vulnerability",
+      "cascade_modifier",
+      "distance_to_perimeter",
+      "NDVI",
+      "foundation_type_unknown"
+    ],
+    "predicted_outcome": "survived",
+    "reasoning": "Using v12: exposure 0.8113 x vulnerability 0.6 x cascade_modifier 0.7871 = 0.3831. The building is inside the perimeter by 4325.8 m, so the No Fuel, No Fire outside-perimeter condition is not met; NDVI is 0.683 with dryness_score 0.1, indicating green vegetation rather than NDVI < 0.25. The >3km sustained exposure condition is met, but crawlspace/foundation is unknown and canopy was not returned, so the crawlspace gate is inactive. Probability remains below the 0.5 destroyed threshold.",
+    "uncertainty": "Foundation/crawlspace is unknown, canopy cover is not available, and fuel continuity, road crossings, neighbor count, and wildland fuel status are missing, so the two 0.55 floor gates cannot be evaluated."
+  },
+  "generated_at": "2026-07-04T18:16:03.616913+00:00",
+  "input_fingerprint": "372feb7e643c7bded6e691763cdcb409b7453564be3259871d03f11090433477",
+  "model_metadata": {
+    "actual_model": "gpt-5.5",
+    "capability": "model.run",
+    "cited_tool_result_markers": [
+      "0.1",
+      "0.68",
+      "0.683",
+      "0.7"
+    ],
+    "model_turns": [
+      {
+        "metadata": {
+          "actual_model": "gpt-5.5",
+          "capability": "model.run",
+          "command": "openclaw infer model run --gateway --json --model openai/gpt-5.5 '<prompt>'",
+          "elapsed_seconds": 19.872,
+          "provider": "openai",
+          "requested_model": "openai/gpt-5.5",
+          "stderr": "",
+          "transport": "gateway"
+        },
+        "parsed_action": {
+          "action": "tool",
+          "building_id": "208062",
+          "reason": "Needed to determine inside/outside perimeter status, depth of sustained exposure, and whether v12 hard gates involving outside perimeter or >3km deep exposure can apply.",
+          "tool_name": "get_distance_to_perimeter"
+        },
+        "prompt_sha256": "62b844449fb46cf853f38ec352b4d05e5e4c0aebf83229a1ef063129a0d6c39e",
+        "raw_text": "{\"action\":\"tool\",\"tool_name\":\"get_distance_to_perimeter\",\"building_id\":\"208062\",\"reason\":\"Needed to determine inside/outside perimeter status, depth of sustained exposure, and whether v12 hard gates involving outside perimeter or >3km deep exposure can apply.\"}",
+        "turn": 1
+      },
+      {
+        "metadata": {
+          "actual_model": "gpt-5.5",
+          "capability": "model.run",
+          "command": "openclaw infer model run --gateway --json --model openai/gpt-5.5 '<prompt>'",
+          "elapsed_seconds": 19.999,
+          "provider": "openai",
+          "requested_model": "openai/gpt-5.5",
+          "stderr": "",
+          "transport": "gateway"
+        },
+        "parsed_action": {
+          "action": "tool",
+          "building_id": "208062",
+          "reason": "Needed to evaluate the No Fuel, No Fire hard gate using pre-fire NDVI and vegetation dryness without inferring from outcomes.",
+          "tool_name": "get_vegetation_dryness"
+        },
+        "prompt_sha256": "4f3070d1fd645b678363acd1b217051aebf29c883f7f38b5667b15e1696eae51",
+        "raw_text": "{\"action\":\"tool\",\"tool_name\":\"get_vegetation_dryness\",\"building_id\":\"208062\",\"reason\":\"Needed to evaluate the No Fuel, No Fire hard gate using pre-fire NDVI and vegetation dryness without inferring from outcomes.\"}",
+        "turn": 2
+      },
+      {
+        "metadata": {
+          "actual_model": "gpt-5.5",
+          "capability": "model.run",
+          "command": "openclaw infer model run --gateway --json --model openai/gpt-5.5 '<prompt>'",
+          "elapsed_seconds": 30.119,
+          "provider": "openai",
+          "requested_model": "openai/gpt-5.5",
+          "stderr": "",
+          "transport": "gateway"
+        },
+        "parsed_action": {
+          "action": "final",
+          "applied_gates": [],
+          "confidence": "medium",
+          "damage_probability": 0.3831,
+          "key_factors": [
+            "exposure",
+            "structural_vulnerability",
+            "cascade_modifier",
+            "distance_to_perimeter",
+            "NDVI",
+            "foundation_type_unknown"
+          ],
+          "predicted_outcome": "survived",
+          "reasoning": "Using v12: exposure 0.8113 x vulnerability 0.6 x cascade_modifier 0.7871 = 0.3831. The building is inside the perimeter by 4325.8 m, so the No Fuel, No Fire outside-perimeter condition is not met; NDVI is 0.683 with dryness_score 0.1, indicating green vegetation rather than NDVI < 0.25. The >3km sustained exposure condition is met, but crawlspace/foundation is unknown and canopy was not returned, so the crawlspace gate is inactive. Probability remains below the 0.5 destroyed threshold.",
+          "uncertainty": "Foundation/crawlspace is unknown, canopy cover is not available, and fuel continuity, road crossings, neighbor count, and wildland fuel status are missing, so the two 0.55 floor gates cannot be evaluated."
+        },
+        "prompt_sha256": "18c09de860da57ec00d74f7cbb6227115fd25cce1b1abb1d3a7252274c65a188",
+        "raw_text": "{\"action\":\"final\",\"damage_probability\":0.3831,\"predicted_outcome\":\"survived\",\"confidence\":\"medium\",\"reasoning\":\"Using v12: exposure 0.8113 x vulnerability 0.6 x cascade_modifier 0.7871 = 0.3831. The building is inside the perimeter by 4325.8 m, so the No Fuel, No Fire outside-perimeter condition is not met; NDVI is 0.683 with dryness_score 0.1, indicating green vegetation rather than NDVI < 0.25. The >3km sustained exposure condition is met, but crawlspace/foundation is unknown and canopy was not returned, so the crawlspace gate is inactive. Probability remains below the 0.5 destroyed threshold.\",\"key_factors\":[\"exposure\",\"structural_vulnerability\",\"cascade_modifier\",\"distance_to_perimeter\",\"NDVI\",\"foundation_type_unknown\"],\"applied_gates\":[],\"uncertainty\":\"Foundation/crawlspace is unknown, canopy cover is not available, and fuel continuity, road crossings, neighbor count, and wildland fuel status are missing, so the two 0.55 floor gates cannot be evaluated.\"}",
+        "turn": 3
+      }
+    ],
+    "provider": "openai",
+    "provider_path": "openclaw infer model run --gateway via Codex subscription OAuth",
+    "requested_model": "openai/gpt-5.5",
+    "temperature_requested": 0.0,
+    "temperature_transport": "OpenClaw infer model run CLI has no temperature flag",
+    "tool_call_count": 2,
+    "tool_calls": [
+      {
+        "reason": "Needed to determine inside/outside perimeter status, depth of sustained exposure, and whether v12 hard gates involving outside perimeter or >3km deep exposure can apply.",
+        "result": {
+          "distance_to_edge_m": -4325.8,
+          "inside_perimeter": true,
+          "interpretation": "Inside perimeter by 4326m"
+        },
+        "tool_input": {
+          "building_id": "208062"
+        },
+        "tool_name": "get_distance_to_perimeter",
+        "turn": 1
+      },
+      {
+        "reason": "Needed to evaluate the No Fuel, No Fire hard gate using pre-fire NDVI and vegetation dryness without inferring from outcomes.",
+        "result": {
+          "data_source": "Sentinel-2",
+          "dryness_score": 0.1,
+          "interpretation": "GREEN",
+          "ndvi": 0.683
+        },
+        "tool_input": {
+          "building_id": "208062"
+        },
+        "tool_name": "get_vegetation_dryness",
+        "turn": 2
+      }
+    ],
+    "transport": "gateway"
+  },
+  "payload_leakage_check": {
+    "forbidden_payload_keys": [],
+    "visible_payload_omits_precomputed_tool_outputs": true
+  },
+  "payload_visible_to_agent": {
+    "building_id": "208062",
+    "fire_event": {
+      "name": "Camp Fire 2018",
+      "start_date": "2018-11-08",
+      "wind_direction_deg": 45,
+      "wind_speed_kmh": 80
+    },
+    "input_fingerprint": "372feb7e643c7bded6e691763cdcb409b7453564be3259871d03f11090433477",
+    "location": {
+      "address": "6092  BOWMAN DR   PARADISE CA 95969",
+      "latitude": 39.76802163,
+      "longitude": -121.6089248
+    },
+    "pre_fire_building": {
+      "code_era": "pre-1997",
+      "nsi": {
+        "foundation_type_known": false,
+        "match_distance_m": null
+      },
+      "structural_vulnerability": 0.6,
+      "structure_type": "Single Family Residence Single Story",
+      "year_built": 1955.0
+    },
+    "source_row_index": 7,
+    "v12_prior": {
+      "components": {
+        "cascade_modifier": 0.7871,
+        "exposure": 0.8113,
+        "vulnerability": 0.6
+      },
+      "framework": "DAMAGE = EXPOSURE x VULNERABILITY x CASCADE_MODIFIER",
+      "gates": [
+        {
+          "applied": false,
+          "effect": "cap_probability_at_0.20",
+          "name": "No Fuel, No Fire",
+          "reason": "condition not met or NDVI unavailable"
+        },
+        {
+          "applied": false,
+          "effect": "floor_probability_at_0.55",
+          "name": "Extreme Sustained Exposure + Crawlspace",
+          "reason": "condition not met or crawlspace/canopy unavailable"
+        },
+        {
+          "applied": false,
+          "effect": "floor_probability_at_0.55",
+          "name": "Continuous Wildland Fuel + Total Isolation",
+          "reason": "condition not met or fuel-connectivity fields unavailable"
+        }
+      ],
+      "probability_after_gates": 0.3831,
+      "raw_probability": 0.3831
+    }
+  },
+  "reasoning": "Using v12: exposure 0.8113 x vulnerability 0.6 x cascade_modifier 0.7871 = 0.3831. The building is inside the perimeter by 4325.8 m, so the No Fuel, No Fire outside-perimeter condition is not met; NDVI is 0.683 with dryness_score 0.1, indicating green vegetation rather than NDVI < 0.25. The >3km sustained exposure condition is met, but crawlspace/foundation is unknown and canopy was not returned, so the crawlspace gate is inactive. Probability remains below the 0.5 destroyed threshold.",
+  "run_name": "edge10",
+  "tool_call_count": 2,
+  "tool_returns": [
+    {
+      "reason": "Needed to determine inside/outside perimeter status, depth of sustained exposure, and whether v12 hard gates involving outside perimeter or >3km deep exposure can apply.",
+      "result": {
+        "distance_to_edge_m": -4325.8,
+        "inside_perimeter": true,
+        "interpretation": "Inside perimeter by 4326m"
+      },
+      "tool_input": {
+        "building_id": "208062"
+      },
+      "tool_name": "get_distance_to_perimeter",
+      "turn": 1
+    },
+    {
+      "reason": "Needed to evaluate the No Fuel, No Fire hard gate using pre-fire NDVI and vegetation dryness without inferring from outcomes.",
+      "result": {
+        "data_source": "Sentinel-2",
+        "dryness_score": 0.1,
+        "interpretation": "GREEN",
+        "ndvi": 0.683
+      },
+      "tool_input": {
+        "building_id": "208062"
+      },
+      "tool_name": "get_vegetation_dryness",
+      "turn": 2
+    }
+  ],
+  "tools_called": [
+    "get_distance_to_perimeter",
+    "get_vegetation_dryness"
+  ],
+  "v12_prior": {
+    "components": {
+      "cascade_modifier": 0.7871,
+      "exposure": 0.8113,
+      "vulnerability": 0.6
+    },
+    "framework": "DAMAGE = EXPOSURE x VULNERABILITY x CASCADE_MODIFIER",
+    "gates": [
+      {
+        "applied": false,
+        "effect": "cap_probability_at_0.20",
+        "name": "No Fuel, No Fire",
+        "reason": "condition not met or NDVI unavailable"
+      },
+      {
+        "applied": false,
+        "effect": "floor_probability_at_0.55",
+        "name": "Extreme Sustained Exposure + Crawlspace",
+        "reason": "condition not met or crawlspace/canopy unavailable"
+      },
+      {
+        "applied": false,
+        "effect": "floor_probability_at_0.55",
+        "name": "Continuous Wildland Fuel + Total Isolation",
+        "reason": "condition not met or fuel-connectivity fields unavailable"
+      }
+    ],
+    "probability_after_gates": 0.3831,
+    "raw_probability": 0.3831
+  }
+}

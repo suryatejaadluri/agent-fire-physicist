@@ -1,0 +1,382 @@
+{
+  "commands": [
+    "scripts/run_openrouter_evidence_pack.py --model deepseek/deepseek-v4-flash --run-name v2_round1_counterevidence --trace-dir receipts/r4_harness_debug/v2_rounds/round1/counterevidence/traces --receipt receipts/r4_harness_debug/v2_rounds/round1/counterevidence/deepseek_receipt.json --harness-variant round1_counterevidence --resume"
+  ],
+  "cost": {
+    "cost_per_building_usd": 0.000536913,
+    "total_cost_usd": 0.00536913
+  },
+  "data_hashes": {
+    "/Users/jarvis-ops/agent-fire-physicist/data/test_buildings_10.csv": "24178e2a340cbe9d0c6215966188e5859752c7086e47ccacb5cbfc378e7271df"
+  },
+  "generated_at": "2026-07-05T03:02:28.350574+00:00",
+  "harness_variant": "round1_counterevidence",
+  "metrics": {
+    "accuracy_at_0.5": 0.7,
+    "auc": 0.7291666666666667,
+    "n": 10,
+    "p_at_20": {
+      "count": 2,
+      "destroyed": 2,
+      "precision": 1.0
+    },
+    "per_building": [
+      {
+        "building_id": "207383",
+        "correct": true,
+        "damage_probability": 0.55,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 0
+      },
+      {
+        "building_id": "214705",
+        "correct": true,
+        "damage_probability": 0.75,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 1
+      },
+      {
+        "building_id": "213839",
+        "correct": true,
+        "damage_probability": 0.55,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 2
+      },
+      {
+        "building_id": "232248",
+        "correct": true,
+        "damage_probability": 0.2,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 0,
+        "source_row_index": 3
+      },
+      {
+        "building_id": "231745",
+        "correct": false,
+        "damage_probability": 0.75,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 1,
+        "source_row_index": 4
+      },
+      {
+        "building_id": "228864",
+        "correct": true,
+        "damage_probability": 0.4,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 0,
+        "source_row_index": 5
+      },
+      {
+        "building_id": "218797",
+        "correct": true,
+        "damage_probability": 0.85,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 6
+      },
+      {
+        "building_id": "208062",
+        "correct": false,
+        "damage_probability": 0.3831,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 0,
+        "source_row_index": 7
+      },
+      {
+        "building_id": "229700",
+        "correct": false,
+        "damage_probability": 0.55,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 1,
+        "source_row_index": 8
+      },
+      {
+        "building_id": "211851",
+        "correct": true,
+        "damage_probability": 0.78,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 9
+      }
+    ]
+  },
+  "model": "deepseek/deepseek-v4-flash",
+  "model_metadata": {
+    "actual_model": "deepseek/deepseek-v4-flash-20260423",
+    "finish_reason": "stop",
+    "provider": "openrouter",
+    "requested_model": "deepseek/deepseek-v4-flash",
+    "usage": {
+      "completion_tokens": 522,
+      "completion_tokens_details": {
+        "audio_tokens": 0,
+        "image_tokens": 0,
+        "reasoning_tokens": 0
+      },
+      "cost": 0.00048062,
+      "cost_details": {
+        "upstream_inference_completions_cost": 0.00014616,
+        "upstream_inference_cost": 0.00048062,
+        "upstream_inference_prompt_cost": 0.00033446
+      },
+      "is_byok": false,
+      "prompt_tokens": 2389,
+      "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cache_write_tokens": 0,
+        "cached_tokens": 0,
+        "video_tokens": 0
+      },
+      "total_tokens": 2911
+    }
+  },
+  "native_tool_choice": "not_used_evidence_pack_harness_dispatch",
+  "native_tool_schemas_present": false,
+  "prompt_sha256": "4f5c1c6447377f0161c19cad93e44952875d2e6407f43e89d3fdd0e3f2270dbd",
+  "provider": "openrouter",
+  "temperature": 0.0,
+  "tool_loop_mode": "evidence_pack",
+  "tool_schemas": [
+    {
+      "description": "NLCD canopy cover percent.",
+      "name": "get_canopy_cover",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Structure-to-structure cascade potential.",
+      "name": "get_cascade_potential",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Signed distance to Camp Fire perimeter and inside/outside flag.",
+      "name": "get_distance_to_perimeter",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Ember probability zone using perimeter distance and wind.",
+      "name": "get_ember_exposure",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Fire exposure zone classification from distance and wind.",
+      "name": "get_fire_zone",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "LANDFIRE fuel model and non-burnable class flag.",
+      "name": "get_fuel_model",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Structure spacing and density within ignition/cascade radii.",
+      "name": "get_neighborhood",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "DEM-derived elevation, slope, aspect, terrain class, wind acceleration.",
+      "name": "get_terrain_features",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Pre-fire Sentinel-2 NDVI and dryness score.",
+      "name": "get_vegetation_dryness",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Wind exposure and effective wind speed.",
+      "name": "get_wind_exposure",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    }
+  ],
+  "trace_manifest": [
+    {
+      "bytes": 16079,
+      "path": "receipts/r4_harness_debug/v2_rounds/round1/counterevidence/traces/v2_round1_counterevidence_000_207383.json",
+      "sha256": "ac52a986fb54e379c91c7bfa19a7c40d370cf2dd62bfe3d65febcfa048b1b4b9"
+    },
+    {
+      "bytes": 15637,
+      "path": "receipts/r4_harness_debug/v2_rounds/round1/counterevidence/traces/v2_round1_counterevidence_001_214705.json",
+      "sha256": "6bc0968f64e73e3f7bbf1c4d6c1c408a38adb414539c888430ce9982ae3e7a79"
+    },
+    {
+      "bytes": 15997,
+      "path": "receipts/r4_harness_debug/v2_rounds/round1/counterevidence/traces/v2_round1_counterevidence_002_213839.json",
+      "sha256": "24371749f25a09956687f792a7a061af121d18801035bbcb628830eebea76804"
+    },
+    {
+      "bytes": 15646,
+      "path": "receipts/r4_harness_debug/v2_rounds/round1/counterevidence/traces/v2_round1_counterevidence_003_232248.json",
+      "sha256": "18425a6bb9cb3305e301b37396d71dad32216b1b6bc4bb8b7092e6e4ad712422"
+    },
+    {
+      "bytes": 15512,
+      "path": "receipts/r4_harness_debug/v2_rounds/round1/counterevidence/traces/v2_round1_counterevidence_004_231745.json",
+      "sha256": "fe83c374a8eec160b9036a60d5bc30d883a5794aa1b1ef818893f75a84c0a2b0"
+    },
+    {
+      "bytes": 15493,
+      "path": "receipts/r4_harness_debug/v2_rounds/round1/counterevidence/traces/v2_round1_counterevidence_005_228864.json",
+      "sha256": "fdd726e1939ebbf982f22e26730254fe81165d5880d7f2a9dd6a366270c591ec"
+    },
+    {
+      "bytes": 15817,
+      "path": "receipts/r4_harness_debug/v2_rounds/round1/counterevidence/traces/v2_round1_counterevidence_006_218797.json",
+      "sha256": "d37e15064e94c13c56c68c64d95687e7102afa687077fb08651b9f48d8d24fae"
+    },
+    {
+      "bytes": 15981,
+      "path": "receipts/r4_harness_debug/v2_rounds/round1/counterevidence/traces/v2_round1_counterevidence_007_208062.json",
+      "sha256": "dddc97927ceae65a76315e2530adcd01e748531296aa2d69c7204bf535afa591"
+    },
+    {
+      "bytes": 15823,
+      "path": "receipts/r4_harness_debug/v2_rounds/round1/counterevidence/traces/v2_round1_counterevidence_008_229700.json",
+      "sha256": "4ce1e4575411105003aff47bc533815fa2eb9da8f461c3019f24a49448df0dc6"
+    },
+    {
+      "bytes": 15489,
+      "path": "receipts/r4_harness_debug/v2_rounds/round1/counterevidence/traces/v2_round1_counterevidence_009_211851.json",
+      "sha256": "89c6428bf6c3dca5aa121d1c69a22666eb86a0a4b4b11e1b837fd6534490084f"
+    }
+  ],
+  "variant_design": {
+    "label": "Counter-evidence ledger",
+    "rationale": "Tests whether separating destroy and survive evidence reduces over-copying of the deterministic prior and makes conflicts explicit.",
+    "tool_order": [
+      "get_distance_to_perimeter",
+      "get_ember_exposure",
+      "get_wind_exposure",
+      "get_terrain_features",
+      "get_vegetation_dryness",
+      "get_canopy_cover",
+      "get_fuel_model",
+      "get_neighborhood",
+      "get_cascade_potential",
+      "get_fire_zone"
+    ]
+  }
+}

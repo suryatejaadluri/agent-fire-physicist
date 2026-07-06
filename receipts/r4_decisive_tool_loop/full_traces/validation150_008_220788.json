@@ -1,0 +1,271 @@
+{
+  "building_id": "220788",
+  "cited_tool_result_markers": [
+    "-4362.4",
+    "42.0",
+    "true"
+  ],
+  "final_judgment": {
+    "applied_gates": [],
+    "confidence": "medium",
+    "damage_probability": 0.334,
+    "key_factors": [
+      "exposure",
+      "structural_vulnerability",
+      "cascade_modifier",
+      "distance_to_perimeter",
+      "canopy_cover",
+      "foundation_type_unknown"
+    ],
+    "predicted_outcome": "survived",
+    "reasoning": "v12 prior gives exposure 0.714 x vulnerability 0.6 x cascade_modifier 0.7797 = raw probability 0.334. Tool outputs show the building is inside the perimeter: inside_perimeter=true and distance_to_edge_m=-4362.4, with canopy_cover_pct=42.0. The >3km depth and canopy >40% portions of the Extreme Sustained Exposure + Crawlspace gate are met, but crawlspace/foundation is unknown, so that floor cannot be applied. Probability remains 0.334, below the 0.5 destroyed threshold.",
+    "uncertainty": "Foundation/crawlspace status is unknown, so the Extreme Sustained Exposure + Crawlspace gate is inactive. NDVI, fuel continuity, road crossings, neighbor count, wind-adjusted ember zone, and terrain were not tool-confirmed in this loop."
+  },
+  "generated_at": "2026-07-04T18:30:06.592111+00:00",
+  "input_fingerprint": "b3b2f4bef256be501b2091aa79be7e55c7df9823ba883eecba190e46ac740880",
+  "model_metadata": {
+    "actual_model": "gpt-5.5",
+    "capability": "model.run",
+    "cited_tool_result_markers": [
+      "-4362.4",
+      "42.0",
+      "true"
+    ],
+    "model_turns": [
+      {
+        "metadata": {
+          "actual_model": "gpt-5.5",
+          "capability": "model.run",
+          "command": "openclaw infer model run --gateway --json --model openai/gpt-5.5 '<prompt>'",
+          "elapsed_seconds": 24.584,
+          "provider": "openai",
+          "requested_model": "openai/gpt-5.5",
+          "stderr": "",
+          "transport": "gateway"
+        },
+        "parsed_action": {
+          "action": "tool",
+          "building_id": "220788",
+          "reason": "Needed to determine inside/outside perimeter status, exposure depth, and whether v12 hard gates involving perimeter distance can apply.",
+          "tool_name": "get_distance_to_perimeter"
+        },
+        "prompt_sha256": "2733fd1d6c40bd6427c7c1a32ccb8ac76aed4d39a2fc0dc22a36412840bf03f8",
+        "raw_text": "{\"action\":\"tool\",\"tool_name\":\"get_distance_to_perimeter\",\"building_id\":\"220788\",\"reason\":\"Needed to determine inside/outside perimeter status, exposure depth, and whether v12 hard gates involving perimeter distance can apply.\"}",
+        "turn": 1
+      },
+      {
+        "metadata": {
+          "actual_model": "gpt-5.5",
+          "capability": "model.run",
+          "command": "openclaw infer model run --gateway --json --model openai/gpt-5.5 '<prompt>'",
+          "elapsed_seconds": 25.533,
+          "provider": "openai",
+          "requested_model": "openai/gpt-5.5",
+          "stderr": "",
+          "transport": "gateway"
+        },
+        "parsed_action": {
+          "action": "tool",
+          "building_id": "220788",
+          "reason": "Needed to test the v12 Extreme Sustained Exposure + Crawlspace gate because distance is >3km inside the perimeter; canopy cover determines whether the canopy >40% condition is met.",
+          "tool_name": "get_canopy_cover"
+        },
+        "prompt_sha256": "c42329057607390bf5a6a036bca091be4d1f6ef53331bad574d78a379054f20f",
+        "raw_text": "{\"action\":\"tool\",\"tool_name\":\"get_canopy_cover\",\"building_id\":\"220788\",\"reason\":\"Needed to test the v12 Extreme Sustained Exposure + Crawlspace gate because distance is >3km inside the perimeter; canopy cover determines whether the canopy >40% condition is met.\"}",
+        "turn": 2
+      },
+      {
+        "metadata": {
+          "actual_model": "gpt-5.5",
+          "capability": "model.run",
+          "command": "openclaw infer model run --gateway --json --model openai/gpt-5.5 '<prompt>'",
+          "elapsed_seconds": 34.555,
+          "provider": "openai",
+          "requested_model": "openai/gpt-5.5",
+          "stderr": "",
+          "transport": "gateway"
+        },
+        "parsed_action": {
+          "action": "final",
+          "applied_gates": [],
+          "confidence": "medium",
+          "damage_probability": 0.334,
+          "key_factors": [
+            "exposure",
+            "structural_vulnerability",
+            "cascade_modifier",
+            "distance_to_perimeter",
+            "canopy_cover",
+            "foundation_type_unknown"
+          ],
+          "predicted_outcome": "survived",
+          "reasoning": "v12 prior gives exposure 0.714 x vulnerability 0.6 x cascade_modifier 0.7797 = raw probability 0.334. Tool outputs show the building is inside the perimeter: inside_perimeter=true and distance_to_edge_m=-4362.4, with canopy_cover_pct=42.0. The >3km depth and canopy >40% portions of the Extreme Sustained Exposure + Crawlspace gate are met, but crawlspace/foundation is unknown, so that floor cannot be applied. Probability remains 0.334, below the 0.5 destroyed threshold.",
+          "uncertainty": "Foundation/crawlspace status is unknown, so the Extreme Sustained Exposure + Crawlspace gate is inactive. NDVI, fuel continuity, road crossings, neighbor count, wind-adjusted ember zone, and terrain were not tool-confirmed in this loop."
+        },
+        "prompt_sha256": "8aad4f878e4d84f44c542fc1a21161d9c9ee200c749b60cf1dc99de5bb7add77",
+        "raw_text": "{\"action\":\"final\",\"damage_probability\":0.334,\"predicted_outcome\":\"survived\",\"confidence\":\"medium\",\"reasoning\":\"v12 prior gives exposure 0.714 x vulnerability 0.6 x cascade_modifier 0.7797 = raw probability 0.334. Tool outputs show the building is inside the perimeter: inside_perimeter=true and distance_to_edge_m=-4362.4, with canopy_cover_pct=42.0. The >3km depth and canopy >40% portions of the Extreme Sustained Exposure + Crawlspace gate are met, but crawlspace/foundation is unknown, so that floor cannot be applied. Probability remains 0.334, below the 0.5 destroyed threshold.\",\"key_factors\":[\"exposure\",\"structural_vulnerability\",\"cascade_modifier\",\"distance_to_perimeter\",\"canopy_cover\",\"foundation_type_unknown\"],\"applied_gates\":[],\"uncertainty\":\"Foundation/crawlspace status is unknown, so the Extreme Sustained Exposure + Crawlspace gate is inactive. NDVI, fuel continuity, road crossings, neighbor count, wind-adjusted ember zone, and terrain were not tool-confirmed in this loop.\"}",
+        "turn": 3
+      }
+    ],
+    "provider": "openai",
+    "provider_path": "openclaw infer model run --gateway via Codex subscription OAuth",
+    "requested_model": "openai/gpt-5.5",
+    "temperature_requested": 0.0,
+    "temperature_transport": "OpenClaw infer model run CLI has no temperature flag",
+    "tool_call_count": 2,
+    "tool_calls": [
+      {
+        "reason": "Needed to determine inside/outside perimeter status, exposure depth, and whether v12 hard gates involving perimeter distance can apply.",
+        "result": {
+          "distance_to_edge_m": -4362.4,
+          "inside_perimeter": true,
+          "interpretation": "Inside perimeter by 4362m"
+        },
+        "tool_input": {
+          "building_id": "220788"
+        },
+        "tool_name": "get_distance_to_perimeter",
+        "turn": 1
+      },
+      {
+        "reason": "Needed to test the v12 Extreme Sustained Exposure + Crawlspace gate because distance is >3km inside the perimeter; canopy cover determines whether the canopy >40% condition is met.",
+        "result": {
+          "canopy_cover_pct": 42.0,
+          "data_source": "NLCD",
+          "interpretation": "MODERATE \u2014 some ember interception risk"
+        },
+        "tool_input": {
+          "building_id": "220788"
+        },
+        "tool_name": "get_canopy_cover",
+        "turn": 2
+      }
+    ],
+    "transport": "gateway"
+  },
+  "payload_leakage_check": {
+    "forbidden_payload_keys": [],
+    "visible_payload_omits_precomputed_tool_outputs": true
+  },
+  "payload_visible_to_agent": {
+    "building_id": "220788",
+    "fire_event": {
+      "name": "Camp Fire 2018",
+      "start_date": "2018-11-08",
+      "wind_direction_deg": 45,
+      "wind_speed_kmh": 80
+    },
+    "input_fingerprint": "b3b2f4bef256be501b2091aa79be7e55c7df9823ba883eecba190e46ac740880",
+    "location": {
+      "address": "5657  CHERRY LN   PARADISE CA 95969",
+      "latitude": 39.75236422,
+      "longitude": -121.58154122
+    },
+    "pre_fire_building": {
+      "code_era": "pre-1997",
+      "nsi": {
+        "foundation_type_known": false,
+        "match_distance_m": null
+      },
+      "structural_vulnerability": 0.6,
+      "structure_type": "Single Family Residence Single Story",
+      "year_built": 1979.0
+    },
+    "source_row_index": 8,
+    "v12_prior": {
+      "components": {
+        "cascade_modifier": 0.7797,
+        "exposure": 0.714,
+        "vulnerability": 0.6
+      },
+      "framework": "DAMAGE = EXPOSURE x VULNERABILITY x CASCADE_MODIFIER",
+      "gates": [
+        {
+          "applied": false,
+          "effect": "cap_probability_at_0.20",
+          "name": "No Fuel, No Fire",
+          "reason": "condition not met or NDVI unavailable"
+        },
+        {
+          "applied": false,
+          "effect": "floor_probability_at_0.55",
+          "name": "Extreme Sustained Exposure + Crawlspace",
+          "reason": "condition not met or crawlspace/canopy unavailable"
+        },
+        {
+          "applied": false,
+          "effect": "floor_probability_at_0.55",
+          "name": "Continuous Wildland Fuel + Total Isolation",
+          "reason": "condition not met or fuel-connectivity fields unavailable"
+        }
+      ],
+      "probability_after_gates": 0.334,
+      "raw_probability": 0.334
+    }
+  },
+  "reasoning": "v12 prior gives exposure 0.714 x vulnerability 0.6 x cascade_modifier 0.7797 = raw probability 0.334. Tool outputs show the building is inside the perimeter: inside_perimeter=true and distance_to_edge_m=-4362.4, with canopy_cover_pct=42.0. The >3km depth and canopy >40% portions of the Extreme Sustained Exposure + Crawlspace gate are met, but crawlspace/foundation is unknown, so that floor cannot be applied. Probability remains 0.334, below the 0.5 destroyed threshold.",
+  "run_name": "validation150",
+  "tool_call_count": 2,
+  "tool_returns": [
+    {
+      "reason": "Needed to determine inside/outside perimeter status, exposure depth, and whether v12 hard gates involving perimeter distance can apply.",
+      "result": {
+        "distance_to_edge_m": -4362.4,
+        "inside_perimeter": true,
+        "interpretation": "Inside perimeter by 4362m"
+      },
+      "tool_input": {
+        "building_id": "220788"
+      },
+      "tool_name": "get_distance_to_perimeter",
+      "turn": 1
+    },
+    {
+      "reason": "Needed to test the v12 Extreme Sustained Exposure + Crawlspace gate because distance is >3km inside the perimeter; canopy cover determines whether the canopy >40% condition is met.",
+      "result": {
+        "canopy_cover_pct": 42.0,
+        "data_source": "NLCD",
+        "interpretation": "MODERATE \u2014 some ember interception risk"
+      },
+      "tool_input": {
+        "building_id": "220788"
+      },
+      "tool_name": "get_canopy_cover",
+      "turn": 2
+    }
+  ],
+  "tools_called": [
+    "get_distance_to_perimeter",
+    "get_canopy_cover"
+  ],
+  "v12_prior": {
+    "components": {
+      "cascade_modifier": 0.7797,
+      "exposure": 0.714,
+      "vulnerability": 0.6
+    },
+    "framework": "DAMAGE = EXPOSURE x VULNERABILITY x CASCADE_MODIFIER",
+    "gates": [
+      {
+        "applied": false,
+        "effect": "cap_probability_at_0.20",
+        "name": "No Fuel, No Fire",
+        "reason": "condition not met or NDVI unavailable"
+      },
+      {
+        "applied": false,
+        "effect": "floor_probability_at_0.55",
+        "name": "Extreme Sustained Exposure + Crawlspace",
+        "reason": "condition not met or crawlspace/canopy unavailable"
+      },
+      {
+        "applied": false,
+        "effect": "floor_probability_at_0.55",
+        "name": "Continuous Wildland Fuel + Total Isolation",
+        "reason": "condition not met or fuel-connectivity fields unavailable"
+      }
+    ],
+    "probability_after_gates": 0.334,
+    "raw_probability": 0.334
+  }
+}

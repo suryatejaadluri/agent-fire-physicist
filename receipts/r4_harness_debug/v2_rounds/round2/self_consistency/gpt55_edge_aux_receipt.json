@@ -1,0 +1,796 @@
+{
+  "case_slice": {
+    "end_index": null,
+    "selected_source_row_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39
+    ],
+    "start_index": null
+  },
+  "commands": [
+    "scripts/run_openrouter_evidence_pack.py --provider openclaw --model openai/gpt-5.5 --run-name round2_self_consistency_gpt55_edge_aux --buildings receipts/r4_harness_debug/v2_rounds/auxiliary_dev/edge10_plus_aux30_buildings.csv --trace-dir receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces --receipt receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_edge_aux_receipt.json --temperature 0.0 --harness-variant round2_self_consistency"
+  ],
+  "cost": {
+    "cost_per_building_usd": 0.0,
+    "total_cost_usd": 0.0
+  },
+  "data_hashes": {
+    "receipts/r4_harness_debug/v2_rounds/auxiliary_dev/edge10_plus_aux30_buildings.csv": "1fe00480de79c4ff963e38a97f8005dc195833117c932f35b8877c62af0578e2"
+  },
+  "generated_at": "2026-07-05T08:10:39.076893+00:00",
+  "harness_variant": "round2_self_consistency",
+  "metrics": {
+    "accuracy_at_0.5": 0.475,
+    "auc": 0.7335423197492162,
+    "n": 40,
+    "p_at_20": {
+      "count": 8,
+      "destroyed": 7,
+      "precision": 0.875
+    },
+    "per_building": [
+      {
+        "building_id": "207383",
+        "correct": false,
+        "damage_probability": 0.3347,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 0,
+        "source_row_index": 0
+      },
+      {
+        "building_id": "214705",
+        "correct": true,
+        "damage_probability": 0.55,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 1
+      },
+      {
+        "building_id": "213839",
+        "correct": true,
+        "damage_probability": 0.5518,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 2
+      },
+      {
+        "building_id": "232248",
+        "correct": true,
+        "damage_probability": 0.2,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 0,
+        "source_row_index": 3
+      },
+      {
+        "building_id": "231745",
+        "correct": true,
+        "damage_probability": 0.2125,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 0,
+        "source_row_index": 4
+      },
+      {
+        "building_id": "228864",
+        "correct": true,
+        "damage_probability": 0.3354,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 0,
+        "source_row_index": 5
+      },
+      {
+        "building_id": "218797",
+        "correct": false,
+        "damage_probability": 0.3178,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 0,
+        "source_row_index": 6
+      },
+      {
+        "building_id": "208062",
+        "correct": false,
+        "damage_probability": 0.3831,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 0,
+        "source_row_index": 7
+      },
+      {
+        "building_id": "229700",
+        "correct": true,
+        "damage_probability": 0.3429,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 0,
+        "source_row_index": 8
+      },
+      {
+        "building_id": "211851",
+        "correct": false,
+        "damage_probability": 0.3617,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 0,
+        "source_row_index": 9
+      },
+      {
+        "building_id": "224000",
+        "correct": true,
+        "damage_probability": 0.5055,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 10
+      },
+      {
+        "building_id": "230467",
+        "correct": true,
+        "damage_probability": 0.2269,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 0,
+        "source_row_index": 11
+      },
+      {
+        "building_id": "231026",
+        "correct": true,
+        "damage_probability": 0.3332,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 0,
+        "source_row_index": 12
+      },
+      {
+        "building_id": "218842",
+        "correct": false,
+        "damage_probability": 0.37,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 0,
+        "source_row_index": 13
+      },
+      {
+        "building_id": "222760",
+        "correct": false,
+        "damage_probability": 0.4266,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 0,
+        "source_row_index": 14
+      },
+      {
+        "building_id": "223749",
+        "correct": true,
+        "damage_probability": 0.55,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 15
+      },
+      {
+        "building_id": "221331",
+        "correct": false,
+        "damage_probability": 0.3472,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 0,
+        "source_row_index": 16
+      },
+      {
+        "building_id": "229450",
+        "correct": true,
+        "damage_probability": 0.2732,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 0,
+        "source_row_index": 17
+      },
+      {
+        "building_id": "231432",
+        "correct": true,
+        "damage_probability": 0.3411,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 0,
+        "source_row_index": 18
+      },
+      {
+        "building_id": "209281",
+        "correct": false,
+        "damage_probability": 0.2964,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 0,
+        "source_row_index": 19
+      },
+      {
+        "building_id": "206090",
+        "correct": false,
+        "damage_probability": 0.3433,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 0,
+        "source_row_index": 20
+      },
+      {
+        "building_id": "223712",
+        "correct": false,
+        "damage_probability": 0.3189,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 0,
+        "source_row_index": 21
+      },
+      {
+        "building_id": "208742",
+        "correct": false,
+        "damage_probability": 0.3661,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 0,
+        "source_row_index": 22
+      },
+      {
+        "building_id": "230345",
+        "correct": false,
+        "damage_probability": 0.596,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 1,
+        "source_row_index": 23
+      },
+      {
+        "building_id": "205874",
+        "correct": true,
+        "damage_probability": 0.55,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 24
+      },
+      {
+        "building_id": "213870",
+        "correct": true,
+        "damage_probability": 0.5226,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 25
+      },
+      {
+        "building_id": "206259",
+        "correct": true,
+        "damage_probability": 0.5349,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 26
+      },
+      {
+        "building_id": "217129",
+        "correct": false,
+        "damage_probability": 0.332,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 0,
+        "source_row_index": 27
+      },
+      {
+        "building_id": "218419",
+        "correct": false,
+        "damage_probability": 0.2772,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 0,
+        "source_row_index": 28
+      },
+      {
+        "building_id": "211900",
+        "correct": false,
+        "damage_probability": 0.385,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 0,
+        "source_row_index": 29
+      },
+      {
+        "building_id": "221350",
+        "correct": false,
+        "damage_probability": 0.2578,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 0,
+        "source_row_index": 30
+      },
+      {
+        "building_id": "210251",
+        "correct": false,
+        "damage_probability": 0.2008,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 0,
+        "source_row_index": 31
+      },
+      {
+        "building_id": "206029",
+        "correct": true,
+        "damage_probability": 0.5406,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 32
+      },
+      {
+        "building_id": "205193",
+        "correct": true,
+        "damage_probability": 0.5232,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 33
+      },
+      {
+        "building_id": "229592",
+        "correct": true,
+        "damage_probability": 0.3508,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 0,
+        "source_row_index": 34
+      },
+      {
+        "building_id": "214570",
+        "correct": false,
+        "damage_probability": 0.2917,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 0,
+        "source_row_index": 35
+      },
+      {
+        "building_id": "231406",
+        "correct": true,
+        "damage_probability": 0.23,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 0,
+        "source_row_index": 36
+      },
+      {
+        "building_id": "220036",
+        "correct": false,
+        "damage_probability": 0.3829,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 0,
+        "source_row_index": 37
+      },
+      {
+        "building_id": "208191",
+        "correct": false,
+        "damage_probability": 0.3304,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 0,
+        "source_row_index": 38
+      },
+      {
+        "building_id": "205345",
+        "correct": false,
+        "damage_probability": 0.3542,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 0,
+        "source_row_index": 39
+      }
+    ]
+  },
+  "model": "openai/gpt-5.5",
+  "model_metadata": {
+    "actual_model": "gpt-5.5",
+    "finish_reason": null,
+    "provider": "openai",
+    "requested_model": "openai/gpt-5.5",
+    "usage": null
+  },
+  "native_tool_choice": "not_used_evidence_pack_harness_dispatch",
+  "native_tool_schemas_present": false,
+  "prompt_sha256": "f5da36b91e84b2bd4a0514b26b1498beee275e2cb5e9104d3e951a5ae2a00ce9",
+  "provider": "openclaw",
+  "temperature": 0.0,
+  "tool_loop_mode": "evidence_pack",
+  "tool_schemas": [
+    {
+      "description": "NLCD canopy cover percent.",
+      "name": "get_canopy_cover",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Structure-to-structure cascade potential.",
+      "name": "get_cascade_potential",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Signed distance to Camp Fire perimeter and inside/outside flag.",
+      "name": "get_distance_to_perimeter",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Ember probability zone using perimeter distance and wind.",
+      "name": "get_ember_exposure",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Fire exposure zone classification from distance and wind.",
+      "name": "get_fire_zone",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "LANDFIRE fuel model and non-burnable class flag.",
+      "name": "get_fuel_model",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Structure spacing and density within ignition/cascade radii.",
+      "name": "get_neighborhood",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "DEM-derived elevation, slope, aspect, terrain class, wind acceleration.",
+      "name": "get_terrain_features",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Pre-fire Sentinel-2 NDVI and dryness score.",
+      "name": "get_vegetation_dryness",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Wind exposure and effective wind speed.",
+      "name": "get_wind_exposure",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    }
+  ],
+  "trace_manifest": [
+    {
+      "bytes": 15182,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_000_207383.json",
+      "sha256": "7e8032819a678a320e25c721b884589dc810079062c3233498e55a46fc8de3fd"
+    },
+    {
+      "bytes": 15587,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_001_214705.json",
+      "sha256": "1c58051732f2eba384ddd9cd2e00686bce55dbb0874efcbbd146a4ce3de499c1"
+    },
+    {
+      "bytes": 15349,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_002_213839.json",
+      "sha256": "5ab41513b19f9525565fae5532b778b84c210296e567a72755f98de8a3cd26b3"
+    },
+    {
+      "bytes": 15300,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_003_232248.json",
+      "sha256": "8734e71e3d30fc657f30ce0756a0dc140b3053cf67b8963c531b1c75bfe34dfc"
+    },
+    {
+      "bytes": 15505,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_004_231745.json",
+      "sha256": "81476256ce0cb1e524703c4aa403a01ec904d9a3773a840fdcbd2decfb7f7308"
+    },
+    {
+      "bytes": 15683,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_005_228864.json",
+      "sha256": "525803baa4fbdc64190f30c3af846bdafd98b64e042777b7b6b9ff69b01fa6ea"
+    },
+    {
+      "bytes": 15442,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_006_218797.json",
+      "sha256": "7bdc08da447c7651684d4a08362f4524d649beed2f780421fcb75c43bacda1c8"
+    },
+    {
+      "bytes": 15550,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_007_208062.json",
+      "sha256": "66e5c8b3085ed4cb70a0c7180d4f8fdda9320306c8aeace52cc8d1ee09ea8460"
+    },
+    {
+      "bytes": 15419,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_008_229700.json",
+      "sha256": "1299e64f534f6c76cce5dabcb65645e71aec5bcafd20d4b0ea4c4e17b218fee9"
+    },
+    {
+      "bytes": 15309,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_009_211851.json",
+      "sha256": "c96b939d9a00edba34f23caeb3dc50baf9d3c6b95e4f59fa50232554c81d165e"
+    },
+    {
+      "bytes": 15466,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_010_224000.json",
+      "sha256": "c6f0b7a5c1ee35bb4148524fc67bfd87c545413b6c1fdd8a60d9d4bda6a5f7e2"
+    },
+    {
+      "bytes": 15752,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_011_230467.json",
+      "sha256": "9ff2d6f8d3d7de599f8816fc57e7f6866cc4beaaed2f65c2931a9bf691bbf55e"
+    },
+    {
+      "bytes": 15643,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_012_231026.json",
+      "sha256": "8c6f06e820947c5a281a2d5ebb745863860c71c2cdb8b4e273083bd7b14c33c5"
+    },
+    {
+      "bytes": 15035,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_013_218842.json",
+      "sha256": "ec5393c561fd225ddf2c63c75df877857240dec771486b7930c6b542d0cb3e76"
+    },
+    {
+      "bytes": 15183,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_014_222760.json",
+      "sha256": "bbbb3b2797272e0d94ca0d3953536641718d815037476bc86fc01f105fecf1ae"
+    },
+    {
+      "bytes": 15473,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_015_223749.json",
+      "sha256": "fba3ae0c46b1b962cc9d3a740218767cee5a8db836abfd4ba2293f4b4bb34a17"
+    },
+    {
+      "bytes": 15688,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_016_221331.json",
+      "sha256": "2a2653d844aba6387383e1d27db7449635bfd3ea2326e518da06e46f89e781b4"
+    },
+    {
+      "bytes": 15462,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_017_229450.json",
+      "sha256": "a552be8a421b363d55069c18ae7006835ad099a4c35dfcc56b61334c26db9807"
+    },
+    {
+      "bytes": 15463,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_018_231432.json",
+      "sha256": "a5ceca8485bb6bac2206887ab03a6ecd264c730fa76a57bb305954b62827bb1d"
+    },
+    {
+      "bytes": 15319,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_019_209281.json",
+      "sha256": "52a3371c23882e53b656c6719d0858d08386d032c058adcc50a814db1b7a0315"
+    },
+    {
+      "bytes": 15625,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_020_206090.json",
+      "sha256": "33116be31ce23307f0a8b6e37b354a40487bb72317973bb614bff792d8c08abe"
+    },
+    {
+      "bytes": 15183,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_021_223712.json",
+      "sha256": "b7162762dc7a67697e4280b32da8cf6de410288fa017b3a0aee110f4cb99e4ec"
+    },
+    {
+      "bytes": 15609,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_022_208742.json",
+      "sha256": "8b5c76a05b154284185c73ad9852d250e2e6d67e7212f236c7534b14f3458c7a"
+    },
+    {
+      "bytes": 15298,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_023_230345.json",
+      "sha256": "ec1c52d2d48b5df3a8fae1efb63ad30f12d9c34b2a893091d30153cf697a53df"
+    },
+    {
+      "bytes": 15525,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_024_205874.json",
+      "sha256": "d60e8375be4af547ade0aaf82e2d2ca98607557cdc31b5b8457b4c50750e53ee"
+    },
+    {
+      "bytes": 15580,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_025_213870.json",
+      "sha256": "67b0c78f0cb3411d2ee76dbb8c9c5737b9a8cf71b048a3385d13ca40bda53407"
+    },
+    {
+      "bytes": 15235,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_026_206259.json",
+      "sha256": "b441205e4008dd75efd8d28b20289cdec99bab1d7f807480fec54e8703a93da1"
+    },
+    {
+      "bytes": 15552,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_027_217129.json",
+      "sha256": "b735619ade67f1d0831b0b3ed26e8b43a156956724bd7275ab8f39f48dea775b"
+    },
+    {
+      "bytes": 15205,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_028_218419.json",
+      "sha256": "2b33db35dfae5ebdbcaf23c925f76da2090a451a5433e5cdc123511b8690bff1"
+    },
+    {
+      "bytes": 15548,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_029_211900.json",
+      "sha256": "f746320da3fc384f505677526d543d4271745579bd80fffa66719edcee8468f0"
+    },
+    {
+      "bytes": 15212,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_030_221350.json",
+      "sha256": "24081a54e197b6403db2a258e403b5a12261246bec61f5bfd21ca66794bddb3d"
+    },
+    {
+      "bytes": 15508,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_031_210251.json",
+      "sha256": "d606c12232ef02d01d9f723c2d6683ffc5206928fb52ee8199575c12dfc95cc8"
+    },
+    {
+      "bytes": 15476,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_032_206029.json",
+      "sha256": "294f633db7b3f9c3e6b80c4ce24e4541db5e9fc519af3e4b738866081a1212b1"
+    },
+    {
+      "bytes": 15296,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_033_205193.json",
+      "sha256": "d479db3b7362c489ce91a4bb248a759a6e4afb11aeb4948ab677e04baaf0a965"
+    },
+    {
+      "bytes": 15744,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_034_229592.json",
+      "sha256": "2ad9838cb33270880f4461a831ae46391503094f053b916e4a0583cc2758272a"
+    },
+    {
+      "bytes": 15275,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_035_214570.json",
+      "sha256": "3d322c7c014f74e300bd22892487d9274e0528452585c6d3d2171f57a0e64995"
+    },
+    {
+      "bytes": 15697,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_036_231406.json",
+      "sha256": "c3d2212d49a87fc784d081a29a84acebdebed4f79e3e150aeecb32970fa45e2a"
+    },
+    {
+      "bytes": 15377,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_037_220036.json",
+      "sha256": "0fcbf4e53da1eff90c4bd00aba6c4e81e109e1eecee72e694bc14cccd2adfe8e"
+    },
+    {
+      "bytes": 15497,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_038_208191.json",
+      "sha256": "b089b9578871c65675b6db6c9ed207ccae76761a69b9ea08d574ace592fa309f"
+    },
+    {
+      "bytes": 15364,
+      "path": "receipts/r4_harness_debug/v2_rounds/round2/self_consistency/gpt55_traces/round2_self_consistency_gpt55_edge_aux_039_205345.json",
+      "sha256": "8b62f25910ae5f897b46a2369e8568640a4cae3bef1968668157cbf6aac56a2c"
+    }
+  ],
+  "variant_design": {
+    "label": "Three-pass self-consistency judge",
+    "rationale": "Tests whether independent exposure, vulnerability, and cascade passes followed by a final consistency check improves robustness without additional tool calls or label feedback.",
+    "tool_order": [
+      "get_distance_to_perimeter",
+      "get_fire_zone",
+      "get_vegetation_dryness",
+      "get_canopy_cover",
+      "get_fuel_model",
+      "get_ember_exposure",
+      "get_wind_exposure",
+      "get_terrain_features",
+      "get_neighborhood",
+      "get_cascade_potential"
+    ]
+  }
+}
