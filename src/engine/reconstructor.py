@@ -219,13 +219,24 @@ def assemble_intensity_score(
     n_within_10m: float,
     n_within_30m: float,
     building_spacing_score: float,
+    distance_score: float | None = None,
 ) -> dict:
-    """Assemble the reconstruction intensity score from resolved physical inputs.
+    """Assemble the per-parcel intensity score from resolved physical inputs.
 
-    This is the ONLY place the scoring formula lives. Both the live engine
-    (``reconstruct_fire_exposure``) and the ablation recompute path call it, so
-    the assembly cannot silently drift between an "engine" copy and a
-    hand-duplicated "validator" copy.
+    This is the ONLY place the scoring formula lives. The reconstruction engine
+    (``reconstruct_fire_exposure(mode="reconstruction")``), the forecast lane
+    (``src.engine.forecast.score_forecast_exposure``), and the ablation
+    recompute path all call it, so the assembly cannot silently drift between
+    an "engine" copy and a hand-duplicated "validator" or "forecast" copy.
+
+    ``distance_score``: the reconstruction lane leaves this None and the score
+    is derived here from the signed distance-to-perimeter. The forecast lane
+    passes its own origin-decay score, because its ``distance_to_edge_m`` is a
+    distance from the ignition point (always >= 0), not a stand-off from an
+    observed flame front, and the origin-decay model is lane-defining. All
+    physics downstream of distance (Byram fireline -> flame length -> radiant
+    heat with the M2 monotone stand-off -> normalizations -> ember/canopy/
+    cascade -> final blend) is shared by both lanes.
 
     NDVI note: vegetation dryness derived from NDVI is computed and reported by
     the engine but is NOT an input to this score. Ablation configs C and D are
@@ -263,11 +274,12 @@ def assemble_intensity_score(
         n_within_10m, n_within_30m, building_spacing_score
     )
 
-    if distance_to_edge_m < 0:
-        depth = abs(distance_to_edge_m)
-        distance_score = 0.5 + 0.5 * min(1.0, math.log1p(depth) / math.log1p(10000))
-    else:
-        distance_score = 0.5 * math.exp(-distance_to_edge_m / 100.0)
+    if distance_score is None:
+        if distance_to_edge_m < 0:
+            depth = abs(distance_to_edge_m)
+            distance_score = 0.5 + 0.5 * min(1.0, math.log1p(depth) / math.log1p(10000))
+        else:
+            distance_score = 0.5 * math.exp(-distance_to_edge_m / 100.0)
 
     intensity_score = reconstruction_intensity_score(
         distance_to_edge_m=distance_to_edge_m,
