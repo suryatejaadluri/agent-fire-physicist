@@ -22,7 +22,6 @@ Usage:
 
 import argparse
 import json
-import math
 import os
 import platform
 import subprocess
@@ -44,17 +43,14 @@ from src.config import (
     RESULTS_DIR,
     PROJECT_ROOT,
     VEGETATION_PATHS,
-    FUEL_LOADS_KG_M2,
-    HEAT_OF_COMBUSTION,
-    HEAT_THRESHOLDS,
 )
 from src.validation.ground_truth import load_ground_truth
 from src.validation.metrics import evaluate_model, precision_at_k
 from src.spatial.analysis import load_fire_perimeter
-from src.engine.reconstructor import reconstruct_fire_exposure
-from src.engine.intensity import (
-    adjust_ember_for_canopy,
-    reconstruction_intensity_score,
+from src.engine.physics import rothermel_rate_of_spread
+from src.engine.reconstructor import (
+    assemble_intensity_score,
+    reconstruct_fire_exposure,
 )
 
 logger = logging.getLogger(__name__)
@@ -67,7 +63,7 @@ CONFIGS = {
     "A": "No vegetation (baseline — fuel model 9 everywhere)",
     "B": "LANDFIRE fuel models only",
     "C": "LANDFIRE + canopy cover",
-    "D": "Full vegetation (fuel + canopy + NDVI)",
+    "D": "Full vegetation (fuel + canopy; NDVI computed but NOT scored -> identical to C)",
 }
 
 
@@ -122,17 +118,22 @@ def recompute_intensity_score(row, config: str) -> float:
     """
     Recompute intensity_score for a single row under the given config.
 
-    Config A: force fuel_model=9, default canopy=30, default ndvi=0.3
-    Config B: keep real fuel_model, default canopy=30, default ndvi=0.3
-    Config C: keep real fuel_model + canopy, default ndvi=0.3
-    Config D: keep everything as-is (no override)
+    Config A: force fuel_model=9, default canopy=30 (recompute spread at FM9)
+    Config B: keep real fuel_model, default canopy=30
+    Config C: keep real fuel_model + canopy
+    Config D: keep real fuel_model + canopy (NDVI is not scored, so C == D)
+
+    All configs route through the engine's ``assemble_intensity_score`` -- there
+    is no hand-duplicated formula here anymore, so this ablation path cannot
+    drift away from the live engine.
     """
-    # Start from the full reconstruction row and override as needed
     fuel_model = row["fuel_model"]
     canopy_pct = row["canopy_cover_pct"]
     spread_rate = row["spread_rate_m_min"]
     dist_to_edge = row["distance_to_edge_m"]
     wind_exp = row["wind_exposure"]
+    ember_exp = row["ember_exposure"]
+
     n_10m = row.get("n_within_10m", 0)
     if pd.isna(n_10m):
         n_10m = 0
@@ -143,86 +144,39 @@ def recompute_intensity_score(row, config: str) -> float:
     if pd.isna(bss):
         bss = 0.0
 
-    # Apply config overrides
+    # Apply config overrides on the resolved inputs
     if config == "A":
         fuel_model = 9
         canopy_pct = 30.0
-        # Recompute spread rate with default fuel model 9
-        from src.engine.physics import rothermel_rate_of_spread
+        # Recompute spread rate with default fuel model 9. Slope is not stored;
+        # its effect is already folded into the stored effective wind speed.
         effective_wind = row["effective_wind_speed"]
-        slope_deg = 0.0  # We don't have slope stored, use terrain_wind_multiplier
-        spread_rate = rothermel_rate_of_spread(9, effective_wind, slope_deg)
-    elif config in ("B", "C", "D"):
-        # Use raw_fuel_model (before WUI adjustment) for ablation
-        # to test the real vegetation signal
+        spread_rate = rothermel_rate_of_spread(9, effective_wind, 0.0)
+    else:  # B, C, D
+        # Use raw_fuel_model (before the WUI adjustment) then apply the same
+        # NON_BURNABLE remap the reconstructor uses, so the ablation tests the
+        # real vegetation signal.
         raw_fm = row.get("raw_fuel_model", fuel_model)
         if not pd.isna(raw_fm):
             fuel_model = int(raw_fm)
-        # Apply same WUI non-burnable adjustment as reconstructor
         NON_BURNABLE = {91, 92, 93, 98, 99}
         if fuel_model in NON_BURNABLE:
             fuel_model = 9
         if config == "B":
             canopy_pct = 30.0
-        # Config D: no canopy/ndvi overrides
+        # C and D keep the real canopy; NDVI is not an input to the score.
 
-    # Recompute fireline intensity
-    H = HEAT_OF_COMBUSTION
-    w = FUEL_LOADS_KG_M2.get(int(fuel_model), 0.16)
-    R = spread_rate / 60.0
-    fireline_int = H * w * R
-
-    # Flame length
-    flame_len = 0.0775 * (fireline_int ** 0.46) if fireline_int > 0 else 0.0
-
-    # Heat flux
-    heat_dist = max(abs(dist_to_edge), 1.0) if dist_to_edge > 0 else 10.0
-    from src.engine.physics import stefan_boltzmann_heat_flux
-    heat_flux = stefan_boltzmann_heat_flux(1000.0, heat_dist, flame_len if flame_len > 0 else 10.0)
-
-    # Ember exposure (unchanged from original)
-    ember_exp = row["ember_exposure"]
-
-    # Normalizations
-    if fireline_int > 0:
-        norm_fireline = min(1.0, math.log1p(fireline_int) / math.log1p(10000))
-    else:
-        norm_fireline = 0.0
-
-    norm_heat = min(1.0, heat_flux / HEAT_THRESHOLDS["structural_failure"])
-
-    # Vegetation-adjusted ember
-    ember_adjusted = adjust_ember_for_canopy(ember_exp, canopy_pct)
-
-    # Canopy vulnerability score
-    canopy_score = canopy_pct / 100.0
-
-    # Cascade potential
-    if n_30m == 0:
-        cascade_pot = 0.0
-    else:
-        ignitable_fraction = n_10m / max(n_30m, 1)
-        cascade_pot = ignitable_fraction * 0.6 + bss * 0.4
-        cascade_pot = min(1.0, max(0.0, cascade_pot))
-
-    # Distance score (same logic as reconstructor)
-    if dist_to_edge < 0:
-        depth = abs(dist_to_edge)
-        distance_score = 0.5 + 0.5 * min(1.0, math.log1p(depth) / math.log1p(10000))
-    else:
-        distance_score = 0.5 * math.exp(-dist_to_edge / 100.0)
-
-    # Intensity score (matches reconstructor formula)
-    return reconstruction_intensity_score(
+    return assemble_intensity_score(
+        fuel_model=int(fuel_model),
+        canopy_pct=canopy_pct,
+        spread_rate_m_min=spread_rate,
         distance_to_edge_m=dist_to_edge,
-        distance_score=distance_score,
-        canopy_score=canopy_score,
-        cascade_potential=cascade_pot,
-        norm_fireline=norm_fireline,
-        norm_heat=norm_heat,
-        ember_adjusted=ember_adjusted,
         wind_exposure=wind_exp,
-    )
+        ember_exposure=ember_exp,
+        n_within_10m=n_10m,
+        n_within_30m=n_30m,
+        building_spacing_score=bss,
+    )["intensity_score"]
 
 
 # ---------------------------------------------------------------------------
@@ -365,9 +319,26 @@ def run_reconstruction(parcels_gdf, fire_perimeter, raster_paths):
 
 
 def run_config(result_df, config: str):
-    """Apply ablation config and return modified scores."""
+    """Apply ablation config and return modified scores.
+
+    For Config D we recompute through the shared engine path and assert it
+    reproduces the stored engine score to within floating-point tolerance. This
+    is the invariant that keeps the ablation recompute from silently drifting
+    away from the live engine (H5): if the two ever disagree, the run fails loud
+    instead of emitting deltas that read as physics findings.
+    """
     if config == "D":
-        return result_df["intensity_score"].values
+        stored = result_df["intensity_score"].values
+        recomputed = result_df.apply(
+            lambda row: recompute_intensity_score(row, "D"), axis=1
+        ).to_numpy()
+        if not np.allclose(recomputed, stored, rtol=0.0, atol=1e-9):
+            max_delta = float(np.max(np.abs(recomputed - stored)))
+            raise AssertionError(
+                "Config D recompute diverged from the engine intensity_score "
+                f"(max abs delta {max_delta:.2e}); the scoring formula has drifted."
+            )
+        return stored
 
     print(f"Recomputing scores for Config {config}: {CONFIGS[config]}...")
     scores = result_df.apply(lambda row: recompute_intensity_score(row, config), axis=1)
@@ -413,7 +384,7 @@ def print_report(all_results, edge_results):
         "A": "A: No vegetation",
         "B": "B: + LANDFIRE fuel",
         "C": "C: + canopy cover",
-        "D": "D: + NDVI moisture",
+        "D": "D: NDVI (not scored = C)",
     }
 
     for c in config_order:

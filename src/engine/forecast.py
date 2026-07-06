@@ -30,8 +30,6 @@ from src.config import (
     CAMP_FIRE,
     FUEL_LOADS_KG_M2,
     FUEL_MODELS,
-    HEAT_OF_COMBUSTION,
-    HEAT_THRESHOLDS,
 )
 from src.data.fetch_fuel import get_fuel_model_at, load_fuel_raster
 from src.data.fetch_terrain import load_dem
@@ -43,13 +41,11 @@ from src.data.fetch_vegetation import (
     vegetation_dryness_score,
 )
 from src.engine.ember import ember_probability_zones
-from src.engine.intensity import adjust_ember_for_canopy, reconstruction_intensity_score
 from src.engine.neighborhood import compute_neighborhood_features
-from src.engine.physics import rothermel_rate_of_spread, stefan_boltzmann_heat_flux
+from src.engine.physics import rothermel_rate_of_spread
 from src.engine.reconstructor import (
-    byram_flame_length,
+    assemble_intensity_score,
     classify_fire_zone,
-    compute_cascade_potential,
 )
 from src.engine.terrain import (
     compute_terrain_grid,
@@ -270,13 +266,6 @@ def score_forecast_exposure(
             fuel_model = 9
 
         spread_rate = rothermel_rate_of_spread(fuel_model, effective_wind, slope_deg)
-        fireline_intensity = HEAT_OF_COMBUSTION * FUEL_LOADS_KG_M2.get(fuel_model, 0.16) * (spread_rate / 60.0)
-        flame_length = byram_flame_length(fireline_intensity)
-        heat_flux = stefan_boltzmann_heat_flux(
-            1000.0,
-            max(synthetic_distance_m, 1.0),
-            flame_length if flame_length > 0 else 10.0,
-        )
 
         ember_exp = ember_probability_zones(synthetic_distance_m, wind_speed_kmh, is_downwind)
 
@@ -308,22 +297,22 @@ def score_forecast_exposure(
         n_10m = 0 if pd.isna(n_10m) else float(n_10m)
         n_30m = 0 if pd.isna(n_30m) else float(n_30m)
         spacing = 0.0 if pd.isna(spacing) else float(spacing)
-        cascade_potential = compute_cascade_potential(n_10m, n_30m, spacing)
 
-        norm_fireline = min(1.0, math.log1p(fireline_intensity) / math.log1p(10000)) if fireline_intensity > 0 else 0.0
-        norm_heat = min(1.0, heat_flux / HEAT_THRESHOLDS["structural_failure"])
-        ember_adjusted = adjust_ember_for_canopy(ember_exp, canopy_pct)
-        canopy_score = canopy_pct / 100.0
-
-        intensity_score = reconstruction_intensity_score(
+        # Single source of truth: the same assembler the reconstruction lane
+        # and the ablation recompute run. The forecast lane supplies its own
+        # origin-decay distance_score; synthetic_distance_m is always >= 0, so
+        # the M2 monotone heat stand-off (max(d, 1.0)) is the shared behavior.
+        components = assemble_intensity_score(
+            fuel_model=fuel_model,
+            canopy_pct=canopy_pct,
+            spread_rate_m_min=spread_rate,
             distance_to_edge_m=synthetic_distance_m,
-            distance_score=distance_score,
-            canopy_score=canopy_score,
-            cascade_potential=cascade_potential,
-            norm_fireline=norm_fireline,
-            norm_heat=norm_heat,
-            ember_adjusted=ember_adjusted,
             wind_exposure=wind_exp,
+            ember_exposure=ember_exp,
+            n_within_10m=n_10m,
+            n_within_30m=n_30m,
+            building_spacing_score=spacing,
+            distance_score=distance_score,
         )
 
         rows.append(
@@ -333,14 +322,14 @@ def score_forecast_exposure(
                 "origin_distance_m": origin_distance_m,
                 "wind_cone_exposure": wind_exp,
                 "fire_zone": fire_zone,
-                "estimated_heat_flux_kw": heat_flux,
+                "estimated_heat_flux_kw": components["estimated_heat_flux_kw"],
                 "ember_exposure": ember_exp,
                 "wind_exposure": wind_exp,
                 "terrain_wind_multiplier": terrain_wind_mult,
                 "effective_wind_speed": effective_wind,
                 "spread_rate_m_min": spread_rate,
-                "fireline_intensity_kw_m": fireline_intensity,
-                "flame_length_m": flame_length,
+                "fireline_intensity_kw_m": components["fireline_intensity_kw_m"],
+                "flame_length_m": components["flame_length_m"],
                 "fuel_model": fuel_model,
                 "raw_fuel_model": raw_fuel_model,
                 "fuel_load_kg_m2": FUEL_LOADS_KG_M2.get(fuel_model, 0.16),
@@ -350,8 +339,8 @@ def score_forecast_exposure(
                 "n_within_10m": n_10m,
                 "n_within_30m": n_30m,
                 "building_spacing_score": spacing,
-                "cascade_potential": cascade_potential,
-                "intensity_score": intensity_score,
+                "cascade_potential": components["cascade_potential"],
+                "intensity_score": components["intensity_score"],
             }
         )
     return pd.DataFrame(rows, index=parcels_gdf.index)
