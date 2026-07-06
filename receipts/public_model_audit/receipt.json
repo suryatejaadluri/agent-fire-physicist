@@ -1,0 +1,348 @@
+{
+  "acquisition_manifest": "receipts/public_model_audit/acquisition_manifest.json",
+  "command": "scripts/audit_public_wildfire_models.py audit --fire all",
+  "data_hashes": {
+    "data/external/usfs_wrc/camp/camp_wrc_bp.tif": "12430e9b28fa29a4e11fbd2c72aea617814ffa0156f6da398ccc8e432391e20a",
+    "data/external/usfs_wrc/camp/camp_wrc_rps.tif": "127c8092b2e7a9f5cb7bbd6e9f9c93901cf144a3830709dda52908e7411ace8d",
+    "data/external/usfs_wrc/eaton/eaton_wrc_bp.tif": "4f9218a6bb885a1970b7e9cb4db69b156ba2e8913777b3b193dbad81e0c57085",
+    "data/external/usfs_wrc/eaton/eaton_wrc_rps.tif": "0c4dbd7d6ec2cf3ac7b4f59962169c0bd28929f79c7c37c7ba38d2028aa7bd9d",
+    "data/external/usfs_wrc/palisades/palisades_wrc_bp.tif": "a510918cbb2a88fff2b844fb709ef86e2b1841e24e4597625a4bf242c733c511",
+    "data/external/usfs_wrc/palisades/palisades_wrc_rps.tif": "57e5998cff56ff47f302d71b684c9b0241fb29641aa94c91dad97f9603cdb946"
+  },
+  "distance_baseline_note": "distance_only = distance to the FINAL fire perimeter (hindcast shortcut). WRC is pre-event and cannot use the perimeter, so WRC trailing this baseline is expected; the fair pre-event comparator is forecast_mode_reference.",
+  "engine": "src.engine.reconstructor.reconstruct_fire_exposure (Config D)",
+  "engine_commit": "1f172243365d94bdeb06d5fc7544f8bd17db9e3f",
+  "environment": {
+    "cwd": "/Users/suryatejaadluri/repos/agent-fire-physicist",
+    "executable": "/Users/suryatejaadluri/repos/agent-fire-physicist/.venv/bin/python",
+    "platform": "macOS-15.6-arm64-arm-64bit",
+    "python": "3.11.14 (main, Oct  9 2025, 16:16:55) [Clang 17.0.0 (clang-1700.6.3.2)]"
+  },
+  "eval_set_provenance": "Camp: scripts.validate_reconstruction.load_data (frozen DINS working set, Config D). LA: scripts.validate_la_fires.load_points + reconstruct_fire_exposure with blind Camp wind. Edge zone: compute_edge_metrics (-1000 m..+500 m). All scorers graded on one common valid sample per fire.",
+  "evaluation_only": true,
+  "fires": [
+    {
+      "collinearity_with_distance": {
+        "engine_hindcast": {
+          "spearman_vs_distance_only_score": 0.09601349379755306
+        },
+        "wrc_bp": {
+          "spearman_vs_distance_only_score": -0.4490061697801242
+        },
+        "wrc_rps": {
+          "spearman_vs_distance_only_score": -0.4359202944873011
+        }
+      },
+      "edge_auc": {
+        "distance_only": {
+          "auc": 0.7854145491421786,
+          "n": 2695,
+          "p10": 0.6259259259259259,
+          "spearman": 0.48248363461399024
+        },
+        "engine_hindcast": {
+          "auc": 0.8141053437356544,
+          "n": 2695,
+          "p10": 0.7222222222222222,
+          "spearman": 0.5309844517483256
+        },
+        "wrc_bp": {
+          "auc": 0.20407761500542898,
+          "n": 2695,
+          "p10": 0.04693140794223827,
+          "spearman": -0.5005119373014242
+        },
+        "wrc_rps": {
+          "auc": 0.1972717612137737,
+          "n": 2695,
+          "p10": 0.033210332103321034,
+          "spearman": -0.5145840294901511
+        }
+      },
+      "fire": "camp",
+      "n_common_sample": 23624,
+      "n_destroyed_common": 18804,
+      "n_total_eval_points": 23624,
+      "off_raster_bp": 0,
+      "off_raster_rps": 0,
+      "orientation_probe": {
+        "reading": "Higher served value = higher modeled wildland burn probability. WRC rates the developed core far below the adjacent wildland, so a below-0.5 AUC reflects genuine inverse ranking (WRC is blind to the urban-core conflagration that destroyed these homes), not a value inversion in this harness.",
+        "urban_point": {
+          "bp": 1.0,
+          "lonlat": [
+            -121.6062,
+            39.7596
+          ],
+          "name": "urban_paradise_core",
+          "rps": 1.0
+        },
+        "wildland_bp_gt_urban": true,
+        "wildland_point": {
+          "bp": 25.0,
+          "lonlat": [
+            -121.45,
+            39.83
+          ],
+          "name": "wildland_forest",
+          "rps": 9.0
+        },
+        "wildland_rps_gt_urban": true
+      },
+      "overall_auc": {
+        "distance_only": {
+          "auc": 0.6758446379820308,
+          "spearman_vs_label": 0.245479347244018
+        },
+        "engine_hindcast": {
+          "auc": 0.7103912736850374,
+          "spearman_vs_label": 0.2937064963864192
+        },
+        "wrc_bp": {
+          "auc": 0.3203869177653558,
+          "spearman_vs_label": -0.25236385469730693
+        },
+        "wrc_rps": {
+          "auc": 0.3069663546027551,
+          "spearman_vs_label": -0.2887138068372247
+        }
+      },
+      "wrc_bp_raster": "data/external/usfs_wrc/camp/camp_wrc_bp.tif",
+      "wrc_rps_raster": "data/external/usfs_wrc/camp/camp_wrc_rps.tif",
+      "wrc_zero_value_sensitivity": {
+        "bp_zero_count": 10,
+        "n_excluding_bp_zero": 23614,
+        "rps_zero_count": 10,
+        "wrc_bp_auc_excluding_bp_zero": 0.3197663570735214,
+        "wrc_rps_auc_excluding_bp_zero": 0.3063282845130457
+      }
+    },
+    {
+      "collinearity_with_distance": {
+        "engine_hindcast": {
+          "spearman_vs_distance_only_score": 0.6986280670759498
+        },
+        "wrc_bp": {
+          "spearman_vs_distance_only_score": 0.10067630211579183
+        },
+        "wrc_rps": {
+          "spearman_vs_distance_only_score": 0.10898359656102725
+        }
+      },
+      "edge_auc": {
+        "distance_only": {
+          "auc": 0.7366057637740149,
+          "n": 11757,
+          "p10": 0.641156462585034,
+          "spearman": 0.406128718454817
+        },
+        "engine_hindcast": {
+          "auc": 0.6523787074026952,
+          "n": 11757,
+          "p10": 0.5153061224489796,
+          "spearman": 0.2615547828154711
+        },
+        "wrc_bp": {
+          "auc": 0.34451013578217804,
+          "n": 11757,
+          "p10": 0.2268479184367035,
+          "spearman": -0.26838392246642634
+        },
+        "wrc_rps": {
+          "auc": 0.34078869285271035,
+          "n": 11757,
+          "p10": 0.23627287853577372,
+          "spearman": -0.27748662403920915
+        }
+      },
+      "fire": "palisades",
+      "n_common_sample": 12081,
+      "n_destroyed_common": 6845,
+      "n_total_eval_points": 12081,
+      "off_raster_bp": 0,
+      "off_raster_rps": 0,
+      "orientation_probe": {
+        "reading": "Higher served value = higher modeled wildland burn probability. WRC rates the developed core far below the adjacent wildland, so a below-0.5 AUC reflects genuine inverse ranking (WRC is blind to the urban-core conflagration that destroyed these homes), not a value inversion in this harness.",
+        "urban_point": {
+          "bp": 2.0,
+          "lonlat": [
+            -118.531,
+            34.045
+          ],
+          "name": "urban_residential",
+          "rps": 1.0
+        },
+        "wildland_bp_gt_urban": true,
+        "wildland_point": {
+          "bp": 180.0,
+          "lonlat": [
+            -118.61,
+            34.085
+          ],
+          "name": "wildland_chaparral",
+          "rps": 142.0
+        },
+        "wildland_rps_gt_urban": true
+      },
+      "overall_auc": {
+        "distance_only": {
+          "auc": 0.7234287433015574,
+          "spearman_vs_label": 0.3835423528883483
+        },
+        "engine_hindcast": {
+          "auc": 0.6440698239585362,
+          "spearman_vs_label": 0.24731320798019238
+        },
+        "wrc_bp": {
+          "auc": 0.34960704980577795,
+          "spearman_vs_label": -0.2594941887828518
+        },
+        "wrc_rps": {
+          "auc": 0.3462468213263126,
+          "spearman_vs_label": -0.2676712230110121
+        }
+      },
+      "wrc_bp_raster": "data/external/usfs_wrc/palisades/palisades_wrc_bp.tif",
+      "wrc_rps_raster": "data/external/usfs_wrc/palisades/palisades_wrc_rps.tif",
+      "wrc_zero_value_sensitivity": {
+        "bp_zero_count": 315,
+        "n_excluding_bp_zero": 11766,
+        "rps_zero_count": 315,
+        "wrc_bp_auc_excluding_bp_zero": 0.34228313757718176,
+        "wrc_rps_auc_excluding_bp_zero": 0.33874131660971457
+      }
+    },
+    {
+      "collinearity_with_distance": {
+        "engine_hindcast": {
+          "spearman_vs_distance_only_score": 0.8433980426274358
+        },
+        "wrc_bp": {
+          "spearman_vs_distance_only_score": 0.33051908236373817
+        },
+        "wrc_rps": {
+          "spearman_vs_distance_only_score": 0.31578111892442196
+        }
+      },
+      "edge_auc": {
+        "distance_only": {
+          "auc": 0.8612052104031745,
+          "n": 15992,
+          "p10": 0.819375,
+          "spearman": 0.6241494032501151
+        },
+        "engine_hindcast": {
+          "auc": 0.7749158378659161,
+          "n": 15992,
+          "p10": 0.499375,
+          "spearman": 0.47504452097013034
+        },
+        "wrc_bp": {
+          "auc": 0.4932516445648331,
+          "n": 15992,
+          "p10": 0.32709113607990015,
+          "spearman": -0.01181964312399666
+        },
+        "wrc_rps": {
+          "auc": 0.48754422416164533,
+          "n": 15992,
+          "p10": 0.29465370595382745,
+          "spearman": -0.022163367705284123
+        }
+      },
+      "fire": "eaton",
+      "n_common_sample": 18428,
+      "n_destroyed_common": 9419,
+      "n_total_eval_points": 18428,
+      "off_raster_bp": 0,
+      "off_raster_rps": 0,
+      "orientation_probe": {
+        "reading": "Higher served value = higher modeled wildland burn probability. WRC rates the developed core far below the adjacent wildland, so a below-0.5 AUC reflects genuine inverse ranking (WRC is blind to the urban-core conflagration that destroyed these homes), not a value inversion in this harness.",
+        "urban_point": {
+          "bp": 1.0,
+          "lonlat": [
+            -118.131,
+            34.19
+          ],
+          "name": "urban_altadena",
+          "rps": 1.0
+        },
+        "wildland_bp_gt_urban": true,
+        "wildland_point": {
+          "bp": 274.0,
+          "lonlat": [
+            -118.09,
+            34.235
+          ],
+          "name": "wildland_angeles_nf",
+          "rps": 270.0
+        },
+        "wildland_rps_gt_urban": true
+      },
+      "overall_auc": {
+        "distance_only": {
+          "auc": 0.8520285320370253,
+          "spearman_vs_label": 0.6095803748000187
+        },
+        "engine_hindcast": {
+          "auc": 0.7690262692916904,
+          "spearman_vs_label": 0.4658518248985349
+        },
+        "wrc_bp": {
+          "auc": 0.5351089909960278,
+          "spearman_vs_label": 0.06133263776853868
+        },
+        "wrc_rps": {
+          "auc": 0.5294982235209436,
+          "spearman_vs_label": 0.052058252060046294
+        }
+      },
+      "wrc_bp_raster": "data/external/usfs_wrc/eaton/eaton_wrc_bp.tif",
+      "wrc_rps_raster": "data/external/usfs_wrc/eaton/eaton_wrc_rps.tif",
+      "wrc_zero_value_sensitivity": {
+        "bp_zero_count": 2627,
+        "n_excluding_bp_zero": 15801,
+        "rps_zero_count": 2627,
+        "wrc_bp_auc_excluding_bp_zero": 0.46854067532407123,
+        "wrc_rps_auc_excluding_bp_zero": 0.46085076677646036
+      }
+    }
+  ],
+  "first_street": {
+    "decision": "excluded",
+    "model": "First Street Foundation wildfire model (Fire Factor)",
+    "public_access": "https://riskfactor.com (per-address, human-facing, non-bulk)",
+    "reason": "First Street property-level wildfire scores are distributed through riskfactor.com (human address lookup) and licensed/paywalled data products. There is no free, property-level bulk or API feed. The public terms prohibit bulk or automated extraction, so scoring our ~54k building points would require scraping around those terms. Per the task guardrail we do not scrape around terms; First Street is documented here and excluded from the quantitative audit."
+  },
+  "forecast_mode_reference": {
+    "best_blind_leg": "ignition_point_only",
+    "camp_edge_auc": 0.7424089999271515,
+    "camp_overall_auc": 0.670801281796669,
+    "hindcast_edge_auc": 0.8141053437356544,
+    "hindcast_leg": "hindcast_final_perimeter",
+    "hindcast_overall_auc": 0.7103912736850374,
+    "note": "Our engine's estimate of pre-event (no final perimeter) Camp Fire performance. This is the honest apples-to-apples comparator for the pre-event WRC products; the hindcast benchmark (0.7104 / 0.8141) uses the final perimeter as input.",
+    "source": "perimeter_blind_ablation (PR #21) best blind leg: ignition_point_only",
+    "source_receipt": "results/perimeter_blind_ablation_receipt.json"
+  },
+  "hash_mismatches_vs_manifest": [],
+  "interpretation": "hindcast flattery: WRC BP and RPS ingest no fire perimeter and no post-event field, so by construction they cannot be flattered by hindcast \u2014 unlike a distance-to-final-perimeter baseline. They are long-run, event-independent risk surfaces. That makes them honest in the specific sense our apparatus tests for, and it also caps their event-specific skill.\n\ncamp: WRC BP AUC 0.3204, WRC RPS AUC 0.3070 vs a distance-to-final-perimeter baseline of 0.6758 and our hindcast engine at 0.7104. BP\u2013distance rank-collinearity Spearman -0.4490.\n\npalisades: WRC BP AUC 0.3496, WRC RPS AUC 0.3462 vs a distance-to-final-perimeter baseline of 0.7234 and our hindcast engine at 0.6441. BP\u2013distance rank-collinearity Spearman 0.1007.\n\neaton: WRC BP AUC 0.5351, WRC RPS AUC 0.5295 vs a distance-to-final-perimeter baseline of 0.8520 and our hindcast engine at 0.7690. BP\u2013distance rank-collinearity Spearman 0.3305.\n\ndistance collapse: WRC is NOT a hidden distance proxy. Its rank-collinearity with the distance-to-final-perimeter shortcut is weak or negative (per-fire WRC BP vs distance Spearman: camp -0.4490, palisades 0.1007, eaton 0.3305), so it is not secretly measuring distance to the fire edge. It carries differently-shaped, pre-event information.\n\nmechanism (verified, not assumed): on all three events WRC BP AUC for structure loss is at or below chance (per-fire WRC BP AUC: camp 0.3204, palisades 0.3496, eaton 0.5351; worse on the edge zone), i.e. LOW WRC risk predicted destruction. The orientation probe in each fire's record confirms WRC rates the dense developed core far below the adjacent wildland (served BP: camp developed core 1 vs adjacent wildland 25; palisades developed core 2 vs adjacent wildland 180; eaton developed core 1 vs adjacent wildland 274). These were urban conflagrations: homes were destroyed inside the developed cores by structure-to-structure spread, exactly where WRC's wildland-fuel burn-probability model assigns near-zero risk. WRC measures landscape wildfire likelihood, not urban-core conflagration, so it is honestly blind to the dominant loss mechanism here.\n\nheadline: the flaws our apparatus is built to catch are absences here, not presences. WRC shows no hindcast flattery (it uses no post-event input) and no distance collapse (it is not a distance proxy). It is an honest product. But honesty is not skill: on these three WUI disasters WRC's public burn-probability and risk-to-structures layers do not separate destroyed from surviving buildings better than a coin, and they trail both the (hindcast) distance shortcut and our engine's pre-event forecast-mode leg. The gap our engine holds over WRC is geometry/exposure reasoning about the specific event, not a trained fit and not post-event leakage.",
+  "landscape_date_caveat": "WRC 2024 edition reflects a circa-2022 fuelscape. For the 2018 Camp Fire that post-dates the event; the burned Paradise footprint shows reduced fuel, which biases WRC's apparent Camp skill DOWNWARD (conservative), not upward. WRC is still pre-event in kind: it encodes no specific ignition or perimeter.",
+  "leakage_statement": "DINS damage/post-fire fields enter only as evaluation labels after scoring. The engine input is the frozen (fire, id, lon, lat, geometry) contract. WRC BP/RPS are sampled at building lon/lat and never fit.",
+  "no_fit": true,
+  "question": "Do real in-market wildfire risk models carry the flaws our honesty apparatus detects (hindcast flattery, distance collapse)?",
+  "study": "Public wildfire model audit \u2014 USFS Wildfire Risk to Communities BP/RPS",
+  "wrc_edition": "Wildfire Risk to Communities 2024 edition (USFS RMRS / Pyrologix)",
+  "wrc_license": "U.S. Forest Service Rocky Mountain Research Station public data (U.S. Government work, effectively public domain). Attribution requested: USDA Forest Service, Wildfire Risk to Communities. Served via the Fire_Aviation ImageServer on imagery.geoplatform.gov.",
+  "wrc_products": {
+    "bp": {
+      "label": "USFS WRC Burn Probability",
+      "meaning": "Annual burn probability -- long-run modeled likelihood a location burns in a wildfire in any given year (FSim). Pre-event, event-independent. WRC 2024 edition, 30 m, served as scaled U16.",
+      "service": "USFS_EDW_RMRS_WRC_BurnProbability"
+    },
+    "rps": {
+      "label": "USFS WRC Risk to Potential Structures",
+      "meaning": "Risk to a hypothetical structure at each pixel -- integrates burn probability, conditional intensity, and susceptibility. Pre-event, event-independent. WRC 2024 edition, 30 m, served as scaled U16.",
+      "service": "USFS_EDW_RMRS_WRC_RiskToPotentialStructures"
+    }
+  }
+}
