@@ -359,6 +359,7 @@ def run_reconstruction(parcels_gdf, fire_perimeter, raster_paths):
         fuel_path=raster_paths["fuel"],
         canopy_path=raster_paths["canopy"],
         ndvi_path=raster_paths["ndvi"],
+        mode="reconstruction",
     )
     return result_df
 
