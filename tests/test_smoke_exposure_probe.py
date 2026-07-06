@@ -190,7 +190,10 @@ def test_receipt_schema_and_attestations() -> None:
 @pytest.mark.skipif(receipt_missing, reason="smoke exposure receipt not generated")
 def test_receipt_metrics_recompute_from_tracked_features() -> None:
     # Builder rule: never hard-code a metric. The committed per-building CSV
-    # must reproduce the committed AUCs exactly.
+    # must reproduce the committed AUCs exactly. AUC uses the eval-only
+    # sklearn.metrics exemption; sklearn is deliberately absent from CI, so skip
+    # there like the other dependency-gated tests rather than weakening the guard.
+    pytest.importorskip("sklearn.metrics")
     from sklearn.metrics import roc_auc_score
 
     receipt = json.loads((RECEIPT_DIR / "receipt.json").read_text(encoding="utf-8"))
