@@ -162,8 +162,12 @@ def calculate_exposure(
     else:
         distance_score = min(1.0, 0.5 + (-dist_to_edge / 2000))
 
-    # Radiant heat
-    edge_distance = abs(dist_to_edge) if dist_to_edge > 0 else 10.0
+    # Radiant heat -- M2 monotone stand-off: engulfed buildings (dist <= 0) sit
+    # at the 1 m floor (peak flux), outside buildings use their true stand-off.
+    # Same rule as engine.reconstructor.radiant_heat_chain; the old fixed-10 m
+    # inside branch scored a just-outside building ~100x closer to the flame
+    # than an engulfed one. (Legacy path, no product callers -- audit L3.)
+    edge_distance = max(dist_to_edge, 1.0)
     heat_flux = stefan_boltzmann_heat_flux(flame_temp_K, edge_distance)
     heat_score = min(1.0, heat_flux / HEAT_THRESHOLDS["structural_failure"])
 

@@ -208,6 +208,50 @@ def compute_cascade_potential(
 # Single source of truth for per-parcel intensity scoring
 # ---------------------------------------------------------------------------
 
+def radiant_heat_chain(
+    fuel_model: int,
+    spread_rate_m_min: float,
+    distance_to_edge_m: float,
+) -> dict:
+    """Shared radiant-heat chain: Byram fireline intensity -> flame length ->
+    monotone stand-off -> Stefan-Boltzmann flux -> normalizations.
+
+    This is the ONLY place the radiant-heat stand-off rule lives. The intensity
+    assembler below (both scoring lanes) and the agent payload builder
+    (``src.agent.payloads._vegetation``) call it, so the M2 fix cannot hold in
+    one product surface while the old defect survives in another.
+
+    The stand-off is monotone in signed distance: buildings at or inside the
+    perimeter (distance <= 0) are engulfed and sit at the 1 m floor (peak
+    flux); buildings outside use their true stand-off. This removes the
+    previous ~100x boundary discontinuity, where an inside building was
+    evaluated at a fixed 10 m while a building 0.1 m outside was evaluated at
+    1 m -- i.e. the just-outside building saw far MORE heat than the engulfed
+    one, which is backwards (M2 fix).
+    """
+    fireline_intensity = byram_fireline_intensity(fuel_model, spread_rate_m_min)
+    flame_length = byram_flame_length(fireline_intensity)
+
+    heat_dist = max(distance_to_edge_m, 1.0)
+    heat_flux = stefan_boltzmann_heat_flux(
+        1000.0, heat_dist, flame_length if flame_length > 0 else 10.0
+    )
+
+    if fireline_intensity > 0:
+        norm_fireline = min(1.0, math.log1p(fireline_intensity) / math.log1p(10000))
+    else:
+        norm_fireline = 0.0
+    norm_heat = min(1.0, heat_flux / HEAT_THRESHOLDS["structural_failure"])
+
+    return {
+        "fireline_intensity_kw_m": fireline_intensity,
+        "flame_length_m": flame_length,
+        "estimated_heat_flux_kw": heat_flux,
+        "norm_fireline": norm_fireline,
+        "norm_heat": norm_heat,
+    }
+
+
 def assemble_intensity_score(
     *,
     fuel_model: int,
@@ -247,26 +291,9 @@ def assemble_intensity_score(
     Returns a dict of the score plus every intermediate component the caller
     records in its output row.
     """
-    fireline_intensity = byram_fireline_intensity(fuel_model, spread_rate_m_min)
-    flame_length = byram_flame_length(fireline_intensity)
-
-    # Radiant heat stand-off distance from the flame front. Monotone in signed
-    # distance: buildings at or inside the perimeter (distance <= 0) are engulfed
-    # and sit at the 1 m floor (peak flux); buildings outside use their true
-    # stand-off. This removes the previous ~100x boundary discontinuity, where an
-    # inside building was evaluated at a fixed 10 m while a building 0.1 m outside
-    # was evaluated at 1 m -- i.e. the just-outside building saw far MORE heat
-    # than the engulfed one, which is backwards (M2 fix).
-    heat_dist = max(distance_to_edge_m, 1.0)
-    heat_flux = stefan_boltzmann_heat_flux(
-        1000.0, heat_dist, flame_length if flame_length > 0 else 10.0
-    )
-
-    if fireline_intensity > 0:
-        norm_fireline = min(1.0, math.log1p(fireline_intensity) / math.log1p(10000))
-    else:
-        norm_fireline = 0.0
-    norm_heat = min(1.0, heat_flux / HEAT_THRESHOLDS["structural_failure"])
+    heat = radiant_heat_chain(fuel_model, spread_rate_m_min, distance_to_edge_m)
+    norm_fireline = heat["norm_fireline"]
+    norm_heat = heat["norm_heat"]
 
     ember_adjusted = adjust_ember_for_canopy(ember_exposure, canopy_pct)
     canopy_score = canopy_pct / 100.0
@@ -293,9 +320,9 @@ def assemble_intensity_score(
     )
 
     return {
-        "fireline_intensity_kw_m": fireline_intensity,
-        "flame_length_m": flame_length,
-        "estimated_heat_flux_kw": heat_flux,
+        "fireline_intensity_kw_m": heat["fireline_intensity_kw_m"],
+        "flame_length_m": heat["flame_length_m"],
+        "estimated_heat_flux_kw": heat["estimated_heat_flux_kw"],
         "norm_fireline": norm_fireline,
         "norm_heat": norm_heat,
         "ember_adjusted": ember_adjusted,

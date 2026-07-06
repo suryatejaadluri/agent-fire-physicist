@@ -28,12 +28,11 @@ from src.data.fetch_vegetation import (
 )
 from src.engine.ember import ember_probability_zones
 from src.engine.neighborhood import compute_neighborhood_features
-from src.engine.physics import rothermel_rate_of_spread, stefan_boltzmann_heat_flux
+from src.engine.physics import rothermel_rate_of_spread
 from src.engine.reconstructor import (
-    byram_fireline_intensity,
-    byram_flame_length,
     classify_fire_zone,
     compute_cascade_potential,
+    radiant_heat_chain,
 )
 from src.engine.terrain import compute_terrain_grid, get_terrain_features_at_point, wind_acceleration_factor
 from src.engine.wind import compute_wind_exposure_perimeter
@@ -302,20 +301,20 @@ def _vegetation(lat: float, lon: float, dist: float, wind_exp: float, terrain: d
 
     effective_wind = CAMP_FIRE["wind_speed_kmh"] * float(terrain["wind_acceleration_factor"])
     spread = rothermel_rate_of_spread(fuel_model, effective_wind, float(terrain["slope_degrees"]))
-    fireline = byram_fireline_intensity(fuel_model, spread)
-    flame = byram_flame_length(fireline)
-    heat_dist = max(abs(dist), 1.0) if dist > 0 else 10.0
-    heat_flux = stefan_boltzmann_heat_flux(1000.0, heat_dist, flame if flame > 0 else 10.0)
+    # Shared radiant-heat chain -- the same code the scoring lanes run, with the
+    # M2 monotone stand-off (engulfed buildings at the 1 m floor, not a fixed
+    # 10 m). The agent payload cannot drift from the engine's heat physics.
+    heat = radiant_heat_chain(fuel_model, spread, dist)
     ember = ember_probability_zones(dist, CAMP_FIRE["wind_speed_kmh"], wind_exp > 0.3)
     return {
         "fuel_model": int(fuel_model),
         "raw_fuel_model": int(raw_fuel_model),
         "is_wildland_fuel": int(raw_fuel_model) in WILDLAND_FUEL_CODES,
         "spread_rate_m_per_min": round(spread, 4),
-        "fireline_intensity_kw_m": round(fireline, 4),
-        "flame_length_m": round(flame, 4),
-        "estimated_heat_flux_kw_m2": round(heat_flux, 4),
-        "normalized_heat": round(min(1.0, heat_flux / 40.0), 4),
+        "fireline_intensity_kw_m": round(heat["fireline_intensity_kw_m"], 4),
+        "flame_length_m": round(heat["flame_length_m"], 4),
+        "estimated_heat_flux_kw_m2": round(heat["estimated_heat_flux_kw"], 4),
+        "normalized_heat": round(heat["norm_heat"], 4),
         "ember_exposure": round(ember, 4),
         "canopy_cover_pct": round(float(canopy), 2),
         "ndvi": round(float(ndvi), 4),
