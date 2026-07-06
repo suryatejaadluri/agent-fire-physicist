@@ -1,0 +1,2450 @@
+{
+  "bootstrap": {
+    "design": "paired: one resample of buildings per draw, shared across all scorers within a fire and zone; percentile 95% CIs; edge zone resampled as its own population",
+    "draws": 1000,
+    "seed": 20260706
+  },
+  "command": "scripts/analyze_wrc_enrichment.py",
+  "design_partner_version": "The design-partner version of this experiment: the partner exports their production per-location score for the same lon/lat points (their book or these public DINS sets), we substitute that column for WRC in this exact script -- same frozen eval sets, same fixed 50/50 rank-blend, same paired bootstrap -- and the receipt answers whether OUR physics features lift THEIR score. No fitting means there is nothing to tune on their labels; the method is symmetric and auditable end to end.",
+  "engine_commit": "bedfbeeb6e6af97910c263a8763c575f225ce77d",
+  "environment": {
+    "cwd": "/private/tmp/bench-wt-enrich",
+    "executable": "/Users/suryatejaadluri/repos/agent-fire-physicist/.venv/bin/python",
+    "platform": "macOS-15.6-arm64-arm-64bit",
+    "python": "3.11.14 (main, Oct  9 2025, 16:16:55) [Clang 17.0.0 (clang-1700.6.3.2)]"
+  },
+  "evaluation_only": true,
+  "fires": [
+    {
+      "fire": "camp",
+      "n_common_sample": 23624,
+      "n_destroyed_common": 18804,
+      "n_total_eval_points": 23624,
+      "off_raster_wrc_bp": 0,
+      "off_raster_wrc_rps": 0,
+      "per_feature_appendix": {
+        "wrc_bp": [
+          {
+            "column": "n_within_10m",
+            "family": "spacing_cascade",
+            "incremental_auc_edge": 0.03238786226290952,
+            "incremental_auc_overall": 0.01683751625194957
+          },
+          {
+            "column": "n_within_30m",
+            "family": "spacing_cascade",
+            "incremental_auc_edge": 0.37042773705578236,
+            "incremental_auc_overall": 0.16888993998804885
+          },
+          {
+            "column": "building_spacing_score",
+            "family": "spacing_cascade",
+            "incremental_auc_edge": 0.39398125824605956,
+            "incremental_auc_overall": 0.2025764415357904
+          },
+          {
+            "column": "cascade_potential",
+            "family": "spacing_cascade",
+            "incremental_auc_edge": 0.3717349651425116,
+            "incremental_auc_overall": 0.17466340369886874
+          },
+          {
+            "column": "canopy_cover_pct",
+            "family": "ndvi_canopy",
+            "incremental_auc_edge": 0.4098330610182387,
+            "incremental_auc_overall": 0.154749977050879
+          },
+          {
+            "column": "ndvi",
+            "family": "ndvi_canopy",
+            "incremental_auc_edge": 0.4306197799046493,
+            "incremental_auc_overall": 0.1687833534579471
+          },
+          {
+            "column": "vegetation_dryness",
+            "family": "ndvi_canopy",
+            "incremental_auc_edge": 0.009614283880680863,
+            "incremental_auc_overall": -0.05204380678252435
+          },
+          {
+            "column": "terrain_wind_multiplier",
+            "family": "terrain_wind",
+            "incremental_auc_edge": 0.17000498377094542,
+            "incremental_auc_overall": 0.052432071705410976
+          },
+          {
+            "column": "effective_wind_speed",
+            "family": "terrain_wind",
+            "incremental_auc_edge": 0.17000498377094542,
+            "incremental_auc_overall": 0.052432071705410976
+          }
+        ],
+        "wrc_rps": [
+          {
+            "column": "n_within_10m",
+            "family": "spacing_cascade",
+            "incremental_auc_edge": 0.03409286696338029,
+            "incremental_auc_overall": 0.016666517718045337
+          },
+          {
+            "column": "n_within_30m",
+            "family": "spacing_cascade",
+            "incremental_auc_edge": 0.3555975495110469,
+            "incremental_auc_overall": 0.16790047429654326
+          },
+          {
+            "column": "building_spacing_score",
+            "family": "spacing_cascade",
+            "incremental_auc_edge": 0.38906224163310427,
+            "incremental_auc_overall": 0.2055218288066193
+          },
+          {
+            "column": "cascade_potential",
+            "family": "spacing_cascade",
+            "incremental_auc_edge": 0.36786907367771077,
+            "incremental_auc_overall": 0.17876940966034421
+          },
+          {
+            "column": "canopy_cover_pct",
+            "family": "ndvi_canopy",
+            "incremental_auc_edge": 0.4023842892113501,
+            "incremental_auc_overall": 0.15464767141448676
+          },
+          {
+            "column": "ndvi",
+            "family": "ndvi_canopy",
+            "incremental_auc_edge": 0.4258901118977992,
+            "incremental_auc_overall": 0.1723762093524729
+          },
+          {
+            "column": "vegetation_dryness",
+            "family": "ndvi_canopy",
+            "incremental_auc_edge": 0.013118823043754252,
+            "incremental_auc_overall": -0.04553052630278187
+          },
+          {
+            "column": "terrain_wind_multiplier",
+            "family": "terrain_wind",
+            "incremental_auc_edge": 0.1763517755984862,
+            "incremental_auc_overall": 0.05695079774674944
+          },
+          {
+            "column": "effective_wind_speed",
+            "family": "terrain_wind",
+            "incremental_auc_edge": 0.1763517755984862,
+            "incremental_auc_overall": 0.05695079774674944
+          }
+        ]
+      },
+      "provenance": {
+        "eval_set": "frozen Camp DINS working set (scripts.validate_reconstruction.load_data)",
+        "ignition_note": "Repo-encoded Camp origin (near Pulga). Forecast composite is valid and reported for this fire.",
+        "ignition_point": [
+          -121.4377,
+          39.8103
+        ],
+        "rasters": {
+          "canopy": "/private/tmp/bench-wt-enrich/data/external/nlcd/tree_canopy_cover.tif",
+          "dem": "/private/tmp/bench-wt-enrich/data/external/dem/paradise_dem_3dep.tif",
+          "fuel": "/private/tmp/bench-wt-enrich/data/external/landfire/fbfm40.tif",
+          "ndvi": "/private/tmp/bench-wt-enrich/data/external/ndvi/camp_fire_ndvi_pre.tif"
+        },
+        "wind": "Camp event wind (src.config.CAMP_FIRE)"
+      },
+      "zones": {
+        "edge": {
+          "n": 2695,
+          "n_destroyed": 1054,
+          "scorers": {
+            "distance_only": {
+              "auc": 0.7854145491421786,
+              "auc_ci95": [
+                0.7682364551737335,
+                0.8012791738927468
+              ],
+              "kind": "context_hindcast",
+              "note": "distance to FINAL perimeter -- hindcast shortcut, context only"
+            },
+            "forecast_composite": {
+              "auc": 0.7424089999271515,
+              "auc_ci95": [
+                0.7248360999632066,
+                0.7609133483093239
+              ],
+              "kind": "context_forecast",
+              "note": "forecast-lane engine composite alone, Camp only"
+            },
+            "wrc_bp": {
+              "auc": 0.20407761500542898,
+              "auc_ci95": [
+                0.18793227776847068,
+                0.22032343791607042
+              ],
+              "kind": "incumbent_alone"
+            },
+            "wrc_bp+all_physics": {
+              "auc": 0.5593039834321415,
+              "auc_ci95": [
+                0.5385949549465339,
+                0.581420732307989
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.3308413904397822,
+                  0.3816083523009406
+                ],
+                "delta": 0.3552263684267125
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  0.2846943024751435,
+                  0.3365275157944898
+                ],
+                "delta": 0.30907705418665665
+              },
+              "family_columns": [
+                "building_spacing_score",
+                "canopy_cover_pct",
+                "cascade_potential",
+                "effective_wind_speed",
+                "n_within_10m",
+                "n_within_30m",
+                "ndvi",
+                "terrain_wind_multiplier",
+                "vegetation_dryness"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_bp+distance": {
+              "auc": 0.25022692924548484,
+              "auc_ci95": [
+                0.2316785517993887,
+                0.26921159348658735
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.0402298443496988,
+                  0.051954331614320906
+                ],
+                "delta": 0.04614931424005586
+              },
+              "kind": "blend_hindcast_reference",
+              "note": "blend with the hindcast distance shortcut; reference ceiling, not forecast-valid"
+            },
+            "wrc_bp+forecast_composite": {
+              "auc": 0.6489812177746017,
+              "auc_ci95": [
+                0.6290691250558882,
+                0.6701890305767089
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.41856442151491824,
+                  0.47257252384796905
+                ],
+                "delta": 0.44490360276917273
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  0.37075006675472144,
+                  0.4288157437896555
+                ],
+                "delta": 0.3987542885291169
+              },
+              "kind": "blend_forecast_valid",
+              "note": "forecast-lane engine composite (ignition + event wind), Camp only"
+            },
+            "wrc_bp+ndvi_canopy": {
+              "auc": 0.6170873963786139,
+              "auc_ci95": [
+                0.5958273389516524,
+                0.6393873647221162
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.3864042154688988,
+                  0.4414675458044588
+                ],
+                "delta": 0.4130097813731849
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  0.3382659844875669,
+                  0.39807562584178197
+                ],
+                "delta": 0.36686046713312903
+              },
+              "family_columns": [
+                "canopy_cover_pct",
+                "ndvi",
+                "vegetation_dryness"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_bp+spacing_cascade": {
+              "auc": 0.603684984048464,
+              "auc_ci95": [
+                0.5807618666776306,
+                0.6260349783267285
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.3742485983725157,
+                  0.4254931503926037
+                ],
+                "delta": 0.39960736904303507
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  0.32637173869923464,
+                  0.3814963258736082
+                ],
+                "delta": 0.3534580548029792
+              },
+              "family_columns": [
+                "n_within_10m",
+                "n_within_30m",
+                "building_spacing_score",
+                "cascade_potential"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_bp+terrain_wind": {
+              "auc": 0.3740825987763744,
+              "auc_ci95": [
+                0.3545511880819006,
+                0.3959000136648819
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.15022901718053946,
+                  0.1929642230487474
+                ],
+                "delta": 0.17000498377094542
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  0.10417440905229508,
+                  0.14682644411605217
+                ],
+                "delta": 0.12385566953088956
+              },
+              "family_columns": [
+                "terrain_wind_multiplier",
+                "effective_wind_speed"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_rps": {
+              "auc": 0.1972717612137737,
+              "auc_ci95": [
+                0.18096562088152743,
+                0.21307390444181368
+              ],
+              "kind": "incumbent_alone"
+            },
+            "wrc_rps+all_physics": {
+              "auc": 0.5487024850631412,
+              "auc_ci95": [
+                0.5274090459839864,
+                0.5712865858408739
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.3270398823653956,
+                  0.3780466462251271
+                ],
+                "delta": 0.3514307238493675
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  0.28173974253852724,
+                  0.33401024014750835
+                ],
+                "delta": 0.3064998895707366
+              },
+              "family_columns": [
+                "building_spacing_score",
+                "canopy_cover_pct",
+                "cascade_potential",
+                "effective_wind_speed",
+                "n_within_10m",
+                "n_within_30m",
+                "ndvi",
+                "terrain_wind_multiplier",
+                "vegetation_dryness"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_rps+distance": {
+              "auc": 0.24220259549240464,
+              "auc_ci95": [
+                0.2235773247064777,
+                0.26004086371970736
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.03918480703363217,
+                  0.05104553536173666
+                ],
+                "delta": 0.04493083427863093
+              },
+              "kind": "blend_hindcast_reference",
+              "note": "blend with the hindcast distance shortcut; reference ceiling, not forecast-valid"
+            },
+            "wrc_rps+forecast_composite": {
+              "auc": 0.636844405746022,
+              "auc_ci95": [
+                0.6158150173207424,
+                0.6577577592076194
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.41365241141889697,
+                  0.46657798662005084
+                ],
+                "delta": 0.43957264453224826
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  0.36662986097955225,
+                  0.42451879246152807
+                ],
+                "delta": 0.39464181025361733
+              },
+              "kind": "blend_forecast_valid",
+              "note": "forecast-lane engine composite (ignition + event wind), Camp only"
+            },
+            "wrc_rps+ndvi_canopy": {
+              "auc": 0.6033930113886682,
+              "auc_ci95": [
+                0.5813630739896839,
+                0.6247196829364451
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.37868286192984785,
+                  0.43318350619322926
+                ],
+                "delta": 0.4061212501748945
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  0.3304632223276327,
+                  0.391084560617611
+                ],
+                "delta": 0.36119041589626355
+              },
+              "family_columns": [
+                "canopy_cover_pct",
+                "ndvi",
+                "vegetation_dryness"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_rps+spacing_cascade": {
+              "auc": 0.5921017637461307,
+              "auc_ci95": [
+                0.5684466780739267,
+                0.6151183203493059
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.3698780857175329,
+                  0.42116775766363534
+                ],
+                "delta": 0.39483000253235695
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  0.3234240473457686,
+                  0.37803143257692357
+                ],
+                "delta": 0.349899168253726
+              },
+              "family_columns": [
+                "n_within_10m",
+                "n_within_30m",
+                "building_spacing_score",
+                "cascade_potential"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_rps+terrain_wind": {
+              "auc": 0.3736235368122599,
+              "auc_ci95": [
+                0.353938632531179,
+                0.39421222971840875
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.156970648446025,
+                  0.19807376478194536
+                ],
+                "delta": 0.1763517755984862
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  0.11174807158279942,
+                  0.15439320371304452
+                ],
+                "delta": 0.13142094131985527
+              },
+              "family_columns": [
+                "terrain_wind_multiplier",
+                "effective_wind_speed"
+              ],
+              "kind": "blend_forecast_valid"
+            }
+          }
+        },
+        "overall": {
+          "n": 23624,
+          "n_destroyed": 18804,
+          "scorers": {
+            "distance_only": {
+              "auc": 0.6758446379820308,
+              "auc_ci95": [
+                0.6664950408651027,
+                0.6847594632164764
+              ],
+              "kind": "context_hindcast",
+              "note": "distance to FINAL perimeter -- hindcast shortcut, context only"
+            },
+            "forecast_composite": {
+              "auc": 0.670801281796669,
+              "auc_ci95": [
+                0.6615773926068643,
+                0.6793313691527566
+              ],
+              "kind": "context_forecast",
+              "note": "forecast-lane engine composite alone, Camp only"
+            },
+            "wrc_bp": {
+              "auc": 0.3203869177653558,
+              "auc_ci95": [
+                0.3107503045039925,
+                0.33017221815409803
+              ],
+              "kind": "incumbent_alone"
+            },
+            "wrc_bp+all_physics": {
+              "auc": 0.45949613660375954,
+              "auc_ci95": [
+                0.450521413727726,
+                0.4691999614770058
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.13211285046156268,
+                  0.14635936487739606
+                ],
+                "delta": 0.13910921883840371
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.034057531854289225,
+                  -0.012846712212320062
+                ],
+                "delta": -0.02415051291285253
+              },
+              "family_columns": [
+                "building_spacing_score",
+                "canopy_cover_pct",
+                "cascade_potential",
+                "effective_wind_speed",
+                "n_within_10m",
+                "n_within_30m",
+                "ndvi",
+                "terrain_wind_multiplier",
+                "vegetation_dryness"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_bp+distance": {
+              "auc": 0.48364664951661207,
+              "auc_ci95": [
+                0.47463465253557763,
+                0.49200361455306313
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.15349693648234528,
+                  0.17190266640823634
+                ],
+                "delta": 0.16325973175125624
+              },
+              "kind": "blend_hindcast_reference",
+              "note": "blend with the hindcast distance shortcut; reference ceiling, not forecast-valid"
+            },
+            "wrc_bp+forecast_composite": {
+              "auc": 0.49523570181501064,
+              "auc_ci95": [
+                0.4865678016276908,
+                0.5042150716712904
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.16732996287746196,
+                  0.1820431367329209
+                ],
+                "delta": 0.17484878404965482
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  0.0014193040797712557,
+                  0.02261879127572907
+                ],
+                "delta": 0.011589052298398572
+              },
+              "kind": "blend_forecast_valid",
+              "note": "forecast-lane engine composite (ignition + event wind), Camp only"
+            },
+            "wrc_bp+ndvi_canopy": {
+              "auc": 0.4699302578422001,
+              "auc_ci95": [
+                0.461199543994564,
+                0.4791484583832757
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.14259957711644025,
+                  0.15630610193684683
+                ],
+                "delta": 0.14954334007684428
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.024207138884848944,
+                  -0.0029652913909144433
+                ],
+                "delta": -0.013716391674411965
+              },
+              "family_columns": [
+                "canopy_cover_pct",
+                "ndvi",
+                "vegetation_dryness"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_bp+spacing_cascade": {
+              "auc": 0.5217543985079541,
+              "auc_ci95": [
+                0.5128615951859896,
+                0.5306072633182444
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.19328301460338979,
+                  0.20977247276315722
+                ],
+                "delta": 0.2013674807425983
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  0.02823576532288695,
+                  0.04965151271135111
+                ],
+                "delta": 0.03810774899134206
+              },
+              "family_columns": [
+                "n_within_10m",
+                "n_within_30m",
+                "building_spacing_score",
+                "cascade_potential"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_bp+terrain_wind": {
+              "auc": 0.3728189894707668,
+              "auc_ci95": [
+                0.36348463644329043,
+                0.3821585232719057
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.04665608029415965,
+                  0.05785328606678026
+                ],
+                "delta": 0.052432071705410976
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.11999960347490328,
+                  -0.10124458809631962
+                ],
+                "delta": -0.11082766004584527
+              },
+              "family_columns": [
+                "terrain_wind_multiplier",
+                "effective_wind_speed"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_rps": {
+              "auc": 0.3069663546027551,
+              "auc_ci95": [
+                0.29782853066666787,
+                0.3164755546144603
+              ],
+              "kind": "incumbent_alone"
+            },
+            "wrc_rps+all_physics": {
+              "auc": 0.4519248078673117,
+              "auc_ci95": [
+                0.44227771507253527,
+                0.46132193804513183
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.13800095277432015,
+                  0.15233115094624097
+                ],
+                "delta": 0.14495845326455659
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.029029734346077127,
+                  -0.006450519176471144
+                ],
+                "delta": -0.018153245623558523
+              },
+              "family_columns": [
+                "building_spacing_score",
+                "canopy_cover_pct",
+                "cascade_potential",
+                "effective_wind_speed",
+                "n_within_10m",
+                "n_within_30m",
+                "ndvi",
+                "terrain_wind_multiplier",
+                "vegetation_dryness"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_rps+distance": {
+              "auc": 0.47007805349087023,
+              "auc_ci95": [
+                0.46073575585715076,
+                0.47781979478010184
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.15349864902789487,
+                  0.17173795762861466
+                ],
+                "delta": 0.1631116988881151
+              },
+              "kind": "blend_hindcast_reference",
+              "note": "blend with the hindcast distance shortcut; reference ceiling, not forecast-valid"
+            },
+            "wrc_rps+forecast_composite": {
+              "auc": 0.48331597806064036,
+              "auc_ci95": [
+                0.47468637766182037,
+                0.4925915197237742
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.1687995859062497,
+                  0.1834945763544401
+                ],
+                "delta": 0.17634962345788524
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  0.0019878067740910278,
+                  0.02492499478015504
+                ],
+                "delta": 0.013237924569770132
+              },
+              "kind": "blend_forecast_valid",
+              "note": "forecast-lane engine composite (ignition + event wind), Camp only"
+            },
+            "wrc_rps+ndvi_canopy": {
+              "auc": 0.4565969896049309,
+              "auc_ci95": [
+                0.4481779719506297,
+                0.4660984576645853
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.14289692298101175,
+                  0.15663252129156965
+                ],
+                "delta": 0.14963063500217577
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.024483113019895288,
+                  -0.002154522247017358
+                ],
+                "delta": -0.013481063885939337
+              },
+              "family_columns": [
+                "canopy_cover_pct",
+                "ndvi",
+                "vegetation_dryness"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_rps+spacing_cascade": {
+              "auc": 0.5115311002514694,
+              "auc_ci95": [
+                0.5025281443938066,
+                0.5204179878211529
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.19636415687712067,
+                  0.21306272726981443
+                ],
+                "delta": 0.2045647456487143
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  0.031342861021806126,
+                  0.053121888553181305
+                ],
+                "delta": 0.04145304676059919
+              },
+              "family_columns": [
+                "n_within_10m",
+                "n_within_30m",
+                "building_spacing_score",
+                "cascade_potential"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_rps+terrain_wind": {
+              "auc": 0.36391715234950456,
+              "auc_ci95": [
+                0.35474018261011736,
+                0.3731231161585102
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.05096482987320773,
+                  0.0627277177168777
+                ],
+                "delta": 0.05695079774674944
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.11598810163861288,
+                  -0.09562944431685502
+                ],
+                "delta": -0.10616090114136567
+              },
+              "family_columns": [
+                "terrain_wind_multiplier",
+                "effective_wind_speed"
+              ],
+              "kind": "blend_forecast_valid"
+            }
+          }
+        }
+      }
+    },
+    {
+      "fire": "palisades",
+      "n_common_sample": 12081,
+      "n_destroyed_common": 6845,
+      "n_total_eval_points": 12081,
+      "off_raster_wrc_bp": 0,
+      "off_raster_wrc_rps": 0,
+      "per_feature_appendix": {
+        "wrc_bp": [
+          {
+            "column": "n_within_10m",
+            "family": "spacing_cascade",
+            "incremental_auc_edge": 0.024316212595961284,
+            "incremental_auc_overall": 0.023467317068270988
+          },
+          {
+            "column": "n_within_30m",
+            "family": "spacing_cascade",
+            "incremental_auc_edge": 0.22684737366588315,
+            "incremental_auc_overall": 0.21983880211225204
+          },
+          {
+            "column": "building_spacing_score",
+            "family": "spacing_cascade",
+            "incremental_auc_edge": 0.2432177270554874,
+            "incremental_auc_overall": 0.23556739848472763
+          },
+          {
+            "column": "cascade_potential",
+            "family": "spacing_cascade",
+            "incremental_auc_edge": 0.23370192508849919,
+            "incremental_auc_overall": 0.22630829940050923
+          },
+          {
+            "column": "canopy_cover_pct",
+            "family": "ndvi_canopy",
+            "incremental_auc_edge": -0.11819464096189009,
+            "incremental_auc_overall": -0.11757726332448112
+          },
+          {
+            "column": "ndvi",
+            "family": "ndvi_canopy",
+            "incremental_auc_edge": 0.0,
+            "incremental_auc_overall": 0.0
+          },
+          {
+            "column": "vegetation_dryness",
+            "family": "ndvi_canopy",
+            "incremental_auc_edge": 0.0,
+            "incremental_auc_overall": 0.0
+          },
+          {
+            "column": "terrain_wind_multiplier",
+            "family": "terrain_wind",
+            "incremental_auc_edge": 0.016855043493787858,
+            "incremental_auc_overall": 0.014246136066485837
+          },
+          {
+            "column": "effective_wind_speed",
+            "family": "terrain_wind",
+            "incremental_auc_edge": 0.016855043493787858,
+            "incremental_auc_overall": 0.014246136066485837
+          }
+        ],
+        "wrc_rps": [
+          {
+            "column": "n_within_10m",
+            "family": "spacing_cascade",
+            "incremental_auc_edge": 0.02414526942811912,
+            "incremental_auc_overall": 0.023337658989487198
+          },
+          {
+            "column": "n_within_30m",
+            "family": "spacing_cascade",
+            "incremental_auc_edge": 0.22913074596221722,
+            "incremental_auc_overall": 0.22119329237771196
+          },
+          {
+            "column": "building_spacing_score",
+            "family": "spacing_cascade",
+            "incremental_auc_edge": 0.24628947397886397,
+            "incremental_auc_overall": 0.23783845166993017
+          },
+          {
+            "column": "cascade_potential",
+            "family": "spacing_cascade",
+            "incremental_auc_edge": 0.23627441129724708,
+            "incremental_auc_overall": 0.22817356772046743
+          },
+          {
+            "column": "canopy_cover_pct",
+            "family": "ndvi_canopy",
+            "incremental_auc_edge": -0.11861564173447123,
+            "incremental_auc_overall": -0.11820411144735479
+          },
+          {
+            "column": "ndvi",
+            "family": "ndvi_canopy",
+            "incremental_auc_edge": 0.0,
+            "incremental_auc_overall": 0.0
+          },
+          {
+            "column": "vegetation_dryness",
+            "family": "ndvi_canopy",
+            "incremental_auc_edge": 0.0,
+            "incremental_auc_overall": 0.0
+          },
+          {
+            "column": "terrain_wind_multiplier",
+            "family": "terrain_wind",
+            "incremental_auc_edge": 0.019337572020656446,
+            "incremental_auc_overall": 0.01635976922145438
+          },
+          {
+            "column": "effective_wind_speed",
+            "family": "terrain_wind",
+            "incremental_auc_edge": 0.019337572020656446,
+            "incremental_auc_overall": 0.01635976922145438
+          }
+        ]
+      },
+      "provenance": {
+        "data_hashes": {
+          "data/MANIFEST-la2025.sha256": "d36b3fc9e9eda2a3ae577d47f5303829e654bb56604de85cdaccef331e457cd3",
+          "data/external/la2025/palisades/palisades_dins_points.csv": "da001b8b47e3132f0f06d3c78af637be5b8ac0e8d1d3c946b555326c1c1ba91c",
+          "data/external/la2025/palisades/palisades_frap_perimeter.geojson": "5f3e980557a3c318aa5349b3cacec611382ea848af8cccd77d189509fe7c1bd6",
+          "data/external/la2025/palisades/rasters/palisades_dem_3dep.tif": "cfbee08c64453c24988676ddb3cefafdf506bfc8c5608bde6c325dd2bd504bad",
+          "data/external/la2025/palisades/rasters/palisades_fbfm40.tif": "d5e25330645eea6ddfb935bb7d6ab522342b430766350a6b2b55b48f236384e3",
+          "data/external/la2025/palisades/rasters/palisades_tree_canopy_cover.tif": "aac466d9b6725b2315c6b866054f4ec4f6ca666152db73fcc656560791de482d"
+        },
+        "eval_set": "frozen LA 2025 Palisades DINS set (scripts.validate_la_fires.load_points)",
+        "exclusions": {
+          "point_records": [],
+          "raster_inputs": [
+            {
+              "input": "ndvi",
+              "reason": "missing raster data/external/la2025/palisades/rasters/palisades_ndvi_pre.tif"
+            }
+          ]
+        },
+        "ignition_note": "No repo-encoded ignition point for this fire; forecast composite is NOT reported. Placeholder bbox-centroid ignition used only to run the forecast API; family columns are ignition-invariant (tested) and geometry-derived columns were dropped.",
+        "ignition_point": null,
+        "rasters": {
+          "canopy": "data/external/la2025/palisades/rasters/palisades_tree_canopy_cover.tif",
+          "dem": "data/external/la2025/palisades/rasters/palisades_dem_3dep.tif",
+          "fuel": "data/external/la2025/palisades/rasters/palisades_fbfm40.tif",
+          "ndvi": null
+        },
+        "wind": "blind Camp wind (matches the frozen LA validation condition)"
+      },
+      "zones": {
+        "edge": {
+          "n": 11757,
+          "n_destroyed": 6665,
+          "scorers": {
+            "distance_only": {
+              "auc": 0.7366057637740149,
+              "auc_ci95": [
+                0.7266832577159701,
+                0.7462169889436954
+              ],
+              "kind": "context_hindcast",
+              "note": "distance to FINAL perimeter -- hindcast shortcut, context only"
+            },
+            "wrc_bp": {
+              "auc": 0.34451013578217804,
+              "auc_ci95": [
+                0.3347248740898234,
+                0.3535753639704015
+              ],
+              "kind": "incumbent_alone"
+            },
+            "wrc_bp+all_physics": {
+              "auc": 0.4040764855392953,
+              "auc_ci95": [
+                0.3929972751984297,
+                0.41461412680580095
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.05080439058489638,
+                  0.06768371245423101
+                ],
+                "delta": 0.059566349757117276
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.15235008535636557,
+                  -0.13053165364974195
+                ],
+                "delta": -0.14125694129738242
+              },
+              "family_columns": [
+                "building_spacing_score",
+                "canopy_cover_pct",
+                "cascade_potential",
+                "effective_wind_speed",
+                "n_within_10m",
+                "n_within_30m",
+                "ndvi",
+                "terrain_wind_multiplier",
+                "vegetation_dryness"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_bp+distance": {
+              "auc": 0.5453334268366777,
+              "auc_ci95": [
+                0.535240093297161,
+                0.5552718443886291
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.19380564458029592,
+                  0.20788076584235665
+                ],
+                "delta": 0.2008232910544997
+              },
+              "kind": "blend_hindcast_reference",
+              "note": "blend with the hindcast distance shortcut; reference ceiling, not forecast-valid"
+            },
+            "wrc_bp+ndvi_canopy": {
+              "auc": 0.22631549482028795,
+              "auc_ci95": [
+                0.21765983090911364,
+                0.23474909391153959
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  -0.1258697886997972,
+                  -0.11073815131029968
+                ],
+                "delta": -0.11819464096189009
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.3289864454597694,
+                  -0.3085319014483121
+                ],
+                "delta": -0.3190179320163898
+              },
+              "family_columns": [
+                "canopy_cover_pct",
+                "ndvi",
+                "vegetation_dryness"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_bp+spacing_cascade": {
+              "auc": 0.5815922951672718,
+              "auc_ci95": [
+                0.571063627174813,
+                0.5922063683355043
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.22753507210092186,
+                  0.24622712699661883
+                ],
+                "delta": 0.2370821593850938
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  0.026130293800530703,
+                  0.0464972935687033
+                ],
+                "delta": 0.03625886833059411
+              },
+              "family_columns": [
+                "n_within_10m",
+                "n_within_30m",
+                "building_spacing_score",
+                "cascade_potential"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_bp+terrain_wind": {
+              "auc": 0.3613651792759659,
+              "auc_ci95": [
+                0.3504071472692116,
+                0.37243494732847776
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.009738015311300167,
+                  0.02389913708705083
+                ],
+                "delta": 0.016855043493787858
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.1934041280786153,
+                  -0.17439519822062535
+                ],
+                "delta": -0.18396824756071184
+              },
+              "family_columns": [
+                "terrain_wind_multiplier",
+                "effective_wind_speed"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_rps": {
+              "auc": 0.34078869285271035,
+              "auc_ci95": [
+                0.3311248014254497,
+                0.34989592931791474
+              ],
+              "kind": "incumbent_alone"
+            },
+            "wrc_rps+all_physics": {
+              "auc": 0.4027428253371277,
+              "auc_ci95": [
+                0.3917537916086212,
+                0.41315637145232614
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.05333034027358822,
+                  0.07023816409859938
+                ],
+                "delta": 0.061954132484417335
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.15360374302868238,
+                  -0.13175037226315714
+                ],
+                "delta": -0.1423943181396291
+              },
+              "family_columns": [
+                "building_spacing_score",
+                "canopy_cover_pct",
+                "cascade_potential",
+                "effective_wind_speed",
+                "n_within_10m",
+                "n_within_30m",
+                "ndvi",
+                "terrain_wind_multiplier",
+                "vegetation_dryness"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_rps+distance": {
+              "auc": 0.5451371434767568,
+              "auc_ci95": [
+                0.5346395538505141,
+                0.5552021455514048
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.19726326329595514,
+                  0.21146670463958986
+                ],
+                "delta": 0.20434845062404644
+              },
+              "kind": "blend_hindcast_reference",
+              "note": "blend with the hindcast distance shortcut; reference ceiling, not forecast-valid"
+            },
+            "wrc_rps+ndvi_canopy": {
+              "auc": 0.22217305111823912,
+              "auc_ci95": [
+                0.2136361554595744,
+                0.23048754014322592
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  -0.12632398755212212,
+                  -0.11089222216220072
+                ],
+                "delta": -0.11861564173447123
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.33294917233385973,
+                  -0.3121546384886495
+                ],
+                "delta": -0.32296409235851764
+              },
+              "family_columns": [
+                "canopy_cover_pct",
+                "ndvi",
+                "vegetation_dryness"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_rps+spacing_cascade": {
+              "auc": 0.5803184496045457,
+              "auc_ci95": [
+                0.5700597608773126,
+                0.5905411327347883
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.22965872091686007,
+                  0.24895913410618853
+                ],
+                "delta": 0.23952975675183535
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  0.02471470142062246,
+                  0.04551682690191351
+                ],
+                "delta": 0.035181306127788914
+              },
+              "family_columns": [
+                "n_within_10m",
+                "n_within_30m",
+                "building_spacing_score",
+                "cascade_potential"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_rps+terrain_wind": {
+              "auc": 0.3601262648733668,
+              "auc_ci95": [
+                0.3493946033273367,
+                0.37092653586427493
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.012410971848947744,
+                  0.026398018487235036
+                ],
+                "delta": 0.019337572020656446
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.19468628233796512,
+                  -0.17553294387628934
+                ],
+                "delta": -0.18501087860339
+              },
+              "family_columns": [
+                "terrain_wind_multiplier",
+                "effective_wind_speed"
+              ],
+              "kind": "blend_forecast_valid"
+            }
+          }
+        },
+        "overall": {
+          "n": 12081,
+          "n_destroyed": 6845,
+          "scorers": {
+            "distance_only": {
+              "auc": 0.7234287433015574,
+              "auc_ci95": [
+                0.7137688382539915,
+                0.7330650747130688
+              ],
+              "kind": "context_hindcast",
+              "note": "distance to FINAL perimeter -- hindcast shortcut, context only"
+            },
+            "wrc_bp": {
+              "auc": 0.34960704980577795,
+              "auc_ci95": [
+                0.3396655533544527,
+                0.35955358821124894
+              ],
+              "kind": "incumbent_alone"
+            },
+            "wrc_bp+all_physics": {
+              "auc": 0.40477576713665747,
+              "auc_ci95": [
+                0.39439312167325563,
+                0.41481710079705686
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.0461123392726155,
+                  0.0633463344937214
+                ],
+                "delta": 0.055168717330879524
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.14852930633121753,
+                  -0.12614530758146833
+                ],
+                "delta": -0.13757066741963392
+              },
+              "family_columns": [
+                "building_spacing_score",
+                "canopy_cover_pct",
+                "cascade_potential",
+                "effective_wind_speed",
+                "n_within_10m",
+                "n_within_30m",
+                "ndvi",
+                "terrain_wind_multiplier",
+                "vegetation_dryness"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_bp+distance": {
+              "auc": 0.5423464345562914,
+              "auc_ci95": [
+                0.5317869721805922,
+                0.5525287324303417
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.1861319450983205,
+                  0.20009106352507658
+                ],
+                "delta": 0.19273938475051344
+              },
+              "kind": "blend_hindcast_reference",
+              "note": "blend with the hindcast distance shortcut; reference ceiling, not forecast-valid"
+            },
+            "wrc_bp+ndvi_canopy": {
+              "auc": 0.23202978648129682,
+              "auc_ci95": [
+                0.2235970192483362,
+                0.24000511939623237
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  -0.12499448895534204,
+                  -0.10954287299785273
+                ],
+                "delta": -0.11757726332448112
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.3204608262226835,
+                  -0.3002505109519166
+                ],
+                "delta": -0.3103166480749946
+              },
+              "family_columns": [
+                "canopy_cover_pct",
+                "ndvi",
+                "vegetation_dryness"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_bp+spacing_cascade": {
+              "auc": 0.5792772796747359,
+              "auc_ci95": [
+                0.5683247865231863,
+                0.5889078439817119
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.22048040055627896,
+                  0.23963045142586206
+                ],
+                "delta": 0.2296702298689579
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  0.02591343773980467,
+                  0.04736834969275915
+                ],
+                "delta": 0.036930845118444466
+              },
+              "family_columns": [
+                "n_within_10m",
+                "n_within_30m",
+                "building_spacing_score",
+                "cascade_potential"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_bp+terrain_wind": {
+              "auc": 0.3638531858722638,
+              "auc_ci95": [
+                0.3541433491461517,
+                0.37450673112616395
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.007307525049618202,
+                  0.0215273501178116
+                ],
+                "delta": 0.014246136066485837
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.18863001381809613,
+                  -0.16798451058675634
+                ],
+                "delta": -0.1784932486840276
+              },
+              "family_columns": [
+                "terrain_wind_multiplier",
+                "effective_wind_speed"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_rps": {
+              "auc": 0.3462468213263126,
+              "auc_ci95": [
+                0.336288088681509,
+                0.3557916580290646
+              ],
+              "kind": "incumbent_alone"
+            },
+            "wrc_rps+all_physics": {
+              "auc": 0.4032561420876207,
+              "auc_ci95": [
+                0.39300349836636317,
+                0.41360511936757
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.04809485725449258,
+                  0.06545789409524798
+                ],
+                "delta": 0.05700932076130805
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.14972649063018603,
+                  -0.12753920425151916
+                ],
+                "delta": -0.138818769422903
+              },
+              "family_columns": [
+                "building_spacing_score",
+                "canopy_cover_pct",
+                "cascade_potential",
+                "effective_wind_speed",
+                "n_within_10m",
+                "n_within_30m",
+                "ndvi",
+                "terrain_wind_multiplier",
+                "vegetation_dryness"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_rps+distance": {
+              "auc": 0.5420749115105237,
+              "auc_ci95": [
+                0.5313979325984255,
+                0.552463338211613
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.18922136320377875,
+                  0.2032058748443737
+                ],
+                "delta": 0.19582809018421105
+              },
+              "kind": "blend_hindcast_reference",
+              "note": "blend with the hindcast distance shortcut; reference ceiling, not forecast-valid"
+            },
+            "wrc_rps+ndvi_canopy": {
+              "auc": 0.22804270987895783,
+              "auc_ci95": [
+                0.22007324314738455,
+                0.2359476079907768
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  -0.12573525766845906,
+                  -0.11018434313041357
+                ],
+                "delta": -0.11820411144735479
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.3239523393348039,
+                  -0.3037596172788728
+                ],
+                "delta": -0.31403220163156587
+              },
+              "family_columns": [
+                "canopy_cover_pct",
+                "ndvi",
+                "vegetation_dryness"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_rps+spacing_cascade": {
+              "auc": 0.5776234904613283,
+              "auc_ci95": [
+                0.5667274287952636,
+                0.5873863476783917
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.2217716119778417,
+                  0.241563774435511
+                ],
+                "delta": 0.2313766691350157
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  0.02425380057969209,
+                  0.046052375226449935
+                ],
+                "delta": 0.035548578950804655
+              },
+              "family_columns": [
+                "n_within_10m",
+                "n_within_30m",
+                "building_spacing_score",
+                "cascade_potential"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_rps+terrain_wind": {
+              "auc": 0.362606590547767,
+              "auc_ci95": [
+                0.3526092482394607,
+                0.3734989347218525
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.009545672028650361,
+                  0.023598106056213913
+                ],
+                "delta": 0.01635976922145438
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.18961355344087574,
+                  -0.16893219956075428
+                ],
+                "delta": -0.17946832096275667
+              },
+              "family_columns": [
+                "terrain_wind_multiplier",
+                "effective_wind_speed"
+              ],
+              "kind": "blend_forecast_valid"
+            }
+          }
+        }
+      }
+    },
+    {
+      "fire": "eaton",
+      "n_common_sample": 18428,
+      "n_destroyed_common": 9419,
+      "n_total_eval_points": 18428,
+      "off_raster_wrc_bp": 0,
+      "off_raster_wrc_rps": 0,
+      "per_feature_appendix": {
+        "wrc_bp": [
+          {
+            "column": "n_within_10m",
+            "family": "spacing_cascade",
+            "incremental_auc_edge": 0.010204642551856435,
+            "incremental_auc_overall": 0.004462678207237003
+          },
+          {
+            "column": "n_within_30m",
+            "family": "spacing_cascade",
+            "incremental_auc_edge": 0.09577222239813982,
+            "incremental_auc_overall": 0.07660013483349293
+          },
+          {
+            "column": "building_spacing_score",
+            "family": "spacing_cascade",
+            "incremental_auc_edge": 0.10078303294519814,
+            "incremental_auc_overall": 0.08431985727877023
+          },
+          {
+            "column": "cascade_potential",
+            "family": "spacing_cascade",
+            "incremental_auc_edge": 0.09493937379836442,
+            "incremental_auc_overall": 0.07857416085465774
+          },
+          {
+            "column": "canopy_cover_pct",
+            "family": "ndvi_canopy",
+            "incremental_auc_edge": -0.18781428943979622,
+            "incremental_auc_overall": -0.19024005450377673
+          },
+          {
+            "column": "ndvi",
+            "family": "ndvi_canopy",
+            "incremental_auc_edge": 0.0,
+            "incremental_auc_overall": 0.0
+          },
+          {
+            "column": "vegetation_dryness",
+            "family": "ndvi_canopy",
+            "incremental_auc_edge": 0.0,
+            "incremental_auc_overall": 0.0
+          },
+          {
+            "column": "terrain_wind_multiplier",
+            "family": "terrain_wind",
+            "incremental_auc_edge": 0.0002114022376029645,
+            "incremental_auc_overall": -0.0010954470026558472
+          },
+          {
+            "column": "effective_wind_speed",
+            "family": "terrain_wind",
+            "incremental_auc_edge": 0.0002114022376029645,
+            "incremental_auc_overall": -0.0010954470026558472
+          }
+        ],
+        "wrc_rps": [
+          {
+            "column": "n_within_10m",
+            "family": "spacing_cascade",
+            "incremental_auc_edge": 0.009719269928795904,
+            "incremental_auc_overall": 0.004487862116060448
+          },
+          {
+            "column": "n_within_30m",
+            "family": "spacing_cascade",
+            "incremental_auc_edge": 0.09659060560042676,
+            "incremental_auc_overall": 0.07820631904929609
+          },
+          {
+            "column": "building_spacing_score",
+            "family": "spacing_cascade",
+            "incremental_auc_edge": 0.10118646903104545,
+            "incremental_auc_overall": 0.08566138654258415
+          },
+          {
+            "column": "cascade_potential",
+            "family": "spacing_cascade",
+            "incremental_auc_edge": 0.09518900994372326,
+            "incremental_auc_overall": 0.0797595428129455
+          },
+          {
+            "column": "canopy_cover_pct",
+            "family": "ndvi_canopy",
+            "incremental_auc_edge": -0.1876535435941586,
+            "incremental_auc_overall": -0.18940860840213214
+          },
+          {
+            "column": "ndvi",
+            "family": "ndvi_canopy",
+            "incremental_auc_edge": 0.0,
+            "incremental_auc_overall": 0.0
+          },
+          {
+            "column": "vegetation_dryness",
+            "family": "ndvi_canopy",
+            "incremental_auc_edge": 0.0,
+            "incremental_auc_overall": 0.0
+          },
+          {
+            "column": "terrain_wind_multiplier",
+            "family": "terrain_wind",
+            "incremental_auc_edge": 0.0007490262964582883,
+            "incremental_auc_overall": 2.890787475129386e-05
+          },
+          {
+            "column": "effective_wind_speed",
+            "family": "terrain_wind",
+            "incremental_auc_edge": 0.0007490262964582883,
+            "incremental_auc_overall": 2.890787475129386e-05
+          }
+        ]
+      },
+      "provenance": {
+        "data_hashes": {
+          "data/MANIFEST-la2025.sha256": "d36b3fc9e9eda2a3ae577d47f5303829e654bb56604de85cdaccef331e457cd3",
+          "data/external/la2025/eaton/eaton_dins_points.csv": "a0a4d7e1dc1f82345c8fecdb0a574becda64624f74878b165de3123d9ec69b05",
+          "data/external/la2025/eaton/eaton_frap_perimeter.geojson": "72c7561ca016f94c7a2fb3874fa0260d0cc742710227127628eafa0dfef5724e",
+          "data/external/la2025/eaton/rasters/eaton_dem_3dep.tif": "75071a36b25d290afb0a328ea71626e068666d929937744f9a29825be9c4fb18",
+          "data/external/la2025/eaton/rasters/eaton_fbfm40.tif": "5df9f3658bba3afe0f921e501b0a8b305f7b4fcc02e06868ef9fc2881555f177",
+          "data/external/la2025/eaton/rasters/eaton_tree_canopy_cover.tif": "ab88e8d524896f096648939a9ceaf328529cc7c3a8f2bea4828c78b08992aea2"
+        },
+        "eval_set": "frozen LA 2025 Eaton DINS set (scripts.validate_la_fires.load_points)",
+        "exclusions": {
+          "point_records": [],
+          "raster_inputs": [
+            {
+              "input": "ndvi",
+              "reason": "missing raster data/external/la2025/eaton/rasters/eaton_ndvi_pre.tif"
+            }
+          ]
+        },
+        "ignition_note": "No repo-encoded ignition point for this fire; forecast composite is NOT reported. Placeholder bbox-centroid ignition used only to run the forecast API; family columns are ignition-invariant (tested) and geometry-derived columns were dropped.",
+        "ignition_point": null,
+        "rasters": {
+          "canopy": "data/external/la2025/eaton/rasters/eaton_tree_canopy_cover.tif",
+          "dem": "data/external/la2025/eaton/rasters/eaton_dem_3dep.tif",
+          "fuel": "data/external/la2025/eaton/rasters/eaton_fbfm40.tif",
+          "ndvi": null
+        },
+        "wind": "blind Camp wind (matches the frozen LA validation condition)"
+      },
+      "zones": {
+        "edge": {
+          "n": 15992,
+          "n_destroyed": 7447,
+          "scorers": {
+            "distance_only": {
+              "auc": 0.8612052104031745,
+              "auc_ci95": [
+                0.8553431471744394,
+                0.8674063848208446
+              ],
+              "kind": "context_hindcast",
+              "note": "distance to FINAL perimeter -- hindcast shortcut, context only"
+            },
+            "wrc_bp": {
+              "auc": 0.4932516445648331,
+              "auc_ci95": [
+                0.48417135021882185,
+                0.5020147452251276
+              ],
+              "kind": "incumbent_alone"
+            },
+            "wrc_bp+all_physics": {
+              "auc": 0.45084995014112994,
+              "auc_ci95": [
+                0.44178102490758403,
+                0.4597349396804048
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  -0.04993303624481539,
+                  -0.03453596425499858
+                ],
+                "delta": -0.04240169442370317
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.27093768277741787,
+                  -0.25449661952207947
+                ],
+                "delta": -0.2624441115892663
+              },
+              "family_columns": [
+                "building_spacing_score",
+                "canopy_cover_pct",
+                "cascade_potential",
+                "effective_wind_speed",
+                "n_within_10m",
+                "n_within_30m",
+                "ndvi",
+                "terrain_wind_multiplier",
+                "vegetation_dryness"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_bp+distance": {
+              "auc": 0.7132940617303962,
+              "auc_ci95": [
+                0.7057298737404093,
+                0.7209479890196082
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.2150070819286989,
+                  0.22502968913467314
+                ],
+                "delta": 0.2200424171655631
+              },
+              "kind": "blend_hindcast_reference",
+              "note": "blend with the hindcast distance shortcut; reference ceiling, not forecast-valid"
+            },
+            "wrc_bp+ndvi_canopy": {
+              "auc": 0.3054373551250369,
+              "auc_ci95": [
+                0.2975945581169373,
+                0.3132420453783455
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  -0.1942853272604274,
+                  -0.18147611047074563
+                ],
+                "delta": -0.18781428943979622
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.4156621221905892,
+                  -0.4000136444600692
+                ],
+                "delta": -0.40785670660535933
+              },
+              "family_columns": [
+                "canopy_cover_pct",
+                "ndvi",
+                "vegetation_dryness"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_bp+spacing_cascade": {
+              "auc": 0.5899052347531293,
+              "auc_ci95": [
+                0.5800517622452834,
+                0.5985951293147403
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.08741676142668572,
+                  0.10591603824585077
+                ],
+                "delta": 0.09665359018829617
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.13263801412727566,
+                  -0.11467031269899729
+                ],
+                "delta": -0.12338882697726694
+              },
+              "family_columns": [
+                "n_within_10m",
+                "n_within_30m",
+                "building_spacing_score",
+                "cascade_potential"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_bp+terrain_wind": {
+              "auc": 0.4934630468024361,
+              "auc_ci95": [
+                0.4846159660646546,
+                0.5021694605769846
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  -0.0021461257360928325,
+                  0.002555491119864447
+                ],
+                "delta": 0.0002114022376029645
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.22522990872899532,
+                  -0.21473693735884725
+                ],
+                "delta": -0.21983101492796014
+              },
+              "family_columns": [
+                "terrain_wind_multiplier",
+                "effective_wind_speed"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_rps": {
+              "auc": 0.48754422416164533,
+              "auc_ci95": [
+                0.47889732116601946,
+                0.49564043775660027
+              ],
+              "kind": "incumbent_alone"
+            },
+            "wrc_rps+all_physics": {
+              "auc": 0.4456891504725848,
+              "auc_ci95": [
+                0.43655605068303965,
+                0.45459509840011597
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  -0.04948285850070205,
+                  -0.033755513739492315
+                ],
+                "delta": -0.04185507368906055
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.2761240427706242,
+                  -0.25903322193837947
+                ],
+                "delta": -0.26737977435708543
+              },
+              "family_columns": [
+                "building_spacing_score",
+                "canopy_cover_pct",
+                "cascade_potential",
+                "effective_wind_speed",
+                "n_within_10m",
+                "n_within_30m",
+                "ndvi",
+                "terrain_wind_multiplier",
+                "vegetation_dryness"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_rps+distance": {
+              "auc": 0.7130689248296702,
+              "auc_ci95": [
+                0.7054399962711342,
+                0.7209165131536667
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.22057263686012576,
+                  0.23058340106633646
+                ],
+                "delta": 0.22552470066802488
+              },
+              "kind": "blend_hindcast_reference",
+              "note": "blend with the hindcast distance shortcut; reference ceiling, not forecast-valid"
+            },
+            "wrc_rps+ndvi_canopy": {
+              "auc": 0.29989068056748674,
+              "auc_ci95": [
+                0.2921634585739628,
+                0.3076907807050474
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  -0.19422188718512506,
+                  -0.18137308336055946
+                ],
+                "delta": -0.1876535435941586
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.4210973342963025,
+                  -0.40498568118416234
+                ],
+                "delta": -0.41317824426218347
+              },
+              "family_columns": [
+                "canopy_cover_pct",
+                "ndvi",
+                "vegetation_dryness"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_rps+spacing_cascade": {
+              "auc": 0.584705761164737,
+              "auc_ci95": [
+                0.5751761404579255,
+                0.5934052828599359
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.08789448914196797,
+                  0.10668934699073598
+                ],
+                "delta": 0.09716153700309171
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.13754093964662045,
+                  -0.11930636311210194
+                ],
+                "delta": -0.12836316366493317
+              },
+              "family_columns": [
+                "n_within_10m",
+                "n_within_30m",
+                "building_spacing_score",
+                "cascade_potential"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_rps+terrain_wind": {
+              "auc": 0.4882932504581036,
+              "auc_ci95": [
+                0.4797160533248878,
+                0.49666239487911334
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  -0.0014489531028658506,
+                  0.00294172226405988
+                ],
+                "delta": 0.0007490262964582883
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.230356753848889,
+                  -0.21949247803496563
+                ],
+                "delta": -0.2247756743715666
+              },
+              "family_columns": [
+                "terrain_wind_multiplier",
+                "effective_wind_speed"
+              ],
+              "kind": "blend_forecast_valid"
+            }
+          }
+        },
+        "overall": {
+          "n": 18428,
+          "n_destroyed": 9419,
+          "scorers": {
+            "distance_only": {
+              "auc": 0.8520285320370253,
+              "auc_ci95": [
+                0.8464340886633691,
+                0.8576513023536045
+              ],
+              "kind": "context_hindcast",
+              "note": "distance to FINAL perimeter -- hindcast shortcut, context only"
+            },
+            "wrc_bp": {
+              "auc": 0.5351089909960278,
+              "auc_ci95": [
+                0.5269560377162011,
+                0.5429047746552385
+              ],
+              "kind": "incumbent_alone"
+            },
+            "wrc_bp+all_physics": {
+              "auc": 0.4842183391392437,
+              "auc_ci95": [
+                0.47666686175835565,
+                0.4921799029361123
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  -0.0574507751650073,
+                  -0.04452650982849221
+                ],
+                "delta": -0.0508906518567841
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.2612854549367777,
+                  -0.2475186887293657
+                ],
+                "delta": -0.2543875359991721
+              },
+              "family_columns": [
+                "building_spacing_score",
+                "canopy_cover_pct",
+                "cascade_potential",
+                "effective_wind_speed",
+                "n_within_10m",
+                "n_within_30m",
+                "ndvi",
+                "terrain_wind_multiplier",
+                "vegetation_dryness"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_bp+distance": {
+              "auc": 0.7386058751384158,
+              "auc_ci95": [
+                0.7314639885666728,
+                0.7455084632966515
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.19878431393088322,
+                  0.20821487490484397
+                ],
+                "delta": 0.20349688414238798
+              },
+              "kind": "blend_hindcast_reference",
+              "note": "blend with the hindcast distance shortcut; reference ceiling, not forecast-valid"
+            },
+            "wrc_bp+ndvi_canopy": {
+              "auc": 0.3448689364922511,
+              "auc_ci95": [
+                0.3378201243222632,
+                0.3521796734023382
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  -0.19574973164123496,
+                  -0.184554089976292
+                ],
+                "delta": -0.19024005450377673
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.40020093548970453,
+                  -0.3867961634121939
+                ],
+                "delta": -0.3937369386461647
+              },
+              "family_columns": [
+                "canopy_cover_pct",
+                "ndvi",
+                "vegetation_dryness"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_bp+spacing_cascade": {
+              "auc": 0.6140867013040281,
+              "auc_ci95": [
+                0.606133402267136,
+                0.6224700921897454
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.07070702367268131,
+                  0.08763809772909445
+                ],
+                "delta": 0.07897771030800027
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.13207853128021604,
+                  -0.1164623015352435
+                ],
+                "delta": -0.12451917383438771
+              },
+              "family_columns": [
+                "n_within_10m",
+                "n_within_30m",
+                "building_spacing_score",
+                "cascade_potential"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_bp+terrain_wind": {
+              "auc": 0.534013543993372,
+              "auc_ci95": [
+                0.5262772799499401,
+                0.5418563769736033
+              ],
+              "base": "wrc_bp",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  -0.0037791522513255767,
+                  0.0012713581912973605
+                ],
+                "delta": -0.0010954470026558472
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.20971303210666484,
+                  -0.19967180549038496
+                ],
+                "delta": -0.20459233114504383
+              },
+              "family_columns": [
+                "terrain_wind_multiplier",
+                "effective_wind_speed"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_rps": {
+              "auc": 0.5294982235209436,
+              "auc_ci95": [
+                0.5217262002366934,
+                0.5371740239312771
+              ],
+              "kind": "incumbent_alone"
+            },
+            "wrc_rps+all_physics": {
+              "auc": 0.4795470481318236,
+              "auc_ci95": [
+                0.47185845972722046,
+                0.487537350336659
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  -0.05645101093573449,
+                  -0.04340638346052018
+                ],
+                "delta": -0.04995117538911997
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.26555343574532814,
+                  -0.2516191667090792
+                ],
+                "delta": -0.25867565330353304
+              },
+              "family_columns": [
+                "building_spacing_score",
+                "canopy_cover_pct",
+                "cascade_potential",
+                "effective_wind_speed",
+                "n_within_10m",
+                "n_within_30m",
+                "ndvi",
+                "terrain_wind_multiplier",
+                "vegetation_dryness"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_rps+distance": {
+              "auc": 0.7382227014353566,
+              "auc_ci95": [
+                0.7310680965406399,
+                0.7455068303783475
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.20410197412430223,
+                  0.21359495227026062
+                ],
+                "delta": 0.20872447791441306
+              },
+              "kind": "blend_hindcast_reference",
+              "note": "blend with the hindcast distance shortcut; reference ceiling, not forecast-valid"
+            },
+            "wrc_rps+ndvi_canopy": {
+              "auc": 0.3400896151188114,
+              "auc_ci95": [
+                0.33310916990265343,
+                0.3472692473679525
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  -0.1950835828171008,
+                  -0.1835051841933982
+                ],
+                "delta": -0.18940860840213214
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.40469564637265154,
+                  -0.3910806181049069
+                ],
+                "delta": -0.3981330863165452
+              },
+              "family_columns": [
+                "canopy_cover_pct",
+                "ndvi",
+                "vegetation_dryness"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_rps+spacing_cascade": {
+              "auc": 0.609835039976244,
+              "auc_ci95": [
+                0.6018556059954967,
+                0.6181467597568123
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  0.07210467389728092,
+                  0.08901088895998173
+                ],
+                "delta": 0.08033681645530044
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.13651697980371127,
+                  -0.12040309800756249
+                ],
+                "delta": -0.12838766145911262
+              },
+              "family_columns": [
+                "n_within_10m",
+                "n_within_30m",
+                "building_spacing_score",
+                "cascade_potential"
+              ],
+              "kind": "blend_forecast_valid"
+            },
+            "wrc_rps+terrain_wind": {
+              "auc": 0.5295271313956949,
+              "auc_ci95": [
+                0.5216978893152302,
+                0.5374215853859976
+              ],
+              "base": "wrc_rps",
+              "delta_vs_incumbent_alone": {
+                "ci95": [
+                  -0.002380368255372142,
+                  0.0022853772279972898
+                ],
+                "delta": 2.890787475129386e-05
+              },
+              "delta_vs_incumbent_plus_distance": {
+                "ci95": [
+                  -0.21393779795633142,
+                  -0.2035760247992685
+                ],
+                "delta": -0.20869557003966177
+              },
+              "family_columns": [
+                "terrain_wind_multiplier",
+                "effective_wind_speed"
+              ],
+              "kind": "blend_forecast_valid"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "geometry_derived_columns_banned_from_families": [
+    "distance_score",
+    "distance_to_edge_m",
+    "ember_exposure",
+    "fire_zone",
+    "intensity_score",
+    "origin_distance_m",
+    "wind_cone_exposure",
+    "wind_exposure"
+  ],
+  "interpretation": "camp/wrc_bp: incumbent alone 0.3204; best forecast-valid blend wrc_bp+spacing_cascade at 0.5218 (delta +0.2014, 95% CI [+0.1933, +0.2098]; CI excludes zero).\n\ncamp/wrc_rps: incumbent alone 0.3070; best forecast-valid blend wrc_rps+spacing_cascade at 0.5115 (delta +0.2046, 95% CI [+0.1964, +0.2131]; CI excludes zero).\n\npalisades/wrc_bp: incumbent alone 0.3496; best forecast-valid blend wrc_bp+spacing_cascade at 0.5793 (delta +0.2297, 95% CI [+0.2205, +0.2396]; CI excludes zero).\n\npalisades/wrc_rps: incumbent alone 0.3462; best forecast-valid blend wrc_rps+spacing_cascade at 0.5776 (delta +0.2314, 95% CI [+0.2218, +0.2416]; CI excludes zero).\n\neaton/wrc_bp: incumbent alone 0.5351; best forecast-valid blend wrc_bp+spacing_cascade at 0.6141 (delta +0.0790, 95% CI [+0.0707, +0.0876]; CI excludes zero).\n\neaton/wrc_rps: incumbent alone 0.5295; best forecast-valid blend wrc_rps+spacing_cascade at 0.6098 (delta +0.0803, 95% CI [+0.0721, +0.0890]; CI excludes zero).\n\nEvery delta above is a fixed rank-blend with no fitting, so a positive CI-excluding-zero delta means the physics signal carries destroyed-vs-survived ranking information the incumbent-class score does not, on that fire regime -- and a null or negative delta is reported exactly as measured.",
+  "leakage_statement": "DINS damage / post-fire fields enter only as evaluation labels after scoring. WRC rasters are sampled at building lon/lat, never fit. No feature is derived from any post-fire field.",
+  "no_fit": true,
+  "physics_families": {
+    "ndvi_canopy": [
+      "canopy_cover_pct",
+      "ndvi",
+      "vegetation_dryness"
+    ],
+    "spacing_cascade": [
+      "n_within_10m",
+      "n_within_30m",
+      "building_spacing_score",
+      "cascade_potential"
+    ],
+    "terrain_wind": [
+      "terrain_wind_multiplier",
+      "effective_wind_speed"
+    ]
+  },
+  "question": "Can the risk scores insurers already use be measurably enriched by per-feature geospatial physics signals? (public stand-in: USFS WRC)",
+  "rank_blend": {
+    "family_aggregation": "unweighted mean of member feature average-ranks",
+    "fitting": "none",
+    "incumbent_weight": 0.5,
+    "rank_method": "scripts.analyze_feature_attribution.average_rank",
+    "signal_weight": 0.5
+  },
+  "scope_of_claim": "ESTABLISHES: whether fixed, unfitted physics rank-blends lift AUC over the public incumbent-class WRC score (and over WRC+distance) on three real fire regimes, with bootstrap uncertainty. DOES NOT ESTABLISH: anything about RMS/Verisk/ZestyAI/CoreLogic scores (proprietary, untestable without partner access); optimal blend weights (none were fit); or live-fire operational performance (distance blend and edge slicing use the final perimeter, labeled hindcast/evaluation-only).",
+  "stand_in_caveat": "The scores insurers actually use (RMS/Moody's wildfire HD, Verisk FireLine, ZestyAI Z-FIRE, CoreLogic) are proprietary: no lawful public per-building feed exists, so they are untestable here without partner access. USFS WRC BP/RPS is the public stand-in for the incumbent CLASS (pre-event, event-independent, in market use for wildfire risk screening; see receipts/public_model_audit/). Every number in this receipt is a claim about enriching WRC, not about enriching any proprietary score. Proprietary models already ingest richer structure attributes than WRC, so lift over WRC is an upper-bound-shaped signal, not a guarantee of equal lift over RMS/Verisk/ZestyAI.",
+  "study": "Enrichment over an incumbent-class score -- USFS WRC BP/RPS + forecast-valid physics rank-blends",
+  "temporal_validity": "Physics families come from the PR #29 forecast kernel (perimeter=None) and contain no perimeter- or ignition-geometry-derived column (H7). The +distance blend and the edge-zone slice use the final perimeter and are labeled hindcast reference / evaluation slicing.",
+  "wrc_acquisition_manifest": "receipts/public_model_audit/acquisition_manifest.json",
+  "wrc_data_hashes": {
+    "data/external/usfs_wrc/camp/camp_wrc_bp.tif": "12430e9b28fa29a4e11fbd2c72aea617814ffa0156f6da398ccc8e432391e20a",
+    "data/external/usfs_wrc/camp/camp_wrc_rps.tif": "127c8092b2e7a9f5cb7bbd6e9f9c93901cf144a3830709dda52908e7411ace8d",
+    "data/external/usfs_wrc/eaton/eaton_wrc_bp.tif": "4f9218a6bb885a1970b7e9cb4db69b156ba2e8913777b3b193dbad81e0c57085",
+    "data/external/usfs_wrc/eaton/eaton_wrc_rps.tif": "0c4dbd7d6ec2cf3ac7b4f59962169c0bd28929f79c7c37c7ba38d2028aa7bd9d",
+    "data/external/usfs_wrc/palisades/palisades_wrc_bp.tif": "a510918cbb2a88fff2b844fb709ef86e2b1841e24e4597625a4bf242c733c511",
+    "data/external/usfs_wrc/palisades/palisades_wrc_rps.tif": "57e5998cff56ff47f302d71b684c9b0241fb29641aa94c91dad97f9603cdb946"
+  },
+  "wrc_edition": "Wildfire Risk to Communities 2024 edition (USFS RMRS / Pyrologix)",
+  "wrc_hash_mismatches_vs_manifest": [],
+  "wrc_license": "U.S. Forest Service Rocky Mountain Research Station public data (U.S. Government work, effectively public domain). Attribution requested: USDA Forest Service, Wildfire Risk to Communities. Served via the Fire_Aviation ImageServer on imagery.geoplatform.gov.",
+  "wrc_products": {
+    "bp": {
+      "label": "USFS WRC Burn Probability",
+      "meaning": "Annual burn probability -- long-run modeled likelihood a location burns in a wildfire in any given year (FSim). Pre-event, event-independent. WRC 2024 edition, 30 m, served as scaled U16.",
+      "service": "USFS_EDW_RMRS_WRC_BurnProbability"
+    },
+    "rps": {
+      "label": "USFS WRC Risk to Potential Structures",
+      "meaning": "Risk to a hypothetical structure at each pixel -- integrates burn probability, conditional intensity, and susceptibility. Pre-event, event-independent. WRC 2024 edition, 30 m, served as scaled U16.",
+      "service": "USFS_EDW_RMRS_WRC_RiskToPotentialStructures"
+    }
+  }
+}

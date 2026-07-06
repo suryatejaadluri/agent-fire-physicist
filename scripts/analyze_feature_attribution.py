@@ -335,6 +335,7 @@ def run_la_fire(fire_key: str, data_dir: Path, manifest: Path) -> dict[str, Any]
         fuel_path=rasters["fuel"],
         canopy_path=rasters["canopy"],
         ndvi_path=rasters["ndvi"],
+        mode="reconstruction",
     )
     input_paths = [points_path, perimeter_path, *[path for path in rasters.values() if path]]
     analysis = analyze_feature_rows(
