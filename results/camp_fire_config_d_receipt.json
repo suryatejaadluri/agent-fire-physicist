@@ -3,22 +3,22 @@
   "condition": "HINDCAST: final public fire perimeter is supplied as an input. Perimeter-blind ablation is a separate Camp Fire experiment.",
   "config": "D",
   "description": "Full vegetation (fuel + canopy; NDVI computed but NOT scored -> identical to C)",
-  "engine_commit": "2920335be94067b73a9607204acaa906bde97a21",
+  "engine_commit": "4ebcbb31a62ab2d803c21cb459f64b234c6ff09d",
   "command": "scripts/validate_reconstruction.py --config D --json-output results/camp_fire_config_d_receipt.json",
   "environment": {
     "python": "3.11.14 (main, Oct  9 2025, 16:16:55) [Clang 17.0.0 (clang-1700.6.3.2)]",
     "executable": "/Users/suryatejaadluri/repos/agent-fire-physicist/.venv/bin/python",
     "platform": "macOS-15.6-arm64-arm-64bit",
-    "cwd": "/private/tmp/bench-wt-physics/pr-a"
+    "cwd": "/private/tmp/bench-wt-pr30"
   },
   "n_parcels": 23624,
   "n_destroyed": 18804,
   "destruction_rate": 0.7959701997968168,
   "rasters_available": {
-    "dem": "/private/tmp/bench-wt-physics/pr-a/data/external/dem/paradise_dem_3dep.tif",
-    "fuel": "/private/tmp/bench-wt-physics/pr-a/data/external/landfire/fbfm40.tif",
-    "canopy": "/private/tmp/bench-wt-physics/pr-a/data/external/nlcd/tree_canopy_cover.tif",
-    "ndvi": "/private/tmp/bench-wt-physics/pr-a/data/external/ndvi/camp_fire_ndvi_pre.tif"
+    "dem": "/private/tmp/bench-wt-pr30/data/external/dem/paradise_dem_3dep.tif",
+    "fuel": "/private/tmp/bench-wt-pr30/data/external/landfire/fbfm40.tif",
+    "canopy": "/private/tmp/bench-wt-pr30/data/external/nlcd/tree_canopy_cover.tif",
+    "ndvi": "/private/tmp/bench-wt-pr30/data/external/ndvi/camp_fire_ndvi_pre.tif"
   },
   "all_parcels": {
     "auc": 0.6890301657367859,
