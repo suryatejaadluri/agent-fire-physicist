@@ -1,0 +1,805 @@
+{
+  "analysis": "smoke_exposure_la2025",
+  "command": "python scripts/analyze_smoke_exposure_la2025.py",
+  "data_hashes": {
+    "data/MANIFEST-la2025.sha256": {
+      "bytes": 1861,
+      "exists": true,
+      "path": "/private/tmp/bench-wt-smoke-la/data/MANIFEST-la2025.sha256",
+      "sha256": "d36b3fc9e9eda2a3ae577d47f5303829e654bb56604de85cdaccef331e457cd3"
+    },
+    "data/external/la2025/eaton/eaton_dins_points.csv": {
+      "bytes": 1844855,
+      "exists": true,
+      "path": "/private/tmp/bench-wt-smoke-la/data/external/la2025/eaton/eaton_dins_points.csv",
+      "sha256": "a0a4d7e1dc1f82345c8fecdb0a574becda64624f74878b165de3123d9ec69b05"
+    },
+    "data/external/la2025/eaton/eaton_frap_perimeter.geojson": {
+      "bytes": 368603,
+      "exists": true,
+      "path": "/private/tmp/bench-wt-smoke-la/data/external/la2025/eaton/eaton_frap_perimeter.geojson",
+      "sha256": "72c7561ca016f94c7a2fb3874fa0260d0cc742710227127628eafa0dfef5724e"
+    },
+    "data/external/la2025/palisades/palisades_dins_points.csv": {
+      "bytes": 1261034,
+      "exists": true,
+      "path": "/private/tmp/bench-wt-smoke-la/data/external/la2025/palisades/palisades_dins_points.csv",
+      "sha256": "da001b8b47e3132f0f06d3c78af637be5b8ac0e8d1d3c946b555326c1c1ba91c"
+    },
+    "data/external/la2025/palisades/palisades_frap_perimeter.geojson": {
+      "bytes": 1061077,
+      "exists": true,
+      "path": "/private/tmp/bench-wt-smoke-la/data/external/la2025/palisades/palisades_frap_perimeter.geojson",
+      "sha256": "5f3e980557a3c318aa5349b3cacec611382ea848af8cccd77d189509fe7c1bd6"
+    },
+    "derived/external/hrrr_smoke_la2025/acquisition_report.json": {
+      "bytes": 501677,
+      "exists": true,
+      "path": "/private/tmp/bench-wt-smoke-la/derived/external/hrrr_smoke_la2025/acquisition_report.json",
+      "sha256": "cb9fe11d4cd5d8c19891d9f7ca3ad6ca3beb486078b51d4a8f41c3ef4a92339f"
+    }
+  },
+  "decision_line": {
+    "capability_threshold_auc": 0.65,
+    "source": "receipts/smoke_exposure_probe (Camp probe): >= 0.65 intermediate-class AUC = damaged-standing capability satellite-visible-damage vendors cannot match; a stall at ~0.56 = intermediate classes plausibly inspection-noise-dominated",
+    "stall_reference_auc": 0.56
+  },
+  "fires": {
+    "eaton": {
+      "feature_distributions": {
+        "event_conc_hours_ugm3h": {
+          "max": 54366.91280000002,
+          "median": 18186.782000000007,
+          "min": 6075.460800000002,
+          "n_distinct": 10,
+          "n_nonzero": 300
+        },
+        "event_conc_peak_ugm3": {
+          "max": 5026.720000000001,
+          "median": 1837.6000000000004,
+          "min": 623.6800000000002,
+          "n_distinct": 10,
+          "n_nonzero": 300
+        },
+        "first72h_conc_hours_ugm3h": {
+          "max": 53550.80400000001,
+          "median": 17303.424000000006,
+          "min": 5335.404000000001,
+          "n_distinct": 10,
+          "n_nonzero": 300
+        },
+        "first72h_conc_peak_ugm3": {
+          "max": 5026.720000000001,
+          "median": 1837.6000000000004,
+          "min": 623.6800000000002,
+          "n_distinct": 10,
+          "n_nonzero": 300
+        }
+      },
+      "interpretation": {
+        "best_existing_signal_auc": 0.45648888888888883,
+        "decision_line_verdict": "capability line NOT met: primary AUC 0.4904 < 0.65 (stall reference ~0.56: at or near it, intermediate classes are plausibly inspection-noise-dominated)",
+        "distance_auc": 0.4948888888888888,
+        "pre_registered_primary": "event_conc_hours_ugm3h",
+        "primary_auc": 0.49035555555555554,
+        "primary_rank_blend_delta_vs_distance": -0.0031777777777777794,
+        "primary_vs_distance_bootstrap": {
+          "ci_2_5": -0.07069422186609685,
+          "ci_97_5": 0.061320696800457306,
+          "fraction_positive": 0.4377,
+          "point_delta": -0.004533333333333278,
+          "resamples_used": 10000,
+          "seed": 20260706
+        },
+        "primary_vs_engine_bootstrap": {
+          "ci_2_5": -0.0343882966726027,
+          "ci_97_5": 0.10037459428215732,
+          "fraction_positive": 0.8297,
+          "point_delta": 0.03386666666666671,
+          "resamples_used": 10000,
+          "seed": 20260706
+        },
+        "verdict": "vs engine (best existing signal): statistically indistinguishable (delta +0.0339, 95% CI [-0.0344, +0.1004]); vs distance: statistically indistinguishable (delta -0.0045, 95% CI [-0.0707, +0.0613])"
+      },
+      "metrics": {
+        "baseline_distance_intermediate_vs_no_damage_auc": {
+          "auc": 0.4948888888888888,
+          "n": 300,
+          "negatives": 150,
+          "positives": 150
+        },
+        "baseline_distance_spearman_intermediate_severity": {
+          "n": 150,
+          "p_value": 0.7667752904911489,
+          "spearman": 0.024417580132634856
+        },
+        "baseline_engine_intermediate_vs_no_damage_auc": {
+          "auc": 0.45648888888888883,
+          "n": 300,
+          "negatives": 150,
+          "positives": 150
+        },
+        "baseline_engine_spearman_intermediate_severity": {
+          "n": 150,
+          "p_value": 0.6353633196368071,
+          "spearman": 0.03902931814574425
+        },
+        "bootstrap_primary_auc_minus_distance_auc": {
+          "ci_2_5": -0.07069422186609685,
+          "ci_97_5": 0.061320696800457306,
+          "fraction_positive": 0.4377,
+          "point_delta": -0.004533333333333278,
+          "resamples_used": 10000,
+          "seed": 20260706
+        },
+        "bootstrap_primary_auc_minus_engine_auc": {
+          "ci_2_5": -0.0343882966726027,
+          "ci_97_5": 0.10037459428215732,
+          "fraction_positive": 0.8297,
+          "point_delta": 0.03386666666666671,
+          "resamples_used": 10000,
+          "seed": 20260706
+        },
+        "event_conc_hours_ugm3h_intermediate_vs_no_damage_auc": {
+          "auc": 0.49035555555555554,
+          "n": 300,
+          "negatives": 150,
+          "positives": 150
+        },
+        "event_conc_hours_ugm3h_rank_blend_delta_vs_distance": -0.0031777777777777794,
+        "event_conc_hours_ugm3h_rank_blend_with_distance_auc": {
+          "auc": 0.49171111111111104,
+          "n": 300,
+          "negatives": 150,
+          "positives": 150
+        },
+        "event_conc_hours_ugm3h_spearman_intermediate_severity": {
+          "n": 150,
+          "p_value": 0.9869113201609557,
+          "spearman": 0.0013507588030884986
+        },
+        "event_conc_peak_ugm3_intermediate_vs_no_damage_auc": {
+          "auc": 0.510888888888889,
+          "n": 300,
+          "negatives": 150,
+          "positives": 150
+        },
+        "event_conc_peak_ugm3_rank_blend_delta_vs_distance": 0.006555555555555759,
+        "event_conc_peak_ugm3_rank_blend_with_distance_auc": {
+          "auc": 0.5014444444444446,
+          "n": 300,
+          "negatives": 150,
+          "positives": 150
+        },
+        "event_conc_peak_ugm3_spearman_intermediate_severity": {
+          "n": 150,
+          "p_value": 0.5664114064092769,
+          "spearman": -0.04718200499188126
+        },
+        "first72h_conc_hours_ugm3h_intermediate_vs_no_damage_auc": {
+          "auc": 0.49035555555555554,
+          "n": 300,
+          "negatives": 150,
+          "positives": 150
+        },
+        "first72h_conc_hours_ugm3h_rank_blend_delta_vs_distance": -0.0031777777777777794,
+        "first72h_conc_hours_ugm3h_rank_blend_with_distance_auc": {
+          "auc": 0.49171111111111104,
+          "n": 300,
+          "negatives": 150,
+          "positives": 150
+        },
+        "first72h_conc_hours_ugm3h_spearman_intermediate_severity": {
+          "n": 150,
+          "p_value": 0.9869113201609557,
+          "spearman": 0.0013507588030884986
+        },
+        "first72h_conc_peak_ugm3_intermediate_vs_no_damage_auc": {
+          "auc": 0.510888888888889,
+          "n": 300,
+          "negatives": 150,
+          "positives": 150
+        },
+        "first72h_conc_peak_ugm3_rank_blend_delta_vs_distance": 0.006555555555555759,
+        "first72h_conc_peak_ugm3_rank_blend_with_distance_auc": {
+          "auc": 0.5014444444444446,
+          "n": 300,
+          "negatives": 150,
+          "positives": 150
+        },
+        "first72h_conc_peak_ugm3_spearman_intermediate_severity": {
+          "n": 150,
+          "p_value": 0.5664114064092769,
+          "spearman": -0.04718200499188126
+        }
+      },
+      "sample": {
+        "builder": "scripts.run_blind_spot_agent_probe.build_probe_sample",
+        "distance_bands": 10,
+        "intermediate_target": 150,
+        "methodology": "exact blind-spot probe discipline: 150 intermediate targets allocated across Affected/Minor/Major by availability, 150 No Damage matched per distance band (10 rank-quantile bands of engine distance_score over non-destroyed), fixed seed",
+        "n": 300,
+        "negatives_no_damage": 150,
+        "no_damage_target": 150,
+        "positives_intermediate": 150,
+        "seed": 20260705,
+        "summary": {
+          "distance_bands": 10,
+          "intermediate_class_available": {
+            "Affected": 858,
+            "Major": 70,
+            "Minor": 148
+          },
+          "intermediate_class_targets": {
+            "Affected": 119,
+            "Major": 10,
+            "Minor": 21
+          },
+          "intermediate_target": 150,
+          "no_damage_match_deficits": {},
+          "no_damage_target": 150,
+          "random_seed": 20260705,
+          "selected_class_counts": {
+            "Affected": 119,
+            "Major": 10,
+            "Minor": 21,
+            "No Damage": 150
+          },
+          "selected_distance_band_counts": {
+            "intermediate": {
+              "0": 4,
+              "1": 1,
+              "2": 1,
+              "3": 5,
+              "4": 6,
+              "5": 11,
+              "6": 18,
+              "7": 34,
+              "8": 21,
+              "9": 49
+            },
+            "no_damage": {
+              "0": 4,
+              "1": 1,
+              "2": 1,
+              "3": 5,
+              "4": 6,
+              "5": 11,
+              "6": 18,
+              "7": 34,
+              "8": 21,
+              "9": 49
+            }
+          }
+        }
+      },
+      "scoring_context": {
+        "exclusions": {
+          "outside_bbox_or_missing_label": 0,
+          "raster_inputs": [
+            {
+              "input": "ndvi",
+              "reason": "missing raster data/external/la2025/eaton/rasters/eaton_ndvi_pre.tif"
+            }
+          ],
+          "reason": "bbox/label filter mirrors validate_la_fires.load_points; rows whose DINS damage label has no ordinal (e.g. Inaccessible) cannot enter label metrics",
+          "unrecognized_damage_labels": {
+            "Inaccessible": 40
+          }
+        },
+        "frozen_wind_assumption": {
+          "source": "Camp Fire receipt constants reused for blind generalization",
+          "wind_direction_deg": 45,
+          "wind_speed_kmh": 80
+        },
+        "n_scored": 18388
+      },
+      "windows_utc": {
+        "event": [
+          "2025-01-07T00:00:00+00:00",
+          "2025-02-01T00:00:00+00:00"
+        ],
+        "first72h": [
+          "2025-01-08T02:15:00+00:00",
+          "2025-01-11T02:15:00+00:00"
+        ]
+      }
+    },
+    "palisades": {
+      "feature_distributions": {
+        "event_conc_hours_ugm3h": {
+          "max": 110780.71960000001,
+          "median": 37904.9944,
+          "min": 4585.261200000001,
+          "n_distinct": 17,
+          "n_nonzero": 300
+        },
+        "event_conc_peak_ugm3": {
+          "max": 5210.560000000001,
+          "median": 3259.280000000001,
+          "min": 433.84000000000015,
+          "n_distinct": 17,
+          "n_nonzero": 300
+        },
+        "first72h_conc_hours_ugm3h": {
+          "max": 66454.31200000002,
+          "median": 28490.972000000005,
+          "min": 1926.5480000000005,
+          "n_distinct": 17,
+          "n_nonzero": 300
+        },
+        "first72h_conc_peak_ugm3": {
+          "max": 5095.120000000001,
+          "median": 3259.280000000001,
+          "min": 433.84000000000015,
+          "n_distinct": 17,
+          "n_nonzero": 300
+        }
+      },
+      "interpretation": {
+        "best_existing_signal_auc": 0.4348000000000001,
+        "decision_line_verdict": "capability line NOT met: primary AUC 0.4535 < 0.65 (stall reference ~0.56: at or near it, intermediate classes are plausibly inspection-noise-dominated)",
+        "distance_auc": 0.5056888888888889,
+        "pre_registered_primary": "event_conc_hours_ugm3h",
+        "primary_auc": 0.45351111111111114,
+        "primary_rank_blend_delta_vs_distance": -0.018111111111111078,
+        "primary_vs_distance_bootstrap": {
+          "ci_2_5": -0.1394372045907177,
+          "ci_97_5": 0.03653184020531447,
+          "fraction_positive": 0.1235,
+          "point_delta": -0.05217777777777771,
+          "resamples_used": 10000,
+          "seed": 20260706
+        },
+        "primary_vs_engine_bootstrap": {
+          "ci_2_5": -0.06578118434893396,
+          "ci_97_5": 0.10433369125068372,
+          "fraction_positive": 0.6645,
+          "point_delta": 0.018711111111111067,
+          "resamples_used": 10000,
+          "seed": 20260706
+        },
+        "verdict": "vs engine (best existing signal): statistically indistinguishable (delta +0.0187, 95% CI [-0.0658, +0.1043]); vs distance: statistically indistinguishable (delta -0.0522, 95% CI [-0.1394, +0.0365])"
+      },
+      "metrics": {
+        "baseline_distance_intermediate_vs_no_damage_auc": {
+          "auc": 0.5056888888888889,
+          "n": 300,
+          "negatives": 150,
+          "positives": 150
+        },
+        "baseline_distance_spearman_intermediate_severity": {
+          "n": 150,
+          "p_value": 0.0631689080096355,
+          "spearman": -0.15209364396970426
+        },
+        "baseline_engine_intermediate_vs_no_damage_auc": {
+          "auc": 0.4348000000000001,
+          "n": 300,
+          "negatives": 150,
+          "positives": 150
+        },
+        "baseline_engine_spearman_intermediate_severity": {
+          "n": 150,
+          "p_value": 0.06656516143296466,
+          "spearman": -0.15019991139714475
+        },
+        "bootstrap_primary_auc_minus_distance_auc": {
+          "ci_2_5": -0.1394372045907177,
+          "ci_97_5": 0.03653184020531447,
+          "fraction_positive": 0.1235,
+          "point_delta": -0.05217777777777771,
+          "resamples_used": 10000,
+          "seed": 20260706
+        },
+        "bootstrap_primary_auc_minus_engine_auc": {
+          "ci_2_5": -0.06578118434893396,
+          "ci_97_5": 0.10433369125068372,
+          "fraction_positive": 0.6645,
+          "point_delta": 0.018711111111111067,
+          "resamples_used": 10000,
+          "seed": 20260706
+        },
+        "event_conc_hours_ugm3h_intermediate_vs_no_damage_auc": {
+          "auc": 0.45351111111111114,
+          "n": 300,
+          "negatives": 150,
+          "positives": 150
+        },
+        "event_conc_hours_ugm3h_rank_blend_delta_vs_distance": -0.018111111111111078,
+        "event_conc_hours_ugm3h_rank_blend_with_distance_auc": {
+          "auc": 0.4875777777777778,
+          "n": 300,
+          "negatives": 150,
+          "positives": 150
+        },
+        "event_conc_hours_ugm3h_spearman_intermediate_severity": {
+          "n": 150,
+          "p_value": 0.8386596106772948,
+          "spearman": -0.016763614950605302
+        },
+        "event_conc_peak_ugm3_intermediate_vs_no_damage_auc": {
+          "auc": 0.45022222222222225,
+          "n": 300,
+          "negatives": 150,
+          "positives": 150
+        },
+        "event_conc_peak_ugm3_rank_blend_delta_vs_distance": -0.027044444444444427,
+        "event_conc_peak_ugm3_rank_blend_with_distance_auc": {
+          "auc": 0.47864444444444443,
+          "n": 300,
+          "negatives": 150,
+          "positives": 150
+        },
+        "event_conc_peak_ugm3_spearman_intermediate_severity": {
+          "n": 150,
+          "p_value": 0.4431490022714257,
+          "spearman": -0.06308132819894345
+        },
+        "first72h_conc_hours_ugm3h_intermediate_vs_no_damage_auc": {
+          "auc": 0.4834222222222222,
+          "n": 300,
+          "negatives": 150,
+          "positives": 150
+        },
+        "first72h_conc_hours_ugm3h_rank_blend_delta_vs_distance": -0.011511111111111139,
+        "first72h_conc_hours_ugm3h_rank_blend_with_distance_auc": {
+          "auc": 0.4941777777777777,
+          "n": 300,
+          "negatives": 150,
+          "positives": 150
+        },
+        "first72h_conc_hours_ugm3h_spearman_intermediate_severity": {
+          "n": 150,
+          "p_value": 0.49041147359154813,
+          "spearman": -0.05673931971373321
+        },
+        "first72h_conc_peak_ugm3_intermediate_vs_no_damage_auc": {
+          "auc": 0.46528888888888886,
+          "n": 300,
+          "negatives": 150,
+          "positives": 150
+        },
+        "first72h_conc_peak_ugm3_rank_blend_delta_vs_distance": -0.019888888888888845,
+        "first72h_conc_peak_ugm3_rank_blend_with_distance_auc": {
+          "auc": 0.4858,
+          "n": 300,
+          "negatives": 150,
+          "positives": 150
+        },
+        "first72h_conc_peak_ugm3_spearman_intermediate_severity": {
+          "n": 150,
+          "p_value": 0.4431490022714257,
+          "spearman": -0.06308132819894345
+        }
+      },
+      "sample": {
+        "builder": "scripts.run_blind_spot_agent_probe.build_probe_sample",
+        "distance_bands": 10,
+        "intermediate_target": 150,
+        "methodology": "exact blind-spot probe discipline: 150 intermediate targets allocated across Affected/Minor/Major by availability, 150 No Damage matched per distance band (10 rank-quantile bands of engine distance_score over non-destroyed), fixed seed",
+        "n": 300,
+        "negatives_no_damage": 150,
+        "no_damage_target": 150,
+        "positives_intermediate": 150,
+        "seed": 20260705,
+        "summary": {
+          "distance_bands": 10,
+          "intermediate_class_available": {
+            "Affected": 732,
+            "Major": 72,
+            "Minor": 171
+          },
+          "intermediate_class_targets": {
+            "Affected": 113,
+            "Major": 11,
+            "Minor": 26
+          },
+          "intermediate_target": 150,
+          "no_damage_match_deficits": {},
+          "no_damage_target": 150,
+          "random_seed": 20260705,
+          "selected_class_counts": {
+            "Affected": 113,
+            "Major": 11,
+            "Minor": 26,
+            "No Damage": 150
+          },
+          "selected_distance_band_counts": {
+            "intermediate": {
+              "0": 1,
+              "2": 4,
+              "3": 13,
+              "4": 21,
+              "5": 15,
+              "6": 28,
+              "7": 25,
+              "8": 26,
+              "9": 17
+            },
+            "no_damage": {
+              "0": 1,
+              "2": 4,
+              "3": 13,
+              "4": 21,
+              "5": 15,
+              "6": 28,
+              "7": 25,
+              "8": 26,
+              "9": 17
+            }
+          }
+        }
+      },
+      "scoring_context": {
+        "exclusions": {
+          "outside_bbox_or_missing_label": 0,
+          "raster_inputs": [
+            {
+              "input": "ndvi",
+              "reason": "missing raster data/external/la2025/palisades/rasters/palisades_ndvi_pre.tif"
+            }
+          ],
+          "reason": "bbox/label filter mirrors validate_la_fires.load_points; rows whose DINS damage label has no ordinal (e.g. Inaccessible) cannot enter label metrics",
+          "unrecognized_damage_labels": {}
+        },
+        "frozen_wind_assumption": {
+          "source": "Camp Fire receipt constants reused for blind generalization",
+          "wind_direction_deg": 45,
+          "wind_speed_kmh": 80
+        },
+        "n_scored": 12081
+      },
+      "windows_utc": {
+        "event": [
+          "2025-01-07T00:00:00+00:00",
+          "2025-02-01T00:00:00+00:00"
+        ],
+        "first72h": [
+          "2025-01-07T18:30:00+00:00",
+          "2025-01-10T18:30:00+00:00"
+        ]
+      }
+    }
+  },
+  "generated_at": "2026-07-06T17:04:37.298108+00:00",
+  "git_commit": "b6dba46834f189b0dd645026ccfd0a91f3124cad",
+  "hrrr_smoke_verification": {
+    "claim_under_test": "HRRR near-surface smoke (MASSDEN, 8 m above ground) IS present in the public operational archive for the January 2025 Palisades/Eaton window (HRRRv4+); the 2018 negative-control cycle must show zero MASSDEN fields, proving probe specificity.",
+    "probes": [
+      {
+        "http_status": 200,
+        "idx_path": "/private/tmp/bench-wt-smoke-la/derived/external/hrrr_smoke_la2025/hrrr_20250107_t18z_event.idx.txt",
+        "idx_sha256": "3234706fd26a1de003e11db5416f4f668e80fedecfd4eb40c26d0812f60650f0",
+        "label": "hrrr_20250107_t18z_event",
+        "massden_fields": 1,
+        "total_fields": 170,
+        "url": "https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.20250107/conus/hrrr.t18z.wrfsfcf00.grib2.idx"
+      },
+      {
+        "http_status": 200,
+        "idx_path": "/private/tmp/bench-wt-smoke-la/derived/external/hrrr_smoke_la2025/hrrr_20250108_t06z_event.idx.txt",
+        "idx_sha256": "c27c7150b0bd19c8aecacfe5ce05db2b33b007d2a440f333569093952cd3b5da",
+        "label": "hrrr_20250108_t06z_event",
+        "massden_fields": 1,
+        "total_fields": 170,
+        "url": "https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.20250108/conus/hrrr.t06z.wrfsfcf00.grib2.idx"
+      },
+      {
+        "http_status": 200,
+        "idx_path": "/private/tmp/bench-wt-smoke-la/derived/external/hrrr_smoke_la2025/hrrr_20250115_t00z_event.idx.txt",
+        "idx_sha256": "9bec19f6c18aff303f5914ad94cab8dcd66f4684da90bc064e8c6a80b11b75f1",
+        "label": "hrrr_20250115_t00z_event",
+        "massden_fields": 1,
+        "total_fields": 170,
+        "url": "https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.20250115/conus/hrrr.t00z.wrfsfcf00.grib2.idx"
+      },
+      {
+        "http_status": 200,
+        "idx_path": "/private/tmp/bench-wt-smoke-la/derived/external/hrrr_smoke_la2025/hrrr_20181108_t12z_negative_control.idx.txt",
+        "idx_sha256": "f7fb73dc5b534cc0074ff2b73a19aa0e0cf8941700543ba18039a204740cdc5b",
+        "label": "hrrr_20181108_t12z_negative_control",
+        "massden_fields": 0,
+        "total_fields": 148,
+        "url": "https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.20181108/conus/hrrr.t12z.wrfsfcf00.grib2.idx"
+      }
+    ]
+  },
+  "leakage_attestation": "features are built from building lat/lon and HRRR smoke analyses only; the engine input frame contains only fire, source_objectid, lon, lat, geometry; DINS damage fields are used exclusively as evaluation labels after scoring",
+  "methodology": {
+    "exposure_integral": "integrated concentration-hours: sum of hourly near-surface concentrations (micrograms/m3) over analyses whose timestamp t satisfies window_start <= t < window_end, each contributing one hour; peak = max hourly concentration in the window",
+    "no_fit_attestation": "no parameter anywhere in this analysis is estimated from damage labels; windows, unit conversion, sample seed, and blend weights are fixed a priori",
+    "rank_blend": "fixed 50/50 average-rank blend with distance_score (no fitting)",
+    "windows_utc": {
+      "eaton": {
+        "event": [
+          "2025-01-07T00:00:00+00:00",
+          "2025-02-01T00:00:00+00:00"
+        ],
+        "first72h": [
+          "2025-01-08T02:15:00+00:00",
+          "2025-01-11T02:15:00+00:00"
+        ]
+      },
+      "palisades": {
+        "event": [
+          "2025-01-07T00:00:00+00:00",
+          "2025-02-01T00:00:00+00:00"
+        ],
+        "first72h": [
+          "2025-01-07T18:30:00+00:00",
+          "2025-01-10T18:30:00+00:00"
+        ]
+      }
+    }
+  },
+  "outputs": {
+    "per_building_features_csv": {
+      "eaton": "/private/tmp/bench-wt-smoke-la/receipts/smoke_exposure_la2025/eaton_per_building_features.csv",
+      "palisades": "/private/tmp/bench-wt-smoke-la/receipts/smoke_exposure_la2025/palisades_per_building_features.csv"
+    },
+    "sample_manifests": {
+      "eaton": "/private/tmp/bench-wt-smoke-la/receipts/smoke_exposure_la2025/eaton_sample_manifest.json",
+      "palisades": "/private/tmp/bench-wt-smoke-la/receipts/smoke_exposure_la2025/palisades_sample_manifest.json"
+    }
+  },
+  "pooled": {
+    "interpretation": {
+      "best_existing_signal_auc": 0.4466222222222222,
+      "decision_line_verdict": "capability line NOT met: primary AUC 0.4882 < 0.65 (stall reference ~0.56: at or near it, intermediate classes are plausibly inspection-noise-dominated)",
+      "distance_auc": 0.5040444444444445,
+      "pre_registered_primary": "event_conc_hours_ugm3h",
+      "primary_auc": 0.48823333333333335,
+      "primary_rank_blend_delta_vs_distance": -0.0054111111111112,
+      "primary_vs_distance_bootstrap": {
+        "ci_2_5": -0.07648538783122104,
+        "ci_97_5": 0.04440843409807072,
+        "fraction_positive": 0.3084,
+        "point_delta": -0.015811111111111165,
+        "resamples_used": 10000,
+        "seed": 20260706
+      },
+      "primary_vs_engine_bootstrap": {
+        "ci_2_5": -0.017315145342712925,
+        "ci_97_5": 0.10037120215320555,
+        "fraction_positive": 0.9156,
+        "point_delta": 0.041611111111111154,
+        "resamples_used": 10000,
+        "seed": 20260706
+      },
+      "verdict": "vs engine (best existing signal): statistically indistinguishable (delta +0.0416, 95% CI [-0.0173, +0.1004]); vs distance: statistically indistinguishable (delta -0.0158, 95% CI [-0.0765, +0.0444])"
+    },
+    "metrics": {
+      "baseline_distance_intermediate_vs_no_damage_auc": {
+        "auc": 0.5040444444444445,
+        "n": 600,
+        "negatives": 300,
+        "positives": 300
+      },
+      "baseline_distance_spearman_intermediate_severity": {
+        "n": 300,
+        "p_value": 0.21237021455417285,
+        "spearman": -0.07220729772178354
+      },
+      "baseline_engine_intermediate_vs_no_damage_auc": {
+        "auc": 0.4466222222222222,
+        "n": 600,
+        "negatives": 300,
+        "positives": 300
+      },
+      "baseline_engine_spearman_intermediate_severity": {
+        "n": 300,
+        "p_value": 0.35414287290919205,
+        "spearman": -0.05368183864864144
+      },
+      "bootstrap_primary_auc_minus_distance_auc": {
+        "ci_2_5": -0.07648538783122104,
+        "ci_97_5": 0.04440843409807072,
+        "fraction_positive": 0.3084,
+        "point_delta": -0.015811111111111165,
+        "resamples_used": 10000,
+        "seed": 20260706
+      },
+      "bootstrap_primary_auc_minus_engine_auc": {
+        "ci_2_5": -0.017315145342712925,
+        "ci_97_5": 0.10037120215320555,
+        "fraction_positive": 0.9156,
+        "point_delta": 0.041611111111111154,
+        "resamples_used": 10000,
+        "seed": 20260706
+      },
+      "event_conc_hours_ugm3h_intermediate_vs_no_damage_auc": {
+        "auc": 0.48823333333333335,
+        "n": 600,
+        "negatives": 300,
+        "positives": 300
+      },
+      "event_conc_hours_ugm3h_rank_blend_delta_vs_distance": -0.0054111111111112,
+      "event_conc_hours_ugm3h_rank_blend_with_distance_auc": {
+        "auc": 0.4986333333333333,
+        "n": 600,
+        "negatives": 300,
+        "positives": 300
+      },
+      "event_conc_hours_ugm3h_spearman_intermediate_severity": {
+        "n": 300,
+        "p_value": 0.7694629235626199,
+        "spearman": 0.016990545141580837
+      },
+      "event_conc_peak_ugm3_intermediate_vs_no_damage_auc": {
+        "auc": 0.4721444444444445,
+        "n": 600,
+        "negatives": 300,
+        "positives": 300
+      },
+      "event_conc_peak_ugm3_rank_blend_delta_vs_distance": -0.022772222222222305,
+      "event_conc_peak_ugm3_rank_blend_with_distance_auc": {
+        "auc": 0.4812722222222222,
+        "n": 600,
+        "negatives": 300,
+        "positives": 300
+      },
+      "event_conc_peak_ugm3_spearman_intermediate_severity": {
+        "n": 300,
+        "p_value": 0.7466637703148855,
+        "spearman": -0.018727357790396915
+      },
+      "first72h_conc_hours_ugm3h_intermediate_vs_no_damage_auc": {
+        "auc": 0.49302222222222225,
+        "n": 600,
+        "negatives": 300,
+        "positives": 300
+      },
+      "first72h_conc_hours_ugm3h_rank_blend_delta_vs_distance": -0.008416666666666739,
+      "first72h_conc_hours_ugm3h_rank_blend_with_distance_auc": {
+        "auc": 0.4956277777777778,
+        "n": 600,
+        "negatives": 300,
+        "positives": 300
+      },
+      "first72h_conc_hours_ugm3h_spearman_intermediate_severity": {
+        "n": 300,
+        "p_value": 0.858377101737727,
+        "spearman": -0.010345174987225193
+      },
+      "first72h_conc_peak_ugm3_intermediate_vs_no_damage_auc": {
+        "auc": 0.47931111111111113,
+        "n": 600,
+        "negatives": 300,
+        "positives": 300
+      },
+      "first72h_conc_peak_ugm3_rank_blend_delta_vs_distance": -0.018983333333333352,
+      "first72h_conc_peak_ugm3_rank_blend_with_distance_auc": {
+        "auc": 0.48506111111111117,
+        "n": 600,
+        "negatives": 300,
+        "positives": 300
+      },
+      "first72h_conc_peak_ugm3_spearman_intermediate_severity": {
+        "n": 300,
+        "p_value": 0.7466637703148855,
+        "spearman": -0.018727357790396915
+      }
+    },
+    "n": 600,
+    "note": "secondary pooled view over both per-fire matched samples; the pre-registered decision line applies per fire"
+  },
+  "pre_registered_primary": "event_conc_hours_ugm3h",
+  "schema_version": 1,
+  "smoke_source": {
+    "acquisition": {
+      "cycles": 600,
+      "integrity": "sha256 of every fragment re-verified against the acquisition report",
+      "report_path": "/private/tmp/bench-wt-smoke-la/derived/external/hrrr_smoke_la2025/acquisition_report.json",
+      "total_fragment_bytes": 461705242,
+      "window": {
+        "end_cycle_inclusive": "2025-01-31T23:00:00+00:00",
+        "start_cycle": "2025-01-07T00:00:00+00:00"
+      }
+    },
+    "as_of_availability": "HRRR f00 analyses are produced operationally in near-real-time during the event; the archived files are those operational products. Temporally valid as real-time analysis data (H7).",
+    "grid_sampling": "nearest 3 km grid cell per building (cos-latitude-scaled Euclidean KD-tree over the local grid subset)",
+    "product": "NOAA HRRR-smoke near-surface mass density (MASSDEN, 8 m above ground, kg/m3), 3 km CONUS grid, hourly f00 analyses",
+    "unit_conversion": "kg/m3 * 1e9 = micrograms/m3, fixed a priori"
+  }
+}
