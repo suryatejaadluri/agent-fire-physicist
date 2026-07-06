@@ -1,0 +1,227 @@
+{
+  "acquisition": "USFS Wildfire Risk to Communities (WRC) windowed rasters",
+  "base_service": "https://imagery.geoplatform.gov/iipp/rest/services/Fire_Aviation/<service>/ImageServer",
+  "cell_size_m": 30,
+  "edition": "Wildfire Risk to Communities 2024 edition (USFS RMRS / Pyrologix)",
+  "files": [
+    {
+      "bbox_service_crs": [
+        -13558512.30941582,
+        4808236.393319314,
+        -13516238.36638409,
+        4848884.470634623
+      ],
+      "bbox_wgs84": [
+        -121.798188374709,
+        39.6017435396139,
+        -121.418435083255,
+        39.882515913927
+      ],
+      "bytes": 4327314,
+      "cell_size_m": 30,
+      "distinct_values": 330,
+      "edition": "Wildfire Risk to Communities 2024 edition (USFS RMRS / Pyrologix)",
+      "fire": "camp",
+      "license": "U.S. Forest Service Rocky Mountain Research Station public data (U.S. Government work, effectively public domain). Attribution requested: USDA Forest Service, Wildfire Risk to Communities. Served via the Fire_Aviation ImageServer on imagery.geoplatform.gov.",
+      "nodata_note": "Service declares no nodata value; served U16 uses 0 for both true-low risk and off-landscape (water/non-modeled). Building points are on land, so 0 at a building is treated as a genuine low-risk reading, not silently recoded. Sensitivity to 0 is reported in the audit receipt.",
+      "path": "data/external/usfs_wrc/camp/camp_wrc_bp.tif",
+      "product": "bp",
+      "raster_max": 329,
+      "raster_min": 0,
+      "retrieved_at": "2026-07-05T14:13:53Z",
+      "service_name": "USFS_EDW_RMRS_WRC_BurnProbability",
+      "service_wkid": 3857,
+      "sha256": "12430e9b28fa29a4e11fbd2c72aea617814ffa0156f6da398ccc8e432391e20a",
+      "size_px": [
+        1409,
+        1355
+      ],
+      "source_url": "https://imagery.geoplatform.gov/iipp/rest/services/Fire_Aviation/USFS_EDW_RMRS_WRC_BurnProbability/ImageServer"
+    },
+    {
+      "bbox_service_crs": [
+        -13558512.30941582,
+        4808236.393319314,
+        -13516238.36638409,
+        4848884.470634623
+      ],
+      "bbox_wgs84": [
+        -121.798188374709,
+        39.6017435396139,
+        -121.418435083255,
+        39.882515913927
+      ],
+      "bytes": 4327314,
+      "cell_size_m": 30,
+      "distinct_values": 307,
+      "edition": "Wildfire Risk to Communities 2024 edition (USFS RMRS / Pyrologix)",
+      "fire": "camp",
+      "license": "U.S. Forest Service Rocky Mountain Research Station public data (U.S. Government work, effectively public domain). Attribution requested: USDA Forest Service, Wildfire Risk to Communities. Served via the Fire_Aviation ImageServer on imagery.geoplatform.gov.",
+      "nodata_note": "Service declares no nodata value; served U16 uses 0 for both true-low risk and off-landscape (water/non-modeled). Building points are on land, so 0 at a building is treated as a genuine low-risk reading, not silently recoded. Sensitivity to 0 is reported in the audit receipt.",
+      "path": "data/external/usfs_wrc/camp/camp_wrc_rps.tif",
+      "product": "rps",
+      "raster_max": 306,
+      "raster_min": 0,
+      "retrieved_at": "2026-07-05T14:13:57Z",
+      "service_name": "USFS_EDW_RMRS_WRC_RiskToPotentialStructures",
+      "service_wkid": 3857,
+      "sha256": "127c8092b2e7a9f5cb7bbd6e9f9c93901cf144a3830709dda52908e7411ace8d",
+      "size_px": [
+        1409,
+        1355
+      ],
+      "source_url": "https://imagery.geoplatform.gov/iipp/rest/services/Fire_Aviation/USFS_EDW_RMRS_WRC_RiskToPotentialStructures/ImageServer"
+    },
+    {
+      "bbox_service_crs": [
+        -13214280.625915866,
+        4030117.4649630086,
+        -13189013.191484148,
+        4048802.0012412453
+      ],
+      "bbox_wgs84": [
+        -118.705902549047,
+        34.0097959963411,
+        -118.478921323642,
+        34.1488165610805
+      ],
+      "bytes": 1017164,
+      "cell_size_m": 30,
+      "distinct_values": 364,
+      "edition": "Wildfire Risk to Communities 2024 edition (USFS RMRS / Pyrologix)",
+      "fire": "palisades",
+      "license": "U.S. Forest Service Rocky Mountain Research Station public data (U.S. Government work, effectively public domain). Attribution requested: USDA Forest Service, Wildfire Risk to Communities. Served via the Fire_Aviation ImageServer on imagery.geoplatform.gov.",
+      "nodata_note": "Service declares no nodata value; served U16 uses 0 for both true-low risk and off-landscape (water/non-modeled). Building points are on land, so 0 at a building is treated as a genuine low-risk reading, not silently recoded. Sensitivity to 0 is reported in the audit receipt.",
+      "path": "data/external/usfs_wrc/palisades/palisades_wrc_bp.tif",
+      "product": "bp",
+      "raster_max": 363,
+      "raster_min": 0,
+      "retrieved_at": "2026-07-05T14:14:07Z",
+      "service_name": "USFS_EDW_RMRS_WRC_BurnProbability",
+      "service_wkid": 3857,
+      "sha256": "a510918cbb2a88fff2b844fb709ef86e2b1841e24e4597625a4bf242c733c511",
+      "size_px": [
+        842,
+        623
+      ],
+      "source_url": "https://imagery.geoplatform.gov/iipp/rest/services/Fire_Aviation/USFS_EDW_RMRS_WRC_BurnProbability/ImageServer"
+    },
+    {
+      "bbox_service_crs": [
+        -13214280.625915866,
+        4030117.4649630086,
+        -13189013.191484148,
+        4048802.0012412453
+      ],
+      "bbox_wgs84": [
+        -118.705902549047,
+        34.0097959963411,
+        -118.478921323642,
+        34.1488165610805
+      ],
+      "bytes": 1017164,
+      "cell_size_m": 30,
+      "distinct_values": 329,
+      "edition": "Wildfire Risk to Communities 2024 edition (USFS RMRS / Pyrologix)",
+      "fire": "palisades",
+      "license": "U.S. Forest Service Rocky Mountain Research Station public data (U.S. Government work, effectively public domain). Attribution requested: USDA Forest Service, Wildfire Risk to Communities. Served via the Fire_Aviation ImageServer on imagery.geoplatform.gov.",
+      "nodata_note": "Service declares no nodata value; served U16 uses 0 for both true-low risk and off-landscape (water/non-modeled). Building points are on land, so 0 at a building is treated as a genuine low-risk reading, not silently recoded. Sensitivity to 0 is reported in the audit receipt.",
+      "path": "data/external/usfs_wrc/palisades/palisades_wrc_rps.tif",
+      "product": "rps",
+      "raster_max": 335,
+      "raster_min": 0,
+      "retrieved_at": "2026-07-05T14:14:16Z",
+      "service_name": "USFS_EDW_RMRS_WRC_RiskToPotentialStructures",
+      "service_wkid": 3857,
+      "sha256": "57e5998cff56ff47f302d71b684c9b0241fb29641aa94c91dad97f9603cdb946",
+      "size_px": [
+        842,
+        623
+      ],
+      "source_url": "https://imagery.geoplatform.gov/iipp/rest/services/Fire_Aviation/USFS_EDW_RMRS_WRC_RiskToPotentialStructures/ImageServer"
+    },
+    {
+      "bbox_service_crs": [
+        -13156137.623715818,
+        4047747.3522890466,
+        -13135514.531984104,
+        4062712.6702322573
+      ],
+      "bbox_wgs84": [
+        -118.183595073638,
+        34.140975621700896,
+        -117.99833468855401,
+        34.2521692960439
+      ],
+      "bytes": 787722,
+      "cell_size_m": 30,
+      "distinct_values": 434,
+      "edition": "Wildfire Risk to Communities 2024 edition (USFS RMRS / Pyrologix)",
+      "fire": "eaton",
+      "license": "U.S. Forest Service Rocky Mountain Research Station public data (U.S. Government work, effectively public domain). Attribution requested: USDA Forest Service, Wildfire Risk to Communities. Served via the Fire_Aviation ImageServer on imagery.geoplatform.gov.",
+      "nodata_note": "Service declares no nodata value; served U16 uses 0 for both true-low risk and off-landscape (water/non-modeled). Building points are on land, so 0 at a building is treated as a genuine low-risk reading, not silently recoded. Sensitivity to 0 is reported in the audit receipt.",
+      "path": "data/external/usfs_wrc/eaton/eaton_wrc_bp.tif",
+      "product": "bp",
+      "raster_max": 433,
+      "raster_min": 0,
+      "retrieved_at": "2026-07-05T14:14:18Z",
+      "service_name": "USFS_EDW_RMRS_WRC_BurnProbability",
+      "service_wkid": 3857,
+      "sha256": "4f9218a6bb885a1970b7e9cb4db69b156ba2e8913777b3b193dbad81e0c57085",
+      "size_px": [
+        687,
+        499
+      ],
+      "source_url": "https://imagery.geoplatform.gov/iipp/rest/services/Fire_Aviation/USFS_EDW_RMRS_WRC_BurnProbability/ImageServer"
+    },
+    {
+      "bbox_service_crs": [
+        -13156137.623715818,
+        4047747.3522890466,
+        -13135514.531984104,
+        4062712.6702322573
+      ],
+      "bbox_wgs84": [
+        -118.183595073638,
+        34.140975621700896,
+        -117.99833468855401,
+        34.2521692960439
+      ],
+      "bytes": 787722,
+      "cell_size_m": 30,
+      "distinct_values": 412,
+      "edition": "Wildfire Risk to Communities 2024 edition (USFS RMRS / Pyrologix)",
+      "fire": "eaton",
+      "license": "U.S. Forest Service Rocky Mountain Research Station public data (U.S. Government work, effectively public domain). Attribution requested: USDA Forest Service, Wildfire Risk to Communities. Served via the Fire_Aviation ImageServer on imagery.geoplatform.gov.",
+      "nodata_note": "Service declares no nodata value; served U16 uses 0 for both true-low risk and off-landscape (water/non-modeled). Building points are on land, so 0 at a building is treated as a genuine low-risk reading, not silently recoded. Sensitivity to 0 is reported in the audit receipt.",
+      "path": "data/external/usfs_wrc/eaton/eaton_wrc_rps.tif",
+      "product": "rps",
+      "raster_max": 427,
+      "raster_min": 0,
+      "retrieved_at": "2026-07-05T14:14:25Z",
+      "service_name": "USFS_EDW_RMRS_WRC_RiskToPotentialStructures",
+      "service_wkid": 3857,
+      "sha256": "0c4dbd7d6ec2cf3ac7b4f59962169c0bd28929f79c7c37c7ba38d2028aa7bd9d",
+      "size_px": [
+        687,
+        499
+      ],
+      "source_url": "https://imagery.geoplatform.gov/iipp/rest/services/Fire_Aviation/USFS_EDW_RMRS_WRC_RiskToPotentialStructures/ImageServer"
+    }
+  ],
+  "license": "U.S. Forest Service Rocky Mountain Research Station public data (U.S. Government work, effectively public domain). Attribution requested: USDA Forest Service, Wildfire Risk to Communities. Served via the Fire_Aviation ImageServer on imagery.geoplatform.gov.",
+  "products": {
+    "bp": {
+      "label": "USFS WRC Burn Probability",
+      "meaning": "Annual burn probability -- long-run modeled likelihood a location burns in a wildfire in any given year (FSim). Pre-event, event-independent. WRC 2024 edition, 30 m, served as scaled U16.",
+      "service": "USFS_EDW_RMRS_WRC_BurnProbability"
+    },
+    "rps": {
+      "label": "USFS WRC Risk to Potential Structures",
+      "meaning": "Risk to a hypothetical structure at each pixel -- integrates burn probability, conditional intensity, and susceptibility. Pre-event, event-independent. WRC 2024 edition, 30 m, served as scaled U16.",
+      "service": "USFS_EDW_RMRS_WRC_RiskToPotentialStructures"
+    }
+  },
+  "retrieved_at": "2026-07-05T14:14:25Z",
+  "service_crs": "EPSG:3857"
+}

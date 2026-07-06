@@ -1,0 +1,679 @@
+{
+  "case_slice": {
+    "end_index": 120,
+    "selected_source_row_indices": [
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119
+    ],
+    "start_index": 90
+  },
+  "commands": [
+    "scripts/run_openrouter_evidence_pack.py --model qwen/qwen3.7-max --run-name validation150_qwen --buildings data/test_buildings_150.csv --ground-truth data/ground_truth_150.json --trace-dir receipts/r4_harness_debug/openrouter/qwen_holdout/traces --receipt receipts/r4_harness_debug/openrouter/qwen_holdout/shard_090_120_receipt.json --harness-variant frozen --start-index 90 --end-index 120 --resume"
+  ],
+  "cost": {
+    "cost_per_building_usd": 0.011641833333333336,
+    "total_cost_usd": 0.3492550000000001
+  },
+  "data_hashes": {
+    "/Users/jarvis-ops/agent-fire-physicist/data/ground_truth_150.json": "0c0a8f5c95d9efb9495246c0490e4f36eb186a935ce73ccc46b2878d5f5c52f2",
+    "/Users/jarvis-ops/agent-fire-physicist/data/test_buildings_150.csv": "19cf15daf6b7849e59f1e22ae02e593dade7546c51cb860b2d9ea7f25f559c57"
+  },
+  "generated_at": "2026-07-05T03:55:19.675542+00:00",
+  "harness_variant": "frozen",
+  "metrics": {
+    "accuracy_at_0.5": 0.6,
+    "auc": 0.6449999999999999,
+    "n": 30,
+    "p_at_20": {
+      "count": 7,
+      "destroyed": 2,
+      "precision": 0.2857142857142857
+    },
+    "per_building": [
+      {
+        "building_id": "222620",
+        "correct": true,
+        "damage_probability": 0.55,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 90
+      },
+      {
+        "building_id": "220840",
+        "correct": true,
+        "damage_probability": 0.55,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 91
+      },
+      {
+        "building_id": "218272",
+        "correct": true,
+        "damage_probability": 0.58,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 92
+      },
+      {
+        "building_id": "208039",
+        "correct": true,
+        "damage_probability": 0.55,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 93
+      },
+      {
+        "building_id": "207735",
+        "correct": true,
+        "damage_probability": 0.6,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 94
+      },
+      {
+        "building_id": "206179",
+        "correct": true,
+        "damage_probability": 0.55,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 95
+      },
+      {
+        "building_id": "217091",
+        "correct": true,
+        "damage_probability": 0.68,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 96
+      },
+      {
+        "building_id": "207428",
+        "correct": true,
+        "damage_probability": 0.65,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 97
+      },
+      {
+        "building_id": "220824",
+        "correct": true,
+        "damage_probability": 0.55,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 98
+      },
+      {
+        "building_id": "213733",
+        "correct": true,
+        "damage_probability": 0.6,
+        "ground_truth_destroyed": 1,
+        "predicted_destroyed": 1,
+        "source_row_index": 99
+      },
+      {
+        "building_id": "229709",
+        "correct": true,
+        "damage_probability": 0.2,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 0,
+        "source_row_index": 100
+      },
+      {
+        "building_id": "231236",
+        "correct": false,
+        "damage_probability": 0.55,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 1,
+        "source_row_index": 101
+      },
+      {
+        "building_id": "229200",
+        "correct": false,
+        "damage_probability": 0.55,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 1,
+        "source_row_index": 102
+      },
+      {
+        "building_id": "231933",
+        "correct": true,
+        "damage_probability": 0.42,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 0,
+        "source_row_index": 103
+      },
+      {
+        "building_id": "232401",
+        "correct": false,
+        "damage_probability": 0.55,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 1,
+        "source_row_index": 104
+      },
+      {
+        "building_id": "230267",
+        "correct": false,
+        "damage_probability": 0.85,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 1,
+        "source_row_index": 105
+      },
+      {
+        "building_id": "232694",
+        "correct": true,
+        "damage_probability": 0.1,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 0,
+        "source_row_index": 106
+      },
+      {
+        "building_id": "229541",
+        "correct": false,
+        "damage_probability": 0.65,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 1,
+        "source_row_index": 107
+      },
+      {
+        "building_id": "231609",
+        "correct": true,
+        "damage_probability": 0.38,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 0,
+        "source_row_index": 108
+      },
+      {
+        "building_id": "230857",
+        "correct": false,
+        "damage_probability": 0.58,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 1,
+        "source_row_index": 109
+      },
+      {
+        "building_id": "232443",
+        "correct": true,
+        "damage_probability": 0.3,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 0,
+        "source_row_index": 110
+      },
+      {
+        "building_id": "231566",
+        "correct": true,
+        "damage_probability": 0.28,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 0,
+        "source_row_index": 111
+      },
+      {
+        "building_id": "231891",
+        "correct": false,
+        "damage_probability": 0.6,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 1,
+        "source_row_index": 112
+      },
+      {
+        "building_id": "232572",
+        "correct": true,
+        "damage_probability": 0.1251,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 0,
+        "source_row_index": 113
+      },
+      {
+        "building_id": "231648",
+        "correct": false,
+        "damage_probability": 0.75,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 1,
+        "source_row_index": 114
+      },
+      {
+        "building_id": "231366",
+        "correct": true,
+        "damage_probability": 0.2,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 0,
+        "source_row_index": 115
+      },
+      {
+        "building_id": "229129",
+        "correct": false,
+        "damage_probability": 0.78,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 1,
+        "source_row_index": 116
+      },
+      {
+        "building_id": "230551",
+        "correct": false,
+        "damage_probability": 0.52,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 1,
+        "source_row_index": 117
+      },
+      {
+        "building_id": "229247",
+        "correct": false,
+        "damage_probability": 0.55,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 1,
+        "source_row_index": 118
+      },
+      {
+        "building_id": "229009",
+        "correct": false,
+        "damage_probability": 0.72,
+        "ground_truth_destroyed": 0,
+        "predicted_destroyed": 1,
+        "source_row_index": 119
+      }
+    ]
+  },
+  "model": "qwen/qwen3.7-max",
+  "model_metadata": {
+    "actual_model": "qwen/qwen3.7-max-20260520",
+    "finish_reason": "stop",
+    "provider": "openrouter",
+    "requested_model": "qwen/qwen3.7-max",
+    "usage": {
+      "completion_tokens": 2357,
+      "completion_tokens_details": {
+        "audio_tokens": 0,
+        "image_tokens": 0,
+        "reasoning_tokens": 2147
+      },
+      "cost": 0.012085,
+      "cost_details": {
+        "upstream_inference_completions_cost": 0.00883875,
+        "upstream_inference_cost": 0.012085,
+        "upstream_inference_prompt_cost": 0.00324625
+      },
+      "is_byok": false,
+      "prompt_tokens": 2597,
+      "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cache_write_tokens": 0,
+        "cached_tokens": 0,
+        "video_tokens": 0
+      },
+      "total_tokens": 4954
+    }
+  },
+  "native_tool_choice": "not_used_evidence_pack_harness_dispatch",
+  "native_tool_schemas_present": false,
+  "prompt_sha256": "6524399a757900903230e6cb88b9aec97f9104d8e050afcd13ad4e69a4cc5418",
+  "provider": "openrouter",
+  "temperature": 0.0,
+  "tool_loop_mode": "evidence_pack",
+  "tool_schemas": [
+    {
+      "description": "NLCD canopy cover percent.",
+      "name": "get_canopy_cover",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Structure-to-structure cascade potential.",
+      "name": "get_cascade_potential",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Signed distance to Camp Fire perimeter and inside/outside flag.",
+      "name": "get_distance_to_perimeter",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Ember probability zone using perimeter distance and wind.",
+      "name": "get_ember_exposure",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Fire exposure zone classification from distance and wind.",
+      "name": "get_fire_zone",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "LANDFIRE fuel model and non-burnable class flag.",
+      "name": "get_fuel_model",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Structure spacing and density within ignition/cascade radii.",
+      "name": "get_neighborhood",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "DEM-derived elevation, slope, aspect, terrain class, wind acceleration.",
+      "name": "get_terrain_features",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Pre-fire Sentinel-2 NDVI and dryness score.",
+      "name": "get_vegetation_dryness",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Wind exposure and effective wind speed.",
+      "name": "get_wind_exposure",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "description": "Leak-free building id from the current payload.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "building_id"
+        ],
+        "type": "object"
+      }
+    }
+  ],
+  "trace_manifest": [
+    {
+      "bytes": 15100,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_090_222620.json",
+      "sha256": "6bb8b1aa3af1b8e4974584077d73a007c4630b7443feb094d9de3fd74288d04a"
+    },
+    {
+      "bytes": 15043,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_091_220840.json",
+      "sha256": "a89a0d0c17de90ed7307be98f25fa0f000195a6ea76f8b6884b24e94b5d91da9"
+    },
+    {
+      "bytes": 15146,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_092_218272.json",
+      "sha256": "bb2b36f9a48c2859323ef8ed401a997b13cee7f4662d0e8d72a5810978ddd081"
+    },
+    {
+      "bytes": 15074,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_093_208039.json",
+      "sha256": "78831b06fdb87b31552fa69dc346d0e6bc3bd8d2c2ddbae8beda67abc3ef28c0"
+    },
+    {
+      "bytes": 15277,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_094_207735.json",
+      "sha256": "d6aa9ea33ffc3805678dfb9c6a55af415b545c71cf55af5458c88bcff8f68f29"
+    },
+    {
+      "bytes": 15123,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_095_206179.json",
+      "sha256": "70e8fdf6b0c1dc4cd5595207348d680b99d5862b6ef0e04f309008c2e99f49f0"
+    },
+    {
+      "bytes": 15405,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_096_217091.json",
+      "sha256": "c0fc1ef28ef485dadd7a790d2a54eb9e18845985b247ff9ee421d621f5426a5d"
+    },
+    {
+      "bytes": 15303,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_097_207428.json",
+      "sha256": "4c12f292df5910c1813fc3b41db4ab47d480aba0f8cd072ee6ad08bee66fc4ad"
+    },
+    {
+      "bytes": 15142,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_098_220824.json",
+      "sha256": "69164daef93f8a7c2d9931d000e95a2e1ce3003172be196286234ba47ec69aed"
+    },
+    {
+      "bytes": 15276,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_099_213733.json",
+      "sha256": "22261135c509358d547feaafc5a01299f24fe86c19291113dca7af6c680e9c69"
+    },
+    {
+      "bytes": 15250,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_100_229709.json",
+      "sha256": "cd005ecdea8001e4880e4d8b262c179e8b0f9d2d2b431b486716013700e34926"
+    },
+    {
+      "bytes": 14929,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_101_231236.json",
+      "sha256": "41040296fb2051a9cf1925728abf76f39483c26a2e4edb62c069b1c08ae2e4bc"
+    },
+    {
+      "bytes": 15385,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_102_229200.json",
+      "sha256": "961ea2ef6a3b9404d062214661451fc9aa723c75dae226ec57d4f49175e2e52b"
+    },
+    {
+      "bytes": 15450,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_103_231933.json",
+      "sha256": "f170c5fcb0433689e35904aaaa7694f6ae24ca1aedabb88da37400acbec7864c"
+    },
+    {
+      "bytes": 15196,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_104_232401.json",
+      "sha256": "00eb058f7f78e510c3a5b11fe7f4d77a178ecda589e0ff54774ba2a2a61afbfb"
+    },
+    {
+      "bytes": 15472,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_105_230267.json",
+      "sha256": "201c09d14b7d8ae51a74a1fb8bf07f51524a9abeb66a674573203f8387b0d97a"
+    },
+    {
+      "bytes": 14968,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_106_232694.json",
+      "sha256": "9cb63c33970f895b45dccf3f7688cb1fa4df8e0e34798142aa49d76812eb9ab0"
+    },
+    {
+      "bytes": 15501,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_107_229541.json",
+      "sha256": "d1c5bbf6238cd097bb1040e1f6ccf9320ada9ea00d34c9377a870f6f283e37b8"
+    },
+    {
+      "bytes": 15677,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_108_231609.json",
+      "sha256": "7879b860a2b4cf4942a9d6ff8dbb6fea2421f8e189b6e15d3006be0495ff7b4b"
+    },
+    {
+      "bytes": 15451,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_109_230857.json",
+      "sha256": "65884f5a0b628baab707c9b97492f653faab20322b3e935392c891ed5b9ab86a"
+    },
+    {
+      "bytes": 15157,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_110_232443.json",
+      "sha256": "a2d3f22d8240cfa1917c4abb86ff2c461b6af033ee3320b1905ff3f76f07d7ec"
+    },
+    {
+      "bytes": 15432,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_111_231566.json",
+      "sha256": "30a3c07751872e8af5b12f94e64c2b50acf15a8171ee143674918196960d3b7a"
+    },
+    {
+      "bytes": 15456,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_112_231891.json",
+      "sha256": "576aa9a8c90b50388f720dd7b8067a2d5e56f0e6422025e1eaf194a3af8d7a72"
+    },
+    {
+      "bytes": 15053,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_113_232572.json",
+      "sha256": "141732d60d38c707cff50b166609406f78f00b9b2d432ca5d5bcbaf73f8a1f25"
+    },
+    {
+      "bytes": 15172,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_114_231648.json",
+      "sha256": "9cc758ddab6142019ff32e58ea0937f874f4332592a30909968ceffc19b7c28d"
+    },
+    {
+      "bytes": 14964,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_115_231366.json",
+      "sha256": "361333f033689dfad39dd4f451eed22d7b6bf6c31a7eb0931cdcccff4dc995b0"
+    },
+    {
+      "bytes": 15100,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_116_229129.json",
+      "sha256": "c3e601d67a73cc54bd322d79cd383aeeacb126c2a584a340bcdd5c8171e60a06"
+    },
+    {
+      "bytes": 15391,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_117_230551.json",
+      "sha256": "f08943ab93e9d1d3ec95f6a253080bed80f5553040e97a1ed5d855beada039b3"
+    },
+    {
+      "bytes": 15093,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_118_229247.json",
+      "sha256": "c3e7103562ee9612aa9aa348ccf00ecca1f84df5fc3b09ef741e9aaa5ed0de38"
+    },
+    {
+      "bytes": 14971,
+      "path": "receipts/r4_harness_debug/openrouter/qwen_holdout/traces/validation150_qwen_119_229009.json",
+      "sha256": "5c7d0fa14aae7b65a90f6d706796706a28bc7bc5332f5739b7263f589226b15d"
+    }
+  ],
+  "variant_design": {
+    "label": "Frozen R4 evidence-pack incumbent",
+    "rationale": "The already confirmed R4 incumbent: fixed leak-free evidence pack, then one final model judgment using the v12 scaffold.",
+    "tool_order": [
+      "get_distance_to_perimeter",
+      "get_fire_zone",
+      "get_vegetation_dryness",
+      "get_canopy_cover",
+      "get_fuel_model",
+      "get_ember_exposure",
+      "get_wind_exposure",
+      "get_terrain_features",
+      "get_neighborhood",
+      "get_cascade_potential"
+    ]
+  }
+}

@@ -1,0 +1,283 @@
+{
+  "building_id": "232248",
+  "cited_tool_result_markers": [
+    "0.165",
+    "0.2",
+    "0.9",
+    "43.6"
+  ],
+  "final_judgment": {
+    "applied_gates": [
+      "No Fuel, No Fire"
+    ],
+    "confidence": "medium",
+    "damage_probability": 0.2,
+    "key_factors": [
+      "outside_perimeter",
+      "distance_to_edge_m",
+      "ndvi",
+      "vegetation_dryness",
+      "structural_vulnerability",
+      "cascade_modifier"
+    ],
+    "predicted_outcome": "survived",
+    "reasoning": "Using v12, raw probability is 0.2324 from exposure 0.3956 x vulnerability 0.6 x cascade_modifier 0.979. The building is outside the perimeter by 43.6 m and pre-fire Sentinel-2 NDVI is 0.165, so the No Fuel, No Fire gate caps probability at 0.20. Dryness is high at 0.9, but the hard cap controls the final probability.",
+    "uncertainty": "Canopy cover, crawlspace-specific floor confirmation, fuel continuity, road crossings, neighbors, wind-adjusted ember exposure, and terrain outputs were not returned, so the two floor gates remain inactive unless their required fields are later measured."
+  },
+  "generated_at": "2026-07-04T18:11:46.965149+00:00",
+  "input_fingerprint": "6a5763d67250cf901b32d1bb1d00a999b66945c0fec8ebd335b44e0c1a7339d3",
+  "model_metadata": {
+    "actual_model": "gpt-5.5",
+    "capability": "model.run",
+    "cited_tool_result_markers": [
+      "0.165",
+      "0.2",
+      "0.9",
+      "43.6"
+    ],
+    "model_turns": [
+      {
+        "metadata": {
+          "actual_model": "gpt-5.5",
+          "capability": "model.run",
+          "command": "openclaw infer model run --gateway --json --model openai/gpt-5.5 '<prompt>'",
+          "elapsed_seconds": 19.872,
+          "provider": "openai",
+          "requested_model": "openai/gpt-5.5",
+          "stderr": "",
+          "transport": "gateway"
+        },
+        "parsed_action": {
+          "action": "tool",
+          "building_id": "232248",
+          "reason": "needed to determine inside/outside perimeter status, exposure depth, and v12 hard gate eligibility",
+          "tool_name": "get_distance_to_perimeter"
+        },
+        "prompt_sha256": "82f63afbf4f9c0f21c302afbf2ab4f97674ca8f7e4866ca5c1e8a9de66a74f32",
+        "raw_text": "{\"action\":\"tool\",\"tool_name\":\"get_distance_to_perimeter\",\"building_id\":\"232248\",\"reason\":\"needed to determine inside/outside perimeter status, exposure depth, and v12 hard gate eligibility\"}",
+        "turn": 1
+      },
+      {
+        "metadata": {
+          "actual_model": "gpt-5.5",
+          "capability": "model.run",
+          "command": "openclaw infer model run --gateway --json --model openai/gpt-5.5 '<prompt>'",
+          "elapsed_seconds": 20.107,
+          "provider": "openai",
+          "requested_model": "openai/gpt-5.5",
+          "stderr": "",
+          "transport": "gateway"
+        },
+        "parsed_action": {
+          "action": "tool",
+          "building_id": "232248",
+          "reason": "needed to verify the No Fuel, No Fire v12 gate using actual pre-fire NDVI rather than relying on prior gate text",
+          "tool_name": "get_vegetation_dryness"
+        },
+        "prompt_sha256": "9b328836a3ab96161cb57feb861a8e9d572738cd4b6def39a6e2812e4173677f",
+        "raw_text": "{\"action\":\"tool\",\"tool_name\":\"get_vegetation_dryness\",\"building_id\":\"232248\",\"reason\":\"needed to verify the No Fuel, No Fire v12 gate using actual pre-fire NDVI rather than relying on prior gate text\"}",
+        "turn": 2
+      },
+      {
+        "metadata": {
+          "actual_model": "gpt-5.5",
+          "capability": "model.run",
+          "command": "openclaw infer model run --gateway --json --model openai/gpt-5.5 '<prompt>'",
+          "elapsed_seconds": 41.607,
+          "provider": "openai",
+          "requested_model": "openai/gpt-5.5",
+          "stderr": "",
+          "transport": "gateway"
+        },
+        "parsed_action": {
+          "action": "final",
+          "applied_gates": [
+            "No Fuel, No Fire"
+          ],
+          "confidence": "medium",
+          "damage_probability": 0.2,
+          "key_factors": [
+            "outside_perimeter",
+            "distance_to_edge_m",
+            "ndvi",
+            "vegetation_dryness",
+            "structural_vulnerability",
+            "cascade_modifier"
+          ],
+          "predicted_outcome": "survived",
+          "reasoning": "Using v12, raw probability is 0.2324 from exposure 0.3956 x vulnerability 0.6 x cascade_modifier 0.979. The building is outside the perimeter by 43.6 m and pre-fire Sentinel-2 NDVI is 0.165, so the No Fuel, No Fire gate caps probability at 0.20. Dryness is high at 0.9, but the hard cap controls the final probability.",
+          "uncertainty": "Canopy cover, crawlspace-specific floor confirmation, fuel continuity, road crossings, neighbors, wind-adjusted ember exposure, and terrain outputs were not returned, so the two floor gates remain inactive unless their required fields are later measured."
+        },
+        "prompt_sha256": "9e95c58643552d0744f969652506f4a16b18cf0afe296d5af5cf2ca3b04746e8",
+        "raw_text": "{\"action\":\"final\",\"damage_probability\":0.2,\"predicted_outcome\":\"survived\",\"confidence\":\"medium\",\"reasoning\":\"Using v12, raw probability is 0.2324 from exposure 0.3956 x vulnerability 0.6 x cascade_modifier 0.979. The building is outside the perimeter by 43.6 m and pre-fire Sentinel-2 NDVI is 0.165, so the No Fuel, No Fire gate caps probability at 0.20. Dryness is high at 0.9, but the hard cap controls the final probability.\",\"key_factors\":[\"outside_perimeter\",\"distance_to_edge_m\",\"ndvi\",\"vegetation_dryness\",\"structural_vulnerability\",\"cascade_modifier\"],\"applied_gates\":[\"No Fuel, No Fire\"],\"uncertainty\":\"Canopy cover, crawlspace-specific floor confirmation, fuel continuity, road crossings, neighbors, wind-adjusted ember exposure, and terrain outputs were not returned, so the two floor gates remain inactive unless their required fields are later measured.\"}",
+        "turn": 3
+      }
+    ],
+    "provider": "openai",
+    "provider_path": "openclaw infer model run --gateway via Codex subscription OAuth",
+    "requested_model": "openai/gpt-5.5",
+    "temperature_requested": 0.0,
+    "temperature_transport": "OpenClaw infer model run CLI has no temperature flag",
+    "tool_call_count": 2,
+    "tool_calls": [
+      {
+        "reason": "needed to determine inside/outside perimeter status, exposure depth, and v12 hard gate eligibility",
+        "result": {
+          "distance_to_edge_m": 43.6,
+          "inside_perimeter": false,
+          "interpretation": "Outside perimeter by 44m"
+        },
+        "tool_input": {
+          "building_id": "232248"
+        },
+        "tool_name": "get_distance_to_perimeter",
+        "turn": 1
+      },
+      {
+        "reason": "needed to verify the No Fuel, No Fire v12 gate using actual pre-fire NDVI rather than relying on prior gate text",
+        "result": {
+          "data_source": "Sentinel-2",
+          "dryness_score": 0.9,
+          "interpretation": "VERY DRY",
+          "ndvi": 0.165
+        },
+        "tool_input": {
+          "building_id": "232248"
+        },
+        "tool_name": "get_vegetation_dryness",
+        "turn": 2
+      }
+    ],
+    "transport": "gateway"
+  },
+  "payload_leakage_check": {
+    "forbidden_payload_keys": [],
+    "visible_payload_omits_precomputed_tool_outputs": true
+  },
+  "payload_visible_to_agent": {
+    "building_id": "232248",
+    "fire_event": {
+      "name": "Camp Fire 2018",
+      "start_date": "2018-11-08",
+      "wind_direction_deg": 45,
+      "wind_speed_kmh": 80
+    },
+    "input_fingerprint": "6a5763d67250cf901b32d1bb1d00a999b66945c0fec8ebd335b44e0c1a7339d3",
+    "location": {
+      "address": "ENCINA GRANDE RD BERRY CREEK CA 95916",
+      "latitude": 39.63902782,
+      "longitude": -121.46609399
+    },
+    "pre_fire_building": {
+      "code_era": "pre-1997",
+      "nsi": {
+        "foundation_type": "C",
+        "foundation_type_known": true,
+        "match_distance_m": 2.5,
+        "num_stories": 1,
+        "source": "NSI",
+        "sqft": 704.0
+      },
+      "structural_vulnerability": 0.6,
+      "structure_type": "Single Family Residence Single Story",
+      "year_built": 1900.0
+    },
+    "source_row_index": 3,
+    "v12_prior": {
+      "components": {
+        "cascade_modifier": 0.979,
+        "exposure": 0.3956,
+        "vulnerability": 0.6
+      },
+      "framework": "DAMAGE = EXPOSURE x VULNERABILITY x CASCADE_MODIFIER",
+      "gates": [
+        {
+          "applied": true,
+          "effect": "cap_probability_at_0.20",
+          "name": "No Fuel, No Fire",
+          "reason": "outside perimeter + NDVI < 0.25"
+        },
+        {
+          "applied": false,
+          "effect": "floor_probability_at_0.55",
+          "name": "Extreme Sustained Exposure + Crawlspace",
+          "reason": "condition not met or crawlspace/canopy unavailable"
+        },
+        {
+          "applied": false,
+          "effect": "floor_probability_at_0.55",
+          "name": "Continuous Wildland Fuel + Total Isolation",
+          "reason": "condition not met or fuel-connectivity fields unavailable"
+        }
+      ],
+      "probability_after_gates": 0.2,
+      "raw_probability": 0.2324
+    }
+  },
+  "reasoning": "Using v12, raw probability is 0.2324 from exposure 0.3956 x vulnerability 0.6 x cascade_modifier 0.979. The building is outside the perimeter by 43.6 m and pre-fire Sentinel-2 NDVI is 0.165, so the No Fuel, No Fire gate caps probability at 0.20. Dryness is high at 0.9, but the hard cap controls the final probability.",
+  "run_name": "edge10",
+  "tool_call_count": 2,
+  "tool_returns": [
+    {
+      "reason": "needed to determine inside/outside perimeter status, exposure depth, and v12 hard gate eligibility",
+      "result": {
+        "distance_to_edge_m": 43.6,
+        "inside_perimeter": false,
+        "interpretation": "Outside perimeter by 44m"
+      },
+      "tool_input": {
+        "building_id": "232248"
+      },
+      "tool_name": "get_distance_to_perimeter",
+      "turn": 1
+    },
+    {
+      "reason": "needed to verify the No Fuel, No Fire v12 gate using actual pre-fire NDVI rather than relying on prior gate text",
+      "result": {
+        "data_source": "Sentinel-2",
+        "dryness_score": 0.9,
+        "interpretation": "VERY DRY",
+        "ndvi": 0.165
+      },
+      "tool_input": {
+        "building_id": "232248"
+      },
+      "tool_name": "get_vegetation_dryness",
+      "turn": 2
+    }
+  ],
+  "tools_called": [
+    "get_distance_to_perimeter",
+    "get_vegetation_dryness"
+  ],
+  "v12_prior": {
+    "components": {
+      "cascade_modifier": 0.979,
+      "exposure": 0.3956,
+      "vulnerability": 0.6
+    },
+    "framework": "DAMAGE = EXPOSURE x VULNERABILITY x CASCADE_MODIFIER",
+    "gates": [
+      {
+        "applied": true,
+        "effect": "cap_probability_at_0.20",
+        "name": "No Fuel, No Fire",
+        "reason": "outside perimeter + NDVI < 0.25"
+      },
+      {
+        "applied": false,
+        "effect": "floor_probability_at_0.55",
+        "name": "Extreme Sustained Exposure + Crawlspace",
+        "reason": "condition not met or crawlspace/canopy unavailable"
+      },
+      {
+        "applied": false,
+        "effect": "floor_probability_at_0.55",
+        "name": "Continuous Wildland Fuel + Total Isolation",
+        "reason": "condition not met or fuel-connectivity fields unavailable"
+      }
+    ],
+    "probability_after_gates": 0.2,
+    "raw_probability": 0.2324
+  }
+}
