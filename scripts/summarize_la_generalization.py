@@ -17,7 +17,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CAMP_RECEIPT = PROJECT_ROOT / "results" / "camp_fire_config_d_receipt.json"
 DEFAULT_PALISADES_RECEIPT = PROJECT_ROOT / "results" / "la2025_palisades_receipt.json"
 DEFAULT_EATON_RECEIPT = PROJECT_ROOT / "results" / "la2025_eaton_receipt.json"
-DEFAULT_BENCHMARK_RECEIPT = PROJECT_ROOT / "benchmark_receipt.json"
+DEFAULT_BENCHMARK_RECEIPT = PROJECT_ROOT / "reconstruction_receipt.json"
 DEFAULT_JSON_OUTPUT = PROJECT_ROOT / "results" / "la2025_generalization_summary.json"
 DEFAULT_MARKDOWN_OUTPUT = PROJECT_ROOT / "results" / "la2025_generalization_summary.md"
 

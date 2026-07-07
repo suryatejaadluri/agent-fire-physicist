@@ -299,6 +299,7 @@ def build_la_frame(fire_key: str) -> pd.DataFrame:
         fuel_path=rasters["fuel"],
         canopy_path=rasters["canopy"],
         ndvi_path=rasters["ndvi"],
+        mode="reconstruction",
     )
     return _frame_from_arrays(
         lon=parcels["lon"].to_numpy(dtype=float),
