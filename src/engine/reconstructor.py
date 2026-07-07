@@ -205,6 +205,135 @@ def compute_cascade_potential(
 
 
 # ---------------------------------------------------------------------------
+# Single source of truth for per-parcel intensity scoring
+# ---------------------------------------------------------------------------
+
+def radiant_heat_chain(
+    fuel_model: int,
+    spread_rate_m_min: float,
+    distance_to_edge_m: float,
+) -> dict:
+    """Shared radiant-heat chain: Byram fireline intensity -> flame length ->
+    monotone stand-off -> Stefan-Boltzmann flux -> normalizations.
+
+    This is the ONLY place the radiant-heat stand-off rule lives. The intensity
+    assembler below (both scoring lanes) and the agent payload builder
+    (``src.agent.payloads._vegetation``) call it, so the M2 fix cannot hold in
+    one product surface while the old defect survives in another.
+
+    The stand-off is monotone in signed distance: buildings at or inside the
+    perimeter (distance <= 0) are engulfed and sit at the 1 m floor (peak
+    flux); buildings outside use their true stand-off. This removes the
+    previous ~100x boundary discontinuity, where an inside building was
+    evaluated at a fixed 10 m while a building 0.1 m outside was evaluated at
+    1 m -- i.e. the just-outside building saw far MORE heat than the engulfed
+    one, which is backwards (M2 fix).
+    """
+    fireline_intensity = byram_fireline_intensity(fuel_model, spread_rate_m_min)
+    flame_length = byram_flame_length(fireline_intensity)
+
+    heat_dist = max(distance_to_edge_m, 1.0)
+    heat_flux = stefan_boltzmann_heat_flux(
+        1000.0, heat_dist, flame_length if flame_length > 0 else 10.0
+    )
+
+    if fireline_intensity > 0:
+        norm_fireline = min(1.0, math.log1p(fireline_intensity) / math.log1p(10000))
+    else:
+        norm_fireline = 0.0
+    norm_heat = min(1.0, heat_flux / HEAT_THRESHOLDS["structural_failure"])
+
+    return {
+        "fireline_intensity_kw_m": fireline_intensity,
+        "flame_length_m": flame_length,
+        "estimated_heat_flux_kw": heat_flux,
+        "norm_fireline": norm_fireline,
+        "norm_heat": norm_heat,
+    }
+
+
+def assemble_intensity_score(
+    *,
+    fuel_model: int,
+    canopy_pct: float,
+    spread_rate_m_min: float,
+    distance_to_edge_m: float,
+    wind_exposure: float,
+    ember_exposure: float,
+    n_within_10m: float,
+    n_within_30m: float,
+    building_spacing_score: float,
+    distance_score: float | None = None,
+) -> dict:
+    """Assemble the per-parcel intensity score from resolved physical inputs.
+
+    This is the ONLY place the scoring formula lives. The reconstruction engine
+    (``reconstruct_fire_exposure(mode="reconstruction")``), the forecast lane
+    (``src.engine.forecast.score_forecast_exposure``), and the ablation
+    recompute path all call it, so the assembly cannot silently drift between
+    an "engine" copy and a hand-duplicated "validator" or "forecast" copy.
+
+    ``distance_score``: the reconstruction lane leaves this None and the score
+    is derived here from the signed distance-to-perimeter. The forecast lane
+    passes its own origin-decay score, because its ``distance_to_edge_m`` is a
+    distance from the ignition point (always >= 0), not a stand-off from an
+    observed flame front, and the origin-decay model is lane-defining. All
+    physics downstream of distance (Byram fireline -> flame length -> radiant
+    heat with the M2 monotone stand-off -> normalizations -> ember/canopy/
+    cascade -> final blend) is shared by both lanes.
+
+    NDVI note: vegetation dryness derived from NDVI is computed and reported by
+    the engine but is NOT an input to this score. Ablation configs C and D are
+    therefore identical by construction (see the receipt's ndvi_scoring note).
+    If NDVI is ever wired into the score it belongs here, as an explicit
+    result-claiming change with a receipt update and founder sign-off.
+
+    Returns a dict of the score plus every intermediate component the caller
+    records in its output row.
+    """
+    heat = radiant_heat_chain(fuel_model, spread_rate_m_min, distance_to_edge_m)
+    norm_fireline = heat["norm_fireline"]
+    norm_heat = heat["norm_heat"]
+
+    ember_adjusted = adjust_ember_for_canopy(ember_exposure, canopy_pct)
+    canopy_score = canopy_pct / 100.0
+    cascade_potential = compute_cascade_potential(
+        n_within_10m, n_within_30m, building_spacing_score
+    )
+
+    if distance_score is None:
+        if distance_to_edge_m < 0:
+            depth = abs(distance_to_edge_m)
+            distance_score = 0.5 + 0.5 * min(1.0, math.log1p(depth) / math.log1p(10000))
+        else:
+            distance_score = 0.5 * math.exp(-distance_to_edge_m / 100.0)
+
+    intensity_score = reconstruction_intensity_score(
+        distance_to_edge_m=distance_to_edge_m,
+        distance_score=distance_score,
+        canopy_score=canopy_score,
+        cascade_potential=cascade_potential,
+        norm_fireline=norm_fireline,
+        norm_heat=norm_heat,
+        ember_adjusted=ember_adjusted,
+        wind_exposure=wind_exposure,
+    )
+
+    return {
+        "fireline_intensity_kw_m": heat["fireline_intensity_kw_m"],
+        "flame_length_m": heat["flame_length_m"],
+        "estimated_heat_flux_kw": heat["estimated_heat_flux_kw"],
+        "norm_fireline": norm_fireline,
+        "norm_heat": norm_heat,
+        "ember_adjusted": ember_adjusted,
+        "canopy_score": canopy_score,
+        "cascade_potential": cascade_potential,
+        "distance_score": distance_score,
+        "intensity_score": intensity_score,
+    }
+
+
+# ---------------------------------------------------------------------------
 # Main reconstruction engine
 # ---------------------------------------------------------------------------
 
@@ -406,14 +535,6 @@ def reconstruct_fire_exposure(
         # --- Rate of spread (Rothermel) ---
         spread_rate = rothermel_rate_of_spread(fuel_model, effective_wind, slope_deg)
 
-        # --- Byram's fireline intensity ---
-        fireline_int = byram_fireline_intensity(fuel_model, spread_rate)
-        flame_len = byram_flame_length(fireline_int)
-
-        # --- Radiant heat flux at building distance ---
-        heat_dist = max(abs(dist_to_edge), 1.0) if dist_to_edge > 0 else 10.0
-        heat_flux = stefan_boltzmann_heat_flux(1000.0, heat_dist, flame_len if flame_len > 0 else 10.0)
-
         # --- Ember exposure (zone-based) ---
         is_downwind = wind_exp > 0.3
         ember_exp = ember_probability_zones(dist_to_edge, wind_speed_kmh, is_downwind)
@@ -431,6 +552,8 @@ def reconstruct_fire_exposure(
                 lat, lon, ndvi_data, ndvi_transform, ndvi_crs, ndvi_nodata
             )
 
+        # NDVI-derived dryness is computed and reported but NOT scored (see the
+        # NDVI note in assemble_intensity_score and the receipt's ndvi_scoring).
         veg_dryness = vegetation_dryness_score(ndvi_val)
 
         # --- Neighborhood features ---
@@ -445,77 +568,42 @@ def reconstruct_fire_exposure(
         if np.isnan(bss):
             bss = 0.0
 
-        # --- Cascade potential (pre-event only) ---
-        cascade_pot = compute_cascade_potential(n_10m, n_30m, bss)
-
-        # --- Normalizations for scoring ---
-        # Fireline intensity: normalize to [0,1] using log scale
-        # Reference: 10000 kW/m is extreme (crown fire)
-        if fireline_int > 0:
-            norm_fireline = min(1.0, math.log1p(fireline_int) / math.log1p(10000))
-        else:
-            norm_fireline = 0.0
-
-        # Heat flux: normalize against structural failure threshold
-        norm_heat = min(1.0, heat_flux / HEAT_THRESHOLDS["structural_failure"])
-
-        # Vegetation-adjusted ember exposure
-        ember_adjusted = adjust_ember_for_canopy(ember_exp, canopy_pct)
-
-        # Canopy vulnerability: high canopy = ember interception, crown fire
-        # Normalized to 0-1 (0% canopy → 0, 100% canopy → 1)
-        canopy_score = canopy_pct / 100.0
-
-        # Distance-based exposure score (strongest single predictor)
-        # Use different scaling inside vs outside to maximize discrimination
-        if dist_to_edge < 0:
-            # Inside: log scale spreads deep-interior vs near-edge
-            # 0m→0.50, -10m→0.55, -100m→0.67, -1000m→0.83, -5000m→0.95
-            depth = abs(dist_to_edge)
-            distance_score = 0.5 + 0.5 * min(1.0, math.log1p(depth) / math.log1p(10000))
-        else:
-            # Outside: steep exponential decay (half-life 100m)
-            # 0m→0.50, 50m→0.30, 100m→0.18, 200m→0.07, 500m→0.003
-            distance_score = 0.5 * math.exp(-dist_to_edge / 100.0)
-
-        # --- Intensity score ---
-        # Inside perimeter: distance remains primary, with explicit wind and
-        # ember assault terms for wind-driven conflagration physics.
-        # Outside perimeter: distance decay primary, canopy/ember differentiate
-        # downwind vs upwind parcels at same distance.
-        intensity_score = reconstruction_intensity_score(
+        # --- Intensity score (single source of truth) ---
+        components = assemble_intensity_score(
+            fuel_model=fuel_model,
+            canopy_pct=canopy_pct,
+            spread_rate_m_min=spread_rate,
             distance_to_edge_m=dist_to_edge,
-            distance_score=distance_score,
-            canopy_score=canopy_score,
-            cascade_potential=cascade_pot,
-            norm_fireline=norm_fireline,
-            norm_heat=norm_heat,
-            ember_adjusted=ember_adjusted,
             wind_exposure=wind_exp,
+            ember_exposure=ember_exp,
+            n_within_10m=n_10m,
+            n_within_30m=n_30m,
+            building_spacing_score=bss,
         )
 
         results.append({
             "distance_to_edge_m": dist_to_edge,
-            "distance_score": distance_score,
+            "distance_score": components["distance_score"],
             "fire_zone": fire_zone,
-            "estimated_heat_flux_kw": heat_flux,
+            "estimated_heat_flux_kw": components["estimated_heat_flux_kw"],
             "ember_exposure": ember_exp,
             "wind_exposure": wind_exp,
             "terrain_wind_multiplier": terrain_wind_mult,
             "effective_wind_speed": effective_wind,
             "spread_rate_m_min": spread_rate,
-            "fireline_intensity_kw_m": fireline_int,
-            "flame_length_m": flame_len,
+            "fireline_intensity_kw_m": components["fireline_intensity_kw_m"],
+            "flame_length_m": components["flame_length_m"],
             "fuel_model": fuel_model,
             "raw_fuel_model": raw_fuel_model,
             "fuel_load_kg_m2": fuel_load,
             "canopy_cover_pct": canopy_pct,
             "ndvi": ndvi_val,
             "vegetation_dryness": veg_dryness,
+            "n_within_10m": n_10m,
             "n_within_30m": n_30m,
             "building_spacing_score": bss,
-            "cascade_potential": cascade_pot,
-            "intensity_score": intensity_score,
+            "cascade_potential": components["cascade_potential"],
+            "intensity_score": components["intensity_score"],
         })
 
     result_df = pd.DataFrame(results, index=parcels_gdf.index)

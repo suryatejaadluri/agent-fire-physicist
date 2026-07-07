@@ -7,11 +7,18 @@
   "command": ".venv/bin/python scripts/benchmark_gate.py",
   "validator_command": ".venv/bin/python scripts/validate_reconstruction.py --config D --json-output <tmp>",
   "expected": {
-    "overall_auc": 0.7103912736850374,
-    "edge_auc": 0.8141053437356544,
+    "overall_auc": 0.6890301657367859,
+    "edge_auc": 0.8041667100289430,
     "tolerance": 0.005
   },
   "receipt_history": [
+    {
+      "label": "r3_pr3_post_wind_ember_wiring",
+      "overall_auc": 0.7103912736850374,
+      "edge_auc": 0.8141053437356544,
+      "tolerance": 0.005,
+      "reason_superseded": "Physics-honesty PR M2 makes radiant heat monotone across the perimeter boundary (heat_dist = max(d, 1.0)). The prior code evaluated engulfed inside buildings at a fixed 10 m while near-outside buildings sat at 1 m, so a building just outside was scored ~100x closer to the flame than one just inside -- physically backwards. Removing that discontinuity costs 0.0213 overall / 0.0099 edge AUC; the prior number was partly propped up by the heat-flux artifact. DECISION GATE: founder accepts the honest regression, or drops the M2 commit to retain 0.7104 with the discontinuity documented as a known defect."
+    },
     {
       "label": "r3_pr2_post_engine_defect_fixes",
       "overall_auc": 0.7332277784103497,
@@ -28,23 +35,28 @@
     }
   ],
   "post_fix_measurement": {
-    "overall_auc": 0.7103912736850374,
-    "edge_auc": 0.8141053437356544,
+    "overall_auc": 0.6890301657367859,
+    "edge_auc": 0.8041667100289430,
     "edge_n": 2695,
     "n_parcels": 23624,
     "n_destroyed": 18804,
     "destruction_rate": 0.7959701997968168
   },
+  "ndvi_scoring": {
+    "computed": true,
+    "scored": false,
+    "note": "NDVI-derived vegetation dryness is computed and reported per parcel but is NOT an input to the intensity score (see engine.assemble_intensity_score). Ablation configs C and D are therefore identical by construction -- both measured 0.710/0.814 before M2 (reproduce: scripts/validate_reconstruction.py --ablation). Config D's '+ NDVI moisture' label was corrected. Wiring NDVI into the score would be a separate result-claiming change."
+  },
   "data_manifest_sha256": "d634862fe67fed4c7b438835311d9e9a0758a0c465154811da96bc8c16949340",
-  "engine_git_commit": "6fcdd2c",
+  "engine_git_commit": "4ebcbb3",
   "engine_code_provenance": {
     "engine_archive_commit": "48719c107576b801e2cbc068e894453952da20fc",
     "crs_patch_commit": "2854809465b4be33e119b8a5942bc26bfc27e072",
-    "base_main_commit": "9d323c3525d8dd25131d05c4e862cc05d406126d",
+    "base_main_commit": "bedfbeeb6e6af97910c263a8763c575f225ce77d",
     "included_behavior": "src/engine, src/spatial, src/data fetch/clean/pipeline, src/validation, and scripts/validate_reconstruction.py; outcome-based cascade, pattern learner, agent, and retraining validator excluded"
   },
   "environment": {
-    "python": "3.11.9",
+    "python": "3.11.14",
     "packages": {
       "numpy": "2.4.4",
       "pandas": "3.0.2",
@@ -58,8 +70,11 @@
   },
   "notes": [
     "Metrics are recomputed dynamically by the gate from manifest-locked data.",
-    "This receipt is the honest post-wiring R3 PR 3 baseline; the R3 PR 2 and pre-fix reproduction receipts are preserved in receipt_history.",
-    "This is a result-claiming receipt update and requires founder sign-off before merge.",
+    "This receipt is the post-M2 physics-honesty baseline; the R3 PR3 (0.7104/0.8141), R3 PR2, and pre-fix reproduction receipts are preserved in receipt_history.",
+    "This is a result-claiming receipt update and requires founder sign-off before merge. DECISION GATE: the M2 heat-flux fix is a genuine physics-correctness change that costs 0.0213 overall / 0.0099 edge AUC. Accept the honest number, or drop the isolated M2 commit to keep 0.7104 with the boundary discontinuity documented as a known defect.",
+    "The scoring formula now lives once in engine.assemble_intensity_score; the reconstruction lane, the forecast lane (src.engine.forecast, with its own origin-decay distance_score), and the ablation recompute all call it, and Config D asserts the recompute reproduces the engine to 1e-9 (no hand-duplicated copy to drift).",
+    "Post-#29 recomposition (engine 4ebcbb3): re-measured bit-identical (0.6890301657367859 / 0.804166710028943) after rebasing onto the forecast-first main -- reconstruct_fire_exposure(mode='reconstruction') is now the explicit hindcast entry point -- and after routing the forecast lane through the shared assembler. The paired forecast lane is unchanged by M2 (0.6708/0.7424, delta 0.0): its distances from ignition are always >= 0, where the M2 stand-off coincides with the prior code.",
+    "precision@k tie handling was made conservative (exact top-k, pessimistic ties); on Camp Config D the p10 change is small (few boundary ties) but the metric can no longer be inflated by plateaus.",
     "The validator uses sklearn.metrics.roc_auc_score for evaluation only; no fitting API is part of the gate path.",
     "The March-era raster downloader helpers were never committed and are lost; acquisition now lives under scripts/acquire/ and the validator defaults to local manifest data."
   ]
