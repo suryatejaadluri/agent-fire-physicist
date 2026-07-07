@@ -71,10 +71,11 @@ def _load_variables(path: Path) -> dict[str, VariableSpec]:
                 name=name,
                 description=str(body.get("description", "")).strip(),
                 eval_only=bool(body.get("eval_only", False)),
+                checks=body.get("checks", {}),
             )
         except ValueError as exc:
             raise CatalogError(f"variables.yaml: {exc}") from exc
-        unknown = set(body) - {"description", "eval_only"}
+        unknown = set(body) - {"description", "eval_only", "checks"}
         if unknown:
             raise CatalogError(f"variables.yaml: {name}: unknown keys {sorted(unknown)}")
     return variables

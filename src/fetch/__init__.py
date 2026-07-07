@@ -1,10 +1,13 @@
 """The acquisition spine (ADR-002): plans, connectors, receipts.
 
-P0 harvest scope: typed contracts (``types``), the git-versioned source
+P0 harvested the typed contracts (``types``), the git-versioned source
 catalog (``catalog/`` + ``registry``), and deterministic connectors whose
 transport logic is extracted from the proven ``scripts/acquire/*`` one-offs.
-The executor/pack/verify layers land in P1 (ADR-002 phasing); nothing in this
-package writes into locked data areas.
+P1 adds the deterministic substrate: ``plan`` (the committed PLAN.yaml
+contract), ``executor`` (staging-only, resumable ``run_plan``), ``verify``
+(post-fetch checks; any FAIL blocks promotion), ``transforms`` (declared
+deterministic derivations), and ``pack`` (``lock_pack`` — the only door into
+``data/events/<event>/``).
 
 Hard invariants (ADR-002 decisions 1 and 3):
 
@@ -38,3 +41,8 @@ __all__ = [
     "compute_temporal_class",
     "write_fetch_receipt",
 ]
+
+# P1 substrate modules (imported lazily by callers to keep optional heavy
+# dependencies — yaml, rasterio, shapely — out of the package import path):
+# src.fetch.plan, src.fetch.executor, src.fetch.verify, src.fetch.transforms,
+# src.fetch.pack.

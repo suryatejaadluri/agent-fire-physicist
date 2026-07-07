@@ -1,0 +1,904 @@
+{
+  "command": "scripts/run_plan.py data/events/la2025/PLAN.yaml --lock --lock-root /private/tmp/claude-501/-Users-suryatejaadluri/e5bef270-4d8c-4909-a35c-6f6184557cb5/scratchpad/lockroot --receipts-dir receipts/runs/acquire_la2025_p1_reproduction",
+  "complete": true,
+  "environment": {
+    "cwd": "/private/tmp/bench-wt-p1",
+    "executable": "/Users/suryatejaadluri/repos/agent-fire-physicist/.venv/bin/python",
+    "platform": "macOS-15.6-arm64-arm-64bit",
+    "python": "3.11.14 (main, Oct  9 2025, 16:16:55) [Clang 17.0.0 (clang-1700.6.3.2)]"
+  },
+  "event": "la2025",
+  "event_window": [
+    "2025-01-07T00:00:00+00:00",
+    "2025-01-31T23:59:59+00:00"
+  ],
+  "files": {
+    "data/events/la2025/eaton/eaton_dins_points.csv": "a0a4d7e1dc1f82345c8fecdb0a574becda64624f74878b165de3123d9ec69b05",
+    "data/events/la2025/eaton/eaton_dins_raw.geojson": "927c1aecbead126dba403c65a47147d04264595e41bf2b2403560414e62ce3e5",
+    "data/events/la2025/eaton/eaton_frap_perimeter.geojson": "287c634574ba9ee0e9979871eff92796161a6caca60c96ad23b98fd0e93de831",
+    "data/events/la2025/eaton/rasters/eaton_dem_3dep.tif": "75071a36b25d290afb0a328ea71626e068666d929937744f9a29825be9c4fb18",
+    "data/events/la2025/eaton/rasters/eaton_fbfm40.tif": "f96bce109862021bda9703a4cf4a2f88d24bd3f6c6822409a675a783fc8878e2",
+    "data/events/la2025/eaton/rasters/eaton_tree_canopy_cover.tif": "ab88e8d524896f096648939a9ceaf328529cc7c3a8f2bea4828c78b08992aea2",
+    "data/events/la2025/palisades/palisades_dins_points.csv": "da001b8b47e3132f0f06d3c78af637be5b8ac0e8d1d3c946b555326c1c1ba91c",
+    "data/events/la2025/palisades/palisades_dins_raw.geojson": "06276c4e8c778fd18e0b0d41cbb39b21bd9780fd58da6539d026138bccb4bf62",
+    "data/events/la2025/palisades/palisades_frap_perimeter.geojson": "8953154f90bc7656b19ad1b3f9fe87aefe9fb7fab3afbf10d5a8ec802d0c5623",
+    "data/events/la2025/palisades/rasters/palisades_dem_3dep.tif": "cfbee08c64453c24988676ddb3cefafdf506bfc8c5608bde6c325dd2bd504bad",
+    "data/events/la2025/palisades/rasters/palisades_fbfm40.tif": "cf4741cc6ac4915411fc809051d9e53196f8bd554232880faf8de7e2a3014ddb",
+    "data/events/la2025/palisades/rasters/palisades_tree_canopy_cover.tif": "aac466d9b6725b2315c6b866054f4ec4f6ca666152db73fcc656560791de482d"
+  },
+  "generated_at": "2026-07-07T13:49:52.329056+00:00",
+  "git_commit": "e14673824bc4307d3701030b557baf9817eb5ede",
+  "kind": "acquisition_pack",
+  "pack_manifest": "data/events/la2025/MANIFEST.sha256",
+  "pack_manifest_sha256": "0e8009aa727d0dfc3540ca993c56da67f31b1dd378ee86c7c8bf7cdfd0165a75",
+  "plan_path": "data/events/la2025/PLAN.yaml",
+  "plan_sha256": "bc952207352b0ed335a71381544ed77e7812522669c378aca5d7837996c7f730",
+  "records": [
+    {
+      "checks": [
+        {
+          "detail": "18428",
+          "name": "feature_count:eaton_dins_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "18428 valid",
+          "name": "geometry_validity:eaton_dins_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "coordinate envelope (-118.1636, 34.16098, -118.01833, 34.23217)",
+          "name": "crs:eaton_dins_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "envelope (-118.1636, 34.16098, -118.01833, 34.23217) vs request (-118.23, 34.11, -117.98, 34.25)",
+          "name": "bbox_intersects:eaton_dins_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "found ['Point'], allowed ['Point']",
+          "name": "geometry_type:eaton_dins_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "all of ['OBJECTID', 'GLOBALID', 'DAMAGE'] present",
+          "name": "schema:eaton_dins_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "eval_only variable: post-fire fields are the labels themselves",
+          "name": "post_fire_tokens:eaton_dins_raw.geojson",
+          "status": "SKIP"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/la2025/eaton/eaton_dins_raw.geojson": "927c1aecbead126dba403c65a47147d04264595e41bf2b2403560414e62ce3e5"
+      },
+      "outputs": [
+        "eaton/eaton_dins_raw.geojson"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -118.23,
+          34.11,
+          -117.98,
+          34.25
+        ],
+        "params": {
+          "endpoint_params": {
+            "fire": "Eaton"
+          },
+          "fetch": {
+            "where": "1=1"
+          }
+        },
+        "resolution_m": null,
+        "source_id": "calfire_dins_2025",
+        "time_window_utc": [
+          "2025-01-07T00:00:00+00:00",
+          "2025-02-28T23:59:59+00:00"
+        ],
+        "variable": "damage_labels"
+      },
+      "request_id": "eaton_dins",
+      "status": "resumed",
+      "temporal_class": "post_event_evaluation_only",
+      "upstream": {
+        "extra": {
+          "downloaded_count": 18428,
+          "reported_count": 18428,
+          "where": "1=1"
+        },
+        "license": "Public agency disaster-inspection data; retain source attribution and check terms (docs/DATA_STANDARD.md, DINS license notes).",
+        "retrieved_at": "2026-07-07T13:44:50+00:00",
+        "source_id": "calfire_dins_2025",
+        "upstream_version": null,
+        "urls": [
+          "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/DINS_2025_Eaton_Public_View/FeatureServer/0"
+        ]
+      }
+    },
+    {
+      "checks": [
+        {
+          "detail": "1",
+          "name": "feature_count:eaton_frap_perimeter.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "1/1 OGC-invalid (first: Nested shells[-118.089464443493 34.2328417209588])",
+          "name": "geometry_validity:eaton_frap_perimeter.geojson",
+          "status": "WARN"
+        },
+        {
+          "detail": "coordinate envelope (-118.16207, 34.16189, -118.01305, 34.23783)",
+          "name": "crs:eaton_frap_perimeter.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "envelope (-118.16207, 34.16189, -118.01305, 34.23783) vs request (-118.23, 34.11, -117.98, 34.25)",
+          "name": "bbox_intersects:eaton_frap_perimeter.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "found ['MultiPolygon'], allowed ['MultiPolygon', 'Polygon']",
+          "name": "geometry_type:eaton_frap_perimeter.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "variable pins no required fields",
+          "name": "schema:eaton_frap_perimeter.geojson",
+          "status": "SKIP"
+        },
+        {
+          "detail": "22 fields clean",
+          "name": "post_fire_tokens:eaton_frap_perimeter.geojson",
+          "status": "PASS"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/la2025/eaton/eaton_frap_perimeter.geojson": "287c634574ba9ee0e9979871eff92796161a6caca60c96ad23b98fd0e93de831"
+      },
+      "outputs": [
+        "eaton/eaton_frap_perimeter.geojson"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -118.23,
+          34.11,
+          -117.98,
+          34.25
+        ],
+        "params": {
+          "endpoint_params": {},
+          "fetch": {
+            "where": "FIRE_NAME = 'EATON' AND YEAR_ = 2025"
+          }
+        },
+        "resolution_m": null,
+        "source_id": "frap_fire_perimeters",
+        "time_window_utc": [
+          "2025-01-07T00:00:00+00:00",
+          "2025-01-31T23:59:59+00:00"
+        ],
+        "variable": "perimeter"
+      },
+      "request_id": "eaton_perimeter",
+      "status": "resumed",
+      "temporal_class": "post_event_evaluation_only",
+      "upstream": {
+        "extra": {
+          "downloaded_count": 1,
+          "reported_count": 1,
+          "where": "FIRE_NAME = 'EATON' AND YEAR_ = 2025"
+        },
+        "license": "TODO: not stated in the harvested script; docs/DATA_STANDARD.md names FRAP as the primary perimeter source without recording terms.",
+        "retrieved_at": "2026-07-07T13:44:52+00:00",
+        "source_id": "frap_fire_perimeters",
+        "upstream_version": null,
+        "urls": [
+          "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/California_Historic_Fire_Perimeters/FeatureServer/0"
+        ]
+      }
+    },
+    {
+      "checks": [
+        {
+          "detail": "declared=actual=EPSG:3857",
+          "name": "crs:eaton_dem_3dep.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "float32",
+          "name": "dtype:eaton_dem_3dep.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "0.0000 <= 0.5",
+          "name": "nodata_fraction:eaton_dem_3dep.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "raster WGS84 bounds (-118.23004, 34.11, -117.97996, 34.25) vs request (-118.23, 34.11, -117.98, 34.25)",
+          "name": "bbox_coverage:eaton_dem_3dep.tif",
+          "status": "PASS"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/la2025/eaton/rasters/eaton_dem_3dep.tif": "75071a36b25d290afb0a328ea71626e068666d929937744f9a29825be9c4fb18"
+      },
+      "outputs": [
+        "eaton/rasters/eaton_dem_3dep.tif"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -118.23,
+          34.11,
+          -117.98,
+          34.25
+        ],
+        "params": {
+          "endpoint_params": {},
+          "fetch": {
+            "cell_size_m": 30,
+            "pixel_type": "F32"
+          }
+        },
+        "resolution_m": null,
+        "source_id": "usgs_3dep_imageserver",
+        "time_window_utc": [
+          "2024-01-01T00:00:00+00:00",
+          "2025-01-06T23:59:59+00:00"
+        ],
+        "variable": "dem"
+      },
+      "request_id": "eaton_dem",
+      "status": "resumed",
+      "temporal_class": "post_event_evaluation_only",
+      "upstream": {
+        "extra": {
+          "bbox_service_crs": "-13161303.396488734,4043581.919453383,-13133473.523790417,4062420.520415545",
+          "bbox_wgs84": [
+            -118.23,
+            34.11,
+            -117.98,
+            34.25
+          ],
+          "nodata_note": "Preserve service nodata; do not recode missing coverage to zero.",
+          "service_name": "3DEPElevation",
+          "service_wkid": 3857,
+          "size": "928,628",
+          "source_url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer"
+        },
+        "license": "USGS public data generally allow broad use with attribution (docs/DATA_STANDARD.md license notes).",
+        "retrieved_at": "2026-07-07T13:45:00+00:00",
+        "source_id": "usgs_3dep_imageserver",
+        "upstream_version": null,
+        "urls": [
+          "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage"
+        ]
+      }
+    },
+    {
+      "checks": [
+        {
+          "detail": "declared=actual=EPSG:5070",
+          "name": "crs:eaton_fbfm40.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "int16",
+          "name": "dtype:eaton_fbfm40.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "0.0000 <= 0.5",
+          "name": "nodata_fraction:eaton_fbfm40.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "raster WGS84 bounds (-118.2301, 34.10998, -117.9799, 34.25002) vs request (-118.23, 34.11, -117.98, 34.25)",
+          "name": "bbox_coverage:eaton_fbfm40.tif",
+          "status": "PASS"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/la2025/eaton/rasters/eaton_fbfm40.tif": "f96bce109862021bda9703a4cf4a2f88d24bd3f6c6822409a675a783fc8878e2"
+      },
+      "outputs": [
+        "eaton/rasters/eaton_fbfm40.tif"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -118.23,
+          34.11,
+          -117.98,
+          34.25
+        ],
+        "params": {
+          "endpoint_params": {},
+          "fetch": {
+            "cell_size_m": 30,
+            "pixel_type": "S16"
+          }
+        },
+        "resolution_m": null,
+        "source_id": "landfire_fbfm40",
+        "time_window_utc": [
+          "2024-01-01T00:00:00+00:00",
+          "2025-01-06T23:59:59+00:00"
+        ],
+        "variable": "fuel_model"
+      },
+      "request_id": "eaton_fbfm40",
+      "status": "resumed",
+      "temporal_class": "post_event_evaluation_only",
+      "upstream": {
+        "extra": {
+          "bbox_service_crs": "-2016966.4779067393,1464254.9573233898,-1991104.4407062337,1474211.2388948228",
+          "bbox_wgs84": [
+            -118.23,
+            34.11,
+            -117.98,
+            34.25
+          ],
+          "nodata_note": "Preserve service nodata; do not recode missing coverage to zero.",
+          "service_name": "Landfire_LF2024/LF2024_FBFM40_CONUS",
+          "service_wkid": 5070,
+          "size": "863,332",
+          "source_url": "https://lfps.usgs.gov/arcgis/rest/services/Landfire_LF2024/LF2024_FBFM40_CONUS/ImageServer"
+        },
+        "license": "USGS/LANDFIRE public data generally allow broad use with attribution (docs/DATA_STANDARD.md license notes).",
+        "retrieved_at": "2026-07-07T13:45:06+00:00",
+        "source_id": "landfire_fbfm40",
+        "upstream_version": null,
+        "urls": [
+          "https://lfps.usgs.gov/arcgis/rest/services/Landfire_LF2024/LF2024_FBFM40_CONUS/ImageServer/exportImage"
+        ]
+      }
+    },
+    {
+      "checks": [
+        {
+          "detail": "declared=actual=EPSG:3857",
+          "name": "crs:eaton_tree_canopy_cover.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "uint8",
+          "name": "dtype:eaton_tree_canopy_cover.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "0.0000 <= 0.5",
+          "name": "nodata_fraction:eaton_tree_canopy_cover.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "raster WGS84 bounds (-118.23004, 34.11, -117.97996, 34.25) vs request (-118.23, 34.11, -117.98, 34.25)",
+          "name": "bbox_coverage:eaton_tree_canopy_cover.tif",
+          "status": "PASS"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/la2025/eaton/rasters/eaton_tree_canopy_cover.tif": "ab88e8d524896f096648939a9ceaf328529cc7c3a8f2bea4828c78b08992aea2"
+      },
+      "outputs": [
+        "eaton/rasters/eaton_tree_canopy_cover.tif"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -118.23,
+          34.11,
+          -117.98,
+          34.25
+        ],
+        "params": {
+          "endpoint_params": {},
+          "fetch": {
+            "cell_size_m": 30,
+            "pixel_type": "U8"
+          }
+        },
+        "resolution_m": null,
+        "source_id": "nlcd_tree_canopy",
+        "time_window_utc": [
+          "2024-01-01T00:00:00+00:00",
+          "2025-01-06T23:59:59+00:00"
+        ],
+        "variable": "canopy_cover"
+      },
+      "request_id": "eaton_tree_canopy",
+      "status": "resumed",
+      "temporal_class": "post_event_evaluation_only",
+      "upstream": {
+        "extra": {
+          "bbox_service_crs": "-13161303.396488734,4043581.919453383,-13133473.523790417,4062420.520415545",
+          "bbox_wgs84": [
+            -118.23,
+            34.11,
+            -117.98,
+            34.25
+          ],
+          "nodata_note": "Preserve service nodata; do not recode missing coverage to zero.",
+          "service_name": "Vegetation/USFS_EDW_NLCD_TCC_CONUS",
+          "service_wkid": 3857,
+          "size": "928,628",
+          "source_url": "https://imagery.geoplatform.gov/iipp/rest/services/Vegetation/USFS_EDW_NLCD_TCC_CONUS/ImageServer"
+        },
+        "license": "NLCD public data generally allow broad use with attribution (docs/DATA_STANDARD.md license notes).",
+        "retrieved_at": "2026-07-07T13:45:15+00:00",
+        "source_id": "nlcd_tree_canopy",
+        "upstream_version": null,
+        "urls": [
+          "https://imagery.geoplatform.gov/iipp/rest/services/Vegetation/USFS_EDW_NLCD_TCC_CONUS/ImageServer/exportImage"
+        ]
+      }
+    },
+    {
+      "checks": [
+        {
+          "detail": "12081",
+          "name": "feature_count:palisades_dins_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "12081 valid",
+          "name": "geometry_validity:palisades_dins_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "coordinate envelope (-118.6859, 34.0298, -118.49892, 34.12882)",
+          "name": "crs:palisades_dins_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "envelope (-118.6859, 34.0298, -118.49892, 34.12882) vs request (-118.75, 33.98, -118.4, 34.13)",
+          "name": "bbox_intersects:palisades_dins_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "found ['Point'], allowed ['Point']",
+          "name": "geometry_type:palisades_dins_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "all of ['OBJECTID', 'GLOBALID', 'DAMAGE'] present",
+          "name": "schema:palisades_dins_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "eval_only variable: post-fire fields are the labels themselves",
+          "name": "post_fire_tokens:palisades_dins_raw.geojson",
+          "status": "SKIP"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/la2025/palisades/palisades_dins_raw.geojson": "06276c4e8c778fd18e0b0d41cbb39b21bd9780fd58da6539d026138bccb4bf62"
+      },
+      "outputs": [
+        "palisades/palisades_dins_raw.geojson"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -118.75,
+          33.98,
+          -118.4,
+          34.13
+        ],
+        "params": {
+          "endpoint_params": {
+            "fire": "Palisades"
+          },
+          "fetch": {
+            "where": "1=1"
+          }
+        },
+        "resolution_m": null,
+        "source_id": "calfire_dins_2025",
+        "time_window_utc": [
+          "2025-01-07T00:00:00+00:00",
+          "2025-02-28T23:59:59+00:00"
+        ],
+        "variable": "damage_labels"
+      },
+      "request_id": "palisades_dins",
+      "status": "resumed",
+      "temporal_class": "post_event_evaluation_only",
+      "upstream": {
+        "extra": {
+          "downloaded_count": 12081,
+          "reported_count": 12081,
+          "where": "1=1"
+        },
+        "license": "Public agency disaster-inspection data; retain source attribution and check terms (docs/DATA_STANDARD.md, DINS license notes).",
+        "retrieved_at": "2026-07-07T13:45:17+00:00",
+        "source_id": "calfire_dins_2025",
+        "upstream_version": null,
+        "urls": [
+          "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/DINS_2025_Palisades_Public_View/FeatureServer/0"
+        ]
+      }
+    },
+    {
+      "checks": [
+        {
+          "detail": "1",
+          "name": "feature_count:palisades_frap_perimeter.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "1/1 OGC-invalid (first: Nested shells[-118.566198000409 34.0780440000255])",
+          "name": "geometry_validity:palisades_frap_perimeter.geojson",
+          "status": "WARN"
+        },
+        {
+          "detail": "coordinate envelope (-118.68587, 34.02985, -118.50057, 34.12936)",
+          "name": "crs:palisades_frap_perimeter.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "envelope (-118.68587, 34.02985, -118.50057, 34.12936) vs request (-118.75, 33.98, -118.4, 34.13)",
+          "name": "bbox_intersects:palisades_frap_perimeter.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "found ['MultiPolygon'], allowed ['MultiPolygon', 'Polygon']",
+          "name": "geometry_type:palisades_frap_perimeter.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "variable pins no required fields",
+          "name": "schema:palisades_frap_perimeter.geojson",
+          "status": "SKIP"
+        },
+        {
+          "detail": "22 fields clean",
+          "name": "post_fire_tokens:palisades_frap_perimeter.geojson",
+          "status": "PASS"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/la2025/palisades/palisades_frap_perimeter.geojson": "8953154f90bc7656b19ad1b3f9fe87aefe9fb7fab3afbf10d5a8ec802d0c5623"
+      },
+      "outputs": [
+        "palisades/palisades_frap_perimeter.geojson"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -118.75,
+          33.98,
+          -118.4,
+          34.13
+        ],
+        "params": {
+          "endpoint_params": {},
+          "fetch": {
+            "where": "FIRE_NAME = 'PALISADES' AND YEAR_ = 2025"
+          }
+        },
+        "resolution_m": null,
+        "source_id": "frap_fire_perimeters",
+        "time_window_utc": [
+          "2025-01-07T00:00:00+00:00",
+          "2025-01-31T23:59:59+00:00"
+        ],
+        "variable": "perimeter"
+      },
+      "request_id": "palisades_perimeter",
+      "status": "resumed",
+      "temporal_class": "post_event_evaluation_only",
+      "upstream": {
+        "extra": {
+          "downloaded_count": 1,
+          "reported_count": 1,
+          "where": "FIRE_NAME = 'PALISADES' AND YEAR_ = 2025"
+        },
+        "license": "TODO: not stated in the harvested script; docs/DATA_STANDARD.md names FRAP as the primary perimeter source without recording terms.",
+        "retrieved_at": "2026-07-07T13:45:19+00:00",
+        "source_id": "frap_fire_perimeters",
+        "upstream_version": null,
+        "urls": [
+          "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/California_Historic_Fire_Perimeters/FeatureServer/0"
+        ]
+      }
+    },
+    {
+      "checks": [
+        {
+          "detail": "declared=actual=EPSG:3857",
+          "name": "crs:palisades_dem_3dep.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "float32",
+          "name": "dtype:palisades_dem_3dep.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "0.0000 <= 0.5",
+          "name": "nodata_fraction:palisades_dem_3dep.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "raster WGS84 bounds (-118.75, 33.97999, -118.4, 34.13001) vs request (-118.75, 33.98, -118.4, 34.13)",
+          "name": "bbox_coverage:palisades_dem_3dep.tif",
+          "status": "PASS"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/la2025/palisades/rasters/palisades_dem_3dep.tif": "cfbee08c64453c24988676ddb3cefafdf506bfc8c5608bde6c325dd2bd504bad"
+      },
+      "outputs": [
+        "palisades/rasters/palisades_dem_3dep.tif"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -118.75,
+          33.98,
+          -118.4,
+          34.13
+        ],
+        "params": {
+          "endpoint_params": {},
+          "fetch": {
+            "cell_size_m": 30,
+            "pixel_type": "F32"
+          }
+        },
+        "resolution_m": null,
+        "source_id": "usgs_3dep_imageserver",
+        "time_window_utc": [
+          "2024-01-01T00:00:00+00:00",
+          "2025-01-06T23:59:59+00:00"
+        ],
+        "variable": "dem"
+      },
+      "request_id": "palisades_dem",
+      "status": "resumed",
+      "temporal_class": "post_event_evaluation_only",
+      "upstream": {
+        "extra": {
+          "bbox_service_crs": "-13219189.531701235,4026116.8308229977,-13180227.709923591,4046271.2358946237",
+          "bbox_wgs84": [
+            -118.75,
+            33.98,
+            -118.4,
+            34.13
+          ],
+          "nodata_note": "Preserve service nodata; do not recode missing coverage to zero.",
+          "service_name": "3DEPElevation",
+          "service_wkid": 3857,
+          "size": "1299,672",
+          "source_url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer"
+        },
+        "license": "USGS public data generally allow broad use with attribution (docs/DATA_STANDARD.md license notes).",
+        "retrieved_at": "2026-07-07T13:45:23+00:00",
+        "source_id": "usgs_3dep_imageserver",
+        "upstream_version": null,
+        "urls": [
+          "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage"
+        ]
+      }
+    },
+    {
+      "checks": [
+        {
+          "detail": "declared=actual=EPSG:5070",
+          "name": "crs:palisades_fbfm40.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "int16",
+          "name": "dtype:palisades_fbfm40.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "0.0000 <= 0.5",
+          "name": "nodata_fraction:palisades_fbfm40.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "raster WGS84 bounds (-118.74999, 33.97996, -118.40001, 34.13004) vs request (-118.75, 33.98, -118.4, 34.13)",
+          "name": "bbox_coverage:palisades_fbfm40.tif",
+          "status": "PASS"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/la2025/palisades/rasters/palisades_fbfm40.tif": "cf4741cc6ac4915411fc809051d9e53196f8bd554232880faf8de7e2a3014ddb"
+      },
+      "outputs": [
+        "palisades/rasters/palisades_fbfm40.tif"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -118.75,
+          33.98,
+          -118.4,
+          34.13
+        ],
+        "params": {
+          "endpoint_params": {},
+          "fetch": {
+            "cell_size_m": 30,
+            "pixel_type": "S16"
+          }
+        },
+        "resolution_m": null,
+        "source_id": "landfire_fbfm40",
+        "time_window_utc": [
+          "2024-01-01T00:00:00+00:00",
+          "2025-01-06T23:59:59+00:00"
+        ],
+        "variable": "fuel_model"
+      },
+      "request_id": "palisades_fbfm40",
+      "status": "resumed",
+      "temporal_class": "post_event_evaluation_only",
+      "upstream": {
+        "extra": {
+          "bbox_service_crs": "-2066697.9276054844,1461302.947055238,-2031583.2189339742,1470050.2340939753",
+          "bbox_wgs84": [
+            -118.75,
+            33.98,
+            -118.4,
+            34.13
+          ],
+          "nodata_note": "Preserve service nodata; do not recode missing coverage to zero.",
+          "service_name": "Landfire_LF2024/LF2024_FBFM40_CONUS",
+          "service_wkid": 5070,
+          "size": "1171,292",
+          "source_url": "https://lfps.usgs.gov/arcgis/rest/services/Landfire_LF2024/LF2024_FBFM40_CONUS/ImageServer"
+        },
+        "license": "USGS/LANDFIRE public data generally allow broad use with attribution (docs/DATA_STANDARD.md license notes).",
+        "retrieved_at": "2026-07-07T13:45:26+00:00",
+        "source_id": "landfire_fbfm40",
+        "upstream_version": null,
+        "urls": [
+          "https://lfps.usgs.gov/arcgis/rest/services/Landfire_LF2024/LF2024_FBFM40_CONUS/ImageServer/exportImage"
+        ]
+      }
+    },
+    {
+      "checks": [
+        {
+          "detail": "declared=actual=EPSG:3857",
+          "name": "crs:palisades_tree_canopy_cover.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "uint8",
+          "name": "dtype:palisades_tree_canopy_cover.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "0.0000 <= 0.5",
+          "name": "nodata_fraction:palisades_tree_canopy_cover.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "raster WGS84 bounds (-118.75, 33.97999, -118.4, 34.13001) vs request (-118.75, 33.98, -118.4, 34.13)",
+          "name": "bbox_coverage:palisades_tree_canopy_cover.tif",
+          "status": "PASS"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/la2025/palisades/rasters/palisades_tree_canopy_cover.tif": "aac466d9b6725b2315c6b866054f4ec4f6ca666152db73fcc656560791de482d"
+      },
+      "outputs": [
+        "palisades/rasters/palisades_tree_canopy_cover.tif"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -118.75,
+          33.98,
+          -118.4,
+          34.13
+        ],
+        "params": {
+          "endpoint_params": {},
+          "fetch": {
+            "cell_size_m": 30,
+            "pixel_type": "U8"
+          }
+        },
+        "resolution_m": null,
+        "source_id": "nlcd_tree_canopy",
+        "time_window_utc": [
+          "2024-01-01T00:00:00+00:00",
+          "2025-01-06T23:59:59+00:00"
+        ],
+        "variable": "canopy_cover"
+      },
+      "request_id": "palisades_tree_canopy",
+      "status": "resumed",
+      "temporal_class": "post_event_evaluation_only",
+      "upstream": {
+        "extra": {
+          "bbox_service_crs": "-13219189.531701235,4026116.8308229977,-13180227.709923591,4046271.2358946237",
+          "bbox_wgs84": [
+            -118.75,
+            33.98,
+            -118.4,
+            34.13
+          ],
+          "nodata_note": "Preserve service nodata; do not recode missing coverage to zero.",
+          "service_name": "Vegetation/USFS_EDW_NLCD_TCC_CONUS",
+          "service_wkid": 3857,
+          "size": "1299,672",
+          "source_url": "https://imagery.geoplatform.gov/iipp/rest/services/Vegetation/USFS_EDW_NLCD_TCC_CONUS/ImageServer"
+        },
+        "license": "NLCD public data generally allow broad use with attribution (docs/DATA_STANDARD.md license notes).",
+        "retrieved_at": "2026-07-07T13:46:06+00:00",
+        "source_id": "nlcd_tree_canopy",
+        "upstream_version": null,
+        "urls": [
+          "https://imagery.geoplatform.gov/iipp/rest/services/Vegetation/USFS_EDW_NLCD_TCC_CONUS/ImageServer/exportImage"
+        ]
+      }
+    }
+  ],
+  "schema": "acquisition_report_v1",
+  "staging": "/private/tmp/bench-wt-p1/derived/staging/la2025",
+  "transforms": [
+    {
+      "error": null,
+      "from": "eaton_dins",
+      "input_sha256": "927c1aecbead126dba403c65a47147d04264595e41bf2b2403560414e62ce3e5",
+      "kind": "dins_points",
+      "output": "eaton/eaton_dins_points.csv",
+      "report": {
+        "bbox_wgs84": [
+          -118.23,
+          34.11,
+          -117.98,
+          34.25
+        ],
+        "excluded_count": 0,
+        "excluded_sample": [],
+        "fire": "eaton",
+        "input_features": 18428,
+        "leakage_rule": "DINS DAMAGE is retained only as evaluation label damage_label/is_destroyed; it is not passed to the engine scoring input.",
+        "written_points": 18428
+      },
+      "sha256": "a0a4d7e1dc1f82345c8fecdb0a574becda64624f74878b165de3123d9ec69b05",
+      "status": "derived",
+      "transform_id": "eaton_dins_points"
+    },
+    {
+      "error": null,
+      "from": "palisades_dins",
+      "input_sha256": "06276c4e8c778fd18e0b0d41cbb39b21bd9780fd58da6539d026138bccb4bf62",
+      "kind": "dins_points",
+      "output": "palisades/palisades_dins_points.csv",
+      "report": {
+        "bbox_wgs84": [
+          -118.75,
+          33.98,
+          -118.4,
+          34.13
+        ],
+        "excluded_count": 0,
+        "excluded_sample": [],
+        "fire": "palisades",
+        "input_features": 12081,
+        "leakage_rule": "DINS DAMAGE is retained only as evaluation label damage_label/is_destroyed; it is not passed to the engine scoring input.",
+        "written_points": 12081
+      },
+      "sha256": "da001b8b47e3132f0f06d3c78af637be5b8ac0e8d1d3c946b555326c1c1ba91c",
+      "status": "derived",
+      "transform_id": "palisades_dins_points"
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "counts": {
+    "byte_identical": 6,
+    "drifted": 2,
+    "identical_modulo_volatile": 4,
+    "not_reproduced": 3
+  },
+  "kind": "pack_reproduction_proof",
+  "manifest": "data/MANIFEST-la2025.sha256",
+  "manifest_sha256": "d36b3fc9e9eda2a3ae577d47f5303829e654bb56604de85cdaccef331e457cd3",
+  "reference_root": "/Users/suryatejaadluri/agent-fire-physicist",
+  "rows": [
+    {
+      "evidence": "legacy run-log artifact of scripts/acquire/la_fires.py (script narration, not upstream data); the plan lane replaces it with receipts",
+      "manifest_path": "data/external/la2025/eaton/eaton_acquisition_report.json",
+      "manifest_sha256": "2dc508b4fd8d1184e553b08a99bcde4756f1a0e761683c0750c7a0e655d3d218",
+      "pack_relpath": "eaton/eaton_acquisition_report.json",
+      "status": "not_reproduced"
+    },
+    {
+      "manifest_path": "data/external/la2025/eaton/eaton_dins_points.csv",
+      "manifest_sha256": "a0a4d7e1dc1f82345c8fecdb0a574becda64624f74878b165de3123d9ec69b05",
+      "pack_relpath": "eaton/eaton_dins_points.csv",
+      "staged_sha256": "a0a4d7e1dc1f82345c8fecdb0a574becda64624f74878b165de3123d9ec69b05",
+      "status": "byte_identical"
+    },
+    {
+      "evidence": {
+        "volatile_keys_removed_reference": [
+          "metadata.retrieved_at"
+        ],
+        "volatile_keys_removed_staged": []
+      },
+      "manifest_path": "data/external/la2025/eaton/eaton_dins_raw.geojson",
+      "manifest_sha256": "23be398492f5906b5b4a1b05fd2c91d77873910b0c38c67b10f4721100cf112d",
+      "pack_relpath": "eaton/eaton_dins_raw.geojson",
+      "staged_sha256": "927c1aecbead126dba403c65a47147d04264595e41bf2b2403560414e62ce3e5",
+      "status": "identical_modulo_volatile"
+    },
+    {
+      "evidence": {
+        "volatile_keys_removed_reference": [
+          "metadata.retrieved_at",
+          "metadata.canonical_source",
+          "metadata.fallback",
+          "metadata.frap_query"
+        ],
+        "volatile_keys_removed_staged": []
+      },
+      "manifest_path": "data/external/la2025/eaton/eaton_frap_perimeter.geojson",
+      "manifest_sha256": "72c7561ca016f94c7a2fb3874fa0260d0cc742710227127628eafa0dfef5724e",
+      "pack_relpath": "eaton/eaton_frap_perimeter.geojson",
+      "staged_sha256": "287c634574ba9ee0e9979871eff92796161a6caca60c96ad23b98fd0e93de831",
+      "status": "identical_modulo_volatile"
+    },
+    {
+      "manifest_path": "data/external/la2025/eaton/rasters/eaton_dem_3dep.tif",
+      "manifest_sha256": "75071a36b25d290afb0a328ea71626e068666d929937744f9a29825be9c4fb18",
+      "pack_relpath": "eaton/rasters/eaton_dem_3dep.tif",
+      "staged_sha256": "75071a36b25d290afb0a328ea71626e068666d929937744f9a29825be9c4fb18",
+      "status": "byte_identical"
+    },
+    {
+      "evidence": {
+        "fetched": {
+          "bounds": [
+            -2016975.6264693579,
+            1464254.9573233898,
+            -1991095.292143615,
+            1474211.2388948228
+          ],
+          "crs": "EPSG:5070",
+          "dtype": "int16",
+          "shape": [
+            332,
+            863
+          ]
+        },
+        "pixels_differing": 0,
+        "pixels_total": 286516,
+        "reference": {
+          "bounds": [
+            -2016975.6264693602,
+            1464254.957323389,
+            -1991095.2921436138,
+            1474211.2388948232
+          ],
+          "crs": "EPSG:5070",
+          "dtype": "int16",
+          "shape": [
+            332,
+            863
+          ]
+        }
+      },
+      "manifest_path": "data/external/la2025/eaton/rasters/eaton_fbfm40.tif",
+      "manifest_sha256": "5df9f3658bba3afe0f921e501b0a8b305f7b4fcc02e06868ef9fc2881555f177",
+      "pack_relpath": "eaton/rasters/eaton_fbfm40.tif",
+      "staged_sha256": "f96bce109862021bda9703a4cf4a2f88d24bd3f6c6822409a675a783fc8878e2",
+      "status": "drifted"
+    },
+    {
+      "manifest_path": "data/external/la2025/eaton/rasters/eaton_tree_canopy_cover.tif",
+      "manifest_sha256": "ab88e8d524896f096648939a9ceaf328529cc7c3a8f2bea4828c78b08992aea2",
+      "pack_relpath": "eaton/rasters/eaton_tree_canopy_cover.tif",
+      "staged_sha256": "ab88e8d524896f096648939a9ceaf328529cc7c3a8f2bea4828c78b08992aea2",
+      "status": "byte_identical"
+    },
+    {
+      "evidence": "legacy run-log artifact of scripts/acquire/la_fires.py (script narration, not upstream data); the plan lane replaces it with receipts",
+      "manifest_path": "data/external/la2025/la2025_acquisition_summary.json",
+      "manifest_sha256": "dfb24c81218bb9ab18a95018c4fd357ce764ccbc5f200e2d9541df4f49fad434",
+      "pack_relpath": "la2025_acquisition_summary.json",
+      "status": "not_reproduced"
+    },
+    {
+      "evidence": "legacy run-log artifact of scripts/acquire/la_fires.py (script narration, not upstream data); the plan lane replaces it with receipts",
+      "manifest_path": "data/external/la2025/palisades/palisades_acquisition_report.json",
+      "manifest_sha256": "d2b03c626e6c70ff4786d4988af207c53636126291085f3ed41e9b20fd207ed3",
+      "pack_relpath": "palisades/palisades_acquisition_report.json",
+      "status": "not_reproduced"
+    },
+    {
+      "manifest_path": "data/external/la2025/palisades/palisades_dins_points.csv",
+      "manifest_sha256": "da001b8b47e3132f0f06d3c78af637be5b8ac0e8d1d3c946b555326c1c1ba91c",
+      "pack_relpath": "palisades/palisades_dins_points.csv",
+      "staged_sha256": "da001b8b47e3132f0f06d3c78af637be5b8ac0e8d1d3c946b555326c1c1ba91c",
+      "status": "byte_identical"
+    },
+    {
+      "evidence": {
+        "volatile_keys_removed_reference": [
+          "metadata.retrieved_at"
+        ],
+        "volatile_keys_removed_staged": []
+      },
+      "manifest_path": "data/external/la2025/palisades/palisades_dins_raw.geojson",
+      "manifest_sha256": "c8d82487c0378d5331d40b3d24523e7a97a0e2e4f74f89698338bca48252d713",
+      "pack_relpath": "palisades/palisades_dins_raw.geojson",
+      "staged_sha256": "06276c4e8c778fd18e0b0d41cbb39b21bd9780fd58da6539d026138bccb4bf62",
+      "status": "identical_modulo_volatile"
+    },
+    {
+      "evidence": {
+        "volatile_keys_removed_reference": [
+          "metadata.retrieved_at",
+          "metadata.canonical_source",
+          "metadata.fallback",
+          "metadata.frap_query"
+        ],
+        "volatile_keys_removed_staged": []
+      },
+      "manifest_path": "data/external/la2025/palisades/palisades_frap_perimeter.geojson",
+      "manifest_sha256": "5f3e980557a3c318aa5349b3cacec611382ea848af8cccd77d189509fe7c1bd6",
+      "pack_relpath": "palisades/palisades_frap_perimeter.geojson",
+      "staged_sha256": "8953154f90bc7656b19ad1b3f9fe87aefe9fb7fab3afbf10d5a8ec802d0c5623",
+      "status": "identical_modulo_volatile"
+    },
+    {
+      "manifest_path": "data/external/la2025/palisades/rasters/palisades_dem_3dep.tif",
+      "manifest_sha256": "cfbee08c64453c24988676ddb3cefafdf506bfc8c5608bde6c325dd2bd504bad",
+      "pack_relpath": "palisades/rasters/palisades_dem_3dep.tif",
+      "staged_sha256": "cfbee08c64453c24988676ddb3cefafdf506bfc8c5608bde6c325dd2bd504bad",
+      "status": "byte_identical"
+    },
+    {
+      "evidence": {
+        "fetched": {
+          "bounds": [
+            -2066697.9276054844,
+            1461298.4970937867,
+            -2031583.2189339742,
+            1470054.684055427
+          ],
+          "crs": "EPSG:5070",
+          "dtype": "int16",
+          "shape": [
+            292,
+            1171
+          ]
+        },
+        "pixels_differing": 0,
+        "pixels_total": 341932,
+        "reference": {
+          "bounds": [
+            -2066697.9276054844,
+            1461298.4970937865,
+            -2031583.2189339742,
+            1470054.6840554269
+          ],
+          "crs": "EPSG:5070",
+          "dtype": "int16",
+          "shape": [
+            292,
+            1171
+          ]
+        }
+      },
+      "manifest_path": "data/external/la2025/palisades/rasters/palisades_fbfm40.tif",
+      "manifest_sha256": "d5e25330645eea6ddfb935bb7d6ab522342b430766350a6b2b55b48f236384e3",
+      "pack_relpath": "palisades/rasters/palisades_fbfm40.tif",
+      "staged_sha256": "cf4741cc6ac4915411fc809051d9e53196f8bd554232880faf8de7e2a3014ddb",
+      "status": "drifted"
+    },
+    {
+      "manifest_path": "data/external/la2025/palisades/rasters/palisades_tree_canopy_cover.tif",
+      "manifest_sha256": "aac466d9b6725b2315c6b866054f4ec4f6ca666152db73fcc656560791de482d",
+      "pack_relpath": "palisades/rasters/palisades_tree_canopy_cover.tif",
+      "staged_sha256": "aac466d9b6725b2315c6b866054f4ec4f6ca666152db73fcc656560791de482d",
+      "status": "byte_identical"
+    }
+  ],
+  "staging": "derived/staging/la2025"
+}

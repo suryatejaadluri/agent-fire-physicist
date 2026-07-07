@@ -1,5 +1,14 @@
-# Data and environments never enter git
-data/
+# Data bytes and environments never enter git; committed exceptions are the
+# receipts about data: top-level manifests, per-event pack manifests, and the
+# per-event PLAN.yaml (ADR-002 decision 1 — the plan is a committed artifact).
+data/*
+!data/*.sha256
+!data/events/
+data/events/*
+!data/events/*/
+data/events/*/*
+!data/events/*/PLAN.yaml
+!data/events/*/MANIFEST.sha256
 .venv/
 
 # Caches and byproducts
