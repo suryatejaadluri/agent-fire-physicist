@@ -32,6 +32,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 # actual compare) is the shared receipt verifier in src/receipts.py (ADR-001
 # decision 7b); the names are re-exported here because this script is a gate
 # entrypoint whose import surface is pinned by tests.
+from src.fetch.admission import forecast_admission_errors  # noqa: E402
 from src.receipts import (  # noqa: E402, F401
     MANIFEST_REL,
     MAX_TOLERANCE,
@@ -41,6 +42,7 @@ from src.receipts import (  # noqa: E402, F401
     effective_tolerance,
     manifest_binding_error,
     manifest_digest,
+    parse_manifest,
     receipt_tolerance,
     tolerance_error,
 )
@@ -158,6 +160,23 @@ def main(argv: list[str] | None = None) -> int:
         error = _guard_receipt(name, receipt)
         if error is not None:
             print(f"\nBENCHMARK GATE: FAIL ({error})")
+            return 1
+
+    # Temporal admission (ADR-002 decision 3, second half): the gate's forecast
+    # lane may not consume any fragment whose acquisition receipt classifies it
+    # as anything but forecast_clean. Every entry of the binding manifest is
+    # checked; camp2018 predates the receipt lane and is allowlisted inside
+    # src/fetch/admission.py (pre-receipt-lane data, temporal law enforced by
+    # H7 review), so today's locked Camp data passes unchanged.
+    manifest_path = binding_manifest_path(PROJECT_ROOT)
+    if manifest_path.exists():
+        admission_errors = forecast_admission_errors(
+            (PROJECT_ROOT / entry.path for entry in parse_manifest(manifest_path)),
+            data_root=PROJECT_ROOT / "data",
+            root=PROJECT_ROOT,
+        )
+        if admission_errors:
+            print(f"\nBENCHMARK GATE: FAIL (temporal admission: {'; '.join(admission_errors)})")
             return 1
 
     python = sys.executable

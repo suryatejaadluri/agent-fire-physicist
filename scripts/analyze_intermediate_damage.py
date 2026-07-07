@@ -80,11 +80,22 @@ def file_sha256(path: Path) -> str | None:
     return receipts.sha256_file(path)
 
 
+def camp_manifest_path() -> Path:
+    # Camp manifest, dual-layout (event-pack first, legacy fallback); honours a
+    # runtime DATA_DIR override set by set_data_dir.
+    from src.data_paths import resolve_manifest_path
+
+    return resolve_manifest_path("camp2018")
+
+
 def manifest_hashes() -> dict[str, str]:
-    manifest = PROJECT_ROOT / "data" / "MANIFEST.sha256"
+    # Keys are normalized to legacy form ("data/raw/...") so the receipt's
+    # logical input paths match in both data layouts — the same pattern the
+    # benchmark gate's ablation lane uses.
+    manifest = camp_manifest_path()
     if not manifest.exists():
         return {}
-    return receipts.manifest_hashes(manifest)
+    return {entry.legacy_path: entry.sha256 for entry in receipts.parse_manifest(manifest)}
 
 
 def git_command(args: list[str]) -> subprocess.CompletedProcess[str]:
@@ -451,7 +462,7 @@ def build_receipt(df: pd.DataFrame, paths: dict[str, Path], args: argparse.Names
             name: path_record(path, rel_paths[name], manifest) for name, path in paths.items()
         },
         "manifest_verification": {
-            "manifest_path": "data/MANIFEST.sha256",
+            "manifest_path": repo_rel(camp_manifest_path()),
             "manifest_entry_count": len(manifest),
             "listed_analysis_inputs_match_manifest": all(
                 path_record(path, rel_paths[name], manifest)["matches_manifest"]

@@ -51,6 +51,8 @@ from src.engine.forecast import origin_decay_score, wind_exposure_from_origin  #
 # perimeter-blind code path never reaches for the final perimeter.
 from src.engine import forecast as forecast_engine  # noqa: E402
 from src.data_paths import legacy_relpath, resolve_data_path, resolve_manifest_path  # noqa: E402
+from src.fetch.admission import assert_forecast_admissible  # noqa: E402
+from src.receipts import parse_manifest as receipts_parse_manifest  # noqa: E402
 from src.engine.reconstructor import reconstruct_fire_exposure  # noqa: E402
 from src.spatial.analysis import load_fire_perimeter  # noqa: E402
 from src.validation.ground_truth import load_ground_truth  # noqa: E402
@@ -109,17 +111,13 @@ def rel(path: Path) -> str:
 
 def parse_manifest(data_dir: Path) -> dict[str, str]:
     # Camp manifest, dual-layout; keys normalized to legacy form so lookups by
-    # the receipt's legacy-form logical paths work in both layouts.
+    # the receipt's legacy-form logical paths work in both layouts. Parsing
+    # goes through the canonical src.receipts.parse_manifest (ManifestEntry
+    # already carries the legacy-form key).
     manifest = resolve_manifest_path("camp2018", root=data_dir)
     if not manifest.exists():
         return {}
-    entries = {}
-    for line in manifest.read_text(encoding="utf-8").splitlines():
-        if not line.strip():
-            continue
-        digest, rel_path = line.split(maxsplit=1)
-        entries["data/" + legacy_relpath(rel_path)] = digest
-    return entries
+    return {entry.legacy_path: entry.sha256 for entry in receipts_parse_manifest(manifest)}
 
 
 def data_hashes(data_dir: Path, paths: list[Path]) -> dict[str, dict[str, Any]]:
@@ -387,6 +385,12 @@ def build_receipt(args: argparse.Namespace) -> dict[str, Any]:
     blind_input_paths = [resolve_data_path("raw/camp_fire_full_with_addresses.csv", root=data_dir)]
     blind_input_paths.extend(path for path in paths.values() if path is not None)
     assert_no_final_perimeter_in_blind_inputs(data_dir, blind_input_paths)
+    # Temporal admission (ADR-002 decision 3, second half): the blind legs are
+    # forecast mode, so any receipt-classified non-forecast_clean fragment is
+    # refused. camp2018 predates the receipt lane and is allowlisted in
+    # src/fetch/admission.py (pre-receipt-lane data, temporal law enforced by
+    # H7 review).
+    assert_forecast_admissible(blind_input_paths, data_root=data_dir)
 
     rasters = load_rasters(paths)
     ignition_only = compute_blind_leg(parcels_gdf, rasters, "ignition_point_only")

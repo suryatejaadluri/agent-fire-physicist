@@ -62,12 +62,33 @@ def test_catalog_loads_from_the_committed_files(catalog) -> None:
     assert len(catalog.variables) == 13
 
 
+# Negative-control ratchet (ADR-002 decision 4): the count of sources whose
+# control is still the explicit TODO placeholder is pinned and may only ever
+# DECREASE. Lower the pin when you convert a TODO into a machine-readable
+# control; never raise it.
+NEGATIVE_CONTROL_TODO_PIN = 20
+
+
 def test_every_source_carries_license_temporal_and_control(catalog) -> None:
     for spec in catalog.sources.values():
         assert spec.license, spec.source_id
         assert spec.temporal.model in ("archive_cycled", "revisioned", "live_service")
         # A control is either machine-readable or an explicit TODO — never absent.
         assert spec.has_negative_control or spec.negative_control == "TODO", spec.source_id
+
+
+def test_negative_control_todo_count_only_ever_decreases(catalog) -> None:
+    todo_sources = sorted(
+        spec.source_id
+        for spec in catalog.sources.values()
+        if spec.negative_control == "TODO"
+    )
+    assert len(todo_sources) <= NEGATIVE_CONTROL_TODO_PIN, (
+        f"{len(todo_sources)} sources carry a TODO negative control, above the pinned "
+        f"{NEGATIVE_CONTROL_TODO_PIN}. A new source must ship a machine-readable negative "
+        "control (ADR-002 decision 4) — add the control; do NOT bump the pin. "
+        f"TODO sources: {todo_sources}"
+    )
 
 
 def test_every_harvested_from_script_exists_on_disk(catalog) -> None:
