@@ -163,6 +163,29 @@ def test_bbox_undercoverage_fails(tmp_path):
     assert by_name(checks, "bbox_coverage:").status == "FAIL"
 
 
+def test_bbox_coverage_catches_conic_crs_corner_clipping(tmp_path):
+    # Regression: an EPSG:5070 raster spanning only the transformed SW/NE
+    # corners of the request (exactly what the two-corner export bbox used
+    # to acquire) misses the request's NW/SE corners by ~5.3 km, yet
+    # corner-point comparison in WGS84 blessed it. The densified request
+    # envelope must sit inside the raster's own rectangle.
+    pyproj = pytest.importorskip("pyproj")
+
+    transformer = pyproj.Transformer.from_crs("EPSG:4326", "EPSG:5070", always_xy=True)
+    minx, miny = transformer.transform(BBOX[0], BBOX[1])
+    maxx, maxy = transformer.transform(BBOX[2], BBOX[3])
+    clipped = write_raster(
+        tmp_path / "clipped.tif", crs="EPSG:5070", bbox=(minx, miny, maxx, maxy)
+    )
+    checks = verify_result(result_for(clipped, extra={"service_wkid": 5070}), DEM_VARIABLE)
+    assert by_name(checks, "bbox_coverage:").status == "FAIL"
+
+    envelope = transformer.transform_bounds(*BBOX, densify_pts=21)
+    covering = write_raster(tmp_path / "covering.tif", crs="EPSG:5070", bbox=envelope)
+    checks = verify_result(result_for(covering, extra={"service_wkid": 5070}), DEM_VARIABLE)
+    assert by_name(checks, "bbox_coverage:").status == "PASS"
+
+
 def test_unreadable_raster_fails(tmp_path):
     path = tmp_path / "dem.tif"
     path.write_bytes(b"not a tiff")
