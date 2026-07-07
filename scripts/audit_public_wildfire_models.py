@@ -148,7 +148,7 @@ FIRSTSTREET_NOTE = {
 # perimeter) is the honest pre-event comparator for the pre-event WRC products;
 # the hindcast leg is reported only as the perimeter-conditional upper bound.
 PERIMETER_BLIND_ABLATION_RECEIPT = (
-    PROJECT_ROOT / "results" / "perimeter_blind_ablation_receipt.json"
+    PROJECT_ROOT / "receipts" / "reference" / "perimeter_blind_ablation_receipt.json"
 )
 
 
@@ -900,9 +900,9 @@ def run_audit(fires: list[str], receipt_path: Path, summary_path: Path, manifest
 # CLI
 # ---------------------------------------------------------------------------
 
-DEFAULT_MANIFEST = PROJECT_ROOT / "receipts" / "public_model_audit" / "acquisition_manifest.json"
-DEFAULT_RECEIPT = PROJECT_ROOT / "receipts" / "public_model_audit" / "receipt.json"
-DEFAULT_SUMMARY = PROJECT_ROOT / "receipts" / "public_model_audit" / "RUN_SUMMARY.md"
+DEFAULT_MANIFEST = PROJECT_ROOT / "receipts" / "runs" / "public_model_audit" / "acquisition_manifest.json"
+DEFAULT_RECEIPT = PROJECT_ROOT / "receipts" / "runs" / "public_model_audit" / "receipt.json"
+DEFAULT_SUMMARY = PROJECT_ROOT / "receipts" / "runs" / "public_model_audit" / "RUN_SUMMARY.md"
 
 
 def _resolve_fires(selected: list[str] | None) -> list[str]:

@@ -4,10 +4,10 @@
 The gate is intentionally evaluation-only: it verifies locked data and then
 recomputes and freezes TWO receipts, never training or fitting a model.
 
-  - forecast_receipt.json (PRIMARY / headline): the perimeter-blind forecast.
+  - receipts/reference/forecast_receipt.json (PRIMARY / headline): the perimeter-blind forecast.
     The gate re-runs scripts/ablation_perimeter_blind.py and reads its
     ignition_point_only leg (overall ~0.6708 / edge ~0.7424).
-  - reconstruction_receipt.json (hindcast lane): the Config D reconstruction that
+  - receipts/reference/reconstruction_receipt.json (hindcast lane): the Config D reconstruction that
     conditions on the observed final perimeter (overall ~0.7104 / edge ~0.8141).
     Recomputed via scripts/validate_reconstruction.py --config D.
 
@@ -29,8 +29,8 @@ from typing import Any
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-FORECAST_RECEIPT = PROJECT_ROOT / "forecast_receipt.json"
-RECONSTRUCTION_RECEIPT = PROJECT_ROOT / "reconstruction_receipt.json"
+FORECAST_RECEIPT = PROJECT_ROOT / "receipts" / "reference" / "forecast_receipt.json"
+RECONSTRUCTION_RECEIPT = PROJECT_ROOT / "receipts" / "reference" / "reconstruction_receipt.json"
 
 # Hard ceiling on the pass/fail tolerance. The receipt is PR-editable, so it may
 # request a *tighter* tolerance but never a looser one. A receipt asking for
@@ -205,13 +205,13 @@ def build_parser() -> argparse.ArgumentParser:
         "--forecast-receipt",
         type=Path,
         default=FORECAST_RECEIPT,
-        help="Primary (headline) forecast receipt JSON. Defaults to forecast_receipt.json.",
+        help="Primary (headline) forecast receipt JSON. Defaults to receipts/reference/forecast_receipt.json.",
     )
     parser.add_argument(
         "--reconstruction-receipt",
         type=Path,
         default=RECONSTRUCTION_RECEIPT,
-        help="Hindcast reconstruction receipt JSON. Defaults to reconstruction_receipt.json.",
+        help="Hindcast reconstruction receipt JSON. Defaults to receipts/reference/reconstruction_receipt.json.",
     )
     return parser
 

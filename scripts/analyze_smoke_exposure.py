@@ -51,7 +51,7 @@ ANALYSIS_NAME = "smoke_exposure_probe"
 
 DEFAULT_SAMPLE_DIR = PROJECT_ROOT / "receipts" / "blind_spot_agent_probe"
 DEFAULT_HMS_DIR = PROJECT_ROOT / "derived" / "external" / "hms"
-DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "receipts" / "smoke_exposure_probe"
+DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "receipts" / "runs" / "smoke_exposure_probe"
 
 # NOAA HMS density convention, fixed a priori (micrograms per cubic meter).
 DENSITY_UGM3 = {"Light": 5.0, "Medium": 16.0, "Heavy": 27.0}

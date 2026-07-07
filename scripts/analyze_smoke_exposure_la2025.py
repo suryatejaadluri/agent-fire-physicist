@@ -71,7 +71,7 @@ SCHEMA_VERSION = 1
 ANALYSIS_NAME = "smoke_exposure_la2025"
 
 DEFAULT_HRRR_DIR = PROJECT_ROOT / "derived" / "external" / "hrrr_smoke_la2025"
-DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "receipts" / "smoke_exposure_la2025"
+DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "receipts" / "runs" / "smoke_exposure_la2025"
 
 # Analysis windows, fixed a priori (UTC). The shared event window covers both
 # ignitions (2025-01-07) through full containment of both fires (2025-01-31).

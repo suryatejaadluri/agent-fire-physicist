@@ -94,8 +94,8 @@ from src.config import CAMP_FIRE  # noqa: E402
 from src.engine.reconstructor import reconstruct_fire_exposure  # noqa: E402
 from src.spatial.analysis import load_fire_perimeter  # noqa: E402
 
-DEFAULT_RECEIPT = PROJECT_ROOT / "receipts" / "wrc_enrichment" / "receipt.json"
-DEFAULT_SUMMARY = PROJECT_ROOT / "receipts" / "wrc_enrichment" / "RUN_SUMMARY.md"
+DEFAULT_RECEIPT = PROJECT_ROOT / "receipts" / "runs" / "wrc_enrichment" / "receipt.json"
+DEFAULT_SUMMARY = PROJECT_ROOT / "receipts" / "runs" / "wrc_enrichment" / "RUN_SUMMARY.md"
 
 BOOTSTRAP_DRAWS = 1000
 BOOTSTRAP_SEED = 20260706

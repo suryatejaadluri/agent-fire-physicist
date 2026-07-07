@@ -56,9 +56,9 @@ On the **Camp Fire 2018**:
 - **Forecast — AUC 0.6708 overall, 0.7424 on the hard edge zone** (the buildings
   near the fire's edge, where the call is hardest). Perimeter-blind. Recomputed by
   the gate from `scripts/ablation_perimeter_blind.py`; receipt:
-  `forecast_receipt.json`.
+  `receipts/reference/forecast_receipt.json`.
 - **Reconstruction (hindcast) — AUC 0.7104 overall, 0.8141 edge.** Conditions on
-  the final perimeter; receipt: `reconstruction_receipt.json`. An earlier
+  the final perimeter; receipt: `receipts/reference/reconstruction_receipt.json`. An earlier
   pure-physics hindcast (0.739 / 0.827) was reproduced exactly on 2026-07-02 and
   is documented in `REPRODUCTION.md`; it too is a hindcast reference, not a
   forecast.
