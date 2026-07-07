@@ -13,7 +13,8 @@ import numpy as np
 import pandas as pd
 import geopandas as gpd
 
-from src.config import CAMP_FIRE, EXTERNAL_DIR, PROJECT_ROOT
+from src.config import CAMP_FIRE
+from src.data_paths import resolve_data_path
 from src.spatial.distance import signed_distance_to_perimeter
 from src.engine.wind import compute_wind_exposure_perimeter
 from src.engine.ember import ember_probability_zones
@@ -39,10 +40,10 @@ from src.data.fetch_fuel import load_fuel_raster, get_fuel_model_at
 from src.data.fetch_terrain import load_dem, get_elevation_at
 
 FLAGSHIP_RASTER_PATHS = {
-    "dem": PROJECT_ROOT / "data/external/dem/paradise_dem_3dep.tif",
-    "fuel": EXTERNAL_DIR / "landfire/fbfm40.tif",
-    "canopy": EXTERNAL_DIR / "nlcd/tree_canopy_cover.tif",
-    "ndvi": EXTERNAL_DIR / "ndvi/camp_fire_ndvi_pre.tif",
+    "dem": resolve_data_path("external/dem/paradise_dem_3dep.tif"),
+    "fuel": resolve_data_path("external/landfire/fbfm40.tif"),
+    "canopy": resolve_data_path("external/nlcd/tree_canopy_cover.tif"),
+    "ndvi": resolve_data_path("external/ndvi/camp_fire_ndvi_pre.tif"),
 }
 
 NON_BURNABLE_FUEL_MODELS = {91, 92, 93, 98, 99}
