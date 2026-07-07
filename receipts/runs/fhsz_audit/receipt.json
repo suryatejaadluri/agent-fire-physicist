@@ -1,0 +1,1036 @@
+{
+  "acquisition_manifest": "receipts/runs/fhsz_audit/acquisition_manifest.json",
+  "bootstrap": {
+    "design": "paired: one resample of buildings per draw, shared across editions and the distance column within a fire and zone; percentile 95% CIs; edge zone resampled as its own population",
+    "draws": 1000,
+    "seed": 20260707
+  },
+  "command": "experiments/fhsz-audit/audit_fhsz.py audit --fire all",
+  "comparators_frozen": {
+    "engine_forecast_note": "The engine's forecast-mode leg is frozen for the Camp Fire only (receipts/reference/forecast_receipt.json headline: overall 0.6708, edge 0.7424; identical to the forecast_composite rows of the enrichment receipt). No frozen forecast-mode leg exists for Palisades/Eaton (no repo-encoded ignition point), which constrains how K2 can be evaluated.",
+    "per_fire": {
+      "camp": {
+        "edge": {
+          "distance_only": {
+            "auc": 0.7854145491421786,
+            "auc_ci95": [
+              0.7682364551737335,
+              0.8012791738927468
+            ]
+          },
+          "engine_forecast": {
+            "auc": 0.7424089999271515,
+            "auc_ci95": [
+              0.7248360999632066,
+              0.7609133483093239
+            ]
+          },
+          "wrc_bp": {
+            "auc": 0.20407761500542898,
+            "auc_ci95": [
+              0.18793227776847068,
+              0.22032343791607042
+            ]
+          },
+          "wrc_rps": {
+            "auc": 0.1972717612137737,
+            "auc_ci95": [
+              0.18096562088152743,
+              0.21307390444181368
+            ]
+          }
+        },
+        "overall": {
+          "distance_only": {
+            "auc": 0.6758446379820308,
+            "auc_ci95": [
+              0.6664950408651027,
+              0.6847594632164764
+            ]
+          },
+          "engine_forecast": {
+            "auc": 0.670801281796669,
+            "auc_ci95": [
+              0.6615773926068643,
+              0.6793313691527566
+            ]
+          },
+          "wrc_bp": {
+            "auc": 0.3203869177653558,
+            "auc_ci95": [
+              0.3107503045039925,
+              0.33017221815409803
+            ]
+          },
+          "wrc_rps": {
+            "auc": 0.3069663546027551,
+            "auc_ci95": [
+              0.29782853066666787,
+              0.3164755546144603
+            ]
+          }
+        }
+      },
+      "eaton": {
+        "edge": {
+          "distance_only": {
+            "auc": 0.8612052104031745,
+            "auc_ci95": [
+              0.8553431471744394,
+              0.8674063848208446
+            ]
+          },
+          "wrc_bp": {
+            "auc": 0.4932516445648331,
+            "auc_ci95": [
+              0.48417135021882185,
+              0.5020147452251276
+            ]
+          },
+          "wrc_rps": {
+            "auc": 0.48754422416164533,
+            "auc_ci95": [
+              0.47889732116601946,
+              0.49564043775660027
+            ]
+          }
+        },
+        "overall": {
+          "distance_only": {
+            "auc": 0.8520285320370253,
+            "auc_ci95": [
+              0.8464340886633691,
+              0.8576513023536045
+            ]
+          },
+          "wrc_bp": {
+            "auc": 0.5351089909960278,
+            "auc_ci95": [
+              0.5269560377162011,
+              0.5429047746552385
+            ]
+          },
+          "wrc_rps": {
+            "auc": 0.5294982235209436,
+            "auc_ci95": [
+              0.5217262002366934,
+              0.5371740239312771
+            ]
+          }
+        }
+      },
+      "palisades": {
+        "edge": {
+          "distance_only": {
+            "auc": 0.7366057637740149,
+            "auc_ci95": [
+              0.7266832577159701,
+              0.7462169889436954
+            ]
+          },
+          "wrc_bp": {
+            "auc": 0.34451013578217804,
+            "auc_ci95": [
+              0.3347248740898234,
+              0.3535753639704015
+            ]
+          },
+          "wrc_rps": {
+            "auc": 0.34078869285271035,
+            "auc_ci95": [
+              0.3311248014254497,
+              0.34989592931791474
+            ]
+          }
+        },
+        "overall": {
+          "distance_only": {
+            "auc": 0.7234287433015574,
+            "auc_ci95": [
+              0.7137688382539915,
+              0.7330650747130688
+            ]
+          },
+          "wrc_bp": {
+            "auc": 0.34960704980577795,
+            "auc_ci95": [
+              0.3396655533544527,
+              0.35955358821124894
+            ]
+          },
+          "wrc_rps": {
+            "auc": 0.3462468213263126,
+            "auc_ci95": [
+              0.336288088681509,
+              0.3557916580290646
+            ]
+          }
+        }
+      }
+    },
+    "source_receipts": {
+      "engine_forecast_reference": "receipts/reference/forecast_receipt.json",
+      "wrc_and_distance": "receipts/runs/wrc_enrichment/receipt.json"
+    }
+  },
+  "data_hashes": {
+    "staging/fhsz/camp/camp_lra0711_byphase.geojson": "55a2626d4345edef8f13d2f8f4bb620a986c2c1d44c7a4cacc754a85739869eb",
+    "staging/fhsz/camp/camp_lra2011.geojson": "46fc8e02e0213704b4b275cdac67aadf137a0d6317f6da6e087f9749c3214ac9",
+    "staging/fhsz/camp/camp_lra2025.geojson": "54592cb02db441e09c15adac398a7c4ad95d88cfe819be07bd8de4b0593c5a38",
+    "staging/fhsz/camp/camp_sra2007.geojson": "a687758a355c5c13d62d28c5b2d66a456a20cc8ff9f21d14197161da91d17ec7",
+    "staging/fhsz/camp/camp_sra2024.geojson": "5e38bbff536d101e5fc640f687ab7967b13bdb66daebc1638731f20a121bee95",
+    "staging/fhsz/eaton/eaton_lra0711_byphase.geojson": "7811b21a20ff0110b251cce0383f014b70a17081caac08b6126e8679d4b74473",
+    "staging/fhsz/eaton/eaton_lra2011.geojson": "de2e843cb04d33d28a6844675e148b8e4eb3df58afca86c0199a074712ebd529",
+    "staging/fhsz/eaton/eaton_lra2025.geojson": "cb3abd7fafe39e46d7b118aa1cb7ad0d9738b87e32d6407d10837fbd026c4028",
+    "staging/fhsz/eaton/eaton_sra2024.geojson": "62384d195f9f41d6be1340cc34a4ee50ccfeea0792abe7918e2487555f20dcbe",
+    "staging/fhsz/palisades/palisades_lra0711_byphase.geojson": "7811b21a20ff0110b251cce0383f014b70a17081caac08b6126e8679d4b74473",
+    "staging/fhsz/palisades/palisades_lra2011.geojson": "aba27013640e364089d27b1caf70d8920b223dd2a64a87f82765ccc9f28cf83c",
+    "staging/fhsz/palisades/palisades_lra2025.geojson": "baebaa88deeb785b2b6eb3c54b75892da26478e4f776ffb38f345b9614622933",
+    "staging/fhsz/palisades/palisades_sra2024.geojson": "7384c036c4d3ec6995c43484d82fc63c2d785435d9c2a641ccf7300d0fc49b6b"
+  },
+  "deviations": [
+    "D1: the prereg-named geoportal item 31219c833eb54598ba83d09fa0adb346 returns 404 (pre-registered hosting-move risk). Official live services substituted and fingerprinted: services.gis.ca.gov Environment/Fire_Severity_Zones layers 0-1 (2007 SRA, 2007-2011 LRA VH) and CAL FIRE AGOL FHSZSRA_23_3 / FHSZLRA25_v1_All; CAL FIRE's FHSZLRA0711_ByPhase pulled as an independent cross-check of the legacy LRA surface.",
+    "D2: experiments/ layout and src/receipts.py come from open PRs #37/#39 (unmerged at branch time); this run creates experiments/fhsz-audit/ consistent with ADR-001 M3 and adopts src/receipts.py verbatim (identical blob) so the receipt writes through the shared module. LEDGER.md entry deferred until #37 merges.",
+    "D3: acquisition and result-claiming ride one PR as separate commits (founder blanket overnight authorization Jul 7); the founder sign-off gate is preserved by leaving the PR unmerged.",
+    "D4: K2 operationalization: 'matches' = frozen forecast-leg point AUC inside Edition A's 95% CI; 'beats' = CI entirely above it. The frozen forecast-mode leg exists only for Camp, so K2's ALL-three-fires condition is not evaluable on this run; the Camp comparison is reported.",
+    "D5: map-level verdict aggregation for non-skillful outcomes (prereg triggers are per-fire): unanimous/majority per-fire verdict, ties resolved to the weaker claim (honest-but-blind)."
+  ],
+  "editions": {
+    "camp": {
+      "a": {
+        "lra": "lra2011",
+        "sra": "sra2007"
+      },
+      "b": {
+        "lra": "lra2025",
+        "sra": "sra2024"
+      }
+    },
+    "eaton": {
+      "a": {
+        "lra": "lra2011",
+        "sra": "sra2024"
+      },
+      "b": {
+        "lra": "lra2025",
+        "sra": "sra2024"
+      }
+    },
+    "palisades": {
+      "a": {
+        "lra": "lra2011",
+        "sra": "sra2024"
+      },
+      "b": {
+        "lra": "lra2025",
+        "sra": "sra2024"
+      }
+    }
+  },
+  "engine_commit": "aba786968908c4bc2f21866e1cd18792f275e46b",
+  "environment": {
+    "cwd": "/private/tmp/bench-wt-w5fhsz",
+    "executable": "/Users/suryatejaadluri/repos/agent-fire-physicist/.venv/bin/python",
+    "platform": "macOS-15.6-arm64-arm-64bit",
+    "python": "3.11.14 (main, Oct  9 2025, 16:16:55) [Clang 17.0.0 (clang-1700.6.3.2)]"
+  },
+  "eval_set_provenance": "Frozen benchmark eval sets, imported not re-derived: Camp via scripts.validate_reconstruction.load_data (full DINS working set), LA via scripts.validate_la_fires.load_points; edge zone -1000m..+500m from the final perimeter (reporting slice only). Identical buildings to the frozen WRC receipts.",
+  "evaluation_only": true,
+  "fires": [
+    {
+      "distance_reproduction_check": {
+        "abs_delta": 1.1102230246251565e-16,
+        "frozen_receipt_auc": 0.6758446379820308,
+        "recomputed_auc": 0.6758446379820309,
+        "within_0.005": true
+      },
+      "editions": {
+        "a": {
+          "class_counts": {
+            "0": 275,
+            "1": 418,
+            "2": 1152,
+            "3": 21779
+          },
+          "coverage": {
+            "n_both_zoned_overlap": 2,
+            "n_lra_zoned": 16356,
+            "n_sra_zoned": 6995,
+            "n_unzoned": 275
+          },
+          "degenerate_coverage": true,
+          "layer_roles": {
+            "lra": "lra2011",
+            "sra": "sra2007"
+          },
+          "modal_class": 3,
+          "modal_class_share": 0.9219014561462919,
+          "multi_polygon_matches": {
+            "lra": 0,
+            "sra": 0
+          },
+          "share_all_in_very_high": 0.9219014561462919,
+          "share_destroyed_in_very_high": 0.9668155711550734,
+          "spearman_vs_distance_only_score": 0.27956576019135726
+        },
+        "b": {
+          "class_counts": {
+            "0": 11,
+            "1": 1,
+            "2": 720,
+            "3": 22892
+          },
+          "coverage": {
+            "n_both_zoned_overlap": 0,
+            "n_lra_zoned": 16560,
+            "n_sra_zoned": 7053,
+            "n_unzoned": 11
+          },
+          "degenerate_coverage": true,
+          "layer_roles": {
+            "lra": "lra2025",
+            "sra": "sra2024"
+          },
+          "modal_class": 3,
+          "modal_class_share": 0.9690145614629191,
+          "multi_polygon_matches": {
+            "lra": 0,
+            "sra": 0
+          },
+          "share_all_in_very_high": 0.9690145614629191,
+          "share_destroyed_in_very_high": 0.9915443522654754,
+          "spearman_vs_distance_only_score": 0.2346825020452295
+        }
+      },
+      "fire": "camp",
+      "gis_data_redteam": {
+        "lra0711_byphase": {
+          "crs": "EPSG:4326",
+          "invalid_geometries_repaired": 1,
+          "n_polygons": 1,
+          "null_class_values": 0,
+          "path": "staging/fhsz/camp/camp_lra0711_byphase.geojson"
+        },
+        "lra2011": {
+          "crs": "EPSG:4326",
+          "invalid_geometries_repaired": 0,
+          "n_polygons": 3,
+          "null_class_values": 0,
+          "path": "staging/fhsz/camp/camp_lra2011.geojson"
+        },
+        "lra2025": {
+          "crs": "EPSG:4326",
+          "invalid_geometries_repaired": 1,
+          "n_polygons": 18,
+          "null_class_values": 0,
+          "path": "staging/fhsz/camp/camp_lra2025.geojson"
+        },
+        "sra2007": {
+          "crs": "EPSG:4326",
+          "invalid_geometries_repaired": 2,
+          "n_polygons": 60,
+          "null_class_values": 0,
+          "path": "staging/fhsz/camp/camp_sra2007.geojson"
+        },
+        "sra2024": {
+          "crs": "EPSG:4326",
+          "invalid_geometries_repaired": 2,
+          "n_polygons": 62,
+          "null_class_values": 0,
+          "path": "staging/fhsz/camp/camp_sra2024.geojson"
+        }
+      },
+      "ignition": "2018-11-08",
+      "lra_cross_check": {
+        "agreement_share": 0.9998730104977989,
+        "layer": "lra0711_byphase",
+        "n_disagreements": 3,
+        "n_vh_lra0711_byphase": 16355,
+        "n_vh_lra2011": 16356
+      },
+      "n_destroyed": 18804,
+      "n_total_eval_points": 23624,
+      "orientation_probe": {
+        "edition_a": {
+          "urban_class": 3.0,
+          "wildland_class": 0.0,
+          "wildland_ge_urban": false
+        },
+        "edition_b": {
+          "urban_class": 3.0,
+          "wildland_class": 0.0,
+          "wildland_ge_urban": false
+        },
+        "reading": "Higher class = higher zoned hazard. If destroyed urban cores sit in LOW/unzoned classes while adjacent wildland is zoned high, a below-0.5 AUC is genuine regulatory blindness to urban conflagration, not an encoding inversion in this harness.",
+        "urban_point": {
+          "lonlat": [
+            -121.6062,
+            39.7596
+          ],
+          "name": "urban_paradise_core"
+        },
+        "wildland_point": {
+          "lonlat": [
+            -121.45,
+            39.83
+          ],
+          "name": "wildland_forest"
+        }
+      },
+      "reclassification_b_vs_a": {
+        "share_downgraded": 0.0036403657297663394,
+        "share_reclassified_among_destroyed": 0.029780897681344395,
+        "share_reclassified_b_vs_a": 0.0692092786996275,
+        "share_upgraded": 0.06556891296986116
+      },
+      "zones": {
+        "edge": {
+          "n": 2695,
+          "n_destroyed": 1054,
+          "scorers": {
+            "distance_only": {
+              "auc": 0.7854145491421786,
+              "auc_ci95": [
+                0.7683902135877672,
+                0.8021264595726018
+              ]
+            },
+            "fhsz_edition_a": {
+              "auc": 0.7088824442910383,
+              "auc_ci95": [
+                0.6950655358920517,
+                0.7233093710048456
+              ]
+            },
+            "fhsz_edition_b": {
+              "auc": 0.6140329576425723,
+              "auc_ci95": [
+                0.6019097005896912,
+                0.6261207418257324
+              ],
+              "delta_vs_edition_a": {
+                "ci95": [
+                  -0.10622977841613858,
+                  -0.08359395219567158
+                ],
+                "delta": -0.09484948664846604,
+                "labeled": "post-fire revision, not forecast skill (prereg 2.5 hindsight-uptake)"
+              }
+            }
+          }
+        },
+        "overall": {
+          "n": 23624,
+          "n_destroyed": 18804,
+          "scorers": {
+            "distance_only": {
+              "auc": 0.6758446379820309,
+              "auc_ci95": [
+                0.6657664710290563,
+                0.6851409056139711
+              ]
+            },
+            "fhsz_edition_a": {
+              "auc": 0.6102712541959379,
+              "auc_ci95": [
+                0.6044085824092925,
+                0.616785479749805
+              ]
+            },
+            "fhsz_edition_b": {
+              "auc": 0.5552063611432546,
+              "auc_ci95": [
+                0.5504756502366429,
+                0.5598994606853422
+              ],
+              "delta_vs_edition_a": {
+                "ci95": [
+                  -0.0602413283392885,
+                  -0.04968858990362124
+                ],
+                "delta": -0.05506489305268325,
+                "labeled": "post-fire revision, not forecast skill (prereg 2.5 hindsight-uptake)"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "distance_reproduction_check": {
+        "abs_delta": 1.1102230246251565e-16,
+        "frozen_receipt_auc": 0.7234287433015574,
+        "recomputed_auc": 0.7234287433015573,
+        "within_0.005": true
+      },
+      "editions": {
+        "a": {
+          "class_counts": {
+            "0": 15,
+            "3": 12066
+          },
+          "coverage": {
+            "n_both_zoned_overlap": 0,
+            "n_lra_zoned": 11145,
+            "n_sra_zoned": 921,
+            "n_unzoned": 15
+          },
+          "degenerate_coverage": true,
+          "layer_roles": {
+            "lra": "lra2011",
+            "sra": "sra2024"
+          },
+          "modal_class": 3,
+          "modal_class_share": 0.998758380928731,
+          "multi_polygon_matches": {
+            "lra": 0,
+            "sra": 0
+          },
+          "share_all_in_very_high": 0.998758380928731,
+          "share_destroyed_in_very_high": 0.9997078159240321,
+          "spearman_vs_distance_only_score": -0.03661037867062866
+        },
+        "b": {
+          "class_counts": {
+            "0": 51,
+            "3": 12030
+          },
+          "coverage": {
+            "n_both_zoned_overlap": 0,
+            "n_lra_zoned": 11109,
+            "n_sra_zoned": 921,
+            "n_unzoned": 51
+          },
+          "degenerate_coverage": true,
+          "layer_roles": {
+            "lra": "lra2025",
+            "sra": "sra2024"
+          },
+          "modal_class": 3,
+          "modal_class_share": 0.9957784951576856,
+          "multi_polygon_matches": {
+            "lra": 0,
+            "sra": 0
+          },
+          "share_all_in_very_high": 0.9957784951576856,
+          "share_destroyed_in_very_high": 0.9948867786705624,
+          "spearman_vs_distance_only_score": 0.01984747764605815
+        }
+      },
+      "fire": "palisades",
+      "gis_data_redteam": {
+        "lra0711_byphase": {
+          "crs": "EPSG:4326",
+          "invalid_geometries_repaired": 1,
+          "n_polygons": 1,
+          "null_class_values": 0,
+          "path": "staging/fhsz/palisades/palisades_lra0711_byphase.geojson"
+        },
+        "lra2011": {
+          "crs": "EPSG:4326",
+          "invalid_geometries_repaired": 0,
+          "n_polygons": 12,
+          "null_class_values": 0,
+          "path": "staging/fhsz/palisades/palisades_lra2011.geojson"
+        },
+        "lra2025": {
+          "crs": "EPSG:4326",
+          "invalid_geometries_repaired": 3,
+          "n_polygons": 119,
+          "null_class_values": 0,
+          "path": "staging/fhsz/palisades/palisades_lra2025.geojson"
+        },
+        "sra2024": {
+          "crs": "EPSG:4326",
+          "invalid_geometries_repaired": 1,
+          "n_polygons": 3,
+          "null_class_values": 0,
+          "path": "staging/fhsz/palisades/palisades_sra2024.geojson"
+        }
+      },
+      "ignition": "2025-01-07",
+      "lra_cross_check": {
+        "agreement_share": 1.0,
+        "layer": "lra0711_byphase",
+        "n_disagreements": 0,
+        "n_vh_lra0711_byphase": 11145,
+        "n_vh_lra2011": 11145
+      },
+      "n_destroyed": 6845,
+      "n_total_eval_points": 12081,
+      "orientation_probe": {
+        "edition_a": {
+          "urban_class": 3.0,
+          "wildland_class": 3.0,
+          "wildland_ge_urban": true
+        },
+        "edition_b": {
+          "urban_class": 3.0,
+          "wildland_class": 3.0,
+          "wildland_ge_urban": true
+        },
+        "reading": "Higher class = higher zoned hazard. If destroyed urban cores sit in LOW/unzoned classes while adjacent wildland is zoned high, a below-0.5 AUC is genuine regulatory blindness to urban conflagration, not an encoding inversion in this harness.",
+        "urban_point": {
+          "lonlat": [
+            -118.531,
+            34.045
+          ],
+          "name": "urban_residential"
+        },
+        "wildland_point": {
+          "lonlat": [
+            -118.61,
+            34.085
+          ],
+          "name": "wildland_chaparral"
+        }
+      },
+      "reclassification_b_vs_a": {
+        "share_downgraded": 0.0030626603757967054,
+        "share_reclassified_among_destroyed": 0.004821037253469686,
+        "share_reclassified_b_vs_a": 0.003145434980547968,
+        "share_upgraded": 8.277460475126231e-05
+      },
+      "zones": {
+        "edge": {
+          "n": 11757,
+          "n_destroyed": 6665,
+          "scorers": {
+            "distance_only": {
+              "auc": 0.736605763774015,
+              "auc_ci95": [
+                0.7268941591560187,
+                0.7459125843746762
+              ]
+            },
+            "fhsz_edition_a": {
+              "auc": 0.5003177542225304,
+              "auc_ci95": [
+                0.49994611697011077,
+                0.5007846715680432
+              ]
+            },
+            "fhsz_edition_b": {
+              "auc": 0.4981367150507187,
+              "auc_ci95": [
+                0.49711522849593015,
+                0.49908355458212256
+              ],
+              "delta_vs_edition_a": {
+                "ci95": [
+                  -0.0031849113199838505,
+                  -0.0012339125859356136
+                ],
+                "delta": -0.0021810391718117272,
+                "labeled": "post-fire revision, not forecast skill (prereg 2.5 hindsight-uptake)"
+              }
+            }
+          }
+        },
+        "overall": {
+          "n": 12081,
+          "n_destroyed": 6845,
+          "scorers": {
+            "distance_only": {
+              "auc": 0.7234287433015573,
+              "auc_ci95": [
+                0.713593870765032,
+                0.7331070664982874
+              ]
+            },
+            "fhsz_edition_a": {
+              "auc": 0.5010953136151864,
+              "auc_ci95": [
+                0.5004319288307407,
+                0.5018178721880322
+              ]
+            },
+            "fhsz_edition_b": {
+              "auc": 0.4989712732161063,
+              "auc_ci95": [
+                0.4978497385009992,
+                0.5001019069705261
+              ],
+              "delta_vs_edition_a": {
+                "ci95": [
+                  -0.0030439746000699972,
+                  -0.0012131661336557194
+                ],
+                "delta": -0.0021240403990801515,
+                "labeled": "post-fire revision, not forecast skill (prereg 2.5 hindsight-uptake)"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "distance_reproduction_check": {
+        "abs_delta": 2.220446049250313e-16,
+        "frozen_receipt_auc": 0.8520285320370253,
+        "recomputed_auc": 0.8520285320370256,
+        "within_0.005": true
+      },
+      "editions": {
+        "a": {
+          "class_counts": {
+            "0": 14100,
+            "3": 4328
+          },
+          "coverage": {
+            "n_both_zoned_overlap": 0,
+            "n_lra_zoned": 4145,
+            "n_sra_zoned": 183,
+            "n_unzoned": 14100
+          },
+          "degenerate_coverage": false,
+          "layer_roles": {
+            "lra": "lra2011",
+            "sra": "sra2024"
+          },
+          "modal_class": 0,
+          "modal_class_share": 0.7651400043412199,
+          "multi_polygon_matches": {
+            "lra": 0,
+            "sra": 0
+          },
+          "share_all_in_very_high": 0.23485999565878013,
+          "share_destroyed_in_very_high": 0.1727359592313409,
+          "spearman_vs_distance_only_score": -0.0159883711873517
+        },
+        "b": {
+          "class_counts": {
+            "0": 10897,
+            "1": 1372,
+            "2": 1435,
+            "3": 4724
+          },
+          "coverage": {
+            "n_both_zoned_overlap": 0,
+            "n_lra_zoned": 18187,
+            "n_sra_zoned": 183,
+            "n_unzoned": 58
+          },
+          "degenerate_coverage": false,
+          "layer_roles": {
+            "lra": "lra2025",
+            "sra": "sra2024"
+          },
+          "modal_class": 0,
+          "modal_class_share": 0.5913284132841329,
+          "multi_polygon_matches": {
+            "lra": 0,
+            "sra": 0
+          },
+          "share_all_in_very_high": 0.25634903407857607,
+          "share_destroyed_in_very_high": 0.20416180061577663,
+          "spearman_vs_distance_only_score": 0.09387546361203106
+        }
+      },
+      "fire": "eaton",
+      "gis_data_redteam": {
+        "lra0711_byphase": {
+          "crs": "EPSG:4326",
+          "invalid_geometries_repaired": 1,
+          "n_polygons": 1,
+          "null_class_values": 0,
+          "path": "staging/fhsz/eaton/eaton_lra0711_byphase.geojson"
+        },
+        "lra2011": {
+          "crs": "EPSG:4326",
+          "invalid_geometries_repaired": 0,
+          "n_polygons": 15,
+          "null_class_values": 0,
+          "path": "staging/fhsz/eaton/eaton_lra2011.geojson"
+        },
+        "lra2025": {
+          "crs": "EPSG:4326",
+          "invalid_geometries_repaired": 3,
+          "n_polygons": 5,
+          "null_class_values": 0,
+          "path": "staging/fhsz/eaton/eaton_lra2025.geojson"
+        },
+        "sra2024": {
+          "crs": "EPSG:4326",
+          "invalid_geometries_repaired": 0,
+          "n_polygons": 19,
+          "null_class_values": 0,
+          "path": "staging/fhsz/eaton/eaton_sra2024.geojson"
+        }
+      },
+      "ignition": "2025-01-07",
+      "lra_cross_check": {
+        "agreement_share": 1.0,
+        "layer": "lra0711_byphase",
+        "n_disagreements": 0,
+        "n_vh_lra0711_byphase": 4145,
+        "n_vh_lra2011": 4145
+      },
+      "n_destroyed": 9419,
+      "n_total_eval_points": 18428,
+      "orientation_probe": {
+        "edition_a": {
+          "urban_class": 0.0,
+          "wildland_class": 0.0,
+          "wildland_ge_urban": true
+        },
+        "edition_b": {
+          "urban_class": 0.0,
+          "wildland_class": 0.0,
+          "wildland_ge_urban": true
+        },
+        "reading": "Higher class = higher zoned hazard. If destroyed urban cores sit in LOW/unzoned classes while adjacent wildland is zoned high, a below-0.5 AUC is genuine regulatory blindness to urban conflagration, not an encoding inversion in this harness.",
+        "urban_point": {
+          "lonlat": [
+            -118.131,
+            34.19
+          ],
+          "name": "urban_altadena"
+        },
+        "wildland_point": {
+          "lonlat": [
+            -118.09,
+            34.235
+          ],
+          "name": "wildland_angeles_nf"
+        }
+      },
+      "reclassification_b_vs_a": {
+        "share_downgraded": 0.023551117864119817,
+        "share_reclassified_among_destroyed": 0.22794351842021446,
+        "share_reclassified_b_vs_a": 0.20278923377469069,
+        "share_upgraded": 0.17923811591057087
+      },
+      "zones": {
+        "edge": {
+          "n": 15992,
+          "n_destroyed": 7447,
+          "scorers": {
+            "distance_only": {
+              "auc": 0.8612052104031744,
+              "auc_ci95": [
+                0.8551936889562585,
+                0.8668352235510041
+              ]
+            },
+            "fhsz_edition_a": {
+              "auc": 0.4108365863453405,
+              "auc_ci95": [
+                0.4051284968130084,
+                0.4171013450251268
+              ]
+            },
+            "fhsz_edition_b": {
+              "auc": 0.42599720293742643,
+              "auc_ci95": [
+                0.4192894556349484,
+                0.4337491947238232
+              ],
+              "delta_vs_edition_a": {
+                "ci95": [
+                  0.010631251969062998,
+                  0.020235349076629022
+                ],
+                "delta": 0.015160616592085951,
+                "labeled": "post-fire revision, not forecast skill (prereg 2.5 hindsight-uptake)"
+              }
+            }
+          }
+        },
+        "overall": {
+          "n": 18428,
+          "n_destroyed": 9419,
+          "scorers": {
+            "distance_only": {
+              "auc": 0.8520285320370256,
+              "auc_ci95": [
+                0.8466356201352463,
+                0.8575160057121376
+              ]
+            },
+            "fhsz_edition_a": {
+              "auc": 0.4364623297100205,
+              "auc_ci95": [
+                0.4301963326773376,
+                0.4426508145809081
+              ]
+            },
+            "fhsz_edition_b": {
+              "auc": 0.4613375205794783,
+              "auc_ci95": [
+                0.45422524832840216,
+                0.46864255227341856
+              ],
+              "delta_vs_edition_a": {
+                "ci95": [
+                  0.01995261374753419,
+                  0.0294332641638677
+                ],
+                "delta": 0.024875190869457775,
+                "labeled": "post-fire revision, not forecast skill (prereg 2.5 hindsight-uptake)"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "generated_at": "2026-07-07T13:12:55.710624+00:00",
+  "hash_mismatches_vs_manifest": [],
+  "in_force_documentation": {
+    "camp": {
+      "edition_a": "2007 SRA map (adopted 2007-11-07) + 2007-2011 recommended Very High zones in LRA (Town of Paradise recommended 2008-2011)",
+      "ignition": "2018-11-08",
+      "sources": [
+        "https://osfm.fire.ca.gov/what-we-do/community-wildfire-preparedness-and-mitigation/fire-hazard-severity-zones",
+        "https://osfm.fire.ca.gov/what-we-do/community-wildfire-preparedness-and-mitigation/fire-hazard-severity-zones/fire-hazard-severity-zones-maps"
+      ]
+    },
+    "eaton": {
+      "edition_a": "2024 SRA map (effective 2024-04-01) + 2011 LRA Very High maps for the City/County of Los Angeles (2025 LRA maps released 2025-02-10..2025-03-24, after the fire)",
+      "ignition": "2025-01-07",
+      "sources": [
+        "https://osfm.fire.ca.gov/what-we-do/community-wildfire-preparedness-and-mitigation/fire-hazard-severity-zones",
+        "https://lcf.ca.gov/cal-fire-releases-2025-local-responsibility-area-fire-hazard-severity-zone-maps-for-los-angeles-county/"
+      ]
+    },
+    "palisades": {
+      "edition_a": "2024 SRA map (effective 2024-04-01) + 2011 LRA Very High maps for the City/County of Los Angeles (2025 LRA maps released 2025-02-10..2025-03-24, after the fire)",
+      "ignition": "2025-01-07",
+      "sources": [
+        "https://osfm.fire.ca.gov/what-we-do/community-wildfire-preparedness-and-mitigation/fire-hazard-severity-zones",
+        "https://lcf.ca.gov/cal-fire-releases-2025-local-responsibility-area-fire-hazard-severity-zone-maps-for-los-angeles-county/",
+        "https://www.napacounty.gov/3849/2025-Fire-Hazard-Severity-Zone-Maps"
+      ]
+    }
+  },
+  "interpretation": "verdict (edition A, the map in force at ignition): honest-but-blind. Per-fire edition-A verdicts: camp degenerate-coverage (AUC 0.6103, CI [0.6044, 0.6168], modal share 0.922), palisades degenerate-coverage (AUC 0.5011, CI [0.5004, 0.5018], modal share 0.999), eaton inverse (AUC 0.4365, CI [0.4302, 0.4427], modal share 0.765).\n\ncamp: edition A put 96.7% of the destroyed buildings in Very High (edition B: 99.2%); edition B reclassified 6.9% of the evaluation buildings (6.6% upgraded). Spearman vs the distance shortcut: edition A 0.2796.\n\npalisades: edition A put 100.0% of the destroyed buildings in Very High (edition B: 99.5%); edition B reclassified 0.3% of the evaluation buildings (0.0% upgraded). Spearman vs the distance shortcut: edition A -0.0366.\n\neaton: edition A put 17.3% of the destroyed buildings in Very High (edition B: 20.4%); edition B reclassified 20.3% of the evaluation buildings (17.9% upgraded). Spearman vs the distance shortcut: edition A -0.0160.\n\nkill criteria: K1 not fired; K2 not fired (not evaluable on all three fires: the frozen forecast-mode leg exists only for Camp).\n\nhonest auditor's read: FHSZ is a hazard-zoning tool with regulatory purposes (disclosure, Chapter 7A building standards, defensible space). This audit measures one narrow thing -- per-building discrimination within three urban firestorms -- and a blind or degenerate verdict is NOT an accusation of negligence against OSFM. The differentiated content of this receipt is the side-by-side of the map legally in force the day before ignition against the post-fire revision, graded building by building on locked, fingerprinted evaluation sets.",
+  "leakage_statement": "DINS damage fields enter only as evaluation labels, after sampling. The FHSZ polygon layers receive only building lon/lat. Edition A predates each ignition (adoption/effective dates in in_force_documentation and the acquisition manifest); Edition B is post-fire by construction and labeled as such.",
+  "no_fit": true,
+  "prereg": "PREREG-W5-02, vault prereg-w1-fourth-fire-w5-next-receipt-2026-07-07.md Part 2 (locked 2026-07-07 before any FHSZ download)",
+  "question": "Does California's legally load-bearing FHSZ map, in the edition in force the day before each ignition, discriminate destroyed from surviving buildings within three urban firestorms -- and did the post-fire 2025 revision change that?",
+  "study": "W5 receipt #2 \u2014 CAL FIRE/OSFM Fire Hazard Severity Zones, dual-edition audit (in force at ignition vs post-fire revision)",
+  "verdicts": {
+    "edition_a_map_verdict": "honest-but-blind",
+    "k1_apparatus_exhausted": {
+      "fired": false,
+      "trigger": "degenerate-coverage on all three fires for BOTH editions"
+    },
+    "k2_receipts_show_nothing": {
+      "evaluable_on_all_three_fires": false,
+      "fired": false,
+      "per_fire": {
+        "camp": {
+          "beats": false,
+          "edition_a_ci95": [
+            0.6044085824092925,
+            0.616785479749805
+          ],
+          "engine_forecast_auc": 0.670801281796669,
+          "evaluable": true,
+          "matches": false,
+          "matches_or_beats": false
+        },
+        "eaton": {
+          "evaluable": false,
+          "reason": "no frozen forecast-mode leg for this fire"
+        },
+        "palisades": {
+          "evaluable": false,
+          "reason": "no frozen forecast-mode leg for this fire"
+        }
+      },
+      "trigger": "Edition A per-building AUC CI matches or beats the engine's frozen forecast-mode leg on ALL three fires"
+    },
+    "map_verdict_aggregation_note": "The honest-and-skillful trigger (CI above 0.5 on >=2 of 3 fires, non-degenerate) is applied exactly as pre-registered. For the non-skillful outcomes the prereg defines per-fire triggers; the map-level label is the unanimous/majority per-fire verdict (operationalization noted in deviations).",
+    "per_fire": {
+      "camp": {
+        "edition_a": {
+          "ci_position": "above_half",
+          "modal_class_share": 0.9219014561462919,
+          "orientation_ok": false,
+          "overall_auc": 0.6102712541959379,
+          "overall_auc_ci95": [
+            0.6044085824092925,
+            0.616785479749805
+          ],
+          "verdict": "degenerate-coverage"
+        },
+        "edition_b": {
+          "ci_position": "above_half",
+          "modal_class_share": 0.9690145614629191,
+          "orientation_ok": false,
+          "overall_auc": 0.5552063611432546,
+          "overall_auc_ci95": [
+            0.5504756502366429,
+            0.5598994606853422
+          ],
+          "verdict": "degenerate-coverage"
+        }
+      },
+      "eaton": {
+        "edition_a": {
+          "ci_position": "below_half",
+          "modal_class_share": 0.7651400043412199,
+          "orientation_ok": true,
+          "overall_auc": 0.4364623297100205,
+          "overall_auc_ci95": [
+            0.4301963326773376,
+            0.4426508145809081
+          ],
+          "verdict": "inverse"
+        },
+        "edition_b": {
+          "ci_position": "below_half",
+          "modal_class_share": 0.5913284132841329,
+          "orientation_ok": true,
+          "overall_auc": 0.4613375205794783,
+          "overall_auc_ci95": [
+            0.45422524832840216,
+            0.46864255227341856
+          ],
+          "verdict": "inverse"
+        }
+      },
+      "palisades": {
+        "edition_a": {
+          "ci_position": "above_half",
+          "modal_class_share": 0.998758380928731,
+          "orientation_ok": true,
+          "overall_auc": 0.5010953136151864,
+          "overall_auc_ci95": [
+            0.5004319288307407,
+            0.5018178721880322
+          ],
+          "verdict": "degenerate-coverage"
+        },
+        "edition_b": {
+          "ci_position": "includes_half",
+          "modal_class_share": 0.9957784951576856,
+          "orientation_ok": true,
+          "overall_auc": 0.4989712732161063,
+          "overall_auc_ci95": [
+            0.4978497385009992,
+            0.5001019069705261
+          ],
+          "verdict": "degenerate-coverage"
+        }
+      }
+    }
+  },
+  "zone_encoding": {
+    "nonwildland_note": "The 2025 LRA edition serves -3 = NonWildland (evaluated, not a wildland hazard zone); it encodes to 0, the prereg's 'unzoned' class.",
+    "ordinal": {
+      "High": 2,
+      "Moderate": 1,
+      "Very High": 3,
+      "unzoned": 0
+    },
+    "served_class_map": {
+      "-3": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3
+    }
+  }
+}
