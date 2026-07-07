@@ -14,6 +14,15 @@ Detection is AST-only (no module is executed). Two import shapes are resolved:
   filename under experiments/ and attic/ to its owning directory, which makes
   those path-based loads trivially detectable from the import statement alone.
 
+Dotted imports additionally must RESOLVE: a ``scripts.x``/``src.x`` import
+whose module file does not exist under scripts/ or src/ is either dead code or
+a sys.path trick reaching a leaf module by a spine-shaped name (that is how a
+broken ``scripts.analyze_wrc_enrichment`` import in an experiment stayed
+invisible to the zone check — the head segment looked like a legal zone). An
+unresolvable dotted import whose terminal module file lives in a leaf dir is
+attributed to that leaf's zone, so a sibling reach is a sibling violation no
+matter how the module is spelled.
+
 Relative imports (level > 0) cannot leave their own package and are ignored.
 """
 
@@ -62,16 +71,33 @@ def _imported_modules(path: Path) -> set[str]:
     return modules
 
 
+def _module_resolves(module: str) -> bool:
+    """True if a dotted module name maps to a real file/package in this repo.
+
+    ``a.b.c`` resolves as ``a/b/c.py``, ``a/b/c/__init__.py``, or a namespace
+    package directory ``a/b/c/`` — the same shapes the runtime import system
+    accepts with the project root on sys.path.
+    """
+    base = PROJECT_ROOT.joinpath(*module.split("."))
+    return base.with_suffix(".py").is_file() or (base / "__init__.py").is_file() or base.is_dir()
+
+
 def _leaf_zones_imported(path: Path, owners: dict[str, set[tuple[str, ...]]]) -> set[tuple]:
     """Every experiments/attic zone the file imports from, however it loads it."""
     zones: set[tuple[str, ...]] = set()
     for module in _imported_modules(path):
-        head = module.split(".")[0]
+        parts = module.split(".")
+        head = parts[0]
         if head in LEAF_TOPS:
-            parts = module.split(".")
             zones.add(tuple(parts[:2]) if len(parts) > 1 else (head,))
         elif head in owners:
             zones.update(owners[head])
+        elif head in ("scripts", SPINE_TOP) and not _module_resolves(module):
+            # A spine-shaped dotted import with no file behind it: if the
+            # terminal module's file lives in a leaf dir, this is a path-trick
+            # load of that leaf, and it belongs to that leaf's zone.
+            if parts[-1] in owners:
+                zones.update(owners[parts[-1]])
     return zones
 
 
@@ -98,6 +124,25 @@ def test_spine_imports_no_leaf_and_no_scripts() -> None:
     assert violations == [], (
         f"ADR-001 decision 4: src/ imports nothing from experiments/, attic/, "
         f"or scripts/. Violations: {violations}"
+    )
+
+
+def test_every_dotted_spine_or_scripts_import_resolves_to_a_file() -> None:
+    violations = []
+    for top in (*LEAF_TOPS, "scripts", SPINE_TOP):
+        for path in _python_files(top):
+            for module in sorted(_imported_modules(path)):
+                if module.split(".")[0] not in ("scripts", SPINE_TOP):
+                    continue
+                if not _module_resolves(module):
+                    violations.append(
+                        f"{path.relative_to(PROJECT_ROOT)} imports {module}, "
+                        "which resolves to no module file"
+                    )
+    assert violations == [], (
+        "every scripts.*/src.* dotted import must resolve to a real module "
+        "file; a dangling dotted import is dead code or a sys.path trick "
+        f"reaching into a leaf dir. Violations: {violations}"
     )
 
 

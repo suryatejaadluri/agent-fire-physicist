@@ -97,6 +97,86 @@ def test_backup_events_layout_pack_manifest(tmp_path: Path) -> None:
     assert copied.read_bytes() == b"alpha"
 
 
+def test_backup_verifies_pack_manifest_against_legacy_tree(tmp_path: Path) -> None:
+    """Dual layout, direction 1: pack-form manifest entries on a legacy flat
+    tree must verify through the legacy-fallback mapping (src/data_paths.py
+    semantics: camp2018 owns the flat tree)."""
+    src = _make_source(tmp_path, {"data/a.bin": b"alpha", "data/sub/b.bin": b"beta"})
+    _write_manifest(
+        src,
+        {
+            "data/events/camp2018/a.bin": _sha256(src / "data/a.bin"),
+            "data/events/camp2018/sub/b.bin": _sha256(src / "data/sub/b.bin"),
+        },
+        manifest_rel="data/events/camp2018/MANIFEST.sha256",
+    )
+    result = _run(src, tmp_path / "dest")
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_backup_verifies_legacy_manifest_against_pack_tree(tmp_path: Path) -> None:
+    """Dual layout, direction 2: legacy-form manifest entries on a migrated
+    tree must verify at the event-pack location."""
+    src = _make_source(
+        tmp_path,
+        {
+            "data/events/camp2018/a.bin": b"alpha",
+            "data/events/la2025/eaton/c.bin": b"gamma",
+        },
+    )
+    _write_manifest(
+        src,
+        {
+            "data/a.bin": _sha256(src / "data/events/camp2018/a.bin"),
+            "data/external/la2025/eaton/c.bin": _sha256(src / "data/events/la2025/eaton/c.bin"),
+        },
+    )
+    result = _run(src, tmp_path / "dest")
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_backup_fallback_still_fails_on_wrong_bytes(tmp_path: Path) -> None:
+    """The fallback maps paths, never weakens hashing: wrong bytes at the
+    alternate location must still fail the verify loop."""
+    src = _make_source(tmp_path, {"data/a.bin": b"tampered"})
+    _write_manifest(
+        src,
+        {"data/events/camp2018/a.bin": hashlib.sha256(b"alpha").hexdigest()},
+        manifest_rel="data/events/camp2018/MANIFEST.sha256",
+    )
+    result = _run(src, tmp_path / "dest")
+    assert result.returncode != 0
+    assert "hash mismatch" in result.stderr
+
+
+def test_backup_missing_in_both_layouts_fails(tmp_path: Path) -> None:
+    src = _make_source(tmp_path, {"data/a.bin": b"alpha"})
+    _write_manifest(
+        src,
+        {
+            "data/a.bin": _sha256(src / "data/a.bin"),
+            "data/events/camp2018/ghost.bin": "0" * 64,
+        },
+        manifest_rel="data/events/camp2018/MANIFEST.sha256",
+    )
+    result = _run(src, tmp_path / "dest")
+    assert result.returncode != 0
+    assert "not a regular file" in result.stderr
+
+
+def test_backup_rsync_failure_is_loud(tmp_path: Path) -> None:
+    """macOS openrsync exits 23 silently on a dangling symlink; the script must
+    name the failure and the offending links instead of dying mutely."""
+    src = _make_source(tmp_path, {"data/a.bin": b"alpha"})
+    os.symlink("/nonexistent/ghost-target", src / "data" / "ghost.bin")
+    _write_manifest(src, {"data/a.bin": _sha256(src / "data/a.bin")})
+
+    result = _run(src, tmp_path / "dest")
+    assert result.returncode != 0
+    assert "backup rsync failed" in result.stderr
+    assert "ghost.bin" in result.stderr
+
+
 def test_backup_dereferences_symlinked_source(tmp_path: Path) -> None:
     """A symlinked source file must land in the snapshot as real dereferenced bytes.
 

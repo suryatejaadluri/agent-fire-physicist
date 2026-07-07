@@ -24,7 +24,11 @@ Two designers wrote independent proposals without seeing each other's work (adr0
 
 **6. There are two ways data gets admitted, with two different gates.** This merges the gate ideas from both designs. A *new* source or a *new* plan enters through a pull request — it is small, human-readable, carries its citations, and a human judges it right at the plan level (design A's approach). But *re-running* an already-registered plan is admitted automatically by machine (design B's approach): the machine checks that the receipt is consistent, independently re-computes the hash, and on a sample basis independently re-fetches the data to check it — so the thing doing the fetching is never allowed to be the sole judge of its own work. (An "oracle" here means the trusted source of truth you check an answer against.) No founder sign-off is needed for routine mechanical data admission. The founder's gate stays where judgment actually matters: on plans, and on anything that frozen, permanent receipts will end up citing.
 
+*Status (2026-07-08): partially implemented. Receipt-consistency and hash re-computation are real (`lock_pack` tamper checks, `acquire_verify`). The sample-basis independent re-fetch admission is NOT implemented — deferred to P4, tracked. Until then, re-locks are guarded by hashes plus the H7 review lane, not by independent re-fetching.*
+
 **7. Two trust tiers.** This is adopted from design B. Some fragments are PROVISIONAL: sealed and auto-validated, usable by experiments within minutes, with their provisional status stamped on anything downstream that uses them. Others are LOCKED: this is the only tier that reference receipts are allowed to cite. Having both tiers answers the operator's real time-pressure (people can start experimenting fast) without weakening the trust in the permanent, frozen receipts.
+
+*Status (2026-07-08): NOT implemented — deferred to P4, tracked. There is no PROVISIONAL lane today; everything admitted through `lock_pack` is effectively LOCKED-tier, and reference receipts cite only that.*
 
 **8. Connectors are written per protocol; the catalog is the shared abstraction.** This is design A's view. We build the `arcgis` and `http_tile` connectors first, because those are literally what our current sources are. The STAC connector comes later, in Phase P2, alongside NDVI data. (STAC and NDVI are just specific data standards/products we'll need down the line.) The pre-registration had guessed we should build STAC first — both designs overturned that guess based on the actual evidence of what our sources are. That reversal is recorded here on purpose, following our leak-check discipline of admitting when an advance prediction was wrong.
 
@@ -45,6 +49,26 @@ The build proceeds in numbered phases:
 - **P2** — A new-event drill: take a fresh event and go from question to a locked data package within a one-hour timebox. Every gap that slows this down becomes a fix to a connector or the catalog. The STAC connector lands in this phase.
 - **P3** — The scout agent. This is built only after the core substrate is proven, and its success is measured by two numbers: how many human-minutes it takes to produce a package, and how often reviewers reject its proposals.
 - **P4** — Post-bridge only (after July 20): acquiring data *during* a live event, and automating the onboarding of new sources.
+
+## Implementation status (as of the enforcement round, 2026-07-08)
+
+Honest ledger of which decisions are real machine-enforced behavior versus accepted-but-deferred. A decision listed as deferred is a tracked gap, not a silent one.
+
+Real today:
+
+- **Decision 1** (AI proposes, code disposes): `src/fetch` plan/executor/connectors are deterministic; the scout (P3) emits plans only.
+- **Decision 2** (event packs + receipts): `src/fetch/pack.lock_pack` is the only door into `data/events/<event>/`; acquisition receipts flow through `src/receipts.py`.
+- **Decision 3, first half** (computed `temporal_class`): `src/fetch/types.compute_temporal_class`; unprovable availability degrades to evaluation-only.
+- **Decision 3, second half** (forecast entrypoints mechanically refuse non-`forecast_clean` fragments): `scripts/benchmark_gate.py` and `scripts/ablation_perimeter_blind.py` via `src/fetch/admission.py`. camp2018 inputs predate the receipt lane and are exempt by explicit allowlist (temporal law enforced there by H7 review).
+- **Decision 4** (registry + negative controls): git-versioned catalog under `src/fetch/catalog/`; every source carries a control or an explicit TODO, and the TODO count is ratcheted (pinned, decrease-only) in `tests/test_fetch_registry.py`.
+- **Decision 5** (harvest-first): P0/P1 merged; la2025 reproduced byte-for-byte.
+- **Decisions 8–10**: stac connector landed in P2; the scout lives in `scripts/` (P3); registry growth rides the same PR as the plan needing it (review-enforced).
+
+Deferred, tracked:
+
+- **Decision 6, sample-refetch admission** — deferred to P4.
+- **Decision 7, PROVISIONAL/LOCKED tiers** — deferred to P4.
+- **P4 itself** (live-event acquisition, automated source onboarding) is post-bridge by design.
 
 ## Status
 

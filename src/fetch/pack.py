@@ -52,6 +52,14 @@ class PackReceipt:
     receipt_path: Path
 
 
+def _manifest_entries(path: Path) -> dict[str, str]:
+    """``{repo-relative path: sha256}`` via the canonical parser; empty for a
+    missing or entry-less manifest file."""
+    if not path.exists() or not path.read_text(encoding="utf-8").strip():
+        return {}
+    return {entry.path: entry.sha256 for entry in receipts.parse_manifest(path)}
+
+
 def _manifest_locked_paths(repo_root: Path) -> dict[str, str]:
     """Every ``data/...`` path any manifest locks, with its hash (guard input)."""
 
@@ -60,26 +68,8 @@ def _manifest_locked_paths(repo_root: Path) -> dict[str, str]:
     manifests = sorted(data_root.glob("*.sha256"))
     manifests += sorted(data_root.glob(f"{EVENTS_DIRNAME}/*/{MANIFEST_FILENAME}"))
     for manifest in manifests:
-        for line in manifest.read_text(encoding="utf-8").splitlines():
-            if not line.strip():
-                continue
-            parts = line.split(maxsplit=1)
-            if len(parts) != 2:
-                continue
-            locked[parts[1].strip()] = parts[0]
+        locked.update(_manifest_entries(manifest))
     return locked
-
-
-def _read_pack_manifest(path: Path) -> dict[str, str]:
-    entries: dict[str, str] = {}
-    if not path.exists():
-        return entries
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if not line.strip():
-            continue
-        digest, rel_path = line.split(maxsplit=1)
-        entries[rel_path.strip()] = digest
-    return entries
 
 
 def lock_pack(
@@ -153,7 +143,7 @@ def lock_pack(
             raise PackError(f"post-copy hash mismatch at {dest}: expected {digest}, got {actual}")
 
     # Extend (never silently rewrite) the per-event manifest.
-    manifest_entries = _read_pack_manifest(manifest_path)
+    manifest_entries = _manifest_entries(manifest_path)
     for out, digest in staged.items():
         rel = f"data/{EVENTS_DIRNAME}/{event}/{out}"
         prior = manifest_entries.get(rel)
