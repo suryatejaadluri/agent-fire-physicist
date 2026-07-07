@@ -26,7 +26,8 @@ which is itself a hindcast shortcut -- so WRC (pre-event) competing against it
 is deliberately unflattering to WRC, and we say so.
 
 Eval-set and edge-zone definitions are imported directly from the frozen
-benchmark path (scripts/validate_reconstruction.py and scripts/validate_la_fires.py)
+benchmark substrate (src/evaluation — the same code the gate entrypoints
+scripts/validate_reconstruction.py and scripts/validate_la_fires.py re-export)
 so this audit grades every scorer on exactly the same buildings and the same
 edge zone as the frozen Camp Fire and LA 2025 receipts.
 
@@ -47,35 +48,27 @@ import argparse
 import json
 import os
 import platform
-import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 import numpy as np
-import pandas as pd
 import rasterio
 from pyproj import Transformer
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from scripts.acquire.la_fires import FIRES, LA_ROOT  # noqa: E402
-from scripts.validate_la_fires import load_points, raster_paths as la_raster_paths  # noqa: E402
-from scripts.validate_reconstruction import (  # noqa: E402
-    _get_raster_paths,
+from src.evaluation.fires import LA_ROOT, ORIENTATION_PROBES  # noqa: E402
+from src.evaluation.frames import ALL_FIRES, FRAME_BUILDERS, point_extent  # noqa: E402
+from src.evaluation.stats import (  # noqa: E402
+    _spearman,
     compute_auc,
     compute_edge_metrics,
     compute_metrics,
-    distance_baseline,
-    load_data,
-    run_reconstruction,
 )
-from src.config import CAMP_FIRE  # noqa: E402
-from src.engine.reconstructor import reconstruct_fire_exposure  # noqa: E402
-from src.spatial.analysis import load_fire_perimeter  # noqa: E402
-from src.receipts import sha256_file  # noqa: E402
+from src.receipts import git_commit, sha256_file  # noqa: E402
 from src.validation.wrc_rasters import (  # noqa: E402
     WRC_ACQUISITION_MANIFEST,
     WRC_EDITION,
@@ -101,17 +94,8 @@ WRC_CELL_SIZE_M = 30
 WRC_SR = 3857
 REQUEST_HEADERS = {"User-Agent": "Mozilla/5.0 (agent-fire-physicist audit)", "Accept": "*/*"}
 
-# Orientation probes: one dense developed core vs one adjacent wildland point per
-# fire. WRC BP/RPS must rate wildland strictly higher than the developed core
-# (higher served value = higher modeled wildland burn probability). This is the
-# guard that turns "AUC below 0.5" from a possible value-inversion bug into the
-# real finding: WRC rates the burned urban cores LOW, so its landscape burn
-# probability is inversely related to which homes actually burned.
-ORIENTATION_PROBES: dict[str, dict[str, tuple[float, float]]] = {
-    "camp": {"urban_paradise_core": (-121.6062, 39.7596), "wildland_forest": (-121.45, 39.83)},
-    "palisades": {"urban_residential": (-118.531, 34.045), "wildland_chaparral": (-118.61, 34.085)},
-    "eaton": {"urban_altadena": (-118.131, 34.190), "wildland_angeles_nf": (-118.09, 34.235)},
-}
+# ORIENTATION_PROBES (urban-core vs wildland guard points) live in
+# src/evaluation/fires.py — the fhsz-audit experiment probes the same points.
 
 FIRSTSTREET_NOTE = {
     "model": "First Street Foundation wildfire model (Fire Factor)",
@@ -195,96 +179,11 @@ def load_forecast_mode_reference(
 FORECAST_MODE_REFERENCE = load_forecast_mode_reference()
 
 
-def git_commit() -> str | None:
-    result = subprocess.run(
-        ["git", "rev-parse", "HEAD"],
-        cwd=PROJECT_ROOT,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
-        check=False,
-    )
-    return result.stdout.strip() if result.returncode == 0 else None
-
-
 # ---------------------------------------------------------------------------
-# Eval-set builders -- match the frozen benchmark exactly
+# Eval-set builders (_frame_from_arrays / build_camp_frame / build_la_frame /
+# FRAME_BUILDERS / ALL_FIRES) live in src/evaluation/frames.py -- the frozen
+# benchmark substrate this audit and the fhsz-audit experiment share.
 # ---------------------------------------------------------------------------
-
-
-def _frame_from_arrays(
-    lon: np.ndarray,
-    lat: np.ndarray,
-    labels: np.ndarray,
-    engine: np.ndarray,
-    dist: np.ndarray,
-    dist_score: np.ndarray,
-) -> pd.DataFrame:
-    return pd.DataFrame(
-        {
-            "lon": np.asarray(lon, dtype=float),
-            "lat": np.asarray(lat, dtype=float),
-            "is_destroyed": np.asarray(labels, dtype=float),
-            "engine": np.asarray(engine, dtype=float),
-            "distance_to_edge_m": np.asarray(dist, dtype=float),
-            "distance_only": np.asarray(dist_score, dtype=float),
-        }
-    )
-
-
-def build_camp_frame() -> pd.DataFrame:
-    """Frozen Camp Fire eval set: full DINS working set, Config D engine."""
-    parcels_gdf, gt_df, fire_perimeter = load_data()
-    rasters = _get_raster_paths()
-    result_df = run_reconstruction(parcels_gdf, fire_perimeter, rasters)
-    labels = gt_df["is_destroyed"].to_numpy(dtype=float)
-    return _frame_from_arrays(
-        lon=gt_df["lon"].to_numpy(dtype=float),
-        lat=gt_df["lat"].to_numpy(dtype=float),
-        labels=labels,
-        engine=result_df["intensity_score"].to_numpy(dtype=float),
-        dist=result_df["distance_to_edge_m"].to_numpy(dtype=float),
-        dist_score=distance_baseline(result_df),
-    )
-
-
-def build_la_frame(fire_key: str) -> pd.DataFrame:
-    """Frozen LA 2025 eval set for one fire, Config D engine, blind wind."""
-    fire = FIRES[fire_key]
-    points_path = LA_ROOT / fire_key / f"{fire_key}_dins_points.csv"
-    perimeter_path = LA_ROOT / fire_key / f"{fire_key}_frap_perimeter.geojson"
-    parcels, labels, _ = load_points(points_path, fire_key)
-    perimeter = load_fire_perimeter(
-        perimeter_path, expected_bounds=fire.bbox, expected_name=f"{fire.name} Fire"
-    )
-    rasters, _ = la_raster_paths(LA_ROOT, fire_key)
-    result_df = reconstruct_fire_exposure(
-        parcels_gdf=parcels,
-        fire_perimeter=perimeter,
-        wind_dir_deg=CAMP_FIRE["wind_direction_deg"],
-        wind_speed_kmh=CAMP_FIRE["wind_speed_kmh"],
-        dem_path=rasters["dem"],
-        fuel_path=rasters["fuel"],
-        canopy_path=rasters["canopy"],
-        ndvi_path=rasters["ndvi"],
-        mode="reconstruction",
-    )
-    return _frame_from_arrays(
-        lon=parcels["lon"].to_numpy(dtype=float),
-        lat=parcels["lat"].to_numpy(dtype=float),
-        labels=np.asarray(labels, dtype=float),
-        engine=result_df["intensity_score"].to_numpy(dtype=float),
-        dist=result_df["distance_to_edge_m"].to_numpy(dtype=float),
-        dist_score=distance_baseline(result_df),
-    )
-
-
-FRAME_BUILDERS: dict[str, Callable[[], pd.DataFrame]] = {
-    "camp": build_camp_frame,
-    "palisades": lambda: build_la_frame("palisades"),
-    "eaton": lambda: build_la_frame("eaton"),
-}
-ALL_FIRES = ["camp", "palisades", "eaton"]
 
 
 def fire_data_present(fire_key: str) -> bool:
@@ -294,34 +193,9 @@ def fire_data_present(fire_key: str) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# WRC acquisition (windowed exportImage, mirrors scripts/acquire pattern)
+# WRC acquisition (windowed exportImage, mirrors scripts/acquire pattern).
+# point_extent lives in src/evaluation/frames.py.
 # ---------------------------------------------------------------------------
-
-
-def point_extent(fire_key: str, buffer_deg: float = 0.02) -> tuple[float, float, float, float]:
-    """Bounding box (wgs84) of the fire's eval-set points, plus a buffer."""
-    if fire_key == "camp":
-        from src.validation.ground_truth import load_ground_truth
-
-        gt = load_ground_truth()
-        lon, lat = gt["lon"].to_numpy(), gt["lat"].to_numpy()
-    else:
-        fire = FIRES[fire_key]
-        df = pd.read_csv(LA_ROOT / fire_key / f"{fire_key}_dins_points.csv")
-        min_lon, min_lat, max_lon, max_lat = fire.bbox
-        keep = (
-            df["lon"].between(min_lon, max_lon)
-            & df["lat"].between(min_lat, max_lat)
-            & df["is_destroyed"].notna()
-        )
-        df = df.loc[keep]
-        lon, lat = df["lon"].to_numpy(), df["lat"].to_numpy()
-    return (
-        float(lon.min()) - buffer_deg,
-        float(lat.min()) - buffer_deg,
-        float(lon.max()) + buffer_deg,
-        float(lat.max()) + buffer_deg,
-    )
 
 
 def export_wrc_window(
@@ -437,18 +311,8 @@ def run_acquire(fires: list[str], manifest_path: Path) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Sampling + metrics
+# Sampling + metrics (_spearman lives in src/evaluation/stats.py)
 # ---------------------------------------------------------------------------
-
-
-def _spearman(a: np.ndarray, b: np.ndarray) -> float | None:
-    from scipy import stats
-
-    if len(a) < 3:
-        return None
-    result = stats.spearmanr(a, b)
-    value = float(np.ravel(result.statistic)[0])
-    return None if np.isnan(value) else value
 
 
 def _overall(scores: np.ndarray, labels: np.ndarray) -> dict[str, Any]:

@@ -30,30 +30,34 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import geopandas as gpd
-from shapely.geometry import Point
 
 # Project imports
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src import receipts
 from src.config import (
-    CAMP_FIRE,
     RESULTS_DIR,
     PROJECT_ROOT,
-    VEGETATION_PATHS,
 )
-from src.data_paths import resolve_data_path
-from src.validation.ground_truth import load_ground_truth
-from src.validation.metrics import evaluate_model, precision_at_k
-from src.spatial.analysis import load_fire_perimeter
 from src.engine.physics import rothermel_rate_of_spread
-from src.engine.reconstructor import (
-    assemble_intensity_score,
-    reconstruct_fire_exposure,
-)
+from src.engine.reconstructor import assemble_intensity_score
 
-logger = logging.getLogger(__name__)
+# Shared evaluation substrate (src/evaluation, ADR-001 d4/d10 harvest). The
+# names below moved there verbatim; this gate entrypoint keeps its public path
+# and re-exports them for existing consumers.
+from src.evaluation.frames import (  # noqa: F401
+    _ensure_rasters_downloaded,
+    _get_raster_paths,
+    _resolve_raster_path,
+    load_data,
+    run_reconstruction,
+)
+from src.evaluation.stats import (  # noqa: F401
+    compute_auc,
+    compute_edge_metrics,
+    compute_metrics,
+    distance_baseline,
+)
 
 # ---------------------------------------------------------------------------
 # Configuration matrix
@@ -67,48 +71,8 @@ CONFIGS = {
 }
 
 
-def _resolve_raster_path(rel_path: str) -> Path:
-    """Resolve a data-relative raster path event-pack-first, legacy fallback."""
-    p = Path(rel_path)
-    if p.is_absolute():
-        return p if p.exists() else None
-    resolved = resolve_data_path(rel_path)
-    return resolved if resolved.exists() else None
-
-
-def _ensure_rasters_downloaded():
-    """Download any missing rasters before running reconstruction."""
-    raise RuntimeError(
-        "March-era raster downloader helpers were never committed and are lost. "
-        "Use scripts/acquire/ to prepare derived candidates; the benchmark gate "
-        "uses manifest-locked local rasters with download=False."
-    )
-
-
-def _get_raster_paths(download=False):
-    """Return dict of available raster paths, optionally downloading missing ones."""
-    if download:
-        _ensure_rasters_downloaded()
-
-    dem_path = resolve_data_path("external/dem/paradise_dem_3dep.tif")
-    fuel_path = _resolve_raster_path(VEGETATION_PATHS["fbfm40"])
-    canopy_path = _resolve_raster_path(VEGETATION_PATHS["canopy_cover"])
-    ndvi_path = _resolve_raster_path(VEGETATION_PATHS["ndvi"])
-
-    paths = {
-        "dem": dem_path if dem_path.exists() else None,
-        "fuel": fuel_path,
-        "canopy": canopy_path,
-        "ndvi": ndvi_path,
-    }
-
-    available = [k for k, v in paths.items() if v is not None]
-    missing = [k for k, v in paths.items() if v is None]
-    print(f"Rasters available: {available}")
-    if missing:
-        print(f"Rasters missing (will use fallbacks): {missing}")
-
-    return paths
+# Raster resolution (_resolve_raster_path, _ensure_rasters_downloaded,
+# _get_raster_paths) lives in src/evaluation/frames.py; re-exported above.
 
 
 # ---------------------------------------------------------------------------
@@ -181,81 +145,9 @@ def recompute_intensity_score(row, config: str) -> float:
 
 
 # ---------------------------------------------------------------------------
-# Metrics computation
+# Metrics computation: compute_auc / compute_metrics / compute_edge_metrics
+# live in src/evaluation/stats.py; re-exported above.
 # ---------------------------------------------------------------------------
-
-def compute_auc(scores, labels):
-    """Compute AUC-ROC. Returns None if sklearn unavailable."""
-    try:
-        from sklearn.metrics import roc_auc_score
-        return float(roc_auc_score(labels, scores))
-    except ImportError:
-        logger.warning("sklearn not installed -- skipping AUC computation")
-        return None
-    except ValueError as e:
-        logger.warning(f"AUC computation failed: {e}")
-        return None
-
-
-def compute_metrics(scores, labels, name="Model"):
-    """Compute full metrics suite for a score array."""
-    scores = np.asarray(scores, dtype=float)
-    labels = np.asarray(labels, dtype=float)
-
-    # Filter NaN
-    mask = ~(np.isnan(scores) | np.isnan(labels))
-    scores = scores[mask]
-    labels = labels[mask]
-
-    if len(scores) == 0:
-        return {"name": name, "auc": None, "spearman": None, "p10": None}
-
-    auc = compute_auc(scores, labels)
-
-    eval_result = evaluate_model(scores, labels, model_name=name)
-    spearman = eval_result["spearman_corr"]
-
-    pak = precision_at_k(scores, labels, k_percentages=[10])
-    p10 = pak[10]["precision"] if 10 in pak else None
-
-    return {
-        "name": name,
-        "auc": auc,
-        "spearman": spearman,
-        "p_value": eval_result["p_value"],
-        "p10": p10,
-        "eval_detail": eval_result,
-    }
-
-
-def compute_edge_metrics(df, score_col, label_col="is_destroyed"):
-    """Compute metrics for edge zone parcels (-1000m to +500m from perimeter)."""
-    edge = df[
-        (df["distance_to_edge_m"] >= -1000) & (df["distance_to_edge_m"] <= 500)
-    ]
-    if len(edge) == 0:
-        return {"auc": None, "spearman": None, "p10": None, "n": 0}
-
-    scores = edge[score_col].values
-    labels = edge[label_col].values.astype(float)
-
-    mask = ~(np.isnan(scores) | np.isnan(labels))
-    scores = scores[mask]
-    labels = labels[mask]
-
-    if len(scores) == 0 or labels.sum() == 0 or labels.sum() == len(labels):
-        return {"auc": None, "spearman": None, "p10": None, "n": len(scores)}
-
-    auc = compute_auc(scores, labels)
-
-    from scipy import stats
-    corr_result = stats.spearmanr(scores, labels)
-    spearman = float(np.ravel(corr_result.statistic)[0])
-
-    pak = precision_at_k(scores, labels, k_percentages=[10])
-    p10 = pak[10]["precision"] if 10 in pak else None
-
-    return {"auc": auc, "spearman": spearman, "p10": p10, "n": len(scores)}
 
 
 def git_commit() -> str | None:
@@ -263,50 +155,9 @@ def git_commit() -> str | None:
 
 
 # ---------------------------------------------------------------------------
-# Main pipeline
+# Main pipeline: load_data / run_reconstruction live in
+# src/evaluation/frames.py; re-exported above.
 # ---------------------------------------------------------------------------
-
-def load_data():
-    """Load ground truth and fire perimeter, return (parcels_gdf, labels, fire_perimeter)."""
-    gt_path = resolve_data_path("raw/camp_fire_full_with_addresses.csv")
-    perimeter_path = resolve_data_path("processed/camp_fire_final.geojson")
-
-    if not gt_path.exists():
-        print(f"ERROR: Ground truth file not found: {gt_path}")
-        sys.exit(1)
-    if not perimeter_path.exists():
-        print(f"ERROR: Fire perimeter not found: {perimeter_path}")
-        sys.exit(1)
-
-    print("Loading ground truth...")
-    gt_df = load_ground_truth(gt_path)
-
-    print("Loading fire perimeter...")
-    fire_perimeter = load_fire_perimeter(perimeter_path)
-
-    # Convert GT to GeoDataFrame
-    geometry = [Point(lon, lat) for lon, lat in zip(gt_df["lon"], gt_df["lat"])]
-    parcels_gdf = gpd.GeoDataFrame(gt_df, geometry=geometry, crs="EPSG:4326")
-
-    print(f"Parcels GeoDataFrame: {len(parcels_gdf)} rows")
-    return parcels_gdf, gt_df, fire_perimeter
-
-
-def run_reconstruction(parcels_gdf, fire_perimeter, raster_paths):
-    """Run full reconstruction (Config D) and return result DataFrame."""
-    print("\nRunning full reconstruction (Config D — all vegetation layers)...")
-    result_df = reconstruct_fire_exposure(
-        parcels_gdf=parcels_gdf,
-        fire_perimeter=fire_perimeter,
-        wind_dir_deg=CAMP_FIRE["wind_direction_deg"],
-        wind_speed_kmh=CAMP_FIRE["wind_speed_kmh"],
-        dem_path=raster_paths["dem"],
-        fuel_path=raster_paths["fuel"],
-        canopy_path=raster_paths["canopy"],
-        ndvi_path=raster_paths["ndvi"],
-        mode="reconstruction",
-    )
-    return result_df
 
 
 def run_config(result_df, config: str):
@@ -336,18 +187,7 @@ def run_config(result_df, config: str):
     return scores.values
 
 
-def distance_baseline(result_df):
-    """Distance-only baseline: closer to edge = higher risk."""
-    # Invert distance: parcels inside (negative distance) get highest score
-    # Normalize to [0, 1]
-    dist = result_df["distance_to_edge_m"].values
-    # Inside perimeter: negative distance -> high risk
-    # Further outside -> lower risk
-    max_dist = np.abs(dist).max()
-    if max_dist == 0:
-        return np.zeros(len(dist))
-    scores = 1.0 - (dist / max_dist + 1.0) / 2.0
-    return np.clip(scores, 0, 1)
+# distance_baseline lives in src/evaluation/stats.py; re-exported above.
 
 
 # ---------------------------------------------------------------------------
