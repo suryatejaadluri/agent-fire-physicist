@@ -1,0 +1,11 @@
+# The event brief the scout demo ran from (ADR-002 P3). A brief is rough by
+# design: the scout's job is to turn this into a reviewable PLAN.yaml.
+schema: scout_brief_v1
+event: tubbs2017
+name: Tubbs Fire
+region:
+  description: Sonoma/Napa counties, CA — Santa Rosa (Coffey Park, Fountaingrove), Calistoga corridor
+  bbox: [-122.80, 38.42, -122.53, 38.65]
+dates: {start: "2017-10-08", end: "2017-10-31"}
+variables: [damage_labels, perimeter, building_footprints, dem, canopy_cover, fuel_model, ndvi_pre, wrc_score]
+notes: Third-deadliest CA fire at the time; urban conflagration into Santa Rosa. Wind-driven (Diablo winds).

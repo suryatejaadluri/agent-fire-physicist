@@ -1,0 +1,65 @@
+# Proposed SourceSpec drafts for the tubbs2017 scout demo (sources.yaml
+# schema; ADR-002 decision 10). These are PROPOSALS — a reviewer judges them
+# at the PR; nothing here is registered until the catalog PR lands.
+
+calfire_dins_postfire_master:
+  name: CAL FIRE Damage Inspection (DINS) statewide postfire master (2013+)
+  connector: arcgis
+  protocol: arcgis_feature
+  endpoint: "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/POSTFIRE_MASTER_DATA_SHARE/FeatureServer/0"
+  variables: [damage_labels]
+  license: >-
+    CAL FIRE public disaster-inspection data, no-warranty disclaimer on the
+    ArcGIS item (994d3dc4569640caadbbc3198d5a3da1, owner dins.CALFIRE);
+    retain source attribution; terms contact calfiredsisupport@fire.ca.gov.
+  temporal:
+    model: live_service
+  negative_control:
+    kind: arcgis_empty_query
+    description: >-
+      The DINS machine-readable master begins with the ~2013 program era, so a
+      query for the 1991 Oakland Hills "Tunnel" fire must return ZERO records
+      — proving an incident-name query cannot match trivially. The positive
+      control proves the same query shape finds records where they exist
+      (Tubbs: 6,023 verified 2026-07-07).
+    empty_query:
+      where: "INCIDENTNAME = 'Tunnel'"
+      expect_count: 0
+    positive_controls:
+      - where: "INCIDENTNAME = 'Tubbs'"
+        min_count: 1
+  replayable: false
+  notes: >-
+    Same ArcGIS org (jUJYIo9tSA7EHvfZ) and DINS schema (OBJECTID / GLOBALID /
+    DAMAGE points) as the registered calfire_dins_2025 views, but the
+    statewide master covers incidents 2013+ (INCIDENTNAME field): the lane for
+    any historical CA fire, not just the 2025 LA pair. Verified 2026-07-07:
+    INCIDENTNAME='Tubbs' returns 6,023 inspections; DAMAGE='Destroyed (>50%)'
+    5,656 vs CAL FIRE's published 5,636 destroyed (+0.35%). Evaluation labels
+    only (leakage law) — the layer carries post-fire construction fields
+    (ROOFCONSTRUCTION, EAVES, ...) that must never enter an input path.
+
+sonoma_vegmap_building_outlines:
+  name: Sonoma County Veg Map 2013 LiDAR building outlines (county program)
+  connector: http_tile
+  protocol: http_get
+  endpoint: "https://sonomavegmap.org/data-downloads/"
+  variables: [building_footprints]
+  license: >-
+    TODO: county open-data program (Sonoma County Ag + Open Space / Veg Map);
+    exact terms must be read off the download page before ingestion.
+  temporal:
+    model: revisioned
+    version_published: null  # 2013 LiDAR campaign; citable publication date to pin at ingest
+  negative_control: TODO
+  replayable: false
+  status: registered_only
+  notes: >-
+    The only pre-fire-vintage footprint candidate found for tubbs2017 (2013
+    LiDAR, strictly pre-ignition — no rebuild-era contamination possible).
+    registered_only because no authoritative ArcGIS service or direct artifact
+    URL could be verified from this network (arcgis.com searches surface only
+    third-party mirrors); the endpoint above is the program's download page,
+    not a fetchable artifact template. Unblock path: pin the direct download
+    URL (or ingest a browser download through the file_drop lane with a
+    provenance sidecar), then flip status and record version_published.
