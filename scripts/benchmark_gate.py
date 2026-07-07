@@ -29,6 +29,10 @@ from typing import Any
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.data_paths import resolve_manifest_path  # noqa: E402  (path bootstrap must precede import)
+
 FORECAST_RECEIPT = PROJECT_ROOT / "receipts" / "reference" / "forecast_receipt.json"
 RECONSTRUCTION_RECEIPT = PROJECT_ROOT / "receipts" / "reference" / "reconstruction_receipt.json"
 
@@ -38,7 +42,16 @@ RECONSTRUCTION_RECEIPT = PROJECT_ROOT / "receipts" / "reference" / "reconstructi
 # way to smuggle a drifted metric past the frozen benchmark.
 MAX_TOLERANCE = 0.005
 
-MANIFEST_REL = Path("data") / "MANIFEST.sha256"
+# Both gate lanes measure the Camp Fire, so the receipts bind to the camp2018
+# event's locked manifest: data/events/camp2018/MANIFEST.sha256 in the ADR-001
+# event-pack layout, falling back to the legacy data/MANIFEST.sha256 on an
+# unmigrated tree.
+CAMP_EVENT = "camp2018"
+
+
+def binding_manifest_path(root: Path) -> Path:
+    """The manifest file the reference receipts bind to, resolved for ``root``."""
+    return resolve_manifest_path(CAMP_EVENT, root=root / "data")
 
 
 def receipt_tolerance(receipt: dict[str, Any]) -> float:
@@ -64,7 +77,7 @@ def effective_tolerance(receipt: dict[str, Any]) -> float:
 
 def manifest_digest(root: Path) -> str:
     """SHA-256 of the locked data manifest file at run time."""
-    return hashlib.sha256((root / MANIFEST_REL).read_bytes()).hexdigest()
+    return hashlib.sha256(binding_manifest_path(root).read_bytes()).hexdigest()
 
 
 def manifest_binding_error(receipt: dict[str, Any], root: Path) -> str | None:
@@ -77,14 +90,14 @@ def manifest_binding_error(receipt: dict[str, Any], root: Path) -> str | None:
     expected = receipt.get("data_manifest_sha256")
     if not expected:
         return "receipt is missing data_manifest_sha256; cannot bind receipt to locked data"
-    manifest_path = root / MANIFEST_REL
+    manifest_path = binding_manifest_path(root)
     if not manifest_path.exists():
         return f"data manifest not found for binding check: {manifest_path}"
     actual = manifest_digest(root)
     if expected != actual:
         return (
-            "receipt data_manifest_sha256 does not match the manifest on disk: "
-            f"receipt={expected} actual={actual}"
+            "receipt data_manifest_sha256 does not match the manifest on disk "
+            f"({manifest_path}): receipt={expected} actual={actual}"
         )
     return None
 
@@ -235,7 +248,17 @@ def main(argv: list[str] | None = None) -> int:
             return 1
 
     python = sys.executable
-    verify = run_step("Data manifest verification", [python, "scripts/acquire_verify.py"])
+    # Verify the exact manifest the receipts bind to, so the binding check and
+    # the data verification can never target different files.
+    verify = run_step(
+        "Data manifest verification",
+        [
+            python,
+            "scripts/acquire_verify.py",
+            "--manifest",
+            str(binding_manifest_path(PROJECT_ROOT)),
+        ],
+    )
     if verify.returncode != 0:
         print("\nBENCHMARK GATE: FAIL (data manifest verification failed)")
         return verify.returncode

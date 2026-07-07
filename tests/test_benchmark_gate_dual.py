@@ -11,6 +11,7 @@ import pytest
 from scripts.benchmark_gate import (
     FORECAST_RECEIPT,
     RECONSTRUCTION_RECEIPT,
+    binding_manifest_path,
     compare_forecast,
     load_json,
     manifest_binding_error,
@@ -18,7 +19,6 @@ from scripts.benchmark_gate import (
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-MANIFEST_PATH = PROJECT_ROOT / "data" / "MANIFEST.sha256"
 
 _FORECAST_EXPECTED = {"overall_auc": 0.670801281796669, "edge_auc": 0.7424089999271515}
 
@@ -64,7 +64,7 @@ def test_forecast_receipt_headline_numbers() -> None:
 
 
 @pytest.mark.skipif(
-    not MANIFEST_PATH.exists(),
+    not binding_manifest_path(PROJECT_ROOT).exists(),
     reason="locked data manifest not present (CI runners carry no data tree)",
 )
 def test_both_default_receipts_are_manifest_bound() -> None:
