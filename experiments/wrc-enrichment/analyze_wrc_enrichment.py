@@ -65,8 +65,29 @@ import pandas as pd
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from scripts.acquire.la_fires import FIRES, LA_MANIFEST, LA_ROOT  # noqa: E402
 from scripts.analyze_feature_attribution import average_rank  # noqa: E402
+from scripts.validate_la_fires import data_hashes  # noqa: E402
+from src.config import CAMP_FIRE  # noqa: E402
+from src.engine.reconstructor import reconstruct_fire_exposure  # noqa: E402
+from src.evaluation.fires import FIRES, LA_MANIFEST, LA_ROOT  # noqa: E402
+from src.evaluation.frames import (  # noqa: E402
+    _get_raster_paths,
+    load_data,
+    load_points,
+    raster_paths as la_raster_paths,
+    rel,
+    run_reconstruction,
+)
+from src.evaluation.stats import (  # noqa: E402
+    EDGE_MAX_M,
+    EDGE_MIN_M,
+    bootstrap_zone,
+    compute_auc,
+    distance_baseline,
+    fast_auc,  # noqa: F401 — re-exported; tests assert it agrees with compute_auc
+    percentile_ci,
+)
+from src.spatial.analysis import load_fire_perimeter  # noqa: E402
 from src.validation.wrc_rasters import (  # noqa: E402
     WRC_ACQUISITION_MANIFEST,
     WRC_EDITION,
@@ -77,30 +98,13 @@ from src.validation.wrc_rasters import (  # noqa: E402
     verify_raster_hashes,
     wrc_raster_path,
 )
-from scripts.validate_la_fires import (  # noqa: E402
-    data_hashes,
-    load_points,
-    raster_paths as la_raster_paths,
-    rel,
-)
-from scripts.validate_reconstruction import (  # noqa: E402
-    _get_raster_paths,
-    compute_auc,
-    distance_baseline,
-    load_data,
-    run_reconstruction,
-)
-from src.config import CAMP_FIRE  # noqa: E402
-from src.engine.reconstructor import reconstruct_fire_exposure  # noqa: E402
-from src.spatial.analysis import load_fire_perimeter  # noqa: E402
 
 DEFAULT_RECEIPT = PROJECT_ROOT / "receipts" / "runs" / "wrc_enrichment" / "receipt.json"
 DEFAULT_SUMMARY = PROJECT_ROOT / "receipts" / "runs" / "wrc_enrichment" / "RUN_SUMMARY.md"
 
 BOOTSTRAP_DRAWS = 1000
 BOOTSTRAP_SEED = 20260706
-EDGE_MIN_M = -1000.0
-EDGE_MAX_M = 500.0
+# EDGE_MIN_M / EDGE_MAX_M (the frozen edge zone) come from src.evaluation.stats.
 
 # Forecast-mode-valid physics families. Every column is emitted by the PR #29
 # forecast kernel with perimeter=None and is ignition-invariant (local
@@ -181,23 +185,9 @@ def git_commit() -> str | None:
 
 
 # ---------------------------------------------------------------------------
-# Scoring math (deterministic, no fitting)
+# Scoring math (deterministic, no fitting). fast_auc / bootstrap_zone /
+# percentile_ci live in src/evaluation/stats.py (shared with the audits).
 # ---------------------------------------------------------------------------
-
-
-def fast_auc(scores: np.ndarray, labels: np.ndarray) -> float:
-    """Tie-aware Mann-Whitney AUC. Must agree with compute_auc (tested)."""
-    from scipy.stats import rankdata
-
-    scores = np.asarray(scores, dtype=float)
-    labels = np.asarray(labels, dtype=float)
-    n_pos = int(labels.sum())
-    n_neg = int(len(labels) - n_pos)
-    if n_pos == 0 or n_neg == 0:
-        raise ValueError("fast_auc needs both classes present")
-    ranks = rankdata(scores)
-    pos_rank_sum = float(ranks[labels == 1].sum())
-    return (pos_rank_sum - n_pos * (n_pos + 1) / 2.0) / (n_pos * n_neg)
 
 
 def rank_blend(incumbent: np.ndarray, signal: np.ndarray) -> np.ndarray:
@@ -416,35 +406,6 @@ def build_scorers(frame: pd.DataFrame, *, has_composite: bool) -> dict[str, dict
             "note": "forecast-lane engine composite alone, Camp only",
         }
     return scorers
-
-
-def bootstrap_zone(
-    labels: np.ndarray,
-    scorer_values: dict[str, np.ndarray],
-    *,
-    draws: int,
-    seed: int,
-) -> dict[str, np.ndarray]:
-    """Paired bootstrap: one resample per draw, shared across all scorers."""
-    rng = np.random.default_rng(seed)
-    n = len(labels)
-    names = list(scorer_values)
-    out = {name: np.full(draws, np.nan) for name in names}
-    for b in range(draws):
-        idx = rng.integers(0, n, size=n)
-        drawn_labels = labels[idx]
-        if drawn_labels.sum() == 0 or drawn_labels.sum() == len(drawn_labels):
-            continue
-        for name in names:
-            out[name][b] = fast_auc(scorer_values[name][idx], drawn_labels)
-    return out
-
-
-def percentile_ci(samples: np.ndarray) -> list[float] | None:
-    valid = samples[~np.isnan(samples)]
-    if len(valid) == 0:
-        return None
-    return [float(np.percentile(valid, 2.5)), float(np.percentile(valid, 97.5))]
 
 
 def evaluate_fire(fire_key: str, *, draws: int, seed: int) -> dict[str, Any]:

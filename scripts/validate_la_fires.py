@@ -9,27 +9,29 @@ import sys
 from pathlib import Path
 from typing import Any
 
-import geopandas as gpd
-import numpy as np
-import pandas as pd
-from shapely.geometry import Point
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from scripts.acquire.la_fires import FIRES, LA_MANIFEST, LA_ROOT, POST_FIRE_FIELD_TOKENS  # noqa: E402
-from scripts.validate_reconstruction import (  # noqa: E402
+from src import receipts  # noqa: E402
+from src.config import CAMP_FIRE  # noqa: E402
+from src.engine.reconstructor import reconstruct_fire_exposure  # noqa: E402
+from src.evaluation.fires import FIRES, LA_MANIFEST, LA_ROOT  # noqa: E402
+
+# Shared evaluation substrate (src/evaluation, ADR-001 d4/d10 harvest). The
+# names below moved there verbatim; this script keeps its public path and
+# re-exports them for existing consumers.
+from src.evaluation.frames import (  # noqa: E402, F401
+    forbidden_engine_columns,
+    load_points,
+    raster_paths,
+    rel,
+)
+from src.evaluation.stats import (  # noqa: E402
     compute_edge_metrics,
     compute_metrics,
     distance_baseline,
 )
-from src import receipts  # noqa: E402
-from src.config import CAMP_FIRE  # noqa: E402
-from src.engine.reconstructor import reconstruct_fire_exposure  # noqa: E402
 from src.spatial.analysis import load_fire_perimeter  # noqa: E402
-
-
-SAFE_ENGINE_COLUMNS = {"fire", "source_objectid", "lon", "lat", "geometry"}
 
 # Shared receipt plumbing (src/receipts.py, ADR-001 decision 7b).
 sha256_file = receipts.sha256_file
@@ -41,94 +43,12 @@ def parse_manifest(path: Path) -> dict[str, str]:
     return receipts.manifest_hashes(path)
 
 
-def rel(path: Path) -> str:
-    """Return a logical repo path even when LA data is symlinked externally."""
-
-    absolute = path if path.is_absolute() else PROJECT_ROOT / path
-    try:
-        return str(absolute.absolute().relative_to(PROJECT_ROOT.absolute()))
-    except ValueError:
-        real = absolute.resolve()
-        try:
-            return str((LA_ROOT / real.relative_to(LA_ROOT.resolve())).relative_to(PROJECT_ROOT))
-        except ValueError:
-            raise
+# rel / load_points / forbidden_engine_columns / raster_paths (and the
+# SAFE_ENGINE_COLUMNS guard) live in src/evaluation/frames.py; re-exported above.
 
 
 def git_commit() -> str | None:
     return receipts.git_commit(PROJECT_ROOT)
-
-
-def load_points(path: Path, fire_key: str) -> tuple[gpd.GeoDataFrame, np.ndarray, list[dict[str, Any]]]:
-    df = pd.read_csv(path)
-    fire = FIRES[fire_key]
-    exclusions: list[dict[str, Any]] = []
-
-    if "fire" not in df.columns:
-        raise ValueError(f"{path} lacks fire column")
-    wrong_fire = df[df["fire"].astype(str) != fire_key]
-    if len(wrong_fire):
-        raise ValueError(f"{path} contains {len(wrong_fire)} records not labeled {fire_key}")
-
-    min_lon, min_lat, max_lon, max_lat = fire.bbox
-    in_bounds = (
-        df["lon"].between(min_lon, max_lon)
-        & df["lat"].between(min_lat, max_lat)
-        & df["is_destroyed"].notna()
-    )
-    for _, row in df.loc[~in_bounds].iterrows():
-        exclusions.append(
-            {
-                "source_objectid": row.get("source_objectid"),
-                "reason": "outside per-fire bbox or missing label",
-                "lon": None if pd.isna(row.get("lon")) else float(row["lon"]),
-                "lat": None if pd.isna(row.get("lat")) else float(row["lat"]),
-            }
-        )
-    df = df.loc[in_bounds].copy()
-    labels = df["is_destroyed"].astype(float).to_numpy()
-    if len(set(labels.tolist())) < 2:
-        raise ValueError(f"{path} labels have only one class; AUC is undefined")
-
-    engine_df = df[["fire", "source_objectid", "lon", "lat"]].copy()
-    forbidden = forbidden_engine_columns(engine_df.columns)
-    if forbidden:
-        raise ValueError(f"Forbidden post-fire columns in engine input: {forbidden}")
-
-    geometry = [Point(lon, lat) for lon, lat in zip(engine_df["lon"], engine_df["lat"])]
-    parcels = gpd.GeoDataFrame(engine_df, geometry=geometry, crs="EPSG:4326")
-    return parcels, labels, exclusions
-
-
-def forbidden_engine_columns(columns) -> list[str]:
-    offenders: list[str] = []
-    for column in columns:
-        text = str(column).lower()
-        if column not in SAFE_ENGINE_COLUMNS and (
-            str(column).upper() == "STRUCTURETYPE"
-            or any(token in text for token in POST_FIRE_FIELD_TOKENS)
-        ):
-            offenders.append(str(column))
-    return offenders
-
-
-def raster_paths(data_dir: Path, fire_key: str) -> tuple[dict[str, Path | None], list[dict[str, str]]]:
-    raster_dir = data_dir / fire_key / "rasters"
-    candidates = {
-        "dem": raster_dir / f"{fire_key}_dem_3dep.tif",
-        "fuel": raster_dir / f"{fire_key}_fbfm40.tif",
-        "canopy": raster_dir / f"{fire_key}_tree_canopy_cover.tif",
-        "ndvi": raster_dir / f"{fire_key}_ndvi_pre.tif",
-    }
-    paths: dict[str, Path | None] = {}
-    exclusions: list[dict[str, str]] = []
-    for key, path in candidates.items():
-        if path.exists():
-            paths[key] = path
-        else:
-            paths[key] = None
-            exclusions.append({"input": key, "reason": f"missing raster {rel(path)}"})
-    return paths, exclusions
 
 
 def data_hashes(paths: list[Path], manifest: Path) -> dict[str, str]:

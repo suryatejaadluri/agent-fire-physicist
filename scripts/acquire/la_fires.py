@@ -15,7 +15,6 @@ import hashlib
 import json
 import math
 import sys
-from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -25,9 +24,17 @@ sys.path.insert(0, str(REPO_ROOT))
 
 from scripts.acquire._guard import guard_manifest_locked_output, resolve_repo_path  # noqa: E402
 
+# The per-event registry (FireSpec/FIRES), LA data roots, and post-fire leakage
+# tokens moved verbatim to src/evaluation/fires.py (ADR-001 d4/d10 harvest);
+# re-exported here so this script's public surface is unchanged.
+from src.evaluation.fires import (  # noqa: E402, F401
+    FIRES,
+    LA_MANIFEST,
+    LA_ROOT,
+    POST_FIRE_FIELD_TOKENS,
+    FireSpec,
+)
 
-LA_ROOT = REPO_ROOT / "data" / "external" / "la2025"
-LA_MANIFEST = REPO_ROOT / "data" / "MANIFEST-la2025.sha256"
 FRAP_PERIMETERS = (
     "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/"
     "California_Historic_Fire_Perimeters/FeatureServer/0"
@@ -44,57 +51,6 @@ USGS_3DEP_ELEVATION = "https://elevation.nationalmap.gov/arcgis/rest/services/3D
 NLCD_TCC = (
     "https://imagery.geoplatform.gov/iipp/rest/services/Vegetation/"
     "USFS_EDW_NLCD_TCC_CONUS/ImageServer"
-)
-
-
-@dataclass(frozen=True)
-class FireSpec:
-    key: str
-    name: str
-    dins_url: str
-    frap_name: str
-    fallback_layer: int
-    bbox: tuple[float, float, float, float]
-
-
-FIRES: dict[str, FireSpec] = {
-    "palisades": FireSpec(
-        key="palisades",
-        name="Palisades",
-        dins_url=(
-            "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/"
-            "DINS_2025_Palisades_Public_View/FeatureServer/0"
-        ),
-        frap_name="PALISADES",
-        fallback_layer=1,
-        bbox=(-118.75, 33.98, -118.40, 34.13),
-    ),
-    "eaton": FireSpec(
-        key="eaton",
-        name="Eaton",
-        dins_url=(
-            "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/"
-            "DINS_2025_Eaton_Public_View/FeatureServer/0"
-        ),
-        frap_name="EATON",
-        fallback_layer=0,
-        bbox=(-118.23, 34.11, -117.98, 34.25),
-    ),
-}
-
-POST_FIRE_FIELD_TOKENS = (
-    "damage",
-    "destroy",
-    "inspect",
-    "condition",
-    "construction",
-    "roof",
-    "deck",
-    "siding",
-    "window",
-    "contain",
-    "severity",
-    "burn",
 )
 
 

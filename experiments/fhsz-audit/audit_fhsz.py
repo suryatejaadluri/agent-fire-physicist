@@ -35,9 +35,9 @@ Leakage: DINS damage fields enter only as evaluation labels, after sampling.
 The FHSZ polygon layers receive only each building's lon/lat. Edition A's
 pre-ignition vintage is documented per fire in the acquisition manifest.
 
-Eval sets and the edge zone are imported from the frozen benchmark path
-(scripts.audit_public_wildfire_models frame builders), so this receipt grades
-FHSZ on exactly the same buildings as the frozen WRC receipts.
+Eval sets and the edge zone are imported from the frozen benchmark substrate
+(src/evaluation frame builders and stats), so this receipt grades FHSZ on
+exactly the same buildings as the frozen WRC receipts.
 
 New data lands in staging/ (gitignored), never under data/ locked packs.
 """
@@ -58,29 +58,26 @@ import pandas as pd
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from scripts.analyze_wrc_enrichment import (  # noqa: E402
+from src.evaluation.fires import ORIENTATION_PROBES  # noqa: E402
+from src.evaluation.frames import FRAME_BUILDERS, point_extent  # noqa: E402
+from src.evaluation.stats import (  # noqa: E402
     EDGE_MAX_M,
     EDGE_MIN_M,
+    _spearman,
     bootstrap_zone,
     fast_auc,
     percentile_ci,
-)
-from scripts.audit_public_wildfire_models import (  # noqa: E402
-    FRAME_BUILDERS,
-    ORIENTATION_PROBES,
-    _spearman,
-    git_commit,
-    point_extent,
-    repo_relative,
 )
 from src.receipts import (  # noqa: E402
     command_line,
     environment_fingerprint,
     generated_at,
+    git_commit,
     load_receipt,
     sha256_file,
     write_receipt,
 )
+from src.validation.wrc_rasters import repo_relative  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Pre-registered design constants (PREREG-W5-02 -- do not edit after data)
