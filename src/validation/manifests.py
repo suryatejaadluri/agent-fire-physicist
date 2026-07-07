@@ -12,7 +12,7 @@ import hashlib
 from dataclasses import dataclass
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+from src.data_paths import legacy_relpath, resolve_data_path
 
 
 @dataclass(frozen=True)
@@ -22,7 +22,15 @@ class ManifestEntry:
 
     @property
     def absolute_path(self) -> Path:
-        return PROJECT_ROOT / self.path
+        # Dual-layout: an event-pack entry (data/events/<event>/...) also
+        # resolves at its legacy flat location on an unmigrated tree, and vice
+        # versa; the hash check still pins the exact bytes either way.
+        return resolve_data_path(self.path)
+
+    @property
+    def legacy_path(self) -> str:
+        """The entry's legacy-form repo path, for layout-independent matching."""
+        return "data/" + legacy_relpath(self.path)
 
 
 def parse_manifest(path: Path) -> list[ManifestEntry]:

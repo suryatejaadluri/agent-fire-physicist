@@ -1,0 +1,451 @@
+{
+  "acquisition": "CAL FIRE / OSFM Fire Hazard Severity Zones, dual edition (windowed polygon pulls)",
+  "editions": {
+    "camp": {
+      "a": {
+        "lra": "lra2011",
+        "sra": "sra2007"
+      },
+      "b": {
+        "lra": "lra2025",
+        "sra": "sra2024"
+      }
+    },
+    "eaton": {
+      "a": {
+        "lra": "lra2011",
+        "sra": "sra2024"
+      },
+      "b": {
+        "lra": "lra2025",
+        "sra": "sra2024"
+      }
+    },
+    "palisades": {
+      "a": {
+        "lra": "lra2011",
+        "sra": "sra2024"
+      },
+      "b": {
+        "lra": "lra2025",
+        "sra": "sra2024"
+      }
+    }
+  },
+  "files": [
+    {
+      "bbox_wgs84": [
+        -121.798188374709,
+        39.6017435396139,
+        -121.418435083255,
+        39.882515913927
+      ],
+      "bytes": 1846748,
+      "class_field": null,
+      "feature_count": 1,
+      "fire": "camp",
+      "label": "CAL FIRE FHSZLRA0711_ByPhase (2007-11 LRA Very High, by 2025 rollout phase)",
+      "layer": "lra0711_byphase",
+      "object_id_field": "OBJECTID",
+      "path": "staging/fhsz/camp/camp_lra0711_byphase.geojson",
+      "retrieved_at": "2026-07-07T13:10:25Z",
+      "role": "cross-check only: independent copy of the lra2011 surface (never scored)",
+      "served_class_counts": {},
+      "service_description_head": "This GIS layer contains the boundaries of the unincorporated county and incorporated cities within the state of California. The initial dataset was created in March of 2015 and was based on the State Board of Equalization tax rate area boundaries. As of April 1, 2024, the maintenance of this dataset",
+      "service_layer_name": "FHSZLRA0711_ByPhase",
+      "sha256": "55a2626d4345edef8f13d2f8f4bb620a986c2c1d44c7a4cacc754a85739869eb",
+      "source_url": "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/ArcGIS/rest/services/FHSZLRA0711_ByPhase/FeatureServer/0",
+      "vintage": "CAL FIRE's own copy of the 2007-2011 LRA Very High zones, published for the 2025 rollout comparison."
+    },
+    {
+      "bbox_wgs84": [
+        -121.798188374709,
+        39.6017435396139,
+        -121.418435083255,
+        39.882515913927
+      ],
+      "bytes": 55047,
+      "class_field": "HAZ_CODE",
+      "feature_count": 3,
+      "fire": "camp",
+      "label": "Very High FHSZ in LRA, recommended 2007-2011 (fhszl lineage)",
+      "layer": "lra2011",
+      "object_id_field": "OBJECTID",
+      "path": "staging/fhsz/camp/camp_lra2011.geojson",
+      "retrieved_at": "2026-07-07T13:10:29Z",
+      "role": "Edition A LRA surface for all three fires",
+      "served_class_counts": {
+        "3": 3
+      },
+      "service_description_head": "Summary:\nThe goal of this mapping effort is to create more accurate fire hazard zone designations such that mitigation strategies are implemented in areas where hazards warrant these investments. The fire hazard zones will provide specific designation for application of defensible space and building",
+      "service_layer_name": "Local Responsibility Areas (2011)",
+      "sha256": "46fc8e02e0213704b4b275cdac67aadf137a0d6317f6da6e087f9749c3214ac9",
+      "source_url": "https://services.gis.ca.gov/arcgis/rest/services/Environment/Fire_Severity_Zones/MapServer/1",
+      "vintage": "The 2007-2011 recommended Very High zones in Local Responsibility Areas (GC 51175-89); the LRA surface referenced by local ordinances until the phased 2025 LRA rollout (2025-02-10 .. 2025-03-24). Covers the Town of Paradise (recommended 2008-2011) and the 2011 City/County of Los Angeles Very High maps. Strictly pre-Camp and pre-Palisades/Eaton (2025-01-07): the replacement LA-area maps shipped 2025-02-10 .. 2025-03-24, after the fires."
+    },
+    {
+      "bbox_wgs84": [
+        -121.798188374709,
+        39.6017435396139,
+        -121.418435083255,
+        39.882515913927
+      ],
+      "bytes": 1947767,
+      "class_field": "FHSZ",
+      "feature_count": 18,
+      "fire": "camp",
+      "label": "FHSZ in LRA, recommended map dated 2025-03-24 (FHSZLRA25_v1_All)",
+      "layer": "lra2025",
+      "object_id_field": "OBJECTID",
+      "path": "staging/fhsz/camp/camp_lra2025.geojson",
+      "retrieved_at": "2026-07-07T13:10:32Z",
+      "role": "Edition B LRA surface for all fires",
+      "served_class_counts": {
+        "-3": 3,
+        "1": 4,
+        "2": 6,
+        "3": 5
+      },
+      "service_description_head": "Fire Hazard Severity Zone classes from the map dated March 24, 2025",
+      "service_layer_name": "FHSZLRA25_v1_All",
+      "sha256": "54592cb02db441e09c15adac398a7c4ad95d88cfe819be07bd8de4b0593c5a38",
+      "source_url": "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/ArcGIS/rest/services/FHSALRA25_v1_All/FeatureServer/0",
+      "vintage": "The post-fire 2025 recommended LRA maps, phased rollout 2025-02-10 / 02-24 / 03-10 / 03-24; Los Angeles County released 2025-03-24 -- AFTER the 2025-01-07 ignitions. This is the edition that CAN be hindsight-informed."
+    },
+    {
+      "bbox_wgs84": [
+        -121.798188374709,
+        39.6017435396139,
+        -121.418435083255,
+        39.882515913927
+      ],
+      "bytes": 4683801,
+      "class_field": "HAZ_CODE",
+      "feature_count": 60,
+      "fire": "camp",
+      "label": "FHSZ in SRA, adopted 2007 (fhszs06_3 lineage)",
+      "layer": "sra2007",
+      "object_id_field": "OBJECTID",
+      "path": "staging/fhsz/camp/camp_sra2007.geojson",
+      "retrieved_at": "2026-07-07T13:11:13Z",
+      "role": "Edition A SRA surface for the Camp Fire",
+      "served_class_counts": {
+        "1": 12,
+        "2": 20,
+        "3": 28
+      },
+      "service_description_head": "The California Department of Forestry and Fire Protection (CAL FIRE) provies localities fire serivity hazards,  based on relevant factors such as fuels, terrain, and weather. These zones, referred to as Fire Hazard Severity Zones (FHSZ), provide the basis for application of various mitigation strate",
+      "service_layer_name": "State Responsibility Areas (2007), Severity",
+      "sha256": "a687758a355c5c13d62d28c5b2d66a456a20cc8ff9f21d14197161da91d17ec7",
+      "source_url": "https://services.gis.ca.gov/arcgis/rest/services/Environment/Fire_Severity_Zones/MapServer/0",
+      "vintage": "Adopted by CAL FIRE on 2007-11-07 under PRC 4201-4204; the SRA map in force from 2008 until the 2024 SRA maps took effect. Strictly pre-Camp (ignition 2018-11-08)."
+    },
+    {
+      "bbox_wgs84": [
+        -121.798188374709,
+        39.6017435396139,
+        -121.418435083255,
+        39.882515913927
+      ],
+      "bytes": 8229993,
+      "class_field": "FHSZ",
+      "feature_count": 62,
+      "fire": "camp",
+      "label": "FHSZ in SRA, effective 2024-04-01 (FHSZSRA_23_3)",
+      "layer": "sra2024",
+      "object_id_field": "OBJECTID",
+      "path": "staging/fhsz/camp/camp_sra2024.geojson",
+      "retrieved_at": "2026-07-07T13:11:18Z",
+      "role": "Edition A SRA surface for Palisades/Eaton; Edition B SRA surface for all fires",
+      "served_class_counts": {
+        "1": 8,
+        "2": 28,
+        "3": 26
+      },
+      "service_description_head": "Fire Hazard Severity Zone classes from the map dated September 29, 2023, as adopted on January 31, 2024 and implemented on April 1, 2024",
+      "service_layer_name": "FHSZSRA_23_3",
+      "sha256": "5e38bbff536d101e5fc640f687ab7967b13bdb66daebc1638731f20a121bee95",
+      "source_url": "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/ArcGIS/rest/services/FHSZSRA_23_3/FeatureServer/0",
+      "vintage": "SRA FHSZ adopted by the State Fire Marshal, effective 2024-04-01 -- in force on 2025-01-06, the day before the Palisades/Eaton ignitions, and still the current SRA surface."
+    },
+    {
+      "bbox_wgs84": [
+        -118.705902549047,
+        34.0097959963411,
+        -118.478921323642,
+        34.1488165610805
+      ],
+      "bytes": 19408951,
+      "class_field": null,
+      "feature_count": 1,
+      "fire": "palisades",
+      "label": "CAL FIRE FHSZLRA0711_ByPhase (2007-11 LRA Very High, by 2025 rollout phase)",
+      "layer": "lra0711_byphase",
+      "object_id_field": "OBJECTID",
+      "path": "staging/fhsz/palisades/palisades_lra0711_byphase.geojson",
+      "retrieved_at": "2026-07-07T13:11:24Z",
+      "role": "cross-check only: independent copy of the lra2011 surface (never scored)",
+      "served_class_counts": {},
+      "service_description_head": "This GIS layer contains the boundaries of the unincorporated county and incorporated cities within the state of California. The initial dataset was created in March of 2015 and was based on the State Board of Equalization tax rate area boundaries. As of April 1, 2024, the maintenance of this dataset",
+      "service_layer_name": "FHSZLRA0711_ByPhase",
+      "sha256": "7811b21a20ff0110b251cce0383f014b70a17081caac08b6126e8679d4b74473",
+      "source_url": "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/ArcGIS/rest/services/FHSZLRA0711_ByPhase/FeatureServer/0",
+      "vintage": "CAL FIRE's own copy of the 2007-2011 LRA Very High zones, published for the 2025 rollout comparison."
+    },
+    {
+      "bbox_wgs84": [
+        -118.705902549047,
+        34.0097959963411,
+        -118.478921323642,
+        34.1488165610805
+      ],
+      "bytes": 620735,
+      "class_field": "HAZ_CODE",
+      "feature_count": 12,
+      "fire": "palisades",
+      "label": "Very High FHSZ in LRA, recommended 2007-2011 (fhszl lineage)",
+      "layer": "lra2011",
+      "object_id_field": "OBJECTID",
+      "path": "staging/fhsz/palisades/palisades_lra2011.geojson",
+      "retrieved_at": "2026-07-07T13:11:34Z",
+      "role": "Edition A LRA surface for all three fires",
+      "served_class_counts": {
+        "3": 12
+      },
+      "service_description_head": "Summary:\nThe goal of this mapping effort is to create more accurate fire hazard zone designations such that mitigation strategies are implemented in areas where hazards warrant these investments. The fire hazard zones will provide specific designation for application of defensible space and building",
+      "service_layer_name": "Local Responsibility Areas (2011)",
+      "sha256": "aba27013640e364089d27b1caf70d8920b223dd2a64a87f82765ccc9f28cf83c",
+      "source_url": "https://services.gis.ca.gov/arcgis/rest/services/Environment/Fire_Severity_Zones/MapServer/1",
+      "vintage": "The 2007-2011 recommended Very High zones in Local Responsibility Areas (GC 51175-89); the LRA surface referenced by local ordinances until the phased 2025 LRA rollout (2025-02-10 .. 2025-03-24). Covers the Town of Paradise (recommended 2008-2011) and the 2011 City/County of Los Angeles Very High maps. Strictly pre-Camp and pre-Palisades/Eaton (2025-01-07): the replacement LA-area maps shipped 2025-02-10 .. 2025-03-24, after the fires."
+    },
+    {
+      "bbox_wgs84": [
+        -118.705902549047,
+        34.0097959963411,
+        -118.478921323642,
+        34.1488165610805
+      ],
+      "bytes": 4232588,
+      "class_field": "FHSZ",
+      "feature_count": 119,
+      "fire": "palisades",
+      "label": "FHSZ in LRA, recommended map dated 2025-03-24 (FHSZLRA25_v1_All)",
+      "layer": "lra2025",
+      "object_id_field": "OBJECTID",
+      "path": "staging/fhsz/palisades/palisades_lra2025.geojson",
+      "retrieved_at": "2026-07-07T13:11:37Z",
+      "role": "Edition B LRA surface for all fires",
+      "served_class_counts": {
+        "-3": 79,
+        "1": 19,
+        "2": 19,
+        "3": 2
+      },
+      "service_description_head": "Fire Hazard Severity Zone classes from the map dated March 24, 2025",
+      "service_layer_name": "FHSZLRA25_v1_All",
+      "sha256": "baebaa88deeb785b2b6eb3c54b75892da26478e4f776ffb38f345b9614622933",
+      "source_url": "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/ArcGIS/rest/services/FHSALRA25_v1_All/FeatureServer/0",
+      "vintage": "The post-fire 2025 recommended LRA maps, phased rollout 2025-02-10 / 02-24 / 03-10 / 03-24; Los Angeles County released 2025-03-24 -- AFTER the 2025-01-07 ignitions. This is the edition that CAN be hindsight-informed."
+    },
+    {
+      "bbox_wgs84": [
+        -118.705902549047,
+        34.0097959963411,
+        -118.478921323642,
+        34.1488165610805
+      ],
+      "bytes": 848736,
+      "class_field": "FHSZ",
+      "feature_count": 3,
+      "fire": "palisades",
+      "label": "FHSZ in SRA, effective 2024-04-01 (FHSZSRA_23_3)",
+      "layer": "sra2024",
+      "object_id_field": "OBJECTID",
+      "path": "staging/fhsz/palisades/palisades_sra2024.geojson",
+      "retrieved_at": "2026-07-07T13:11:40Z",
+      "role": "Edition A SRA surface for Palisades/Eaton; Edition B SRA surface for all fires",
+      "served_class_counts": {
+        "2": 1,
+        "3": 2
+      },
+      "service_description_head": "Fire Hazard Severity Zone classes from the map dated September 29, 2023, as adopted on January 31, 2024 and implemented on April 1, 2024",
+      "service_layer_name": "FHSZSRA_23_3",
+      "sha256": "7384c036c4d3ec6995c43484d82fc63c2d785435d9c2a641ccf7300d0fc49b6b",
+      "source_url": "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/ArcGIS/rest/services/FHSZSRA_23_3/FeatureServer/0",
+      "vintage": "SRA FHSZ adopted by the State Fire Marshal, effective 2024-04-01 -- in force on 2025-01-06, the day before the Palisades/Eaton ignitions, and still the current SRA surface."
+    },
+    {
+      "bbox_wgs84": [
+        -118.183595073638,
+        34.140975621700896,
+        -117.99833468855401,
+        34.2521692960439
+      ],
+      "bytes": 19408951,
+      "class_field": null,
+      "feature_count": 1,
+      "fire": "eaton",
+      "label": "CAL FIRE FHSZLRA0711_ByPhase (2007-11 LRA Very High, by 2025 rollout phase)",
+      "layer": "lra0711_byphase",
+      "object_id_field": "OBJECTID",
+      "path": "staging/fhsz/eaton/eaton_lra0711_byphase.geojson",
+      "retrieved_at": "2026-07-07T13:11:46Z",
+      "role": "cross-check only: independent copy of the lra2011 surface (never scored)",
+      "served_class_counts": {},
+      "service_description_head": "This GIS layer contains the boundaries of the unincorporated county and incorporated cities within the state of California. The initial dataset was created in March of 2015 and was based on the State Board of Equalization tax rate area boundaries. As of April 1, 2024, the maintenance of this dataset",
+      "service_layer_name": "FHSZLRA0711_ByPhase",
+      "sha256": "7811b21a20ff0110b251cce0383f014b70a17081caac08b6126e8679d4b74473",
+      "source_url": "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/ArcGIS/rest/services/FHSZLRA0711_ByPhase/FeatureServer/0",
+      "vintage": "CAL FIRE's own copy of the 2007-2011 LRA Very High zones, published for the 2025 rollout comparison."
+    },
+    {
+      "bbox_wgs84": [
+        -118.183595073638,
+        34.140975621700896,
+        -117.99833468855401,
+        34.2521692960439
+      ],
+      "bytes": 900720,
+      "class_field": "HAZ_CODE",
+      "feature_count": 15,
+      "fire": "eaton",
+      "label": "Very High FHSZ in LRA, recommended 2007-2011 (fhszl lineage)",
+      "layer": "lra2011",
+      "object_id_field": "OBJECTID",
+      "path": "staging/fhsz/eaton/eaton_lra2011.geojson",
+      "retrieved_at": "2026-07-07T13:11:51Z",
+      "role": "Edition A LRA surface for all three fires",
+      "served_class_counts": {
+        "3": 15
+      },
+      "service_description_head": "Summary:\nThe goal of this mapping effort is to create more accurate fire hazard zone designations such that mitigation strategies are implemented in areas where hazards warrant these investments. The fire hazard zones will provide specific designation for application of defensible space and building",
+      "service_layer_name": "Local Responsibility Areas (2011)",
+      "sha256": "de2e843cb04d33d28a6844675e148b8e4eb3df58afca86c0199a074712ebd529",
+      "source_url": "https://services.gis.ca.gov/arcgis/rest/services/Environment/Fire_Severity_Zones/MapServer/1",
+      "vintage": "The 2007-2011 recommended Very High zones in Local Responsibility Areas (GC 51175-89); the LRA surface referenced by local ordinances until the phased 2025 LRA rollout (2025-02-10 .. 2025-03-24). Covers the Town of Paradise (recommended 2008-2011) and the 2011 City/County of Los Angeles Very High maps. Strictly pre-Camp and pre-Palisades/Eaton (2025-01-07): the replacement LA-area maps shipped 2025-02-10 .. 2025-03-24, after the fires."
+    },
+    {
+      "bbox_wgs84": [
+        -118.183595073638,
+        34.140975621700896,
+        -117.99833468855401,
+        34.2521692960439
+      ],
+      "bytes": 3613787,
+      "class_field": "FHSZ",
+      "feature_count": 5,
+      "fire": "eaton",
+      "label": "FHSZ in LRA, recommended map dated 2025-03-24 (FHSZLRA25_v1_All)",
+      "layer": "lra2025",
+      "object_id_field": "OBJECTID",
+      "path": "staging/fhsz/eaton/eaton_lra2025.geojson",
+      "retrieved_at": "2026-07-07T13:11:54Z",
+      "role": "Edition B LRA surface for all fires",
+      "served_class_counts": {
+        "-3": 1,
+        "1": 1,
+        "2": 2,
+        "3": 1
+      },
+      "service_description_head": "Fire Hazard Severity Zone classes from the map dated March 24, 2025",
+      "service_layer_name": "FHSZLRA25_v1_All",
+      "sha256": "cb3abd7fafe39e46d7b118aa1cb7ad0d9738b87e32d6407d10837fbd026c4028",
+      "source_url": "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/ArcGIS/rest/services/FHSALRA25_v1_All/FeatureServer/0",
+      "vintage": "The post-fire 2025 recommended LRA maps, phased rollout 2025-02-10 / 02-24 / 03-10 / 03-24; Los Angeles County released 2025-03-24 -- AFTER the 2025-01-07 ignitions. This is the edition that CAN be hindsight-informed."
+    },
+    {
+      "bbox_wgs84": [
+        -118.183595073638,
+        34.140975621700896,
+        -117.99833468855401,
+        34.2521692960439
+      ],
+      "bytes": 136049,
+      "class_field": "FHSZ",
+      "feature_count": 19,
+      "fire": "eaton",
+      "label": "FHSZ in SRA, effective 2024-04-01 (FHSZSRA_23_3)",
+      "layer": "sra2024",
+      "object_id_field": "OBJECTID",
+      "path": "staging/fhsz/eaton/eaton_sra2024.geojson",
+      "retrieved_at": "2026-07-07T13:11:56Z",
+      "role": "Edition A SRA surface for Palisades/Eaton; Edition B SRA surface for all fires",
+      "served_class_counts": {
+        "3": 19
+      },
+      "service_description_head": "Fire Hazard Severity Zone classes from the map dated September 29, 2023, as adopted on January 31, 2024 and implemented on April 1, 2024",
+      "service_layer_name": "FHSZSRA_23_3",
+      "sha256": "62384d195f9f41d6be1340cc34a4ee50ccfeea0792abe7918e2487555f20dcbe",
+      "source_url": "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/ArcGIS/rest/services/FHSZSRA_23_3/FeatureServer/0",
+      "vintage": "SRA FHSZ adopted by the State Fire Marshal, effective 2024-04-01 -- in force on 2025-01-06, the day before the Palisades/Eaton ignitions, and still the current SRA surface."
+    }
+  ],
+  "hosting_note": "The prereg-named geoportal item 31219c833eb54598ba83d09fa0adb346 returns HTTP 404 (legacy hosting moved after the 2025 rollout -- the pre-registered risk). Live official services used instead: the California Department of Technology geoportal ArcGIS server (services.gis.ca.gov, 2007 SRA + 2007-2011 LRA layers) and CAL FIRE's ArcGIS Online organization (FHSZSRA_23_3, FHSZLRA25_v1_All, FHSZLRA0711_ByPhase). Logged as a deviation.",
+  "in_force_documentation": {
+    "camp": {
+      "edition_a": "2007 SRA map (adopted 2007-11-07) + 2007-2011 recommended Very High zones in LRA (Town of Paradise recommended 2008-2011)",
+      "ignition": "2018-11-08",
+      "sources": [
+        "https://osfm.fire.ca.gov/what-we-do/community-wildfire-preparedness-and-mitigation/fire-hazard-severity-zones",
+        "https://osfm.fire.ca.gov/what-we-do/community-wildfire-preparedness-and-mitigation/fire-hazard-severity-zones/fire-hazard-severity-zones-maps"
+      ]
+    },
+    "eaton": {
+      "edition_a": "2024 SRA map (effective 2024-04-01) + 2011 LRA Very High maps for the City/County of Los Angeles (2025 LRA maps released 2025-02-10..2025-03-24, after the fire)",
+      "ignition": "2025-01-07",
+      "sources": [
+        "https://osfm.fire.ca.gov/what-we-do/community-wildfire-preparedness-and-mitigation/fire-hazard-severity-zones",
+        "https://lcf.ca.gov/cal-fire-releases-2025-local-responsibility-area-fire-hazard-severity-zone-maps-for-los-angeles-county/"
+      ]
+    },
+    "palisades": {
+      "edition_a": "2024 SRA map (effective 2024-04-01) + 2011 LRA Very High maps for the City/County of Los Angeles (2025 LRA maps released 2025-02-10..2025-03-24, after the fire)",
+      "ignition": "2025-01-07",
+      "sources": [
+        "https://osfm.fire.ca.gov/what-we-do/community-wildfire-preparedness-and-mitigation/fire-hazard-severity-zones",
+        "https://lcf.ca.gov/cal-fire-releases-2025-local-responsibility-area-fire-hazard-severity-zone-maps-for-los-angeles-county/",
+        "https://www.napacounty.gov/3849/2025-Fire-Hazard-Severity-Zone-Maps"
+      ]
+    }
+  },
+  "layers": {
+    "lra0711_byphase": {
+      "class_field": null,
+      "label": "CAL FIRE FHSZLRA0711_ByPhase (2007-11 LRA Very High, by 2025 rollout phase)",
+      "role": "cross-check only: independent copy of the lra2011 surface (never scored)",
+      "url": "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/ArcGIS/rest/services/FHSZLRA0711_ByPhase/FeatureServer/0",
+      "vintage": "CAL FIRE's own copy of the 2007-2011 LRA Very High zones, published for the 2025 rollout comparison."
+    },
+    "lra2011": {
+      "class_field": "HAZ_CODE",
+      "label": "Very High FHSZ in LRA, recommended 2007-2011 (fhszl lineage)",
+      "role": "Edition A LRA surface for all three fires",
+      "url": "https://services.gis.ca.gov/arcgis/rest/services/Environment/Fire_Severity_Zones/MapServer/1",
+      "vintage": "The 2007-2011 recommended Very High zones in Local Responsibility Areas (GC 51175-89); the LRA surface referenced by local ordinances until the phased 2025 LRA rollout (2025-02-10 .. 2025-03-24). Covers the Town of Paradise (recommended 2008-2011) and the 2011 City/County of Los Angeles Very High maps. Strictly pre-Camp and pre-Palisades/Eaton (2025-01-07): the replacement LA-area maps shipped 2025-02-10 .. 2025-03-24, after the fires."
+    },
+    "lra2025": {
+      "class_field": "FHSZ",
+      "label": "FHSZ in LRA, recommended map dated 2025-03-24 (FHSZLRA25_v1_All)",
+      "role": "Edition B LRA surface for all fires",
+      "url": "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/ArcGIS/rest/services/FHSALRA25_v1_All/FeatureServer/0",
+      "vintage": "The post-fire 2025 recommended LRA maps, phased rollout 2025-02-10 / 02-24 / 03-10 / 03-24; Los Angeles County released 2025-03-24 -- AFTER the 2025-01-07 ignitions. This is the edition that CAN be hindsight-informed."
+    },
+    "sra2007": {
+      "class_field": "HAZ_CODE",
+      "label": "FHSZ in SRA, adopted 2007 (fhszs06_3 lineage)",
+      "role": "Edition A SRA surface for the Camp Fire",
+      "url": "https://services.gis.ca.gov/arcgis/rest/services/Environment/Fire_Severity_Zones/MapServer/0",
+      "vintage": "Adopted by CAL FIRE on 2007-11-07 under PRC 4201-4204; the SRA map in force from 2008 until the 2024 SRA maps took effect. Strictly pre-Camp (ignition 2018-11-08)."
+    },
+    "sra2024": {
+      "class_field": "FHSZ",
+      "label": "FHSZ in SRA, effective 2024-04-01 (FHSZSRA_23_3)",
+      "role": "Edition A SRA surface for Palisades/Eaton; Edition B SRA surface for all fires",
+      "url": "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/ArcGIS/rest/services/FHSZSRA_23_3/FeatureServer/0",
+      "vintage": "SRA FHSZ adopted by the State Fire Marshal, effective 2024-04-01 -- in force on 2025-01-06, the day before the Palisades/Eaton ignitions, and still the current SRA surface."
+    }
+  },
+  "license": "California state government public GIS data (CAL FIRE / OSFM / CA Department of Technology geoportal). Public records; attribution: CAL FIRE Office of the State Fire Marshal, Fire Hazard Severity Zones.",
+  "prereg": "PREREG-W5-02, vault prereg-w1-fourth-fire-w5-next-receipt-2026-07-07.md Part 2 (locked 2026-07-07 before any FHSZ download)",
+  "retrieved_at": "2026-07-07T13:11:56Z"
+}

@@ -13,20 +13,25 @@ from typing import Any
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.data_paths import (  # noqa: E402  (path bootstrap must precede import)
+    resolve_data_path,
+    resolve_manifest_path,
+)
+
 # Manifest parsing/hashing is spine (src/validation/manifests.py): the agent
 # run harness verifies the same manifests and src/ may not import scripts/
 # (ADR-001 decision 4). Re-exported here so this gate entrypoint's public
 # surface is unchanged.
 from src.validation.manifests import ManifestEntry, parse_manifest, sha256_file  # noqa: E402
 
-DEFAULT_MANIFEST = PROJECT_ROOT / "data" / "MANIFEST.sha256"
+
 CAMP_FIRE_BOUNDS_WGS84 = {
     "min_lon": -121.95,
     "min_lat": 39.45,
     "max_lon": -121.15,
     "max_lat": 40.05,
 }
-DINS_SOURCE = PROJECT_ROOT / "data" / "raw" / "camp_fire_full_with_addresses.csv"
+DINS_SOURCE = resolve_data_path("raw/camp_fire_full_with_addresses.csv")
 RASTER_SAMPLE_AUDIT_SCOPE = {
     "data/external/dem/paradise_dem_3dep.tif": "working DEM coverage for Camp Fire buildings",
     "data/external/landfire/fbfm40.tif": "working LANDFIRE fuel coverage",
@@ -63,9 +68,17 @@ def is_within_bounds(lon: Any, lat: Any, bounds: dict[str, float]) -> bool:
     )
 
 
+def _display_path(path: Path) -> str:
+    """Project-relative when possible; absolute otherwise (e.g. DATA_DIR override)."""
+    try:
+        return str(path.relative_to(PROJECT_ROOT))
+    except ValueError:
+        return str(path)
+
+
 def audit_dins_ground_truth() -> dict[str, object]:
     if not DINS_SOURCE.exists():
-        return {"status": "skipped", "reason": f"{DINS_SOURCE.relative_to(PROJECT_ROOT)} absent"}
+        return {"status": "skipped", "reason": f"{_display_path(DINS_SOURCE)} absent"}
 
     import pandas as pd
 
@@ -108,7 +121,7 @@ def audit_dins_ground_truth() -> dict[str, object]:
 
     return {
         "status": "reported",
-        "source": str(DINS_SOURCE.relative_to(PROJECT_ROOT)),
+        "source": _display_path(DINS_SOURCE),
         "total_rows": int(len(df)),
         "included_rows": int(include_mask.sum()),
         "excluded_rows": int((~include_mask).sum()),
@@ -129,11 +142,13 @@ def audit_dins_ground_truth() -> dict[str, object]:
 
 
 def raster_entries(entries: list[ManifestEntry]) -> list[ManifestEntry]:
+    # Scope keys are legacy-form paths; match on the entry's legacy form so the
+    # audit covers the same rasters in both data layouts.
     return [
         entry
         for entry in entries
         if Path(entry.path).suffix.lower() in {".tif", ".tiff"}
-        and entry.path in RASTER_SAMPLE_AUDIT_SCOPE
+        and entry.legacy_path in RASTER_SAMPLE_AUDIT_SCOPE
         and entry.absolute_path.exists()
     ]
 
@@ -143,7 +158,7 @@ def excluded_raster_entries(entries: list[ManifestEntry]) -> list[dict[str, str]
     for entry in entries:
         if Path(entry.path).suffix.lower() not in {".tif", ".tiff"}:
             continue
-        reason = RASTER_SAMPLE_AUDIT_EXCLUSIONS.get(entry.path)
+        reason = RASTER_SAMPLE_AUDIT_EXCLUSIONS.get(entry.legacy_path)
         if reason:
             excluded.append({"path": entry.path, "reason": reason})
     return excluded
@@ -330,8 +345,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--manifest",
         type=Path,
-        default=DEFAULT_MANIFEST,
-        help="Path to the sha256 manifest. Defaults to data/MANIFEST.sha256.",
+        default=None,
+        help=(
+            "Path to the sha256 manifest. Defaults to the camp2018 event-pack "
+            "manifest (data/events/camp2018/MANIFEST.sha256), falling back to "
+            "the legacy data/MANIFEST.sha256 on an unmigrated tree."
+        ),
     )
     parser.add_argument(
         "--quick",
@@ -349,12 +368,14 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.manifest is None:
+        args.manifest = resolve_manifest_path("camp2018")
     manifest_path = args.manifest if args.manifest.is_absolute() else PROJECT_ROOT / args.manifest
 
     try:
         entries = parse_manifest(manifest_path)
         report = {
-            "manifest": str(manifest_path.relative_to(PROJECT_ROOT)),
+            "manifest": _display_path(manifest_path),
             **verify_entries(entries, quick=args.quick),
         }
     except Exception as exc:
