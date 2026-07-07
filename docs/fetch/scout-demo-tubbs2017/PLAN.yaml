@@ -1,0 +1,148 @@
+# DRAFT acquisition plan for the tubbs2017 event pack — ADR-002 P3 scout
+# demo output. PAPER ARTIFACT: this plan demonstrates scout output quality
+# and has deliberately NOT been executed; nothing in data/events/ comes from
+# it. It parses against the registered catalog OVERLAID with this draft's
+# SOURCES.draft.yaml (calfire_dins_postfire_master), so executing it requires
+# the catalog PR that registers that source first.
+#
+# Event: Tubbs Fire, Sonoma/Napa counties CA. Ignition 2017-10-08 ~21:43 PDT
+# (2017-10-09 04:43Z); the event window starts 00:00Z Oct 8 so the
+# forecast_clean cut is strictly earlier than any plausible ignition clock
+# (same rule as marshall2021). 100% containment 2017-10-31.
+#
+# bbox [-122.80, 38.42, -122.53, 38.65] covers the 36,807-acre GeoMAC
+# perimeter (Calistoga corridor through Fountaingrove/Coffey Park, Santa
+# Rosa) with margin for an evaluation buffer.
+#
+# Facts pinned by the scout's discovery pass (2026-07-07, receipts in
+# DISCOVERY.md):
+#   * Labels: CAL FIRE statewide DINS master, INCIDENTNAME='Tubbs' = 6,023
+#     inspections; Destroyed (>50%) = 5,656 vs published 5,636 (+0.35%).
+#   * Perimeter: GeoMAC 2000-2018 combined archive, pinned by
+#     uniquefireidentifier='2017-CALNU-010045' (a name-LIKE probe also
+#     matched the 2018 "Stubbs" fire in Arizona — identifiers, never names).
+#   * Building footprints: DELIBERATELY ABSENT — every reachable candidate is
+#     hindsight-contaminated for 2017 (Microsoft v2 = 2019-2020 rebuild-era
+#     imagery; USA Structures = 39% of bbox footprints from 2018-06-11
+#     imagery, measured). Blocker + unblock path in DISCOVERY.md.
+#   * Fuel: LF2016 Remap (2016 conditions, pre-fire content), NOT LF2024
+#     (whose disturbance history bakes in the Tubbs scar itself). The edition
+#     actually in force in Oct 2017 (LF 1.4.0) is not served by LFPS.
+#   * NDVI: pre-ignition window Sep 1 - Oct 7 2017; scenes exist (5+ under
+#     20% cloud) but carry 2021-02-02 Collection-1 reprocessing stamps — the
+#     temporal law will classify them post_event_evaluation_only, honestly.
+#   * WRC: BOTH editions are post-event for a 2017 fire (v1 published 2020);
+#     the 2024 ImageServers are fetched for a sensitivity lane only,
+#     auto-quarantined by the temporal law.
+schema: acquisition_plan_v1
+event: tubbs2017
+event_window:
+  start: "2017-10-08T00:00:00+00:00"
+  end: "2017-10-31T23:59:59+00:00"
+
+requests:
+  # --- damage labels (evaluation-only; leakage law) ------------------------
+  - id: tubbs_dins
+    variable: damage_labels
+    source: calfire_dins_postfire_master
+    bbox: [-122.80, 38.42, -122.53, 38.65]
+    time_window:
+      start: "2017-10-08T00:00:00+00:00"
+      end: "2018-03-31T23:59:59+00:00"
+    fetch: {where: "INCIDENTNAME = 'Tubbs'"}
+    outputs: [labels/tubbs_dins_raw.geojson]
+
+  # --- final perimeter (slicing only, never an input) ----------------------
+  - id: tubbs_perimeter
+    variable: perimeter
+    source: nifc_geomac_historic
+    endpoint_params: {service: Historic_Geomac_Perimeters_Combined_2000_2018}
+    bbox: [-122.80, 38.42, -122.53, 38.65]
+    time_window:
+      start: "2017-10-08T00:00:00+00:00"
+      end: "2017-12-31T23:59:59+00:00"
+    # out_fields restricted to geometry-identification: the archive schema is
+    # containment-era metadata; nothing here trips the post-fire token scan.
+    fetch:
+      where: "uniquefireidentifier = '2017-CALNU-010045'"
+      out_fields: "incidentname,fireyear,uniquefireidentifier,irwinid,gisacres,perimeterdatetime"
+    outputs: [perimeter/tubbs_geomac_perimeter.geojson]
+
+  # --- physics-feature substrate rasters -----------------------------------
+  - id: tubbs_dem
+    variable: dem
+    source: usgs_3dep_imageserver
+    bbox: [-122.80, 38.42, -122.53, 38.65]
+    time_window:
+      start: "2016-01-01T00:00:00+00:00"
+      end: "2017-10-07T23:59:59+00:00"
+    fetch: {cell_size_m: 30, pixel_type: F32}
+    outputs: [rasters/tubbs_dem_3dep.tif]
+
+  - id: tubbs_tree_canopy
+    variable: canopy_cover
+    source: nlcd_tree_canopy
+    bbox: [-122.80, 38.42, -122.53, 38.65]
+    time_window:
+      start: "2016-01-01T00:00:00+00:00"
+      end: "2017-10-07T23:59:59+00:00"
+    fetch: {cell_size_m: 30, pixel_type: U8}
+    outputs: [rasters/tubbs_tree_canopy_cover.tif]
+
+  - id: tubbs_fbfm40_lf2016
+    variable: fuel_model
+    source: landfire_lf2016_fbfm40
+    bbox: [-122.80, 38.42, -122.53, 38.65]
+    time_window:
+      start: "2016-01-01T00:00:00+00:00"
+      end: "2017-10-07T23:59:59+00:00"
+    fetch: {cell_size_m: 30, pixel_type: S16}
+    outputs: [rasters/tubbs_fbfm40_lf2016.tif]
+
+  - id: tubbs_ndvi_pre
+    variable: ndvi_pre
+    source: planetary_computer_sentinel2_l2a
+    bbox: [-122.80, 38.42, -122.53, 38.65]
+    time_window:
+      start: "2017-09-01T00:00:00+00:00"
+      end: "2017-10-07T23:59:59+00:00"
+    fetch:
+      collection: sentinel-2-l2a
+      datetime: "2017-09-01T00:00:00Z/2017-10-07T23:59:59Z"
+      cloud_cover_lt: 20
+    outputs: [rasters/tubbs_ndvi_pre.tif]
+
+  # --- WRC 2024 edition: sensitivity lane only ------------------------------
+  # Post-event for a 2017 fire by construction (its fuels include the Tubbs
+  # scar); the temporal law auto-quarantines it. Never a primary baseline.
+  - id: tubbs_wrc2024_bp
+    variable: wrc_score
+    source: usfs_wrc_imageserver
+    endpoint_params: {service: USFS_EDW_RMRS_WRC_BurnProbability}
+    bbox: [-122.80, 38.42, -122.53, 38.65]
+    time_window:
+      start: "2024-01-01T00:00:00+00:00"
+      end: "2026-07-07T23:59:59+00:00"
+    fetch: {cell_size_m: 30, pixel_type: U16}
+    outputs: [rasters/tubbs_wrc2024_bp.tif]
+
+  - id: tubbs_wrc2024_rps
+    variable: wrc_score
+    source: usfs_wrc_imageserver
+    endpoint_params: {service: USFS_EDW_RMRS_WRC_RiskToPotentialStructures}
+    bbox: [-122.80, 38.42, -122.53, 38.65]
+    time_window:
+      start: "2024-01-01T00:00:00+00:00"
+      end: "2026-07-07T23:59:59+00:00"
+    fetch: {cell_size_m: 30, pixel_type: U16}
+    outputs: [rasters/tubbs_wrc2024_rps.tif]
+
+transforms:
+  # The statewide master shares the la2025 DINS schema (OBJECTID / GLOBALID /
+  # DAMAGE), so the existing dins_points extraction applies unchanged.
+  - id: tubbs_dins_points
+    kind: dins_points
+    from: tubbs_dins
+    output: labels/tubbs_dins_points.csv
+    params:
+      fire: tubbs
