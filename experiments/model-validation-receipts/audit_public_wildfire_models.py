@@ -44,7 +44,6 @@ those terms. We document that and skip it rather than violate the terms.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import platform
@@ -58,7 +57,6 @@ import numpy as np
 import pandas as pd
 import rasterio
 from pyproj import Transformer
-from rasterio.transform import rowcol
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
@@ -77,39 +75,28 @@ from scripts.validate_reconstruction import (  # noqa: E402
 from src.config import CAMP_FIRE  # noqa: E402
 from src.engine.reconstructor import reconstruct_fire_exposure  # noqa: E402
 from src.spatial.analysis import load_fire_perimeter  # noqa: E402
+from src.validation.manifests import sha256_file  # noqa: E402
+from src.validation.wrc_rasters import (  # noqa: E402
+    WRC_ACQUISITION_MANIFEST,
+    WRC_EDITION,
+    WRC_LICENSE,
+    WRC_SERVICES,
+    load_acquisition_hashes,
+    repo_relative,
+    sample_raster_at_points,
+    verify_raster_hashes,
+    wrc_raster_path,
+)
 
 # ---------------------------------------------------------------------------
 # USFS Wildfire Risk to Communities public ImageServers
 # ---------------------------------------------------------------------------
+# WRC service metadata, raster paths, point sampling, and acquisition-hash
+# verification live in src/validation/wrc_rasters.py (spine): both this audit
+# and the wrc-enrichment experiment consume them, and experiments never import
+# each other (ADR-001 decision 4). Acquisition (exportImage) stays here.
 
 WRC_BASE = "https://imagery.geoplatform.gov/iipp/rest/services/Fire_Aviation/{svc}/ImageServer"
-WRC_SERVICES: dict[str, dict[str, str]] = {
-    "bp": {
-        "service": "USFS_EDW_RMRS_WRC_BurnProbability",
-        "label": "USFS WRC Burn Probability",
-        "meaning": (
-            "Annual burn probability -- long-run modeled likelihood a location "
-            "burns in a wildfire in any given year (FSim). Pre-event, event-"
-            "independent. WRC 2024 edition, 30 m, served as scaled U16."
-        ),
-    },
-    "rps": {
-        "service": "USFS_EDW_RMRS_WRC_RiskToPotentialStructures",
-        "label": "USFS WRC Risk to Potential Structures",
-        "meaning": (
-            "Risk to a hypothetical structure at each pixel -- integrates burn "
-            "probability, conditional intensity, and susceptibility. Pre-event, "
-            "event-independent. WRC 2024 edition, 30 m, served as scaled U16."
-        ),
-    },
-}
-WRC_EDITION = "Wildfire Risk to Communities 2024 edition (USFS RMRS / Pyrologix)"
-WRC_LICENSE = (
-    "U.S. Forest Service Rocky Mountain Research Station public data (U.S. "
-    "Government work, effectively public domain). Attribution requested: "
-    "USDA Forest Service, Wildfire Risk to Communities. Served via the "
-    "Fire_Aviation ImageServer on imagery.geoplatform.gov."
-)
 WRC_CELL_SIZE_M = 30
 WRC_SR = 3857
 REQUEST_HEADERS = {"User-Agent": "Mozilla/5.0 (agent-fire-physicist audit)", "Accept": "*/*"}
@@ -206,25 +193,6 @@ def load_forecast_mode_reference(
 
 
 FORECAST_MODE_REFERENCE = load_forecast_mode_reference()
-
-
-def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def repo_relative(path: Path) -> str:
-    """Logical repo path, tolerating the symlinked data/external store."""
-    absolute = path if path.is_absolute() else PROJECT_ROOT / path
-    try:
-        return str(absolute.absolute().relative_to(PROJECT_ROOT.absolute()))
-    except ValueError:
-        real = absolute.resolve()
-        ext = (PROJECT_ROOT / "data" / "external").resolve()
-        return str(("data/external" / real.relative_to(ext)))
 
 
 def git_commit() -> str | None:
@@ -328,14 +296,6 @@ def fire_data_present(fire_key: str) -> bool:
 # ---------------------------------------------------------------------------
 # WRC acquisition (windowed exportImage, mirrors scripts/acquire pattern)
 # ---------------------------------------------------------------------------
-
-
-def wrc_out_dir(fire_key: str) -> Path:
-    return PROJECT_ROOT / "data" / "external" / "usfs_wrc" / fire_key
-
-
-def wrc_raster_path(fire_key: str, product: str) -> Path:
-    return wrc_out_dir(fire_key) / f"{fire_key}_wrc_{product}.tif"
 
 
 def point_extent(fire_key: str, buffer_deg: float = 0.02) -> tuple[float, float, float, float]:
@@ -481,22 +441,6 @@ def run_acquire(fires: list[str], manifest_path: Path) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-def sample_raster_at_points(path: Path, lon: np.ndarray, lat: np.ndarray) -> np.ndarray:
-    """Nearest-pixel sample; NaN where a point falls off the raster window."""
-    with rasterio.open(path) as ds:
-        transformer = Transformer.from_crs("EPSG:4326", ds.crs, always_xy=True)
-        xs, ys = transformer.transform(np.asarray(lon), np.asarray(lat))
-        arr = ds.read(1).astype(float)
-        rows, cols = rowcol(ds.transform, xs, ys)
-        rows = np.asarray(rows)
-        cols = np.asarray(cols)
-        height, width = arr.shape
-        out = np.full(len(lon), np.nan, dtype=float)
-        on = (rows >= 0) & (rows < height) & (cols >= 0) & (cols < width)
-        out[on] = arr[rows[on], cols[on]]
-    return out
-
-
 def _spearman(a: np.ndarray, b: np.ndarray) -> float | None:
     from scipy import stats
 
@@ -618,29 +562,6 @@ def audit_fire(fire_key: str) -> dict[str, Any]:
         "wrc_bp_raster": repo_relative(bp_path),
         "wrc_rps_raster": repo_relative(rps_path),
     }
-
-
-def load_acquisition_hashes(manifest_path: Path) -> dict[str, str]:
-    if not manifest_path.exists():
-        return {}
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    return {f["path"]: f["sha256"] for f in manifest.get("files", [])}
-
-
-def verify_raster_hashes(fires: list[str], recorded: dict[str, str]) -> dict[str, Any]:
-    checked: dict[str, str] = {}
-    mismatches: list[str] = []
-    for fire_key in fires:
-        for product in ("bp", "rps"):
-            path = wrc_raster_path(fire_key, product)
-            if not path.exists():
-                continue
-            key = repo_relative(path)
-            digest = sha256_file(path)
-            checked[key] = digest
-            if key in recorded and recorded[key] != digest:
-                mismatches.append(key)
-    return {"data_hashes": checked, "hash_mismatches_vs_manifest": mismatches}
 
 
 # ---------------------------------------------------------------------------
@@ -900,7 +821,7 @@ def run_audit(fires: list[str], receipt_path: Path, summary_path: Path, manifest
 # CLI
 # ---------------------------------------------------------------------------
 
-DEFAULT_MANIFEST = PROJECT_ROOT / "receipts" / "runs" / "public_model_audit" / "acquisition_manifest.json"
+DEFAULT_MANIFEST = WRC_ACQUISITION_MANIFEST
 DEFAULT_RECEIPT = PROJECT_ROOT / "receipts" / "runs" / "public_model_audit" / "receipt.json"
 DEFAULT_SUMMARY = PROJECT_ROOT / "receipts" / "runs" / "public_model_audit" / "RUN_SUMMARY.md"
 

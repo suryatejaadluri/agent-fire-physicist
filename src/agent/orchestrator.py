@@ -151,7 +151,7 @@ def verify_r4_inputs(manifest: Path = R4_MANIFEST) -> str:
         print(f"R4 manifest verification skipped: {manifest.name} absent")
         return "skipped"
 
-    from scripts.acquire_verify import parse_manifest, sha256_file
+    from src.validation.manifests import parse_manifest, sha256_file
 
     entries = parse_manifest(manifest)
     missing = [entry.path for entry in entries if not entry.absolute_path.exists()]

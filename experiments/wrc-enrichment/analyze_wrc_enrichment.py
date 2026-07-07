@@ -64,14 +64,11 @@ import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
-# The WRC audit module lives in a sibling experiment dir (hyphenated, so not a
-# package); its shared helpers are harvest candidates for src/ (ADR-001 d10).
-sys.path.insert(0, str(PROJECT_ROOT / "experiments" / "model-validation-receipts"))
 
 from scripts.acquire.la_fires import FIRES, LA_MANIFEST, LA_ROOT  # noqa: E402
 from scripts.analyze_feature_attribution import average_rank  # noqa: E402
-from audit_public_wildfire_models import (  # noqa: E402
-    DEFAULT_MANIFEST as WRC_ACQUISITION_MANIFEST,
+from src.validation.wrc_rasters import (  # noqa: E402
+    WRC_ACQUISITION_MANIFEST,
     WRC_EDITION,
     WRC_LICENSE,
     WRC_SERVICES,

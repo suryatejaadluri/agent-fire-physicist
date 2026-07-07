@@ -4,8 +4,13 @@
 
 **Claim:** Honest, blind, receipt-backed validation of public/vendor wildfire
 models (USFS WRC = honest-but-blind: no hindcast flattery, but 0.32-0.53 event
-AUC, blind to urban conflagration) is a credibility product
+AUC, blind to urban conflagration — per-fire `overall_auc` for WRC BP/RPS in
+`receipts/runs/public_model_audit/receipt.json`, rendered in
+`receipts/runs/public_model_audit/RUN_SUMMARY.md`) is a credibility product
 insurers/reinsurers will engage with.
+
+Numbers are frozen, founder-ratified receipts (PR #25); this document claims
+nothing beyond the cited receipts.
 
 **Buyer:** Reinsurers, carriers, regulators.
 
@@ -25,10 +30,11 @@ Receipts: `receipts/runs/public_model_audit/`. Guard tests:
 
 Not DONE until reusable capability is promoted to spine:
 
-- WRC raster helpers (`sample_raster_at_points`, `wrc_raster_path`,
-  acquisition-hash verification) are already consumed by the sibling
-  `experiments/wrc-enrichment/` experiment — anything two experiments need is
-  spine (ADR-001 decision 4). Promote via its own PR in the M5 window.
+- DONE: the WRC raster helpers (`sample_raster_at_points`, `wrc_raster_path`,
+  acquisition-hash verification) consumed by both this audit and the
+  `wrc-enrichment` experiment were promoted to the spine as
+  `src/validation/wrc_rasters.py` — anything two experiments need is spine
+  (ADR-001 decision 4, enforced by `tests/test_dependency_law.py`).
 - The windowed `exportImage` acquisition path (mirrors `scripts/acquire`)
   is a candidate for the `src/fetch/` spine package reserved by ADR-001
   decision 9 / ADR-002.
