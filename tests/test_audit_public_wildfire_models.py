@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -7,7 +8,11 @@ import pytest
 
 rasterio = pytest.importorskip("rasterio")
 
-from scripts import audit_public_wildfire_models as audit  # noqa: E402
+ROOT = Path(__file__).resolve().parents[1]
+# The audit module lives in a hyphenated experiment dir (not a package).
+sys.path.insert(0, str(ROOT / "experiments" / "model-validation-receipts"))
+
+import audit_public_wildfire_models as audit  # noqa: E402
 
 
 def test_wrc_services_and_license_declared() -> None:

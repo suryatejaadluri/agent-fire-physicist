@@ -31,7 +31,7 @@ def load_module(path: Path, name: str):
 @pytest.fixture(scope="module")
 def analysis():
     return load_module(
-        ROOT / "scripts" / "analyze_smoke_exposure_la2025.py",
+        ROOT / "attic" / "smoke-exposure" / "analyze_smoke_exposure_la2025.py",
         "analyze_smoke_exposure_la2025_for_test",
     )
 
@@ -39,7 +39,7 @@ def analysis():
 @pytest.fixture(scope="module")
 def acquire():
     return load_module(
-        ROOT / "scripts" / "acquire" / "fetch_hrrr_smoke_la2025.py",
+        ROOT / "attic" / "smoke-exposure" / "fetch_hrrr_smoke_la2025.py",
         "fetch_hrrr_smoke_la2025_for_test",
     )
 
@@ -278,7 +278,7 @@ def test_full_analysis_regenerates_receipt(tmp_path: Path) -> None:
     result = subprocess.run(
         [
             sys.executable,
-            str(ROOT / "scripts" / "analyze_smoke_exposure_la2025.py"),
+            str(ROOT / "attic" / "smoke-exposure" / "analyze_smoke_exposure_la2025.py"),
             "--output-dir",
             str(tmp_path),
         ],

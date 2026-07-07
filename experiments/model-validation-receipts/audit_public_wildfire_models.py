@@ -60,7 +60,7 @@ import rasterio
 from pyproj import Transformer
 from rasterio.transform import rowcol
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.acquire.la_fires import FIRES, LA_ROOT  # noqa: E402

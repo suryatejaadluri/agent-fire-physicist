@@ -45,7 +45,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.acquire.la_fires import FIRES, LA_MANIFEST, LA_ROOT  # noqa: E402
@@ -273,7 +273,7 @@ def load_acquisition(hrrr_dir: Path) -> tuple[list[tuple[datetime, Path]], dict[
     if not report_path.exists():
         raise FileNotFoundError(
             f"no acquisition report under {hrrr_dir}; run "
-            "scripts/acquire/fetch_hrrr_smoke_la2025.py first"
+            "attic/smoke-exposure/fetch_hrrr_smoke_la2025.py first"
         )
     report = json.loads(report_path.read_text(encoding="utf-8"))
     if report["summary"]["cycles_failed"]:
@@ -808,7 +808,7 @@ def main(argv: list[str] | None = None) -> int:
         "analysis": ANALYSIS_NAME,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "git_commit": git_commit(),
-        "command": "python scripts/analyze_smoke_exposure_la2025.py",
+        "command": "python attic/smoke-exposure/analyze_smoke_exposure_la2025.py",
         "smoke_source": {
             "product": (
                 "NOAA HRRR-smoke near-surface mass density (MASSDEN, 8 m above "
