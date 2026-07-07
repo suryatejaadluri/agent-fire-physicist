@@ -36,7 +36,7 @@ from src.config import CAMP_FIRE  # noqa: E402
 from src.engine.forecast import load_rasters, score_forecast_exposure  # noqa: E402
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "analyze_wrc_enrichment.py"
-RECEIPT = Path(__file__).resolve().parents[1] / "receipts" / "wrc_enrichment" / "receipt.json"
+RECEIPT = Path(__file__).resolve().parents[1] / "receipts" / "runs" / "wrc_enrichment" / "receipt.json"
 
 
 # ---------------------------------------------------------------------------

@@ -11,7 +11,7 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-RECEIPT_DIR = ROOT / "receipts" / "smoke_exposure_probe"
+RECEIPT_DIR = ROOT / "receipts" / "runs" / "smoke_exposure_probe"
 SAMPLE_DIR = ROOT / "receipts" / "blind_spot_agent_probe"
 HMS_DIR = ROOT / "derived" / "external" / "hms"
 

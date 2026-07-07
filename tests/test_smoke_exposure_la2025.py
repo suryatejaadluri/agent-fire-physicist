@@ -13,7 +13,7 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-RECEIPT_DIR = ROOT / "receipts" / "smoke_exposure_la2025"
+RECEIPT_DIR = ROOT / "receipts" / "runs" / "smoke_exposure_la2025"
 HRRR_DIR = ROOT / "derived" / "external" / "hrrr_smoke_la2025"
 FIRE_KEYS = ("eaton", "palisades")
 
