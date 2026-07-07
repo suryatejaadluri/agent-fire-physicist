@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import ast
+import hashlib
 from pathlib import Path
 
 import pytest
 
 from scripts.benchmark_gate import (
     MAX_TOLERANCE,
+    binding_manifest_path,
     effective_tolerance,
     manifest_binding_error,
     manifest_digest,
@@ -14,7 +16,8 @@ from scripts.benchmark_gate import (
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-MANIFEST_PATH = PROJECT_ROOT / "data" / "MANIFEST.sha256"
+LEGACY_MANIFEST_REL = Path("data") / "MANIFEST.sha256"
+EVENTS_MANIFEST_REL = Path("data") / "events" / "camp2018" / "MANIFEST.sha256"
 
 # ---------------------------------------------------------------------------
 # No-fit guardrail: no fitting/optimization API anywhere in the gate scripts or
@@ -168,10 +171,12 @@ def test_tolerance_looser_than_cap_fails_and_is_clamped() -> None:
 # ---------------------------------------------------------------------------
 # Receipt <-> manifest binding: the receipt names the exact manifest digest it
 # was measured against; a drift between receipt and data-on-disk fails the gate.
+# The binding manifest resolves dual-layout (ADR-001 M2): the camp2018
+# event-pack manifest when the events layout exists, else the legacy manifest.
 # ---------------------------------------------------------------------------
 
 _needs_manifest = pytest.mark.skipif(
-    not MANIFEST_PATH.exists(),
+    not binding_manifest_path(PROJECT_ROOT).exists(),
     reason="locked data manifest not present (CI runners carry no data tree)",
 )
 
@@ -192,3 +197,47 @@ def test_manifest_binding_missing_field_fails() -> None:
     bad = _receipt()
     del bad["data_manifest_sha256"]
     assert manifest_binding_error(bad, PROJECT_ROOT) is not None
+
+
+# ---------------------------------------------------------------------------
+# Binding-manifest resolution across both data layouts, on synthetic roots.
+# ---------------------------------------------------------------------------
+
+
+def _write_manifest(root: Path, rel: Path, text: str = "0" * 64 + "  data/example.txt\n") -> Path:
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_binding_manifest_resolves_legacy_layout(tmp_path: Path) -> None:
+    legacy = _write_manifest(tmp_path, LEGACY_MANIFEST_REL)
+    assert binding_manifest_path(tmp_path) == legacy
+
+
+def test_binding_manifest_resolves_events_layout(tmp_path: Path) -> None:
+    pack = _write_manifest(tmp_path, EVENTS_MANIFEST_REL)
+    assert binding_manifest_path(tmp_path) == pack
+
+
+def test_binding_manifest_prefers_events_layout_over_legacy(tmp_path: Path) -> None:
+    _write_manifest(tmp_path, LEGACY_MANIFEST_REL, "1" * 64 + "  data/example.txt\n")
+    pack = _write_manifest(tmp_path, EVENTS_MANIFEST_REL)
+    assert binding_manifest_path(tmp_path) == pack
+
+
+def test_binding_check_passes_in_both_layouts(tmp_path: Path) -> None:
+    for name, rel in (("legacy", LEGACY_MANIFEST_REL), ("events", EVENTS_MANIFEST_REL)):
+        root = tmp_path / name
+        manifest = _write_manifest(root, rel)
+        digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
+        assert manifest_digest(root) == digest
+        assert manifest_binding_error(_receipt(manifest_sha=digest), root) is None
+        assert manifest_binding_error(_receipt(manifest_sha="deadbeef" * 8), root) is not None
+
+
+def test_binding_check_fails_when_no_manifest_in_either_layout(tmp_path: Path) -> None:
+    error = manifest_binding_error(_receipt(manifest_sha="0" * 64), tmp_path)
+    assert error is not None
+    assert "not found" in error
