@@ -142,6 +142,33 @@ def test_guard_refuses_manifest_locked_output_with_symlinked_data(tmp_path: Path
     assert "Traceback" not in combined
 
 
+def test_guard_refuses_locked_outputs_in_both_manifest_layouts(tmp_path: Path) -> None:
+    """A locked file is refused at BOTH dual-layout locations, in either layout.
+
+    Regression: after the ADR-001 M2 migration relocated the manifests to
+    data/events/<event>/, a legacy-only guard found no manifest, and the
+    refusal tests below launched REAL downloads instead of failing fast.
+    """
+    module = load_module(ROOT / "scripts" / "acquire" / "_guard.py", "guard_layouts_test")
+    layouts = {
+        "legacy": ("data/MANIFEST.sha256", "data/example.bin"),
+        "events": ("data/events/camp2018/MANIFEST.sha256", "data/events/camp2018/example.bin"),
+    }
+    for layout, (manifest_rel, entry) in layouts.items():
+        root = tmp_path / layout
+        manifest = root / manifest_rel
+        manifest.parent.mkdir(parents=True)
+        manifest.write_text("0" * 64 + f"  {entry}\n", encoding="utf-8")
+        for target in ("data/example.bin", "data/events/camp2018/example.bin"):
+            with pytest.raises(SystemExit, match="manifest-locked"):
+                module.guard_manifest_locked_output(
+                    root / target, update_manifest=False, repo_root=root
+                )
+        module.guard_manifest_locked_output(
+            root / "data/unlocked.bin", update_manifest=False, repo_root=root
+        )
+
+
 @pytest.mark.parametrize(
     ("script", "args"),
     [

@@ -4,6 +4,8 @@
 
 The numbers below are the R0 receipt produced at archive tag `archive/main-20260702`, commit `48719c1`, with the command, environment, and data hashes recorded in this file and `data/MANIFEST.sha256`; the producing script lands in the R3 physics layer, where the frozen benchmark gate will recompute them, and until then these numbers are a receipt, not a gate-verified claim in this clean rebuild PR.
 
+**Data layout note (ADR-001 M2, 2026-07-07):** the data root migrated to event packs. The Camp manifest referenced throughout this document now lives at `data/events/camp2018/MANIFEST.sha256` (entry paths remapped under `data/events/camp2018/`, all 97 file hashes unchanged); `data/MANIFEST.sha256` mentions below are the historical pre-migration receipt. Manifest consumers resolve dual-layout via `src/data_paths.py` (event-pack first, legacy fallback), so the recipe reproduces on both layouts.
+
 ## Outcome: REPRODUCED EXACTLY (plan outcome 1)
 
 | Metric | March claim | Reproduced 2026-07-02 |

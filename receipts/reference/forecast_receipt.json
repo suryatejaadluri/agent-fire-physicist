@@ -19,7 +19,7 @@
     "edge_n": 2695,
     "edge_zone_definition": "hindcast distance-to-perimeter in [-1000m, +500m]; the final perimeter defines the evaluation subset only, never the forecast score"
   },
-  "data_manifest_sha256": "d634862fe67fed4c7b438835311d9e9a0758a0c465154811da96bc8c16949340",
+  "data_manifest_sha256": "9af93ad88c6121fe0d7d80fb419c74525b6bd8b9efb5b1bb12c24ca18e209283",
   "engine_git_commit": "4ebcbb3",
   "canonical_path": "src.engine.forecast.score_forecast_exposure (leg A, use_wind_cone=False); the same code reconstruct_fire_exposure(mode='forecast') runs. Per-parcel assembly is shared with the reconstruction lane via engine.assemble_intensity_score (the forecast lane supplies its own origin-decay distance_score).",
   "environment": {
@@ -42,5 +42,15 @@
     "Paired hindcast lane: reconstruction_receipt.json (overall 0.6890 / edge 0.8042, post-M2).",
     "Physics-honesty recomposition (M2 heat-flux monotonicity + single-assembler dedup, engine 4ebcbb3): this lane re-measured bit-identical (overall 0.670801281796669 / edge 0.7424089999271515, delta 0.0). Forecast distances from ignition are always >= 0, where the M2 stand-off max(d, 1.0) coincides with the prior code, and routing through engine.assemble_intensity_score is behavior-preserving. Expected values are therefore unchanged and no receipt_history supersession applies; the M2 regression is confined to the hindcast lane (0.7104/0.8141 -> 0.6890/0.8042).",
     "The validator/ablation uses sklearn.metrics.roc_auc_score for evaluation only; no fitting API is part of the gate path."
+  ],
+  "receipt_history": [
+    {
+      "label": "pre_m2_event_pack_layout_legacy_manifest_binding",
+      "overall_auc": 0.670801281796669,
+      "edge_auc": 0.7424089999271515,
+      "tolerance": 0.005,
+      "data_manifest_sha256": "d634862fe67fed4c7b438835311d9e9a0758a0c465154811da96bc8c16949340",
+      "reason_superseded": "ADR-001 M2 event-pack data layout migration; metrics identical (expected values byte-identical, deltas 0.0); binding target moved from the legacy data/MANIFEST.sha256 to the per-event data/events/camp2018/MANIFEST.sha256 (entry paths remapped, file hashes unchanged)."
+    }
   ]
 }
