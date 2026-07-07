@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from src.agent.payloads import build_payloads, find_forbidden_payload_keys
+from src.features import build_payloads, find_forbidden_payload_keys
 from src.data_paths import resolve_data_path
 
 

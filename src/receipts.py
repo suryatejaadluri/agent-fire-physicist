@@ -32,7 +32,7 @@ from pathlib import Path
 from typing import Any
 
 from src.config import PROJECT_ROOT
-from src.data_paths import resolve_manifest_path
+from src.data_paths import legacy_relpath, resolve_data_path, resolve_manifest_path
 
 
 # Hard ceiling on a reference receipt's pass/fail tolerance. The receipt is
@@ -145,7 +145,15 @@ class ManifestEntry:
 
     @property
     def absolute_path(self) -> Path:
-        return PROJECT_ROOT / self.path
+        # Dual-layout: an event-pack entry (data/events/<event>/...) also
+        # resolves at its legacy flat location on an unmigrated tree, and vice
+        # versa; the hash check still pins the exact bytes either way.
+        return resolve_data_path(self.path)
+
+    @property
+    def legacy_path(self) -> str:
+        """The entry's legacy-form repo path, for layout-independent matching."""
+        return "data/" + legacy_relpath(self.path)
 
 
 def parse_manifest(path: Path) -> list[ManifestEntry]:

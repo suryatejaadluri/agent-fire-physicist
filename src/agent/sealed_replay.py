@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from src.agent.payloads import find_forbidden_payload_keys
+from src.features import find_forbidden_payload_keys
 
 
 MANIFEST_NAME = "run_manifest.json"
@@ -50,7 +50,13 @@ class CandidateArtifact:
 
 @dataclass(frozen=True)
 class SealedRunConfig:
-    """Replay configuration that becomes part of the run receipt."""
+    """Replay configuration that becomes part of the run receipt.
+
+    Model, prompts, toolset, and temperature are config fields (ADR-001
+    decision 7), so variant studies pin them here instead of editing harness
+    code. ``toolset=None`` means "not pinned" and is excluded from the config
+    hash, keeping every pre-existing manifest and receipt replayable.
+    """
 
     run_id: str
     time_step: datetime
@@ -58,6 +64,7 @@ class SealedRunConfig:
     temperature: float = 0.0
     prompts: dict[str, str] | None = None
     runner: str = "sealed-shadow-run"
+    toolset: tuple[str, ...] | None = None
 
 
 def parse_timestamp(value: str | datetime) -> datetime:
@@ -225,6 +232,8 @@ def seal_run_inputs(
         "prompts": config.prompts or {},
         "artifacts": manifest_artifacts,
     }
+    if config.toolset is not None:
+        manifest["toolset"] = list(config.toolset)
     manifest_path = sealed_dir / MANIFEST_NAME
     manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return manifest_path
@@ -309,6 +318,8 @@ def execute_sealed_run(
         "tool_logs": tool_logs,
         "tool_logs_hash": hash_json(tool_logs),
     }
+    if config.toolset is not None:
+        receipt["toolset"] = list(config.toolset)
 
     receipt_path = sealed_dir / RECEIPT_NAME
     if receipt_path.exists():
@@ -319,16 +330,19 @@ def execute_sealed_run(
 
 
 def config_hash(config: SealedRunConfig) -> str:
-    return hash_json(
-        {
-            "run_id": config.run_id,
-            "time_step": config.time_step.isoformat(),
-            "model_id": config.model_id,
-            "temperature": config.temperature,
-            "prompts": config.prompts or {},
-            "runner": config.runner,
-        }
-    )
+    hashed: dict[str, Any] = {
+        "run_id": config.run_id,
+        "time_step": config.time_step.isoformat(),
+        "model_id": config.model_id,
+        "temperature": config.temperature,
+        "prompts": config.prompts or {},
+        "runner": config.runner,
+    }
+    # Only a pinned toolset enters the hash; the None default hashes exactly as
+    # before the field existed, so historical receipts still replay.
+    if config.toolset is not None:
+        hashed["toolset"] = list(config.toolset)
+    return hash_json(hashed)
 
 
 def _validate_artifact(artifact: CandidateArtifact, time_step: datetime) -> None:
