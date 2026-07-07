@@ -196,7 +196,7 @@ noaa_hms_smoke:
     publication_lag_hours: null  # daily product; publication lag not pinned yet
   negative_control: TODO
   replayable: true
-  harvested_from: [scripts/acquire/fetch_hms_smoke.py]
+  harvested_from: [attic/smoke-exposure/fetch_hms_smoke.py]
   notes: Zip extraction is prep, not transport; the connector delivers the archive bytes.
 
 noaa_hrrr_conus:
@@ -237,8 +237,8 @@ noaa_hrrr_conus:
         min_count: 1
   replayable: true
   harvested_from:
-    - scripts/acquire/fetch_hrrr_smoke_la2025.py
-    - scripts/acquire/fetch_hms_smoke.py
+    - attic/smoke-exposure/fetch_hrrr_smoke_la2025.py
+    - attic/smoke-exposure/fetch_hms_smoke.py
   notes: >-
     GRIB-index byte-range subset reads: only the single MASSDEN message is
     downloaded per cycle (~0.5 MB instead of ~45 MB).

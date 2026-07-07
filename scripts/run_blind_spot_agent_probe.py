@@ -36,6 +36,7 @@ from src.agent import payloads as payloads_module  # noqa: E402
 from src.agent.payloads import build_payloads, find_forbidden_payload_keys  # noqa: E402
 from src.agent.system_prompt import SYSTEM_PROMPT  # noqa: E402
 from src.agent.tools import BuildingRecord, PhysicsToolkit  # noqa: E402
+from src.data_paths import legacy_relpath, resolve_data_path, resolve_manifest_path  # noqa: E402
 from src.engine.neighborhood import compute_neighborhood_features  # noqa: E402
 from src.spatial.analysis import load_fire_perimeter  # noqa: E402
 
@@ -177,7 +178,9 @@ def _configure_payload_data_root(data_dir: Path) -> None:
 
 
 def _read_manifest(data_dir: Path) -> dict[str, str]:
-    manifest = data_dir / "MANIFEST.sha256"
+    # Camp manifest, dual-layout; keys normalized to legacy form so the
+    # legacy-form rel_paths recorded in probe receipts keep matching.
+    manifest = resolve_manifest_path("camp2018", root=data_dir)
     if not manifest.exists():
         return {}
     rows = {}
@@ -185,7 +188,7 @@ def _read_manifest(data_dir: Path) -> dict[str, str]:
         if not line.strip():
             continue
         digest, rel_path = line.split(maxsplit=1)
-        rows[rel_path] = digest
+        rows["data/" + legacy_relpath(rel_path)] = digest
     return rows
 
 
@@ -193,7 +196,7 @@ def _data_hashes(data_dir: Path, rel_paths: list[str]) -> dict[str, dict[str, An
     manifest = _read_manifest(data_dir)
     records = {}
     for rel_path in rel_paths:
-        path = data_dir.parent / rel_path
+        path = resolve_data_path(rel_path, root=data_dir)
         actual = _sha256_file(path) if path.exists() and path.is_file() else None
         records[rel_path] = {
             "path": str(path),

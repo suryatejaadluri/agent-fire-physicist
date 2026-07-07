@@ -10,7 +10,9 @@ from src.data_paths import (
     classify_event,
     event_pack_relpath,
     is_pack_relpath,
+    legacy_relpath,
     resolve_data_path,
+    resolve_manifest_path,
 )
 
 
@@ -80,4 +82,73 @@ def test_resolver_returns_legacy_path_object_when_nothing_exists(tmp_path: Path)
     # A caller may .exists()-guard the result; resolver must not invent a pack path.
     resolved = resolve_data_path("processed/missing.geojson", root=tmp_path)
     assert resolved == tmp_path / "processed/missing.geojson"
+    assert not resolved.exists()
+
+
+# ---------------------------------------------------------------------------
+# Inverse mapping + pack-form requests on an unmigrated tree.
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "pack_rel, legacy",
+    [
+        ("events/camp2018/external/landfire/fbfm40.tif", "external/landfire/fbfm40.tif"),
+        ("events/camp2018/test_buildings_10.csv", "test_buildings_10.csv"),
+        ("events/la2025/eaton/x.tif", "external/la2025/eaton/x.tif"),
+        ("data/events/camp2018/raw/dins.csv", "raw/dins.csv"),
+        # Not in a pack (or unknown pack): unchanged, never guessed.
+        ("external/landfire/fbfm40.tif", "external/landfire/fbfm40.tif"),
+        ("events/unknown2099/x.tif", "events/unknown2099/x.tif"),
+    ],
+)
+def test_legacy_relpath_inverts_pack_paths(pack_rel: str, legacy: str) -> None:
+    assert legacy_relpath(pack_rel) == legacy
+
+
+def test_round_trip_pack_and_legacy_forms() -> None:
+    for rel in ("external/landfire/fbfm40.tif", "raw/x.csv", "external/la2025/eaton/y.tif"):
+        assert legacy_relpath(event_pack_relpath(rel)) == rel
+
+
+def test_resolver_pack_request_falls_back_to_legacy_location(tmp_path: Path) -> None:
+    legacy = _write(tmp_path / "external/landfire/fbfm40.tif")
+    resolved = resolve_data_path("events/camp2018/external/landfire/fbfm40.tif", root=tmp_path)
+    assert resolved == legacy
+
+
+def test_resolver_pack_request_prefers_pack_location(tmp_path: Path) -> None:
+    _write(tmp_path / "external/landfire/fbfm40.tif", "legacy")
+    pack = _write(tmp_path / "events/camp2018/external/landfire/fbfm40.tif", "pack")
+    resolved = resolve_data_path("events/camp2018/external/landfire/fbfm40.tif", root=tmp_path)
+    assert resolved == pack
+
+
+def test_resolver_pack_request_returns_pack_path_when_nothing_exists(tmp_path: Path) -> None:
+    resolved = resolve_data_path("events/camp2018/processed/missing.geojson", root=tmp_path)
+    assert resolved == tmp_path / "events/camp2018/processed/missing.geojson"
+    assert not resolved.exists()
+
+
+# ---------------------------------------------------------------------------
+# Manifest resolution, event-pack-first with legacy fallback.
+# ---------------------------------------------------------------------------
+
+
+def test_manifest_resolves_to_pack_when_present(tmp_path: Path) -> None:
+    _write(tmp_path / "MANIFEST.sha256", "legacy")
+    pack = _write(tmp_path / "events/camp2018/MANIFEST.sha256", "pack")
+    assert resolve_manifest_path("camp2018", root=tmp_path) == pack
+
+
+def test_manifest_falls_back_to_legacy_per_event(tmp_path: Path) -> None:
+    camp = _write(tmp_path / "MANIFEST.sha256")
+    la = _write(tmp_path / "MANIFEST-la2025.sha256")
+    assert resolve_manifest_path("camp2018", root=tmp_path) == camp
+    assert resolve_manifest_path("la2025", root=tmp_path) == la
+
+
+def test_manifest_returns_pack_path_when_nothing_exists(tmp_path: Path) -> None:
+    resolved = resolve_manifest_path("camp2018", root=tmp_path)
+    assert resolved == tmp_path / "events/camp2018/MANIFEST.sha256"
     assert not resolved.exists()

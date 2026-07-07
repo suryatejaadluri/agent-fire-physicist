@@ -1,8 +1,25 @@
 # AGENTS.md — builder rules for any agent opening a PR in this repo
 
-Read `CLAUDE.md` first for the north star and the physics/data/leakage rules.
-This file is the operational checklist every builder (human or agent) follows
+Read `CLAUDE.md` first for the measurement-lab framing and the physics/data/leakage
+rules. This file is the operational checklist every builder (human or agent) follows
 when branching and opening pull requests. These are hard rules.
+
+## Completion contract (what DONE means for a PR)
+
+A change is DONE only when all three hold:
+
+1. **Green and correctly targeted.** `python -m ruff check .` and `python -m pytest`
+   both pass locally, and the PR is cut from fresh `origin/main` and opened
+   `--base main` (details in the next section).
+2. **The model was never bent to pass a test.** Physics, data, and model code are
+   never weakened to turn a test green. If a test and the physics disagree, the
+   test is the suspect — investigate it, do not edit the engine to match. And never
+   hard-code a metric: compute it from hashed data or it does not exist.
+3. **Every claim is grounded.** Any number ships with the exact command and the
+   hashed data that produce it; result-claiming PRs (anything that moves or asserts
+   a metric) also carry the founder's one-paragraph sign-off.
+
+The sections below are the operational detail behind this contract.
 
 ## Branch and base hygiene (non-negotiable)
 
