@@ -22,8 +22,7 @@ receipts in `receipts/reference/`. The spine changes only through the **heavy ga
 lane with founder sign-off** — `src/**`, manifests, and reference receipts get the
 full benchmark re-run.
 
-**Leaves** — `experiments/<name>/`, as defined by ADR-001. (A separate migration
-PR is landing this directory; do not create `experiments/` content here.) Each is
+**Leaves** — `experiments/<name>/`, as defined by ADR-001. Each is
 an additive hypothesis directory carrying a `HYPOTHESIS.md`: claim, buyer,
 pre-registered kill criteria, decision date, status. Experiments merge EARLY
 through the **light gate lane** (no full benchmark re-run). Branches are PR

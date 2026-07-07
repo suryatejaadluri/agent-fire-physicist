@@ -4,9 +4,18 @@ This is the R2 data-layer standard for the Fire Physicist clean rebuild. It tell
 reviewers what is in `data/`, where it came from, what is locked, and what can never enter the
 product as an input.
 
+**Data layout note (ADR-001 M2, 2026-07-07):** the data root migrated to event packs. Every path
+below has been swept to its event-pack form — Camp Fire files under `data/events/camp2018/…` and
+LA 2025 files under `data/events/la2025/…` — and the per-event manifests now live at
+`data/events/camp2018/MANIFEST.sha256` and `data/events/la2025/MANIFEST.sha256` (entry paths
+remapped, file hashes unchanged). The curated `data/MANIFEST-r4.sha256` subset keeps its top-level
+location with its entries remapped in place. Manifest consumers resolve dual-layout via
+`src/data_paths.py` (event-pack first, legacy fallback), so the standard holds on both layouts; the
+full pre-migration → current path map is `receipts/RELOCATIONS.md`.
+
 ## Locked Data Contract
 
-`data/MANIFEST.sha256` is the lock. It lists 97 files by relative path and SHA-256 digest. A file is
+`data/events/camp2018/MANIFEST.sha256` is the lock. It lists 97 files by relative path and SHA-256 digest. A file is
 usable only when `scripts/acquire_verify.py` confirms that every manifest entry exists and hashes to
 the recorded digest.
 
@@ -20,13 +29,13 @@ the recorded digest.
   97 files. Any missing, empty, or mismatched file exits non-zero.
 - **Manifest-locked outputs:** derived-output helpers, such as road-accessibility feature builders,
   must write to `derived/` or another untracked path by default. They must refuse to overwrite any
-  path listed in `data/MANIFEST.sha256` unless the operator passes an explicit `--update-manifest`
+  path listed in `data/events/camp2018/MANIFEST.sha256` unless the operator passes an explicit `--update-manifest`
   flag as part of the data-lock procedure.
 - **Data-lock procedure:** to replace a locked artifact, first run acquisition helpers without
   `--update-manifest` and write the candidate to an untracked `derived/` path. Review provenance and
   validation evidence, copy the accepted candidate into `data/`, rerun the helper with
   `--update-manifest` only if it must write the locked path directly, recompute
-  `data/MANIFEST.sha256`, run `scripts/gate_data_check.sh`, and include the manifest diff plus
+  `data/events/camp2018/MANIFEST.sha256`, run `scripts/gate_data_check.sh`, and include the manifest diff plus
   command output in the PR.
 
 ## Leakage Rules
@@ -47,13 +56,13 @@ No post-fire field may ever be used as a model, physics-tool, or reasoning-agent
 
 ## LA 2025 Backtest Data Manifest
 
-`data/MANIFEST-la2025.sha256` is a separate result-claiming manifest for the January 2025
-Palisades and Eaton backtest. It does not replace or unlock `data/MANIFEST.sha256`, and acquisition
+`data/events/la2025/MANIFEST.sha256` is a separate result-claiming manifest for the January 2025
+Palisades and Eaton backtest. It does not replace or unlock `data/events/camp2018/MANIFEST.sha256`, and acquisition
 helpers must refuse to overwrite any path locked by the Camp Fire manifest.
 
 - **Output root:** all LA 2025 acquisition outputs must be written under
-  `data/external/la2025/`.
-- **Verification:** use `scripts/acquire_verify.py --manifest data/MANIFEST-la2025.sha256` after
+  `data/events/la2025/`.
+- **Verification:** use `scripts/acquire_verify.py --manifest data/events/la2025/MANIFEST.sha256` after
   acquisition. The generic verifier checks hashes for files in this separate manifest without
   changing the Camp Fire lock.
 - **Use:** result-claiming validation only. If LA performance is poor, that is the finding; no
@@ -61,7 +70,7 @@ helpers must refuse to overwrite any path locked by the Camp Fire manifest.
 
 ### LA 2025 DINS Labels And Building Points
 
-- **Files:** expected under `data/external/la2025/{palisades,eaton}/`, including raw DINS GeoJSON,
+- **Files:** expected under `data/events/la2025/{palisades,eaton}/`, including raw DINS GeoJSON,
   DINS-derived building-point CSVs, acquisition reports, and receipt inputs.
 - **Sources:** CAL FIRE public DINS ArcGIS services:
   - Palisades:
@@ -108,9 +117,9 @@ helpers must refuse to overwrite any path locked by the Camp Fire manifest.
 
 ### CAL FIRE DINS Ground Truth
 
-- **Files:** `data/raw/camp_fire_full_with_addresses.csv`,
-  `data/raw/camp_fire_dins.csv`, `data/processed/camp_fire_dins_wgs84.csv`,
-  `data/processed/camp_fire_clean.csv`, and related processed files.
+- **Files:** `data/events/camp2018/raw/camp_fire_full_with_addresses.csv`,
+  `data/events/camp2018/raw/camp_fire_dins.csv`, `data/events/camp2018/processed/camp_fire_dins_wgs84.csv`,
+  `data/events/camp2018/processed/camp_fire_clean.csv`, and related processed files.
 - **Records:** the source DINS table has 23,653 records. The R0 receipt records a 23,624-record
   in-perimeter working set used by the reconstruction run.
 - **Known exclusion:** 29 records in the locked raw CSV are from the 2023 Happy Camp Complex in
@@ -118,7 +127,7 @@ helpers must refuse to overwrite any path locked by the Camp Fire manifest.
   SKU`). The raw file is not edited. `scripts/acquire_verify.py` reports them and records the R3
   loader exclusion rule: use only Camp / Butte / BTU rows inside the documented Camp Fire bounds.
 - **Source/provenance:** CAL FIRE Damage Inspection (DINS) records for the 2018 Camp Fire, preserved
-  in the R0 locked data directory and hashed in `data/MANIFEST.sha256`.
+  in the R0 locked data directory and hashed in `data/events/camp2018/MANIFEST.sha256`.
 - **Use:** labels and evaluation joins only. Damage classes and DINS post-fire construction or
   inspection fields are forbidden as model/agent inputs.
 - **Year Built sentinels:** `Year Built (parcel) = 0` means unknown and appears in 823 rows. Absurd
@@ -132,8 +141,8 @@ helpers must refuse to overwrite any path locked by the Camp Fire manifest.
 
 ### 150-Building Validation Set
 
-- **Files:** `data/test_buildings_150.csv`, `data/test_buildings_150_features.json`,
-  `data/ground_truth_150.json`, and NAIP crop metadata under `data/external/naip/`.
+- **Files:** `data/events/camp2018/test_buildings_150.csv`, `data/events/camp2018/test_buildings_150_features.json`,
+  `data/events/camp2018/ground_truth_150.json`, and NAIP crop metadata under `data/events/camp2018/external/naip/`.
 - **Records:** 150 buildings.
 - **Source/provenance:** derived validation subset from the Camp Fire locked data, with pre-fire NAIP
   imagery crops and labels for evaluation.
@@ -142,14 +151,14 @@ helpers must refuse to overwrite any path locked by the Camp Fire manifest.
 
 ### Terrain, Fuels, Canopy, And Vegetation Rasters
 
-- **DEM:** `data/external/dem/paradise_dem_3dep.tif` and
-  `data/external/dem/camp_fire_dem_10m.tif`, sourced from USGS 3DEP elevation tiles.
-- **LANDFIRE fuels:** `data/external/landfire/fbfm40.tif`, sourced from LANDFIRE FBFM40 fuel model
+- **DEM:** `data/events/camp2018/external/dem/paradise_dem_3dep.tif` and
+  `data/events/camp2018/external/dem/camp_fire_dem_10m.tif`, sourced from USGS 3DEP elevation tiles.
+- **LANDFIRE fuels:** `data/events/camp2018/external/landfire/fbfm40.tif`, sourced from LANDFIRE FBFM40 fuel model
   data.
-- **NLCD canopy:** `data/external/nlcd/tree_canopy_cover.tif`, sourced from NLCD tree canopy cover.
-- **NDVI:** `data/external/ndvi/camp_fire_ndvi_pre.tif`, derived from pre-fire Sentinel-2 L2A scenes
+- **NLCD canopy:** `data/events/camp2018/external/nlcd/tree_canopy_cover.tif`, sourced from NLCD tree canopy cover.
+- **NDVI:** `data/events/camp2018/external/ndvi/camp_fire_ndvi_pre.tif`, derived from pre-fire Sentinel-2 L2A scenes
   through Microsoft Planetary Computer.
-- **Nodata caveats:** `data/external/nlcd/tree_canopy_cover.tif` uses `0` as nodata, which is
+- **Nodata caveats:** `data/events/camp2018/external/nlcd/tree_canopy_cover.tif` uses `0` as nodata, which is
   conflated with real zero-canopy values for 2,462 buildings in the current locked data. LANDFIRE
   `fbfm40.tif` uses `32767` as nodata. Acquisition code must preserve nodata explicitly; missing
   coverage must never be silently converted to a valid value such as NDVI `0.0`.
@@ -159,16 +168,16 @@ helpers must refuse to overwrite any path locked by the Camp Fire manifest.
 
 ### Fire Perimeters And Fire Progression
 
-- **Final Camp Fire perimeter:** `data/processed/camp_fire_final.geojson` is the canonical final
+- **Final Camp Fire perimeter:** `data/events/camp2018/processed/camp_fire_final.geojson` is the canonical final
   Camp Fire perimeter for data-layer overlap checks.
-- **Legacy broad fire-name extract:** `data/processed/camp_fire_2018_perimeter.geojson` is a broad
+- **Legacy broad fire-name extract:** `data/events/camp2018/processed/camp_fire_2018_perimeter.geojson` is a broad
   2018 incident-name extract containing multiple fires whose names include "Camp" or variants. It is
   not the canonical Camp Fire final perimeter and is reported as INFO by the generic bounds audit
   unless a downstream task declares a specific relationship.
-- **VIIRS constructed perimeters:** `data/processed/constructed_perimeter_*_{buffered,convex}.geojson`
-  and `data/processed/viirs_perimeter_analysis_summary.json`.
-- **FIRMS hotspot source:** `data/external/firms/camp_fire_viirs.csv`.
-- **IRWIN/NIFC context:** JSON and CSV files under `data/external/irwin/`.
+- **VIIRS constructed perimeters:** `data/events/camp2018/processed/constructed_perimeter_*_{buffered,convex}.geojson`
+  and `data/events/camp2018/processed/viirs_perimeter_analysis_summary.json`.
+- **FIRMS hotspot source:** `data/events/camp2018/external/firms/camp_fire_viirs.csv`.
+- **IRWIN/NIFC context:** JSON and CSV files under `data/events/camp2018/external/irwin/`.
 - **Use:** real-time or historical fire exposure context. Final perimeter is not a live-fire input
   unless the experiment explicitly labels it as retrospective evaluation.
 - **License notes:** federal fire data requires source attribution and may have service-specific
@@ -177,12 +186,12 @@ helpers must refuse to overwrite any path locked by the Camp Fire manifest.
 ### Buildings, Parcels, Roads, Weather, And Reference Layers
 
 - **Buildings/parcels:** Microsoft building footprints and Butte County parcel layers under
-  `data/external/microsoft_buildings/` and `data/external/butte_county_parcels.geojson`.
-- **Road access:** `data/building_accessibility.json` and OSM-derived road data when present.
-- **Weather/wind:** HRRR analysis files under `data/external/hrrr/` and station/weather files under
-  `data/raw/camp_fire_weather/`.
-- **NSI:** National Structure Inventory files under `data/external/nsi/`.
-- **MTBS burn severity:** files under `data/external/mtbs/`; burn severity is post-fire and
+  `data/events/camp2018/external/microsoft_buildings/` and `data/events/camp2018/external/butte_county_parcels.geojson`.
+- **Road access:** `data/events/camp2018/building_accessibility.json` and OSM-derived road data when present.
+- **Weather/wind:** HRRR analysis files under `data/events/camp2018/external/hrrr/` and station/weather files under
+  `data/events/camp2018/raw/camp_fire_weather/`.
+- **NSI:** National Structure Inventory files under `data/events/camp2018/external/nsi/`.
+- **MTBS burn severity:** files under `data/events/camp2018/external/mtbs/`; burn severity is post-fire and
   evaluation-only unless used in a clearly retrospective analysis.
 - **Use:** pre-fire or real-time context only where the timestamp/source supports it.
 - **License notes:** respect each source license; OSM-derived outputs require OpenStreetMap
@@ -224,22 +233,22 @@ numbers can produce a false 0% overlap even when CRS-aware point sampling proves
 
 The enforced flagship raster sampling scope is:
 
-- `data/external/dem/paradise_dem_3dep.tif`
-- `data/external/landfire/fbfm40.tif`
-- `data/external/ndvi/camp_fire_ndvi_pre.tif`
-- `data/external/nlcd/tree_canopy_cover.tif`
+- `data/events/camp2018/external/dem/paradise_dem_3dep.tif`
+- `data/events/camp2018/external/landfire/fbfm40.tif`
+- `data/events/camp2018/external/ndvi/camp_fire_ndvi_pre.tif`
+- `data/events/camp2018/external/nlcd/tree_canopy_cover.tif`
 
 Other manifest rasters are not silently ignored; they are explicitly out of the flagship
 point-sampling scope. The NAIP tile
-`data/external/naip/2018_tiles/m_3912112_sw_10_060_20180718_20190209.tif` is a partial imagery
+`data/events/camp2018/external/naip/2018_tiles/m_3912112_sw_10_060_20180718_20190209.tif` is a partial imagery
 source tile used for crops, not a full-coverage physical raster. MTBS burn-severity rasters are
 post-fire evaluation layers, not live-fire input coverage layers. The secondary
-`data/external/dem/camp_fire_dem_10m.tif` acquisition artifact is superseded for the coverage gate by
+`data/events/camp2018/external/dem/camp_fire_dem_10m.tif` acquisition artifact is superseded for the coverage gate by
 the working Paradise DEM listed above.
 
 ## Builder Rules
 
 - Never edit locked data in place.
 - Never commit large raw data files beyond the manifest-approved files already in the PR.
-- Update `data/MANIFEST.sha256` only after a deliberate data-lock procedure and a full Mini-gate run.
+- Update `data/events/camp2018/MANIFEST.sha256` only after a deliberate data-lock procedure and a full Mini-gate run.
 - If `scripts/acquire_verify.py` fails, the data layer is not locked.

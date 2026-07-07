@@ -17,8 +17,10 @@ overridden with documented environment variables such as `DOCTOR_CONFIG`,
 `DOCTOR_GATEWAY_HOST`, `DOCTOR_GATEWAY_PORT`, `DOCTOR_HEARTBEAT_DIR`, and
 `DOCTOR_CANARY_PATH`.
 
-The data check is structure-only. It parses `data/MANIFEST.sha256` and checks the
-manifest shape and required paths. It does not hash full data or run data audits.
+The data check is structure-only. It parses the camp2018 event-pack manifest
+(`data/events/camp2018/MANIFEST.sha256`, falling back to the legacy
+`data/MANIFEST.sha256` on an unmigrated tree) and checks the manifest shape and
+required paths. It does not hash full data or run data audits.
 
 ## Heartbeats
 
@@ -60,8 +62,10 @@ scripts/backup_data.sh
 
 The default destination is `~/backups/agent-fire-physicist/`. Override with
 `BACKUP_DEST=/path/to/backups`. The script copies `data/`, receipts,
-`REPRODUCTION.md`, and `data/MANIFEST.sha256`, verifies copied files against the
-manifest, and prunes to the last 3 snapshots.
+`REPRODUCTION.md`, and the camp2018 event-pack manifest
+(`data/events/camp2018/MANIFEST.sha256`, with the legacy `data/MANIFEST.sha256`
+as a fallback), verifies copied files against the manifest, and prunes to the
+last 3 snapshots.
 
 Cloud backup destinations can be configured later by setting `BACKUP_DEST` to a
 mounted or synced path chosen by the founder. This repo does not buy, provision,
