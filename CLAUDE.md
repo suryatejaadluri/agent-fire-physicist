@@ -70,13 +70,19 @@ Always quote which lane a number came from; the two are never mixed silently.
 - **Forecast lane — the PRIMARY headline.** Perimeter-blind (ignition point, event
   wind, and pre-event layers only) — what the product could have said *during* the
   fire. Camp Fire 2018: **AUC 0.6708 overall, 0.7424 on the hard edge zone**
-  (receipt: `receipts/reference/forecast_receipt.json`). Any default capability
+  (= `expected.overall_auc` / `expected.edge_auc` in
+  `receipts/reference/forecast_receipt.json`). Any default capability
   claim quotes this number.
 - **Reconstruction lane — explicit opt-in only (hindcast).** Conditions on the
   observed final perimeter — an after-the-fact estimate, not a forecast, so it
   always carries the hindcast label. Current value and receipt:
   `receipts/reference/reconstruction_receipt.json` (and `README.md`). Never quote a
   reconstruction number as a capability claim.
+
+Numbers are frozen, founder-ratified receipts (PR #29 baseline, regenerated in
+PR #30); this document claims nothing beyond the cited receipts. The benchmark
+gate re-derives them from hashed data against each receipt's `expected` block —
+this text is a pointer, never the source of truth.
 
 ## Where to look
 
