@@ -31,7 +31,6 @@
     }
   ],
   "data_manifest": {
-    "path": "data/MANIFEST.sha256",
     "required_paths": [
       "data/processed/camp_fire_final.geojson",
       "data/raw/camp_fire_full_with_addresses.csv"

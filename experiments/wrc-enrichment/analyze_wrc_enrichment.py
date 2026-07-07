@@ -62,13 +62,13 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.acquire.la_fires import FIRES, LA_MANIFEST, LA_ROOT  # noqa: E402
 from scripts.analyze_feature_attribution import average_rank  # noqa: E402
-from scripts.audit_public_wildfire_models import (  # noqa: E402
-    DEFAULT_MANIFEST as WRC_ACQUISITION_MANIFEST,
+from src.validation.wrc_rasters import (  # noqa: E402
+    WRC_ACQUISITION_MANIFEST,
     WRC_EDITION,
     WRC_LICENSE,
     WRC_SERVICES,
@@ -458,7 +458,8 @@ def evaluate_fire(fire_key: str, *, draws: int, seed: int) -> dict[str, Any]:
         if not raster.exists():
             raise FileNotFoundError(
                 f"WRC raster missing: {raster}. Run "
-                f"`scripts/audit_public_wildfire_models.py acquire --fire {fire_key}` first."
+                f"`experiments/model-validation-receipts/audit_public_wildfire_models.py "
+                f"acquire --fire {fire_key}` first."
             )
         frame[product] = sample_raster_at_points(raster, lon, lat)
 

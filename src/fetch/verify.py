@@ -48,8 +48,11 @@ POST_FIRE_FIELD_TOKENS: tuple[str, ...] = (
 )
 
 # A raster whose valid data barely reaches the request bbox edge is fine;
-# allow roughly two 30 m cells of slack in degrees.
+# allow roughly two 30 m cells of slack — in degrees for geographic raster
+# CRSs, in metres (the unit of every projected service CRS in the catalog)
+# otherwise.
 BBOX_TOLERANCE_DEG = 1e-3
+BBOX_TOLERANCE_PROJECTED = 120.0
 
 RASTER_SUFFIXES = {".tif", ".tiff"}
 VECTOR_SUFFIXES = {".geojson", ".json"}
@@ -168,22 +171,30 @@ def _verify_raster(
             )
 
         # bbox coverage: the raster footprint must cover the requested bbox.
+        # Checked in the raster's OWN CRS: the request rectangle becomes a
+        # densified envelope (the same expand-to-cover envelope the arcgis
+        # connector now requests) that must sit inside the raster's rectangle.
+        # Comparing corner points alone understates extents in conic CRSs
+        # (EPSG:5070) and blessed rasters that clip the request by kilometres.
         if dataset.crs is None:
             checks.append(CheckResult(f"bbox_coverage:{name}", "FAIL", "no CRS to compare bbox"))
         else:
-            transformer = Transformer.from_crs(dataset.crs, "EPSG:4326", always_xy=True)
-            xs = [dataset.bounds.left, dataset.bounds.right]
-            ys = [dataset.bounds.bottom, dataset.bounds.top]
-            lons, lats = transformer.transform(xs, ys)
-            got = (min(lons), min(lats), max(lons), max(lats))
-            want = result.request.bbox
-            covered = (
-                got[0] <= want[0] + BBOX_TOLERANCE_DEG
-                and got[1] <= want[1] + BBOX_TOLERANCE_DEG
-                and got[2] >= want[2] - BBOX_TOLERANCE_DEG
-                and got[3] >= want[3] - BBOX_TOLERANCE_DEG
+            transformer = Transformer.from_crs("EPSG:4326", dataset.crs, always_xy=True)
+            want = transformer.transform_bounds(*result.request.bbox, densify_pts=21)
+            got = dataset.bounds
+            tolerance = (
+                BBOX_TOLERANCE_DEG if dataset.crs.is_geographic else BBOX_TOLERANCE_PROJECTED
             )
-            detail = f"raster WGS84 bounds {tuple(round(v, 5) for v in got)} vs request {want}"
+            covered = (
+                got.left <= want[0] + tolerance
+                and got.bottom <= want[1] + tolerance
+                and got.right >= want[2] - tolerance
+                and got.top >= want[3] - tolerance
+            )
+            detail = (
+                f"raster bounds {tuple(round(v, 5) for v in got)} vs request envelope "
+                f"{tuple(round(v, 5) for v in want)} in {dataset.crs}"
+            )
             checks.append(
                 CheckResult(f"bbox_coverage:{name}", "PASS" if covered else "FAIL", detail)
             )

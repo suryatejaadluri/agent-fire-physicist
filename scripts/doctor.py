@@ -9,6 +9,7 @@ import os
 import shutil
 import socket
 import subprocess
+import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -16,6 +17,12 @@ from typing import Any
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from src.data_paths import (  # noqa: E402  (path bootstrap must precede import)
+    legacy_relpath,
+    resolve_manifest_path,
+)
 DEFAULT_CONFIG = ROOT / "ops" / "doctor_config.json"
 HEX = set("0123456789abcdef")
 
@@ -139,12 +146,18 @@ def parse_manifest_structure(path: Path) -> tuple[list[str], list[str]]:
 
 
 def check_data_manifest(config: dict[str, Any]) -> CheckResult:
-    manifest = expand_path(str(config.get("path", "data/MANIFEST.sha256")))
+    if "path" in config:
+        manifest = expand_path(str(config["path"]))
+    else:
+        # Dual-layout: camp2018 event-pack manifest first, legacy fallback.
+        manifest = resolve_manifest_path("camp2018", root=ROOT / "data")
     if not manifest.exists():
         return CheckResult("data manifest structure", False, f"{manifest} missing")
     entries, errors = parse_manifest_structure(manifest)
     required = set(config.get("required_paths", []))
-    missing_required = sorted(required - set(entries))
+    # required_paths stay in legacy form; match entries in either layout.
+    known = set(entries) | {"data/" + legacy_relpath(entry) for entry in entries}
+    missing_required = sorted(required - known)
     if missing_required:
         errors.append("missing required paths: " + ", ".join(missing_required))
     if errors:

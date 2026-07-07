@@ -29,7 +29,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_script(name: str):
-    path = ROOT / "scripts" / "acquire" / f"{name}.py"
+    # Harvested one-offs live in scripts/acquire/ while active; the smoke-exposure
+    # pair was retired to attic/smoke-exposure/ (see its POSTMORTEM.md).
+    candidates = [
+        ROOT / "scripts" / "acquire" / f"{name}.py",
+        ROOT / "attic" / "smoke-exposure" / f"{name}.py",
+    ]
+    path = next(p for p in candidates if p.is_file())
     spec = importlib.util.spec_from_file_location(f"{name}_for_fetch_connector_test", path)
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
@@ -277,10 +283,7 @@ def test_export_image_query_reprojects_into_the_service_crs() -> None:
     query = arcgis.build_export_image_query(info, bbox, cell_size_m=30, pixel_type="F32")
 
     transformer = Transformer.from_crs("EPSG:4326", "EPSG:5070", always_xy=True)
-    minx, miny = transformer.transform(bbox[0], bbox[1])
-    maxx, maxy = transformer.transform(bbox[2], bbox[3])
-    left, right = sorted((minx, maxx))
-    bottom, top = sorted((miny, maxy))
+    left, bottom, right, top = transformer.transform_bounds(*bbox, densify_pts=21)
     assert query["bbox"] == f"{left},{bottom},{right},{top}"
     assert query["bboxSR"] == 5070
     assert query["imageSR"] == 5070
@@ -297,6 +300,36 @@ def test_export_image_query_reprojects_into_the_service_crs() -> None:
 
     with pytest.raises(ConnectorError, match="spatial reference"):
         arcgis.build_export_image_query({"name": "x", "extent": {}}, bbox)
+
+
+def test_export_image_bbox_covers_the_whole_wgs84_rectangle_in_conic_crs() -> None:
+    # Regression for the two-corner reprojection clip: transforming only the
+    # SW and NE corners into EPSG:5070 left the NW/SE corners of the Eaton
+    # plan bbox ~5.3 km outside the query box on both Y edges (Palisades:
+    # ~7.5 km). Every corner and edge point of the requested WGS84 rectangle
+    # must land inside the service-CRS bbox — expand-to-cover, never clip.
+    from pyproj import Transformer
+
+    bbox = (-118.23, 34.11, -117.98, 34.25)  # eaton, data/events/la2025/PLAN.yaml
+    info = {"name": "LF2024", "extent": {"spatialReference": {"latestWkid": 5070}}}
+    query = arcgis.build_export_image_query(info, bbox, cell_size_m=30, pixel_type="S16")
+    left, bottom, right, top = (float(part) for part in query["bbox"].split(","))
+
+    transformer = Transformer.from_crs("EPSG:4326", "EPSG:5070", always_xy=True)
+    steps = 20
+    lons = [bbox[0] + (bbox[2] - bbox[0]) * i / steps for i in range(steps + 1)]
+    lats = [bbox[1] + (bbox[3] - bbox[1]) * i / steps for i in range(steps + 1)]
+    edge_points = (
+        [(lon, bbox[1]) for lon in lons]
+        + [(lon, bbox[3]) for lon in lons]
+        + [(bbox[0], lat) for lat in lats]
+        + [(bbox[2], lat) for lat in lats]
+    )
+    slack = 1e-6  # float slop only; any real clip is thousands of metres
+    for lon, lat in edge_points:
+        x, y = transformer.transform(lon, lat)
+        assert left - slack <= x <= right + slack, f"({lon}, {lat}) clipped in x: {x}"
+        assert bottom - slack <= y <= top + slack, f"({lon}, {lat}) clipped in y: {y}"
 
 
 def test_export_image_refuses_json_disguised_as_imagery(catalog) -> None:

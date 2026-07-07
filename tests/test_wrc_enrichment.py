@@ -1,4 +1,5 @@
-"""Tests for the WRC enrichment analysis (scripts/analyze_wrc_enrichment.py).
+"""Tests for the WRC enrichment analysis
+(experiments/wrc-enrichment/analyze_wrc_enrichment.py).
 
 The analysis is result-claiming and evaluation-only: fixed 50/50 rank-blends of
 an incumbent-class score (USFS WRC) with forecast-mode physics families. These
@@ -11,6 +12,7 @@ attribution script.
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -20,10 +22,14 @@ import pytest
 gpd = pytest.importorskip("geopandas")
 pytest.importorskip("rasterio")
 
+ROOT = Path(__file__).resolve().parents[1]
+# The enrichment module lives in a hyphenated experiment dir (not a package).
+sys.path.insert(0, str(ROOT / "experiments" / "wrc-enrichment"))
+
 from shapely.geometry import Point  # noqa: E402
 
 from scripts.analyze_feature_attribution import rank_average_blend  # noqa: E402
-from scripts.analyze_wrc_enrichment import (  # noqa: E402
+from analyze_wrc_enrichment import (  # noqa: E402
     GEOMETRY_DERIVED_COLUMNS,
     PHYSICS_FAMILIES,
     bootstrap_zone,
@@ -35,8 +41,8 @@ from scripts.analyze_wrc_enrichment import (  # noqa: E402
 from src.config import CAMP_FIRE  # noqa: E402
 from src.engine.forecast import load_rasters, score_forecast_exposure  # noqa: E402
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "analyze_wrc_enrichment.py"
-RECEIPT = Path(__file__).resolve().parents[1] / "receipts" / "runs" / "wrc_enrichment" / "receipt.json"
+SCRIPT = ROOT / "experiments" / "wrc-enrichment" / "analyze_wrc_enrichment.py"
+RECEIPT = ROOT / "receipts" / "runs" / "wrc_enrichment" / "receipt.json"
 
 
 # ---------------------------------------------------------------------------

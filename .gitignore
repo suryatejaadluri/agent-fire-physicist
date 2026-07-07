@@ -9,6 +9,7 @@ data/events/*
 data/events/*/*
 !data/events/*/PLAN.yaml
 !data/events/*/MANIFEST.sha256
+staging/
 .venv/
 
 # Caches and byproducts

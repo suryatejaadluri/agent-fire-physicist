@@ -40,7 +40,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.analyze_feature_attribution import rank_average_blend  # noqa: E402
@@ -147,7 +147,7 @@ def load_hms_plumes(hms_dir: Path) -> tuple[Any, dict[str, Any]]:
     if not shp_paths:
         raise FileNotFoundError(
             f"no HMS smoke shapefiles under {hms_dir}; run "
-            "scripts/acquire/fetch_hms_smoke.py first"
+            "attic/smoke-exposure/fetch_hms_smoke.py first"
         )
 
     frames = []
@@ -516,7 +516,7 @@ def main(argv: list[str] | None = None) -> int:
         "analysis": ANALYSIS_NAME,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "git_commit": git_commit(),
-        "command": "python scripts/analyze_smoke_exposure.py",
+        "command": "python attic/smoke-exposure/analyze_smoke_exposure.py",
         "sample": {
             "source": "receipts/blind_spot_agent_probe (exact distance-matched probe sample)",
             "n": int(len(joined)),

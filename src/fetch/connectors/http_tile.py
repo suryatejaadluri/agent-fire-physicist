@@ -3,8 +3,8 @@
 Transport extracted from four proven scripts:
 
 * ``scripts/acquire/download_dem_3dep.py`` — templated S3 tile GET.
-* ``scripts/acquire/fetch_hms_smoke.py`` — date-keyed archive GET.
-* ``scripts/acquire/fetch_hrrr_smoke_la2025.py`` — GRIB-index byte-range
+* ``attic/smoke-exposure/fetch_hms_smoke.py`` — date-keyed archive GET.
+* ``attic/smoke-exposure/fetch_hrrr_smoke_la2025.py`` — GRIB-index byte-range
   subset reads with bounded retries.
 * ``scripts/acquire/download_osm.py`` — form-POST with mirror failover.
 

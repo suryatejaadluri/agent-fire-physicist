@@ -40,6 +40,16 @@ EVENT_PACK_RULES: tuple[tuple[str, str], ...] = (
 # The events, in declaration order, for callers that need to enumerate packs.
 EVENTS: tuple[str, ...] = tuple(event for event, _ in EVENT_PACK_RULES)
 
+# Pre-migration (legacy flat layout) top-level primary manifest per event. After
+# the M2 migration each event's authoritative manifest is
+# ``events/<event>/MANIFEST.sha256``; before it, these files at the data root
+# played that role. ``resolve_manifest_path`` falls back to them so manifest
+# consumers keep working on an unmigrated tree.
+LEGACY_PRIMARY_MANIFESTS: dict[str, str] = {
+    "camp2018": "MANIFEST.sha256",
+    "la2025": "MANIFEST-la2025.sha256",
+}
+
 
 def _normalize(data_relpath: str | os.PathLike[str]) -> str:
     """Return a clean data-relative posix path, tolerating a leading ``data/``.
@@ -82,6 +92,24 @@ def event_pack_relpath(data_relpath: str | os.PathLike[str]) -> str:
     return f"{EVENTS_DIRNAME}/{event}/{pack_rel}"
 
 
+def legacy_relpath(data_relpath: str | os.PathLike[str]) -> str:
+    """Inverse of ``event_pack_relpath``: ``events/<event>/<rest>`` -> legacy flat path.
+
+    Paths that are not inside a known event pack come back unchanged (the
+    resolver never guesses), so this is safe to apply to any manifest entry when
+    comparing against legacy-form path sets.
+    """
+    rel = _normalize(data_relpath)
+    parts = rel.split("/", 2)
+    if len(parts) < 3 or parts[0] != EVENTS_DIRNAME:
+        return rel
+    _, event, rest = parts
+    prefix = dict(EVENT_PACK_RULES).get(event)
+    if prefix is None:
+        return rel
+    return prefix + rest
+
+
 def data_dir(override: str | os.PathLike[str] | None = None) -> Path:
     """The active data root.
 
@@ -108,9 +136,41 @@ def resolve_data_path(
     base = data_dir(root)
     rel = _normalize(data_relpath)
     if is_pack_relpath(rel):
-        # Already an event-pack path; resolve it directly.
-        return base / rel
+        # Already an event-pack path: prefer it, but fall back to the legacy
+        # location so pack-form manifest entries also resolve on a tree that
+        # has not been migrated yet (the mirror image of the branch below).
+        pack_path = base / rel
+        if pack_path.exists():
+            return pack_path
+        legacy_path = base / legacy_relpath(rel)
+        if legacy_path.exists():
+            return legacy_path
+        return pack_path
     pack_path = base / event_pack_relpath(rel)
     if pack_path.exists():
         return pack_path
     return base / rel
+
+
+def resolve_manifest_path(
+    event: str,
+    *,
+    root: str | os.PathLike[str] | None = None,
+) -> Path:
+    """Resolve an event's locked data manifest, event-pack-first with legacy fallback.
+
+    Returns ``<data>/events/<event>/MANIFEST.sha256`` when it exists on disk,
+    else the event's legacy top-level manifest (``MANIFEST.sha256`` for
+    camp2018, ``MANIFEST-la2025.sha256`` for la2025). The pack path is returned
+    for a fully absent event so callers get the canonical location in errors.
+    """
+    base = data_dir(root)
+    pack = base / EVENTS_DIRNAME / event / "MANIFEST.sha256"
+    if pack.exists():
+        return pack
+    legacy_name = LEGACY_PRIMARY_MANIFESTS.get(event)
+    if legacy_name is not None:
+        legacy = base / legacy_name
+        if legacy.exists():
+            return legacy
+    return pack

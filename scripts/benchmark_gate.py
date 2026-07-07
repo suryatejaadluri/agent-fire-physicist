@@ -25,16 +25,18 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT))
 
-# The guard lane (tolerance cap, manifest binding, expected-vs-actual compare)
-# is the shared receipt verifier in src/receipts.py (ADR-001 decision 7b); the
-# names are re-exported here because this script is a gate entrypoint whose
-# import surface is pinned by tests.
+# The guard lane (tolerance cap, dual-layout manifest binding, expected-vs-
+# actual compare) is the shared receipt verifier in src/receipts.py (ADR-001
+# decision 7b); the names are re-exported here because this script is a gate
+# entrypoint whose import surface is pinned by tests.
 from src.receipts import (  # noqa: E402, F401
     MANIFEST_REL,
     MAX_TOLERANCE,
     GateResult,
+    binding_manifest_path,
     compare_expected,
     effective_tolerance,
     manifest_binding_error,
@@ -43,7 +45,6 @@ from src.receipts import (  # noqa: E402, F401
     tolerance_error,
 )
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
 FORECAST_RECEIPT = PROJECT_ROOT / "receipts" / "reference" / "forecast_receipt.json"
 RECONSTRUCTION_RECEIPT = PROJECT_ROOT / "receipts" / "reference" / "reconstruction_receipt.json"
 
@@ -160,7 +161,17 @@ def main(argv: list[str] | None = None) -> int:
             return 1
 
     python = sys.executable
-    verify = run_step("Data manifest verification", [python, "scripts/acquire_verify.py"])
+    # Verify the exact manifest the receipts bind to, so the binding check and
+    # the data verification can never target different files.
+    verify = run_step(
+        "Data manifest verification",
+        [
+            python,
+            "scripts/acquire_verify.py",
+            "--manifest",
+            str(binding_manifest_path(PROJECT_ROOT)),
+        ],
+    )
     if verify.returncode != 0:
         print("\nBENCHMARK GATE: FAIL (data manifest verification failed)")
         return verify.returncode

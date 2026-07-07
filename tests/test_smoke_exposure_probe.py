@@ -29,7 +29,8 @@ def load_module(path: Path, name: str):
 @pytest.fixture(scope="module")
 def analysis():
     return load_module(
-        ROOT / "scripts" / "analyze_smoke_exposure.py", "analyze_smoke_exposure_for_test"
+        ROOT / "attic" / "smoke-exposure" / "analyze_smoke_exposure.py",
+        "analyze_smoke_exposure_for_test",
     )
 
 
@@ -138,7 +139,7 @@ def test_build_features_on_synthetic_plumes(analysis) -> None:
 
 def test_acquisition_helper_defaults_to_untracked_derived_output() -> None:
     module = load_module(
-        ROOT / "scripts" / "acquire" / "fetch_hms_smoke.py", "fetch_hms_smoke_for_test"
+        ROOT / "attic" / "smoke-exposure" / "fetch_hms_smoke.py", "fetch_hms_smoke_for_test"
     )
     args = module.build_parser().parse_args([])
     rel_parts = Path(args.out_dir).relative_to(ROOT).parts
@@ -234,7 +235,7 @@ def test_full_analysis_regenerates_receipt(tmp_path: Path) -> None:
     result = subprocess.run(
         [
             sys.executable,
-            str(ROOT / "scripts" / "analyze_smoke_exposure.py"),
+            str(ROOT / "attic" / "smoke-exposure" / "analyze_smoke_exposure.py"),
             "--output-dir",
             str(tmp_path),
         ],
