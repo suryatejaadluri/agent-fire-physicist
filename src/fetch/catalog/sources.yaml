@@ -1,0 +1,356 @@
+# Source Registry for the acquisition spine (ADR-002 decision 4).
+#
+# P0 harvest: every source below was extracted from an existing script under
+# scripts/acquire/ (see harvested_from). Endpoints are templates; connectors
+# may only contact URLs rendered from them with declared params — free-form
+# URLs are refused. negative_control is either a machine-readable spec or the
+# literal TODO (explicitly unregistered — never invented; ADR-002 decision 4).
+# Licenses cite docs/DATA_STANDARD.md where it states terms; otherwise TODO.
+#
+# temporal models (ADR-002 decision 3): archive_cycled | revisioned |
+# live_service. Unpinned lags/versions stay null and classify as
+# post_event_evaluation_only until P1 pins them — honesty over convenience.
+
+calfire_dins_2025:
+  name: CAL FIRE DINS 2025 damage inspections (Palisades/Eaton public views)
+  connector: arcgis
+  protocol: arcgis_feature
+  endpoint: "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/DINS_2025_{fire}_Public_View/FeatureServer/0"
+  endpoint_params:
+    fire:
+      choices: [Palisades, Eaton]
+  variables: [damage_labels]
+  license: >-
+    Public agency disaster-inspection data; retain source attribution and
+    check terms (docs/DATA_STANDARD.md, DINS license notes).
+  temporal:
+    model: live_service
+  negative_control: TODO
+  replayable: false
+  harvested_from: [scripts/acquire/la_fires.py]
+  notes: >-
+    Evaluation labels only; DAMAGE and other post-fire fields never enter a
+    scoring input path (leakage law). Live public view — not re-fetchable
+    byte-identically.
+
+frap_fire_perimeters:
+  name: CAL FIRE FRAP California Historic Fire Perimeters
+  connector: arcgis
+  protocol: arcgis_feature
+  endpoint: "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/California_Historic_Fire_Perimeters/FeatureServer/0"
+  variables: [perimeter]
+  license: >-
+    TODO: not stated in the harvested script; docs/DATA_STANDARD.md names FRAP
+    as the primary perimeter source without recording terms.
+  temporal:
+    model: revisioned
+    version_published: null  # annual FRAP releases; P1 records the release date per fetch
+  negative_control: TODO
+  replayable: false
+  harvested_from: [scripts/acquire/la_fires.py]
+  notes: Final perimeters are post-event products (docs/DATA_STANDARD.md).
+
+la_county_dissolved_perimeters:
+  name: LA County dissolved NIFC FIRIS perimeters (Palisades/Eaton, as of 2025-01-21)
+  connector: arcgis
+  protocol: arcgis_feature
+  endpoint: "https://services.arcgis.com/RmCCgQtiZLDCtblq/arcgis/rest/services/Palisades_and_Eaton_Dissolved_Fire_Perimeters_as_of_20250121/FeatureServer/{layer}"
+  endpoint_params:
+    layer:
+      choices: ["0", "1"]
+  variables: [perimeter]
+  license: "TODO: not stated in the harvested script or docs/DATA_STANDARD.md."
+  temporal:
+    model: revisioned
+    version_published: "2025-01-21T00:00:00+00:00"  # snapshot date from the service name
+  negative_control: TODO
+  replayable: false
+  harvested_from: [scripts/acquire/la_fires.py]
+  notes: >-
+    Cross-check/fallback source for the 2025 LA perimeters. LA County metadata
+    notes one Eaton record excluded because destroyed DINS points were
+    buffered (caveat recorded by the harvested script).
+
+landfire_fbfm40:
+  name: LANDFIRE LF2024 FBFM40 fuel model (ImageServer)
+  connector: arcgis
+  protocol: arcgis_image
+  endpoint: "https://lfps.usgs.gov/arcgis/rest/services/Landfire_LF2024/LF2024_FBFM40_CONUS/ImageServer"
+  variables: [fuel_model]
+  license: >-
+    USGS/LANDFIRE public data generally allow broad use with attribution
+    (docs/DATA_STANDARD.md license notes).
+  temporal:
+    model: revisioned
+    version_published: null  # LF2024 release date not recorded by the harvested script
+  negative_control: TODO
+  replayable: false
+  harvested_from: [scripts/acquire/la_fires.py]
+
+usgs_3dep_imageserver:
+  name: USGS 3DEP Elevation (ImageServer)
+  connector: arcgis
+  protocol: arcgis_image
+  endpoint: "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer"
+  variables: [dem]
+  license: >-
+    USGS public data generally allow broad use with attribution
+    (docs/DATA_STANDARD.md license notes).
+  temporal:
+    model: live_service  # continuously updated elevation mosaic
+  negative_control: TODO
+  replayable: false
+  harvested_from: [scripts/acquire/la_fires.py]
+
+nlcd_tree_canopy:
+  name: USFS NLCD tree canopy cover CONUS (ImageServer)
+  connector: arcgis
+  protocol: arcgis_image
+  endpoint: "https://imagery.geoplatform.gov/iipp/rest/services/Vegetation/USFS_EDW_NLCD_TCC_CONUS/ImageServer"
+  variables: [canopy_cover]
+  license: >-
+    NLCD public data generally allow broad use with attribution
+    (docs/DATA_STANDARD.md license notes).
+  temporal:
+    model: revisioned
+    version_published: null  # TCC release year not recorded by the harvested script
+  negative_control: TODO
+  replayable: false
+  harvested_from: [scripts/acquire/la_fires.py]
+
+usgs_3dep_s3_tiles:
+  name: USGS 3DEP staged elevation tiles (prd-tnm S3)
+  connector: http_tile
+  protocol: http_get
+  endpoint: "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/{res}/TIFF/current/{tile}/USGS_{res}_{tile}.tif"
+  endpoint_params:
+    res:
+      choices: ["13", "1"]  # 1/3 arc-second (~10m) and 1 arc-second (~30m)
+    tile:
+      pattern: "^[ns]\\d{2}[ew]\\d{3}$"  # e.g. n40w122
+  variables: [dem]
+  license: >-
+    USGS public data generally allow broad use with attribution
+    (docs/DATA_STANDARD.md license notes).
+  temporal:
+    model: revisioned
+    version_published: null  # "current/" staged product; tile revision date not recorded
+  negative_control: TODO
+  replayable: true
+  harvested_from: [scripts/acquire/download_dem_3dep.py]
+
+planetary_computer_sentinel2_l2a:
+  name: Microsoft Planetary Computer Sentinel-2 L2A (STAC)
+  connector: stac
+  protocol: stac_search
+  endpoint: "https://planetarycomputer.microsoft.com/api/stac/v1"
+  variables: [ndvi_pre]
+  license: "TODO: not stated in the harvested script."
+  temporal:
+    model: archive_cycled
+    publication_lag_hours: null  # P2 pins per-item published timestamps from STAC metadata
+  negative_control: TODO
+  replayable: true
+  status: registered_only  # STAC connector lands in P2 (ADR-002 decision 8)
+  harvested_from: [scripts/acquire/download_ndvi.py, scripts/acquire/la_fires.py]
+  notes: Scene acquisition datetimes are baked into STAC item ids/metadata.
+
+overpass_osm:
+  name: OpenStreetMap via Overpass API (mirrored)
+  connector: http_tile
+  protocol: http_post_form
+  endpoint: "https://overpass-api.de/api/interpreter"
+  mirrors:
+    - "https://z.overpass-api.de/api/interpreter"
+    - "https://overpass.kumi.systems/api/interpreter"
+    - "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+  variables: [roads]
+  license: >-
+    OpenStreetMap data; OSM-derived outputs require OpenStreetMap attribution
+    (docs/DATA_STANDARD.md license notes).
+  temporal:
+    model: live_service
+  negative_control: TODO
+  replayable: false
+  harvested_from: [scripts/acquire/download_osm.py, scripts/acquire/road_accessibility.py]
+  notes: Mirror failover order harvested from download_osm.py.
+
+noaa_hms_smoke:
+  name: NOAA NESDIS HMS smoke plume shapefiles
+  connector: http_tile
+  protocol: http_get
+  endpoint: "https://satepsanone.nesdis.noaa.gov/pub/FIRE/web/HMS/Smoke_Polygons/Shapefile/{year}/{month}/hms_smoke{year}{month}{day}.zip"
+  endpoint_params:
+    year:
+      pattern: "^\\d{4}$"
+    month:
+      pattern: "^\\d{2}$"
+    day:
+      pattern: "^\\d{2}$"
+  variables: [smoke_plumes]
+  license: >-
+    Federal fire data requires source attribution and may have
+    service-specific terms (docs/DATA_STANDARD.md license notes).
+  temporal:
+    model: archive_cycled
+    publication_lag_hours: null  # daily product; publication lag not pinned yet
+  negative_control: TODO
+  replayable: true
+  harvested_from: [scripts/acquire/fetch_hms_smoke.py]
+  notes: Zip extraction is prep, not transport; the connector delivers the archive bytes.
+
+noaa_hrrr_conus:
+  name: NOAA HRRR CONUS operational archive on AWS (noaa-hrrr-bdp-pds)
+  connector: http_tile
+  protocol: http_get
+  endpoint: "https://noaa-hrrr-bdp-pds.s3.amazonaws.com/hrrr.{day}/conus/hrrr.t{hour}z.wrfsfcf00.grib2"
+  endpoint_params:
+    day:
+      pattern: "^\\d{8}$"  # YYYYMMDD baked into the storage key
+    hour:
+      pattern: "^([01]\\d|2[0-3])$"
+  variables: [smoke_density]
+  license: >-
+    Federal fire data requires source attribution and may have
+    service-specific terms (docs/DATA_STANDARD.md license notes).
+  temporal:
+    model: archive_cycled
+    publication_lag_hours: 1  # f00 available ~T+1h (ADR-002 design record)
+  negative_control:
+    kind: grib_idx_probe
+    description: >-
+      The HRRR-2018 pattern: smoke (MASSDEN) entered operational HRRR with v4
+      in December 2020, so a 2018 Camp Fire cycle's GRIB index must contain
+      ZERO MASSDEN fields — proving the availability probe cannot match
+      trivially. Positive controls prove the probe finds MASSDEN where it
+      exists. Harvested from fetch_hms_smoke.py / fetch_hrrr_smoke_la2025.py.
+    probe_key: "hrrr.20181108/conus/hrrr.t12z.wrfsfcf00.grib2.idx"
+    expect:
+      field: MASSDEN
+      count: 0
+    positive_controls:
+      - probe_key: "hrrr.20210108/conus/hrrr.t12z.wrfsfcf00.grib2.idx"
+        field: MASSDEN
+        min_count: 1
+      - probe_key: "hrrr.20250107/conus/hrrr.t18z.wrfsfcf00.grib2.idx"
+        field: MASSDEN
+        min_count: 1
+  replayable: true
+  harvested_from:
+    - scripts/acquire/fetch_hrrr_smoke_la2025.py
+    - scripts/acquire/fetch_hms_smoke.py
+  notes: >-
+    GRIB-index byte-range subset reads: only the single MASSDEN message is
+    downloaded per cycle (~0.5 MB instead of ~45 MB).
+
+nifc_wfigs_live:
+  name: NIFC IRWIN/WFIGS/InFORM/SIT-209 live feature services
+  connector: arcgis
+  protocol: arcgis_feature
+  endpoint: "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/{service}/FeatureServer/0"
+  endpoint_params:
+    service:
+      choices:
+        - IRWIN_Post_2014_x_Viewsheds_3D_point
+        - Wildland_Fire_Incident_Locations
+        - WFIGS_-_Wildland_Fire_Locations
+        - WFIGS_Wildland_Fire_Locations
+        - Wildland_Fire_Locations
+        - Historic_Wildland_Fire_Incident_Locations
+        - WFIGS_-_2018_Wildland_Fire_Locations
+        - 2018_Wildland_Fire_Locations
+        - InFORM_FireOccurrence_Public
+        - API_SIT209_active_incident_report_sumstats
+        - API_SIT209_ytd_statistics_report_pivot
+  variables: [incident_locations, situation_reports]
+  license: >-
+    Federal fire data requires source attribution and may have
+    service-specific terms (docs/DATA_STANDARD.md license notes).
+  temporal:
+    model: live_service
+  negative_control: TODO
+  replayable: false
+  harvested_from: [scripts/acquire/fetch_irwin_campfire.py]
+  notes: >-
+    Candidate service names harvested verbatim from the script's discovery
+    probing; several may not exist — the connector reports a typed refusal
+    rather than guessing.
+
+nifc_perimeter_history:
+  name: NIFC interagency fire perimeter history (live archive views)
+  connector: arcgis
+  protocol: arcgis_feature
+  endpoint: "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/{service}/FeatureServer/0"
+  endpoint_params:
+    service:
+      choices:
+        - InterAgencyFirePerimeterHistory_All_Years_View
+        - WFIGS_-_Wildland_Fire_Perimeters_Full_History
+  variables: [perimeter]
+  license: >-
+    Federal fire data requires source attribution and may have
+    service-specific terms (docs/DATA_STANDARD.md license notes).
+  temporal:
+    model: live_service
+  negative_control: TODO
+  replayable: false
+  harvested_from: [scripts/acquire/fetch_irwin_campfire.py]
+
+nifc_geomac_historic:
+  name: NIFC historic GeoMAC perimeters (frozen archives)
+  connector: arcgis
+  protocol: arcgis_feature
+  endpoint: "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/{service}/FeatureServer/0"
+  endpoint_params:
+    service:
+      choices:
+        - Historic_Geomac_Perimeters_2018
+        - Historic_Geomac_Perimeters_Combined_2000_2018
+  variables: [perimeter]
+  license: >-
+    Federal fire data requires source attribution and may have
+    service-specific terms (docs/DATA_STANDARD.md license notes).
+  temporal:
+    model: revisioned
+    version_published: null  # archive publication date not recorded by the harvested script
+  negative_control: TODO
+  replayable: false
+  harvested_from: [scripts/acquire/fetch_irwin_campfire.py]
+
+ics209_plus_figshare:
+  name: ICS-209-PLUS dataset 1999-2020 (figshare article 19858927)
+  connector: http_tile
+  protocol: http_get
+  endpoint: "https://api.figshare.com/v2/articles/19858927"
+  variables: [situation_reports]
+  license: "TODO: figshare article license not recorded by the harvested script."
+  temporal:
+    model: revisioned
+    version_published: null  # figshare reports version + published_date per fetch
+  negative_control: TODO
+  replayable: true
+  harvested_from: [scripts/acquire/fetch_irwin_campfire.py]
+  notes: >-
+    Versioned DOI dataset; the article API supplies file listings with
+    download URLs and sizes.
+
+arcgis_online_search:
+  name: ArcGIS Online item/service search (discovery only)
+  connector: http_tile
+  protocol: http_get
+  endpoint: "https://www.arcgis.com/sharing/rest/search"
+  mirrors:
+    - "https://nifc.maps.arcgis.com/sharing/rest/search"
+  variables: []
+  license: "TODO: not a data license question; discovery metadata only."
+  temporal:
+    model: live_service
+  negative_control: TODO
+  replayable: false
+  role: discovery
+  status: registered_only
+  harvested_from: [scripts/acquire/fetch_irwin_campfire.py]
+  notes: >-
+    Service discovery, not data acquisition — this is scout territory
+    (ADR-002 decision 9) and is registered here only so the harvested
+    script's endpoints are all accounted for.

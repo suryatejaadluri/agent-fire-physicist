@@ -1,0 +1,45 @@
+# Canonical variable names for the acquisition spine (ADR-002 decision 4).
+# Every source in sources.yaml serves one or more of these keys. eval_only
+# marks variables that are post-event by nature and may never enter a
+# forecast input path (docs/DATA_STANDARD.md leakage rules).
+
+dem:
+  description: Ground elevation (Digital Elevation Model), meters.
+
+fuel_model:
+  description: LANDFIRE FBFM40 fire-behavior fuel model classes.
+
+canopy_cover:
+  description: NLCD tree canopy cover percentage.
+
+ndvi_pre:
+  description: Pre-ignition NDVI (vegetation greenness) from satellite imagery.
+
+perimeter:
+  description: >
+    Fire perimeter polygons. Final/historic perimeters are post-event
+    products; whether a given fetch is usable pre-forecast is decided by the
+    computed temporal_class, never assumed from this key.
+
+damage_labels:
+  description: >
+    Damage-inspection (DINS) structure records. Evaluation labels only;
+    banned as any forecast input (docs/DATA_STANDARD.md leakage rules).
+  eval_only: true
+
+smoke_plumes:
+  description: NOAA HMS smoke plume polygons (daily shapefiles).
+
+smoke_density:
+  description: >
+    HRRR near-surface smoke mass density (MASSDEN, 8 m above ground, kg/m3),
+    3 km CONUS grid.
+
+roads:
+  description: OpenStreetMap road network (highway ways) for accessibility.
+
+incident_locations:
+  description: Wildland fire incident point records (IRWIN/WFIGS/InFORM).
+
+situation_reports:
+  description: Incident situation reports (SIT-209 services, ICS-209-PLUS).
