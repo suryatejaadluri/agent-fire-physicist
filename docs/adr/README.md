@@ -5,6 +5,7 @@ An ADR captures a significant, hard-to-reverse architectural decision for this r
 ## Index
 
 - [ADR-001: The repository is a measurement lab — spine and leaves](ADR-001-spine-and-leaves.md)
+- [ADR-002: The acquisition spine — plans, connectors, receipts](ADR-002-acquisition-spine.md)
 
 ## Process
 
