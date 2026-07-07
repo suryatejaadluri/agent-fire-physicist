@@ -13,6 +13,14 @@
   },
   "receipt_history": [
     {
+      "label": "pre_m2_event_pack_layout_legacy_manifest_binding",
+      "overall_auc": 0.6890301657367859,
+      "edge_auc": 0.8041667100289430,
+      "tolerance": 0.005,
+      "data_manifest_sha256": "d634862fe67fed4c7b438835311d9e9a0758a0c465154811da96bc8c16949340",
+      "reason_superseded": "ADR-001 M2 event-pack data layout migration; metrics identical (expected values byte-identical, deltas 0.0); binding target moved from the legacy data/MANIFEST.sha256 to the per-event data/events/camp2018/MANIFEST.sha256 (entry paths remapped, file hashes unchanged)."
+    },
+    {
       "label": "r3_pr3_post_wind_ember_wiring",
       "overall_auc": 0.7103912736850374,
       "edge_auc": 0.8141053437356544,
@@ -47,7 +55,7 @@
     "scored": false,
     "note": "NDVI-derived vegetation dryness is computed and reported per parcel but is NOT an input to the intensity score (see engine.assemble_intensity_score). Ablation configs C and D are therefore identical by construction -- both measured 0.710/0.814 before M2 (reproduce: scripts/validate_reconstruction.py --ablation). Config D's '+ NDVI moisture' label was corrected. Wiring NDVI into the score would be a separate result-claiming change."
   },
-  "data_manifest_sha256": "d634862fe67fed4c7b438835311d9e9a0758a0c465154811da96bc8c16949340",
+  "data_manifest_sha256": "9af93ad88c6121fe0d7d80fb419c74525b6bd8b9efb5b1bb12c24ca18e209283",
   "engine_git_commit": "4ebcbb3",
   "engine_code_provenance": {
     "engine_archive_commit": "48719c107576b801e2cbc068e894453952da20fc",

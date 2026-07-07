@@ -7,14 +7,22 @@ import argparse
 import csv
 import json
 import math
+import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = PROJECT_ROOT / "data" / "MANIFEST.sha256"
-DINS_SOURCE = PROJECT_ROOT / "data" / "raw" / "camp_fire_full_with_addresses.csv"
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.data_paths import (  # noqa: E402  (path bootstrap must precede import)
+    legacy_relpath,
+    resolve_data_path,
+    resolve_manifest_path,
+)
+
+DINS_SOURCE = resolve_data_path("raw/camp_fire_full_with_addresses.csv")
 DEFAULT_JSON_OUTPUT = PROJECT_ROOT / "derived" / "gis_cross_check_audit.json"
 POINTS_CRS = "EPSG:4326"
 COMMON_BOUNDS_CRS = "EPSG:5070"
@@ -124,17 +132,39 @@ class SpotCheck:
 
 def repo_path(path: str | Path) -> Path:
     candidate = Path(path)
-    return candidate if candidate.is_absolute() else PROJECT_ROOT / candidate
+    if candidate.is_absolute():
+        return candidate
+    rel = candidate.as_posix()
+    if rel == "data" or rel.startswith("data/"):
+        # Locked data resolves dual-layout (event-pack first, legacy fallback).
+        return resolve_data_path(rel)
+    return PROJECT_ROOT / candidate
 
 
-def parse_manifest_rasters(path: Path = MANIFEST) -> list[str]:
+def display_path(path: Path) -> str:
+    """Project-relative when possible; absolute otherwise (e.g. DATA_DIR override)."""
+    try:
+        return str(path.relative_to(PROJECT_ROOT))
+    except ValueError:
+        return str(path)
+
+
+def parse_manifest_rasters(path: Path | None = None) -> list[str]:
+    """Raster entries of the locked Camp manifest, in legacy-form repo paths.
+
+    Legacy form keeps the audit's scope tables (keyed by pre-migration paths)
+    layout-independent; ``repo_path`` resolves each one back to the file's
+    actual on-disk location in either layout.
+    """
+    if path is None:
+        path = resolve_manifest_path("camp2018")
     rasters: list[str] = []
     for raw_line in path.read_text(encoding="utf-8").splitlines():
         if not raw_line.strip():
             continue
         _, rel_path = raw_line.split(maxsplit=1)
         if Path(rel_path).suffix.lower() in {".tif", ".tiff"}:
-            rasters.append(rel_path)
+            rasters.append("data/" + legacy_relpath(rel_path))
     return rasters
 
 
@@ -201,7 +231,7 @@ def load_vector_extents(points: list[tuple[float, float]]) -> list[VectorExtent]
     extents = [
         VectorExtent(
             name="ground_truth_points",
-            path=str(DINS_SOURCE.relative_to(PROJECT_ROOT)),
+            path=display_path(DINS_SOURCE),
             crs=POINTS_CRS,
             bounds=points_bounds(points),
         )
@@ -541,7 +571,7 @@ def build_report() -> dict[str, Any]:
         ),
         "passed": passed,
         "points": {
-            "source": str(DINS_SOURCE.relative_to(PROJECT_ROOT)),
+            "source": display_path(DINS_SOURCE),
             "crs": POINTS_CRS,
             "count": len(points),
         },
