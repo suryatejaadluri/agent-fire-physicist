@@ -21,10 +21,10 @@ from src.fetch.types import SourceSpec, TemporalSpec, VariableSpec
 CATALOG_DIR = Path(__file__).resolve().parent / "catalog"
 
 # Connectors that exist in src/fetch/connectors/ today. Catalog entries may
-# declare a not-yet-built connector (e.g. stac, ADR-002 decision 8 defers it
-# to P2) only with status: registered_only.
-AVAILABLE_CONNECTORS = frozenset({"arcgis", "http_tile", "file_drop"})
-KNOWN_CONNECTORS = AVAILABLE_CONNECTORS | {"stac"}
+# declare a not-yet-built connector only with status: registered_only.
+# stac landed in P2 (ADR-002 decision 8) with the marshall2021 drill.
+AVAILABLE_CONNECTORS = frozenset({"arcgis", "http_tile", "file_drop", "stac"})
+KNOWN_CONNECTORS = AVAILABLE_CONNECTORS
 
 
 class CatalogError(ValueError):
@@ -97,6 +97,7 @@ _SOURCE_KEYS = {
     "status",
     "harvested_from",
     "notes",
+    "checks",
 }
 _REQUIRED_SOURCE_KEYS = {
     "name",
@@ -141,6 +142,7 @@ def _load_sources(path: Path, variables: Mapping[str, VariableSpec]) -> dict[str
                 mirrors=tuple(body.get("mirrors", ())),
                 harvested_from=tuple(body.get("harvested_from", ())),
                 notes=str(body.get("notes", "")).strip(),
+                checks=body.get("checks", {}),
             )
         except ValueError as exc:
             raise CatalogError(f"sources.yaml: {exc}") from exc

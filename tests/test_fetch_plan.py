@@ -115,8 +115,13 @@ def test_unknown_source_refused():
 
 
 def test_registered_only_source_refused():
+    # usfs_rds_wrc_v1 is the P2 example: its distribution is dead upstream,
+    # so it stays registered_only until bytes arrive via file_drop.
     doc = _with_request(
-        variable="ndvi_pre", source="planetary_computer_sentinel2_l2a", endpoint_params={}
+        variable="wrc_score",
+        source="usfs_rds_wrc_v1",
+        endpoint_params={"state": "Colorado"},
+        fetch={},
     )
     with pytest.raises(PlanError, match="registered_only"):
         parse_plan(doc, CATALOG)

@@ -29,6 +29,27 @@ canopy_cover:
 
 ndvi_pre:
   description: Pre-ignition NDVI (vegetation greenness) from satellite imagery.
+  checks:
+    dtype: float32
+    max_nodata_fraction: 0.5
+
+building_footprints:
+  description: >
+    Pre-fire building footprint polygons (the evaluation universe). The
+    footprint vintage MUST predate the event — post-fire/rebuild-era
+    footprints are label leakage by construction (prereg W1-04 bans
+    current OSM for exactly this reason).
+  checks:
+    geometry: [Polygon, MultiPolygon]
+
+wrc_score:
+  description: >
+    USFS Wildfire Risk to Communities landscape score raster (Burn
+    Probability or Risk to Potential Structures). Which edition a fetch
+    carries is provenance; edition honesty is decided by the computed
+    temporal_class, never assumed from this key.
+  checks:
+    max_nodata_fraction: 0.5
 
 perimeter:
   description: >

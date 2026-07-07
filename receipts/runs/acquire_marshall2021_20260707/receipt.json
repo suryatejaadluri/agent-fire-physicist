@@ -1,0 +1,2036 @@
+{
+  "command": "scripts/run_plan.py data/events/marshall2021/PLAN.yaml --staging derived/staging/marshall2021 --lock --update-manifest",
+  "complete": true,
+  "environment": {
+    "cwd": "/private/tmp/bench-wt-p2",
+    "executable": "/Users/suryatejaadluri/repos/agent-fire-physicist/.venv/bin/python",
+    "platform": "macOS-15.6-arm64-arm-64bit",
+    "python": "3.11.14 (main, Oct  9 2025, 16:16:55) [Clang 17.0.0 (clang-1700.6.3.2)]"
+  },
+  "event": "marshall2021",
+  "event_window": [
+    "2021-12-30T00:00:00+00:00",
+    "2022-01-02T23:59:59+00:00"
+  ],
+  "files": {
+    "data/events/marshall2021/footprints/colorado_footprints_v2.geojson.zip": "0397b1ca5df3893651b9476c85d65bf8dea646380118ee30d5d92c21fd3e1bae",
+    "data/events/marshall2021/footprints/marshall_footprints_prefire.geojson": "1ec8ec29c3fdffbab7e5b4e01f2856db28a2f761d28037063d12b4bd0909d92c",
+    "data/events/marshall2021/labels/boulder_cda_points.csv": "df0edbade20b218abf40d9221c9471495c68a0d044ac50a558e74b5dc947e041",
+    "data/events/marshall2021/labels/boulder_cda_raw.geojson": "0c662cfc688cb5bf7ced8e9a15a3f262ffa67cdca1e751edac381883c1d06a91",
+    "data/events/marshall2021/labels/boulder_rda_points.csv": "a3ae07fd4f972c48952d00ed6fb397f87853a899baed85dba599b0f8a128a8f8",
+    "data/events/marshall2021/labels/boulder_rda_raw.geojson": "56111fce3d7b0af22d3089d4167aad499c15c2ea7cc1728d2cfeaf75fa6d477b",
+    "data/events/marshall2021/labels/fema_damage_points.csv": "21589426605d4c215397f66c6fef9c21697d514b77dfb5ac2ad612d2236d797f",
+    "data/events/marshall2021/labels/fema_damage_raw.geojson": "d95aa68e0052196a94b836318743dce05e40a01b50e4cfb053085009feb5ac30",
+    "data/events/marshall2021/perimeter/marshall_wfigs_perimeter.geojson": "d52e736c407da2b057a5654d07cfccdd2f8c5d56504157e952d3ca754a6becfe",
+    "data/events/marshall2021/rasters/marshall_dem_3dep.tif": "259d10c9b54ec8c58c6f3794a2cb7581650268fc082271e690dfcc045c505053",
+    "data/events/marshall2021/rasters/marshall_fbfm40_lf2016.tif": "4116620cb77f900231fd8a65127440eb6b8f78b89bd05d85c64bcfcb713a5d7d",
+    "data/events/marshall2021/rasters/marshall_ndvi_pre.tif": "be2cc9cab82366fd2112f3fa3fb8c7506cfadc99b07bab3b4435e812413f59d6",
+    "data/events/marshall2021/rasters/marshall_tree_canopy_cover.tif": "99980cf553983362d82c4b248dc931e310b13ad95ca92133027a73e86aef6451",
+    "data/events/marshall2021/rasters/marshall_wrc2024_bp.tif": "dca2ffcae34045ff35add788f35d1de1d5600e6a70c0680a53edd6bc7a6a3293",
+    "data/events/marshall2021/rasters/marshall_wrc2024_rps.tif": "d30626983c9c013483c3767ed018f42b4504f3b60b2c6d94cf1b66ef02623f13"
+  },
+  "generated_at": "2026-07-07T15:05:58.831328+00:00",
+  "git_commit": "9347f49c40964070db5397e68ecb2df6abe979f0",
+  "kind": "acquisition_pack",
+  "pack_manifest": "data/events/marshall2021/MANIFEST.sha256",
+  "pack_manifest_sha256": "86839887e3b1923d7a881950eb7ffad2d65f753e0f4dd210a6940eb1cfd18ac1",
+  "plan_path": "data/events/marshall2021/PLAN.yaml",
+  "plan_sha256": "74d7b55240e7396420c5b146ebfaabfa1ab4beae75fdcb96e7e64dc59bec828f",
+  "records": [
+    {
+      "checks": [
+        {
+          "detail": "1473",
+          "name": "feature_count:boulder_rda_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "1473 valid",
+          "name": "geometry_validity:boulder_rda_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "coordinate envelope (-105.28828, 39.93044, -105.14506, 40.21394)",
+          "name": "crs:boulder_rda_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "envelope (-105.28828, 39.93044, -105.14506, 40.21394) vs request (-105.3, 39.91, -105.1, 40.02)",
+          "name": "bbox_intersects:boulder_rda_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "found ['Point'], allowed ['Point']",
+          "name": "geometry_type:boulder_rda_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "all of ['addr', 'damage'] present",
+          "name": "schema:boulder_rda_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "eval_only variable: post-fire fields are the labels themselves",
+          "name": "post_fire_tokens:boulder_rda_raw.geojson",
+          "status": "SKIP"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/marshall2021/labels/boulder_rda_raw.geojson": "56111fce3d7b0af22d3089d4167aad499c15c2ea7cc1728d2cfeaf75fa6d477b"
+      },
+      "outputs": [
+        "labels/boulder_rda_raw.geojson"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -105.3,
+          39.91,
+          -105.1,
+          40.02
+        ],
+        "params": {
+          "endpoint_params": {
+            "service": "RDA_Public_View"
+          },
+          "fetch": {
+            "where": "1=1"
+          }
+        },
+        "resolution_m": null,
+        "source_id": "boulder_county_marshall_damage",
+        "time_window_utc": [
+          "2021-12-30T00:00:00+00:00",
+          "2022-03-31T23:59:59+00:00"
+        ],
+        "variable": "damage_labels"
+      },
+      "request_id": "marshall_rda",
+      "status": "resumed",
+      "temporal_class": "post_event_evaluation_only",
+      "upstream": {
+        "extra": {
+          "downloaded_count": 1473,
+          "reported_count": 1473,
+          "where": "1=1"
+        },
+        "license": "Boulder County public damage-assessment release (county news release 2022-01; ArcGIS app 9f3314c39ad64fac925101aae0bdd62c); retain attribution.",
+        "retrieved_at": "2026-07-07T14:35:08+00:00",
+        "source_id": "boulder_county_marshall_damage",
+        "upstream_version": null,
+        "urls": [
+          "https://services3.arcgis.com/0jWpHMuhmHsukKE3/arcgis/rest/services/RDA_Public_View/FeatureServer/0"
+        ]
+      }
+    },
+    {
+      "checks": [
+        {
+          "detail": "44",
+          "name": "feature_count:boulder_cda_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "44 valid",
+          "name": "geometry_validity:boulder_cda_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "coordinate envelope (-105.27823, 39.94437, -105.15944, 40.07644)",
+          "name": "crs:boulder_cda_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "envelope (-105.27823, 39.94437, -105.15944, 40.07644) vs request (-105.3, 39.91, -105.1, 40.02)",
+          "name": "bbox_intersects:boulder_cda_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "found ['Point'], allowed ['Point']",
+          "name": "geometry_type:boulder_cda_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "all of ['addr', 'damage'] present",
+          "name": "schema:boulder_cda_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "eval_only variable: post-fire fields are the labels themselves",
+          "name": "post_fire_tokens:boulder_cda_raw.geojson",
+          "status": "SKIP"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/marshall2021/labels/boulder_cda_raw.geojson": "0c662cfc688cb5bf7ced8e9a15a3f262ffa67cdca1e751edac381883c1d06a91"
+      },
+      "outputs": [
+        "labels/boulder_cda_raw.geojson"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -105.3,
+          39.91,
+          -105.1,
+          40.02
+        ],
+        "params": {
+          "endpoint_params": {
+            "service": "CDA_Public_View"
+          },
+          "fetch": {
+            "where": "1=1"
+          }
+        },
+        "resolution_m": null,
+        "source_id": "boulder_county_marshall_damage",
+        "time_window_utc": [
+          "2021-12-30T00:00:00+00:00",
+          "2022-03-31T23:59:59+00:00"
+        ],
+        "variable": "damage_labels"
+      },
+      "request_id": "marshall_cda",
+      "status": "resumed",
+      "temporal_class": "post_event_evaluation_only",
+      "upstream": {
+        "extra": {
+          "downloaded_count": 44,
+          "reported_count": 44,
+          "where": "1=1"
+        },
+        "license": "Boulder County public damage-assessment release (county news release 2022-01; ArcGIS app 9f3314c39ad64fac925101aae0bdd62c); retain attribution.",
+        "retrieved_at": "2026-07-07T14:35:10+00:00",
+        "source_id": "boulder_county_marshall_damage",
+        "upstream_version": null,
+        "urls": [
+          "https://services3.arcgis.com/0jWpHMuhmHsukKE3/arcgis/rest/services/CDA_Public_View/FeatureServer/0"
+        ]
+      }
+    },
+    {
+      "checks": [
+        {
+          "detail": "2979",
+          "name": "feature_count:fema_damage_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "2979 valid",
+          "name": "geometry_validity:fema_damage_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "coordinate envelope (-105.23521, 39.92668, -105.13951, 39.98631)",
+          "name": "crs:fema_damage_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "envelope (-105.23521, 39.92668, -105.13951, 39.98631) vs request (-105.3, 39.91, -105.1, 40.02)",
+          "name": "bbox_intersects:fema_damage_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "found ['MultiPolygon', 'Polygon'], allowed ['MultiPolygon', 'Polygon']",
+          "name": "geometry_type:fema_damage_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "all of ['BUILD_ID', 'DewDamageClass'] present",
+          "name": "schema:fema_damage_raw.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "eval_only variable: post-fire fields are the labels themselves",
+          "name": "post_fire_tokens:fema_damage_raw.geojson",
+          "status": "SKIP"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/marshall2021/labels/fema_damage_raw.geojson": "d95aa68e0052196a94b836318743dce05e40a01b50e4cfb053085009feb5ac30"
+      },
+      "outputs": [
+        "labels/fema_damage_raw.geojson"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -105.3,
+          39.91,
+          -105.1,
+          40.02
+        ],
+        "params": {
+          "endpoint_params": {},
+          "fetch": {
+            "where": "1=1"
+          }
+        },
+        "resolution_m": null,
+        "source_id": "fema_marshall_damage_assessment",
+        "time_window_utc": [
+          "2021-12-30T00:00:00+00:00",
+          "2022-03-31T23:59:59+00:00"
+        ],
+        "variable": "damage_labels"
+      },
+      "request_id": "marshall_fema_damage",
+      "status": "resumed",
+      "temporal_class": "post_event_evaluation_only",
+      "upstream": {
+        "extra": {
+          "downloaded_count": 2979,
+          "reported_count": 2979,
+          "where": "1=1"
+        },
+        "license": "FEMA public disaster-assessment data (U.S. Government work); retain source attribution (FEMA_MAC, hub item 6f16d3adb23949be8c82a6dce62263c7).",
+        "retrieved_at": "2026-07-07T14:35:14+00:00",
+        "source_id": "fema_marshall_damage_assessment",
+        "upstream_version": null,
+        "urls": [
+          "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/Marshall_Fire_Final_Damage_Assessmsnt/FeatureServer/0"
+        ]
+      }
+    },
+    {
+      "checks": [
+        {
+          "detail": "1",
+          "name": "feature_count:marshall_wfigs_perimeter.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "1 valid",
+          "name": "geometry_validity:marshall_wfigs_perimeter.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "coordinate envelope (-105.23331, 39.92924, -105.13141, 39.98638)",
+          "name": "crs:marshall_wfigs_perimeter.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "envelope (-105.23331, 39.92924, -105.13141, 39.98638) vs request (-105.3, 39.91, -105.1, 40.02)",
+          "name": "bbox_intersects:marshall_wfigs_perimeter.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "found ['MultiPolygon'], allowed ['MultiPolygon', 'Polygon']",
+          "name": "geometry_type:marshall_wfigs_perimeter.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "variable pins no required fields",
+          "name": "schema:marshall_wfigs_perimeter.geojson",
+          "status": "SKIP"
+        },
+        {
+          "detail": "5 fields clean",
+          "name": "post_fire_tokens:marshall_wfigs_perimeter.geojson",
+          "status": "PASS"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/marshall2021/perimeter/marshall_wfigs_perimeter.geojson": "d52e736c407da2b057a5654d07cfccdd2f8c5d56504157e952d3ca754a6becfe"
+      },
+      "outputs": [
+        "perimeter/marshall_wfigs_perimeter.geojson"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -105.3,
+          39.91,
+          -105.1,
+          40.02
+        ],
+        "params": {
+          "endpoint_params": {
+            "service": "WFIGS_Interagency_Perimeters"
+          },
+          "fetch": {
+            "out_fields": "poly_IncidentName,poly_GISAcres,poly_DateCurrent,attr_IrwinID,attr_FireDiscoveryDateTime",
+            "where": "attr_IrwinID = '{C63FC371-BC70-4615-841B-B0838C21064F}'"
+          }
+        },
+        "resolution_m": null,
+        "source_id": "nifc_perimeter_history",
+        "time_window_utc": [
+          "2021-12-30T00:00:00+00:00",
+          "2022-01-31T23:59:59+00:00"
+        ],
+        "variable": "perimeter"
+      },
+      "request_id": "marshall_perimeter",
+      "status": "resumed",
+      "temporal_class": "post_event_evaluation_only",
+      "upstream": {
+        "extra": {
+          "downloaded_count": 1,
+          "reported_count": 1,
+          "where": "attr_IrwinID = '{C63FC371-BC70-4615-841B-B0838C21064F}'"
+        },
+        "license": "Federal fire data requires source attribution and may have service-specific terms (docs/DATA_STANDARD.md license notes).",
+        "retrieved_at": "2026-07-07T14:55:34+00:00",
+        "source_id": "nifc_perimeter_history",
+        "upstream_version": null,
+        "urls": [
+          "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Interagency_Perimeters/FeatureServer/0"
+        ]
+      }
+    },
+    {
+      "checks": [
+        {
+          "detail": "no verification lane for suffix '.zip'; bytes hashed only",
+          "name": "file_kind:colorado_footprints_v2.geojson.zip",
+          "status": "SKIP"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/marshall2021/footprints/colorado_footprints_v2.geojson.zip": "0397b1ca5df3893651b9476c85d65bf8dea646380118ee30d5d92c21fd3e1bae"
+      },
+      "outputs": [
+        "footprints/colorado_footprints_v2.geojson.zip"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -105.3,
+          39.91,
+          -105.1,
+          40.02
+        ],
+        "params": {
+          "endpoint_params": {
+            "state": "Colorado"
+          },
+          "fetch": {}
+        },
+        "resolution_m": null,
+        "source_id": "microsoft_us_building_footprints_v2",
+        "time_window_utc": [
+          "2019-01-01T00:00:00+00:00",
+          "2021-03-27T23:59:59+00:00"
+        ],
+        "variable": "building_footprints"
+      },
+      "request_id": "marshall_footprints",
+      "status": "resumed",
+      "temporal_class": "forecast_clean",
+      "upstream": {
+        "extra": {
+          "bytes": 82422114,
+          "http_status": 200
+        },
+        "license": "Open Data Commons Open Database License (ODbL) v1.0, per microsoft/USBuildingFootprints. Attribution required.",
+        "retrieved_at": "2026-07-07T14:56:47+00:00",
+        "source_id": "microsoft_us_building_footprints_v2",
+        "upstream_version": null,
+        "urls": [
+          "https://minedbuildings.z5.web.core.windows.net/legacy/usbuildings-v2/Colorado.geojson.zip"
+        ]
+      }
+    },
+    {
+      "checks": [
+        {
+          "detail": "declared=actual=EPSG:3857",
+          "name": "crs:marshall_dem_3dep.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "float32",
+          "name": "dtype:marshall_dem_3dep.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "0.0000 <= 0.5",
+          "name": "nodata_fraction:marshall_dem_3dep.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "raster WGS84 bounds (-105.30003, 39.91, -105.09997, 40.02) vs request (-105.3, 39.91, -105.1, 40.02)",
+          "name": "bbox_coverage:marshall_dem_3dep.tif",
+          "status": "PASS"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/marshall2021/rasters/marshall_dem_3dep.tif": "259d10c9b54ec8c58c6f3794a2cb7581650268fc082271e690dfcc045c505053"
+      },
+      "outputs": [
+        "rasters/marshall_dem_3dep.tif"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -105.3,
+          39.91,
+          -105.1,
+          40.02
+        ],
+        "params": {
+          "endpoint_params": {},
+          "fetch": {
+            "cell_size_m": 30,
+            "pixel_type": "F32"
+          }
+        },
+        "resolution_m": null,
+        "source_id": "usgs_3dep_imageserver",
+        "time_window_utc": [
+          "2020-01-01T00:00:00+00:00",
+          "2021-12-29T23:59:59+00:00"
+        ],
+        "variable": "dem"
+      },
+      "request_id": "marshall_dem",
+      "status": "resumed",
+      "temporal_class": "post_event_evaluation_only",
+      "upstream": {
+        "extra": {
+          "bbox_service_crs": "-11721942.380531708,4852872.33096687,-11699678.482373053,4868849.050775667",
+          "bbox_wgs84": [
+            -105.3,
+            39.91,
+            -105.1,
+            40.02
+          ],
+          "nodata_note": "Preserve service nodata; do not recode missing coverage to zero.",
+          "service_name": "3DEPElevation",
+          "service_wkid": 3857,
+          "size": "743,533",
+          "source_url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer"
+        },
+        "license": "USGS public data generally allow broad use with attribution (docs/DATA_STANDARD.md license notes).",
+        "retrieved_at": "2026-07-07T14:56:55+00:00",
+        "source_id": "usgs_3dep_imageserver",
+        "upstream_version": null,
+        "urls": [
+          "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage"
+        ]
+      }
+    },
+    {
+      "checks": [
+        {
+          "detail": "declared=actual=EPSG:3857",
+          "name": "crs:marshall_tree_canopy_cover.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "uint8",
+          "name": "dtype:marshall_tree_canopy_cover.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "0.0000 <= 0.5",
+          "name": "nodata_fraction:marshall_tree_canopy_cover.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "raster WGS84 bounds (-105.30003, 39.91, -105.09997, 40.02) vs request (-105.3, 39.91, -105.1, 40.02)",
+          "name": "bbox_coverage:marshall_tree_canopy_cover.tif",
+          "status": "PASS"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/marshall2021/rasters/marshall_tree_canopy_cover.tif": "99980cf553983362d82c4b248dc931e310b13ad95ca92133027a73e86aef6451"
+      },
+      "outputs": [
+        "rasters/marshall_tree_canopy_cover.tif"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -105.3,
+          39.91,
+          -105.1,
+          40.02
+        ],
+        "params": {
+          "endpoint_params": {},
+          "fetch": {
+            "cell_size_m": 30,
+            "pixel_type": "U8"
+          }
+        },
+        "resolution_m": null,
+        "source_id": "nlcd_tree_canopy",
+        "time_window_utc": [
+          "2020-01-01T00:00:00+00:00",
+          "2021-12-29T23:59:59+00:00"
+        ],
+        "variable": "canopy_cover"
+      },
+      "request_id": "marshall_tree_canopy",
+      "status": "resumed",
+      "temporal_class": "post_event_evaluation_only",
+      "upstream": {
+        "extra": {
+          "bbox_service_crs": "-11721942.380531708,4852872.33096687,-11699678.482373053,4868849.050775667",
+          "bbox_wgs84": [
+            -105.3,
+            39.91,
+            -105.1,
+            40.02
+          ],
+          "nodata_note": "Preserve service nodata; do not recode missing coverage to zero.",
+          "service_name": "Vegetation/USFS_EDW_NLCD_TCC_CONUS",
+          "service_wkid": 3857,
+          "size": "743,533",
+          "source_url": "https://imagery.geoplatform.gov/iipp/rest/services/Vegetation/USFS_EDW_NLCD_TCC_CONUS/ImageServer"
+        },
+        "license": "NLCD public data generally allow broad use with attribution (docs/DATA_STANDARD.md license notes).",
+        "retrieved_at": "2026-07-07T14:57:01+00:00",
+        "source_id": "nlcd_tree_canopy",
+        "upstream_version": null,
+        "urls": [
+          "https://imagery.geoplatform.gov/iipp/rest/services/Vegetation/USFS_EDW_NLCD_TCC_CONUS/ImageServer/exportImage"
+        ]
+      }
+    },
+    {
+      "checks": [
+        {
+          "detail": "declared=actual=EPSG:5070",
+          "name": "crs:marshall_fbfm40_lf2016.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "int16",
+          "name": "dtype:marshall_fbfm40_lf2016.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "0.0000 <= 0.5",
+          "name": "nodata_fraction:marshall_fbfm40_lf2016.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "raster WGS84 bounds (-105.29999, 39.90996, -105.10001, 40.02004) vs request (-105.3, 39.91, -105.1, 40.02)",
+          "name": "bbox_coverage:marshall_fbfm40_lf2016.tif",
+          "status": "PASS"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/marshall2021/rasters/marshall_fbfm40_lf2016.tif": "4116620cb77f900231fd8a65127440eb6b8f78b89bd05d85c64bcfcb713a5d7d"
+      },
+      "outputs": [
+        "rasters/marshall_fbfm40_lf2016.tif"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -105.3,
+          39.91,
+          -105.1,
+          40.02
+        ],
+        "params": {
+          "endpoint_params": {},
+          "fetch": {
+            "cell_size_m": 30,
+            "pixel_type": "S16"
+          }
+        },
+        "resolution_m": null,
+        "source_id": "landfire_lf2016_fbfm40",
+        "time_window_utc": [
+          "2020-01-01T00:00:00+00:00",
+          "2021-12-29T23:59:59+00:00"
+        ],
+        "variable": "fuel_model"
+      },
+      "request_id": "marshall_fbfm40_lf2016",
+      "status": "resumed",
+      "temporal_class": "post_event_evaluation_only",
+      "upstream": {
+        "extra": {
+          "bbox_service_crs": "-786720.23511618,1915418.3421515685,-768675.4123145479,1926049.2771844459",
+          "bbox_wgs84": [
+            -105.3,
+            39.91,
+            -105.1,
+            40.02
+          ],
+          "nodata_note": "Preserve service nodata; do not recode missing coverage to zero.",
+          "service_name": "Landfire_LF2016/LF2016_FBFM40_CONUS",
+          "service_wkid": 5070,
+          "size": "602,355",
+          "source_url": "https://lfps.usgs.gov/arcgis/rest/services/Landfire_LF2016/LF2016_FBFM40_CONUS/ImageServer"
+        },
+        "license": "USGS/LANDFIRE public data generally allow broad use with attribution (docs/DATA_STANDARD.md license notes).",
+        "retrieved_at": "2026-07-07T14:57:23+00:00",
+        "source_id": "landfire_lf2016_fbfm40",
+        "upstream_version": null,
+        "urls": [
+          "https://lfps.usgs.gov/arcgis/rest/services/Landfire_LF2016/LF2016_FBFM40_CONUS/ImageServer/exportImage"
+        ]
+      }
+    },
+    {
+      "checks": [
+        {
+          "detail": "declared=actual=EPSG:4326",
+          "name": "crs:marshall_ndvi_pre.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "float32",
+          "name": "dtype:marshall_ndvi_pre.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "0.1492 <= 0.5",
+          "name": "nodata_fraction:marshall_ndvi_pre.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "raster WGS84 bounds (-105.30048, 39.90964, -105.09983, 40.02035) vs request (-105.3, 39.91, -105.1, 40.02)",
+          "name": "bbox_coverage:marshall_ndvi_pre.tif",
+          "status": "PASS"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/marshall2021/rasters/marshall_ndvi_pre.tif": "be2cc9cab82366fd2112f3fa3fb8c7506cfadc99b07bab3b4435e812413f59d6"
+      },
+      "outputs": [
+        "rasters/marshall_ndvi_pre.tif"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -105.3,
+          39.91,
+          -105.1,
+          40.02
+        ],
+        "params": {
+          "endpoint_params": {},
+          "fetch": {
+            "cloud_cover_lt": 20,
+            "collection": "sentinel-2-l2a",
+            "datetime": "2021-11-01T00:00:00Z/2021-12-29T23:59:59Z"
+          }
+        },
+        "resolution_m": null,
+        "source_id": "planetary_computer_sentinel2_l2a",
+        "time_window_utc": [
+          "2021-11-01T00:00:00+00:00",
+          "2021-12-29T23:59:59+00:00"
+        ],
+        "variable": "ndvi_pre"
+      },
+      "request_id": "marshall_ndvi_pre",
+      "status": "resumed",
+      "temporal_class": "forecast_clean",
+      "upstream": {
+        "extra": {
+          "cloud_cover_lt": 20.0,
+          "cloud_cover_selected": [
+            0.451345
+          ],
+          "collection": "sentinel-2-l2a",
+          "datetime": "2021-11-01T00:00:00Z/2021-12-29T23:59:59Z",
+          "items_found": 7,
+          "items_selected": [
+            "S2A_MSIL2A_20211204T174721_R098_T13TDE_20211205T043411"
+          ],
+          "mgrs_tiles": [
+            "13TDE"
+          ],
+          "service_wkid": 4326,
+          "version_published": "2021-12-05T04:34:11+00:00"
+        },
+        "license": "Sentinel data free under the Copernicus/ESA open licence (attribution: contains modified Copernicus Sentinel data); Planetary Computer mirror terms permit open use.",
+        "retrieved_at": "2026-07-07T14:57:56+00:00",
+        "source_id": "planetary_computer_sentinel2_l2a",
+        "upstream_version": "S2A_MSIL2A_20211204T174721_R098_T13TDE_20211205T043411",
+        "urls": [
+          "https://planetarycomputer.microsoft.com/api/stac/v1"
+        ]
+      }
+    },
+    {
+      "checks": [
+        {
+          "detail": "declared=actual=EPSG:3857",
+          "name": "crs:marshall_wrc2024_bp.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "variable pins no dtype",
+          "name": "dtype:marshall_wrc2024_bp.tif",
+          "status": "SKIP"
+        },
+        {
+          "detail": "0.0000 <= 0.5",
+          "name": "nodata_fraction:marshall_wrc2024_bp.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "raster WGS84 bounds (-105.30003, 39.91, -105.09997, 40.02) vs request (-105.3, 39.91, -105.1, 40.02)",
+          "name": "bbox_coverage:marshall_wrc2024_bp.tif",
+          "status": "PASS"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/marshall2021/rasters/marshall_wrc2024_bp.tif": "dca2ffcae34045ff35add788f35d1de1d5600e6a70c0680a53edd6bc7a6a3293"
+      },
+      "outputs": [
+        "rasters/marshall_wrc2024_bp.tif"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -105.3,
+          39.91,
+          -105.1,
+          40.02
+        ],
+        "params": {
+          "endpoint_params": {
+            "service": "USFS_EDW_RMRS_WRC_BurnProbability"
+          },
+          "fetch": {
+            "cell_size_m": 30,
+            "pixel_type": "U16"
+          }
+        },
+        "resolution_m": null,
+        "source_id": "usfs_wrc_imageserver",
+        "time_window_utc": [
+          "2024-01-01T00:00:00+00:00",
+          "2026-07-07T23:59:59+00:00"
+        ],
+        "variable": "wrc_score"
+      },
+      "request_id": "marshall_wrc2024_bp",
+      "status": "resumed",
+      "temporal_class": "post_event_evaluation_only",
+      "upstream": {
+        "extra": {
+          "bbox_service_crs": "-11721942.380531708,4852872.33096687,-11699678.482373053,4868849.050775667",
+          "bbox_wgs84": [
+            -105.3,
+            39.91,
+            -105.1,
+            40.02
+          ],
+          "nodata_note": "Preserve service nodata; do not recode missing coverage to zero.",
+          "service_name": "Fire_Aviation/USFS_EDW_RMRS_WRC_BurnProbability",
+          "service_wkid": 3857,
+          "size": "743,533",
+          "source_url": "https://imagery.geoplatform.gov/iipp/rest/services/Fire_Aviation/USFS_EDW_RMRS_WRC_BurnProbability/ImageServer"
+        },
+        "license": "USFS Rocky Mountain Research Station public data (U.S. Government work). Attribution requested: USDA Forest Service, Wildfire Risk to Communities.",
+        "retrieved_at": "2026-07-07T14:58:05+00:00",
+        "source_id": "usfs_wrc_imageserver",
+        "upstream_version": null,
+        "urls": [
+          "https://imagery.geoplatform.gov/iipp/rest/services/Fire_Aviation/USFS_EDW_RMRS_WRC_BurnProbability/ImageServer/exportImage"
+        ]
+      }
+    },
+    {
+      "checks": [
+        {
+          "detail": "declared=actual=EPSG:3857",
+          "name": "crs:marshall_wrc2024_rps.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "variable pins no dtype",
+          "name": "dtype:marshall_wrc2024_rps.tif",
+          "status": "SKIP"
+        },
+        {
+          "detail": "0.0000 <= 0.5",
+          "name": "nodata_fraction:marshall_wrc2024_rps.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "raster WGS84 bounds (-105.30003, 39.91, -105.09997, 40.02) vs request (-105.3, 39.91, -105.1, 40.02)",
+          "name": "bbox_coverage:marshall_wrc2024_rps.tif",
+          "status": "PASS"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/marshall2021/rasters/marshall_wrc2024_rps.tif": "d30626983c9c013483c3767ed018f42b4504f3b60b2c6d94cf1b66ef02623f13"
+      },
+      "outputs": [
+        "rasters/marshall_wrc2024_rps.tif"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -105.3,
+          39.91,
+          -105.1,
+          40.02
+        ],
+        "params": {
+          "endpoint_params": {
+            "service": "USFS_EDW_RMRS_WRC_RiskToPotentialStructures"
+          },
+          "fetch": {
+            "cell_size_m": 30,
+            "pixel_type": "U16"
+          }
+        },
+        "resolution_m": null,
+        "source_id": "usfs_wrc_imageserver",
+        "time_window_utc": [
+          "2024-01-01T00:00:00+00:00",
+          "2026-07-07T23:59:59+00:00"
+        ],
+        "variable": "wrc_score"
+      },
+      "request_id": "marshall_wrc2024_rps",
+      "status": "resumed",
+      "temporal_class": "post_event_evaluation_only",
+      "upstream": {
+        "extra": {
+          "bbox_service_crs": "-11721942.380531708,4852872.33096687,-11699678.482373053,4868849.050775667",
+          "bbox_wgs84": [
+            -105.3,
+            39.91,
+            -105.1,
+            40.02
+          ],
+          "nodata_note": "Preserve service nodata; do not recode missing coverage to zero.",
+          "service_name": "Fire_Aviation/USFS_EDW_RMRS_WRC_RiskToPotentialStructures",
+          "service_wkid": 3857,
+          "size": "743,533",
+          "source_url": "https://imagery.geoplatform.gov/iipp/rest/services/Fire_Aviation/USFS_EDW_RMRS_WRC_RiskToPotentialStructures/ImageServer"
+        },
+        "license": "USFS Rocky Mountain Research Station public data (U.S. Government work). Attribution requested: USDA Forest Service, Wildfire Risk to Communities.",
+        "retrieved_at": "2026-07-07T14:58:10+00:00",
+        "source_id": "usfs_wrc_imageserver",
+        "upstream_version": null,
+        "urls": [
+          "https://imagery.geoplatform.gov/iipp/rest/services/Fire_Aviation/USFS_EDW_RMRS_WRC_RiskToPotentialStructures/ImageServer/exportImage"
+        ]
+      }
+    }
+  ],
+  "schema": "acquisition_report_v1",
+  "staging": "derived/staging/marshall2021",
+  "transforms": [
+    {
+      "error": null,
+      "from": "marshall_rda",
+      "input_sha256": "56111fce3d7b0af22d3089d4167aad499c15c2ea7cc1728d2cfeaf75fa6d477b",
+      "kind": "damage_points",
+      "output": "labels/boulder_rda_points.csv",
+      "report": {
+        "bbox_wgs84": [
+          -105.3,
+          39.91,
+          -105.1,
+          40.02
+        ],
+        "destroyed_count": 1101,
+        "excluded_count": 106,
+        "excluded_sample": [
+          {
+            "id": 18356,
+            "lat": 40.2139420785856,
+            "lon": -105.240146085972,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18362,
+            "lat": 40.0320103988937,
+            "lon": -105.225892707221,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18363,
+            "lat": 40.0317475212334,
+            "lon": -105.225586935393,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18364,
+            "lat": 40.0308561941245,
+            "lon": -105.223897143713,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18365,
+            "lat": 40.0329838589069,
+            "lon": -105.223312422148,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18366,
+            "lat": 40.0337683672034,
+            "lon": -105.223376795164,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18367,
+            "lat": 40.0262455946311,
+            "lon": -105.260888802342,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18368,
+            "lat": 40.0256407281498,
+            "lon": -105.26276828427,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18369,
+            "lat": 40.0259002493086,
+            "lon": -105.262149625978,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18370,
+            "lat": 40.0269309738024,
+            "lon": -105.26027781874,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18371,
+            "lat": 40.0267300566053,
+            "lon": -105.262476381027,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18372,
+            "lat": 40.0307743010997,
+            "lon": -105.235952017413,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18373,
+            "lat": 40.0553095087132,
+            "lon": -105.266948539198,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18374,
+            "lat": 40.0568033577597,
+            "lon": -105.270547653452,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18375,
+            "lat": 40.0308219212401,
+            "lon": -105.252210302567,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18376,
+            "lat": 40.0308548967833,
+            "lon": -105.252072823321,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18377,
+            "lat": 40.0309251502079,
+            "lon": -105.250229565481,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18378,
+            "lat": 40.0330604267484,
+            "lon": -105.235232489545,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18379,
+            "lat": 40.0298605997477,
+            "lon": -105.235248490168,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18380,
+            "lat": 40.0304523921398,
+            "lon": -105.236236271952,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18381,
+            "lat": 40.0325956132422,
+            "lon": -105.235897646346,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18382,
+            "lat": 40.0301686276741,
+            "lon": -105.236245404827,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18383,
+            "lat": 40.0302601588783,
+            "lon": -105.23545673599,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18401,
+            "lat": 40.0322599957301,
+            "lon": -105.236490866699,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18402,
+            "lat": 40.03046859757,
+            "lon": -105.236570107071,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18404,
+            "lat": 40.0317796768951,
+            "lon": -105.235780280379,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18408,
+            "lat": 40.0304869272322,
+            "lon": -105.252456722306,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18409,
+            "lat": 40.034887077141,
+            "lon": -105.237968164289,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18411,
+            "lat": 40.0347183589178,
+            "lon": -105.237564347075,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18412,
+            "lat": 40.0335663744807,
+            "lon": -105.236194744234,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18413,
+            "lat": 40.0579676676031,
+            "lon": -105.271893378057,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18415,
+            "lat": 40.0570667991671,
+            "lon": -105.26980786857,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18416,
+            "lat": 40.0326026420335,
+            "lon": -105.222963432436,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18551,
+            "lat": 40.0560856348821,
+            "lon": -105.283362523716,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18552,
+            "lat": 40.056129413944,
+            "lon": -105.283126342643,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18553,
+            "lat": 40.056761571039,
+            "lon": -105.284660893264,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18554,
+            "lat": 40.0566481078076,
+            "lon": -105.284658176346,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18555,
+            "lat": 40.0561109682982,
+            "lon": -105.284637125489,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18556,
+            "lat": 40.0559903578311,
+            "lon": -105.284657740947,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18557,
+            "lat": 40.055772862426,
+            "lon": -105.284639973251,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18558,
+            "lat": 40.0558837535721,
+            "lon": -105.284646149913,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18559,
+            "lat": 40.0558368051539,
+            "lon": -105.284362369932,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18560,
+            "lat": 40.0556623911943,
+            "lon": -105.284630533484,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18561,
+            "lat": 40.055992181182,
+            "lon": -105.284368591732,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18562,
+            "lat": 40.056488022534,
+            "lon": -105.28373895069,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18563,
+            "lat": 40.0562215676081,
+            "lon": -105.28437223877,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18564,
+            "lat": 40.0557812819662,
+            "lon": -105.283347764815,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18565,
+            "lat": 40.055857678871,
+            "lon": -105.2833450864,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18566,
+            "lat": 40.0557097624101,
+            "lon": -105.283339112798,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18567,
+            "lat": 40.0556387585356,
+            "lon": -105.283711449482,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18568,
+            "lat": 40.056427747367,
+            "lon": -105.284657250615,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18569,
+            "lat": 40.0561434593494,
+            "lon": -105.284368113013,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18570,
+            "lat": 40.0558115931599,
+            "lon": -105.283126197365,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18571,
+            "lat": 40.056009301964,
+            "lon": -105.283360905183,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18572,
+            "lat": 40.0559670174868,
+            "lon": -105.283132201706,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18573,
+            "lat": 40.0558706274534,
+            "lon": -105.283947942944,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18621,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 18622,
+            "lat": 40.0301189701417,
+            "lon": -105.225700889213,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18623,
+            "lat": 40.0303038105158,
+            "lon": -105.225593956712,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18625,
+            "lat": 40.0313527443018,
+            "lon": -105.224926114003,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18651,
+            "lat": 40.0304506988893,
+            "lon": -105.224503465141,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18652,
+            "lat": 40.0315219396376,
+            "lon": -105.225574203176,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18658,
+            "lat": 40.0307604408813,
+            "lon": -105.225010871905,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18659,
+            "lat": 40.030457,
+            "lon": -105.224506,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18660,
+            "lat": 40.031529,
+            "lon": -105.225575,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18661,
+            "lat": 40.030128,
+            "lon": -105.225715,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18662,
+            "lat": 40.030764,
+            "lon": -105.225019,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18663,
+            "lat": 40.03031,
+            "lon": -105.225601,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18664,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 18670,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 18679,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 18681,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 18686,
+            "lat": 40.032954,
+            "lon": -105.223772,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18687,
+            "lat": 40.033282,
+            "lon": -105.223791,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18695,
+            "lat": 40.033473,
+            "lon": -105.222927,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18696,
+            "lat": 40.031273,
+            "lon": -105.22422,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18698,
+            "lat": 40.032954,
+            "lon": -105.223772,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18699,
+            "lat": 40.033282,
+            "lon": -105.223791,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18701,
+            "lat": 40.03318798947,
+            "lon": -105.223745858934,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18702,
+            "lat": 40.032383,
+            "lon": -105.225789,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18703,
+            "lat": 40.030018,
+            "lon": -105.225605,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18704,
+            "lat": 40.031056,
+            "lon": -105.225232,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18705,
+            "lat": 40.032943,
+            "lon": -105.22511,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18706,
+            "lat": 40.033674,
+            "lon": -105.225089,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18707,
+            "lat": 40.0328,
+            "lon": -105.224946,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18708,
+            "lat": 40.029961,
+            "lon": -105.224866,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18709,
+            "lat": 40.033611,
+            "lon": -105.224595,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18710,
+            "lat": 40.032257,
+            "lon": -105.224071,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18711,
+            "lat": 40.033847,
+            "lon": -105.223879,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18712,
+            "lat": 40.032731,
+            "lon": -105.223815,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18713,
+            "lat": 40.033614,
+            "lon": -105.223804,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18714,
+            "lat": 40.031439,
+            "lon": -105.223765,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18715,
+            "lat": 40.034301,
+            "lon": -105.223401,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18716,
+            "lat": 40.032862,
+            "lon": -105.2234,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18717,
+            "lat": 40.034217,
+            "lon": -105.223387,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18718,
+            "lat": 40.033144,
+            "lon": -105.222984,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18730,
+            "lat": 40.033541,
+            "lon": -105.223405,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18731,
+            "lat": 40.031529,
+            "lon": -105.225575,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18732,
+            "lat": 40.030432,
+            "lon": -105.2258,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18733,
+            "lat": 40.031519,
+            "lon": -105.225755,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18734,
+            "lat": 40.033642,
+            "lon": -105.22339,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18735,
+            "lat": 40.033024,
+            "lon": -105.225607,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18736,
+            "lat": 40.032516,
+            "lon": -105.225858,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18737,
+            "lat": 40.032734,
+            "lon": -105.224097,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18738,
+            "lat": 40.031622,
+            "lon": -105.224938,
+            "reason": "outside bbox"
+          },
+          {
+            "id": 18739,
+            "lat": 40.0339683880807,
+            "lon": -105.223995304372,
+            "reason": "outside bbox"
+          }
+        ],
+        "field_mapping": {
+          "damage_field": "damage",
+          "destroyed_values": [
+            "Destroyed"
+          ],
+          "exclude_values": [],
+          "globalid_field": null,
+          "id_field": "FID"
+        },
+        "fire": "marshall",
+        "input_features": 1473,
+        "leakage_rule": "Damage classes are retained only as evaluation labels damage_label/is_destroyed; they are not passed to any scoring input path.",
+        "written_points": 1367
+      },
+      "sha256": "a3ae07fd4f972c48952d00ed6fb397f87853a899baed85dba599b0f8a128a8f8",
+      "status": "derived",
+      "transform_id": "marshall_rda_points"
+    },
+    {
+      "error": null,
+      "from": "marshall_cda",
+      "input_sha256": "0c662cfc688cb5bf7ced8e9a15a3f262ffa67cdca1e751edac381883c1d06a91",
+      "kind": "damage_points",
+      "output": "labels/boulder_cda_points.csv",
+      "report": {
+        "bbox_wgs84": [
+          -105.3,
+          39.91,
+          -105.1,
+          40.02
+        ],
+        "destroyed_count": 8,
+        "excluded_count": 1,
+        "excluded_sample": [
+          {
+            "id": 336,
+            "lat": 40.0764400346135,
+            "lon": -105.278225141924,
+            "reason": "outside bbox"
+          }
+        ],
+        "field_mapping": {
+          "damage_field": "damage",
+          "destroyed_values": [
+            "Destroyed"
+          ],
+          "exclude_values": [],
+          "globalid_field": null,
+          "id_field": "FID"
+        },
+        "fire": "marshall",
+        "input_features": 44,
+        "leakage_rule": "Damage classes are retained only as evaluation labels damage_label/is_destroyed; they are not passed to any scoring input path.",
+        "written_points": 43
+      },
+      "sha256": "df0edbade20b218abf40d9221c9471495c68a0d044ac50a558e74b5dc947e041",
+      "status": "derived",
+      "transform_id": "marshall_cda_points"
+    },
+    {
+      "error": null,
+      "from": "marshall_fema_damage",
+      "input_sha256": "d95aa68e0052196a94b836318743dce05e40a01b50e4cfb053085009feb5ac30",
+      "kind": "damage_points",
+      "output": "labels/fema_damage_points.csv",
+      "report": {
+        "bbox_wgs84": [
+          -105.3,
+          39.91,
+          -105.1,
+          40.02
+        ],
+        "destroyed_count": 1157,
+        "excluded_count": 88,
+        "excluded_sample": [
+          {
+            "id": 2,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 417,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 418,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 425,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 426,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 461,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 515,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 564,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 566,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 567,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 579,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 628,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 687,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 756,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 758,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 763,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 772,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 777,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 793,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 794,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 800,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 809,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 815,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 818,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 819,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 821,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 842,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 843,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 844,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 845,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 846,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 847,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 848,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 849,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 850,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 851,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 852,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 853,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 872,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 874,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 949,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 978,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 998,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 1007,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 1072,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 1174,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 1534,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 1536,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 1653,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 1665,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 1789,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2060,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2063,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2066,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2105,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2107,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2108,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2109,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2125,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2127,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2133,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2134,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2136,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2144,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2145,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2146,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2147,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2339,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2353,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2427,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2430,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2431,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2433,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2434,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2446,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2448,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2450,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2859,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2874,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2928,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2938,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2952,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2965,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2966,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2971,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2975,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2978,
+            "reason": "missing/excluded damage label"
+          },
+          {
+            "id": 2979,
+            "reason": "missing/excluded damage label"
+          }
+        ],
+        "field_mapping": {
+          "damage_field": "DewDamageClass",
+          "destroyed_values": [
+            "Destroyed"
+          ],
+          "exclude_values": [
+            "Not Building/Remove",
+            "UNK"
+          ],
+          "globalid_field": "BUILD_ID",
+          "id_field": "OBJECTID_1"
+        },
+        "fire": "marshall",
+        "input_features": 2979,
+        "leakage_rule": "Damage classes are retained only as evaluation labels damage_label/is_destroyed; they are not passed to any scoring input path.",
+        "written_points": 2891
+      },
+      "sha256": "21589426605d4c215397f66c6fef9c21697d514b77dfb5ac2ad612d2236d797f",
+      "status": "derived",
+      "transform_id": "marshall_fema_points"
+    },
+    {
+      "error": null,
+      "from": "marshall_footprints",
+      "input_sha256": "0397b1ca5df3893651b9476c85d65bf8dea646380118ee30d5d92c21fd3e1bae",
+      "kind": "geojson_zip_clip",
+      "output": "footprints/marshall_footprints_prefire.geojson",
+      "report": {
+        "bbox_wgs84": [
+          -105.3,
+          39.91,
+          -105.1,
+          40.02
+        ],
+        "input_features": 2185953,
+        "kept_features": 33071,
+        "member": "Colorado.geojson"
+      },
+      "sha256": "1ec8ec29c3fdffbab7e5b4e01f2856db28a2f761d28037063d12b4bd0909d92c",
+      "status": "derived",
+      "transform_id": "marshall_footprints_clip"
+    }
+  ]
+}

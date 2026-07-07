@@ -29,13 +29,14 @@ from typing import Any, Literal, Mapping
 
 from src import receipts
 from src.fetch import transforms as transforms_mod
-from src.fetch.connectors import ConnectorError, SourceUnavailable, arcgis, http_tile
+from src.fetch.connectors import ConnectorError, SourceUnavailable, arcgis, http_tile, stac
 from src.fetch.plan import Plan, PlanEntry, TransformSpec
 from src.fetch.registry import Catalog, load_catalog
 from src.fetch.types import (
     FetchResult,
     SourceSpec,
     UpstreamProvenance,
+    VariableSpec,
     _logical_path,
     compute_temporal_class,
     fetch_result_from_files,
@@ -178,6 +179,47 @@ def _now_utc() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def _effective_variable(variable: VariableSpec, spec: SourceSpec) -> VariableSpec:
+    """Merge per-source expected-shape overrides over the variable contract (P2).
+
+    Variable checks were calibrated against one upstream's schema (la2025
+    DINS); a source serving the same variable under a different attribute
+    layout declares its own contract in the catalog, and that declaration is
+    what the machine verifies.
+    """
+
+    if not spec.checks:
+        return variable
+    return VariableSpec(
+        name=variable.name,
+        description=variable.description,
+        eval_only=variable.eval_only,
+        checks={**dict(variable.checks), **dict(spec.checks)},
+    )
+
+
+def _upstream_version_published(spec: SourceSpec, upstream: UpstreamProvenance) -> datetime | None:
+    """Per-fetch publication datetime a connector proved from upstream metadata.
+
+    Only revisioned sources may carry one (the temporal law's per-fetch lane,
+    ADR-002 decision 3); an unparseable value is treated as absent, never
+    guessed at.
+    """
+
+    if spec.temporal.model != "revisioned":
+        return None
+    raw = upstream.extra.get("version_published")
+    if not raw:
+        return None
+    try:
+        parsed = datetime.fromisoformat(str(raw))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        return None
+    return parsed
+
+
 def _guard_staging(staging: Path) -> None:
     data_root = (receipts.PROJECT_ROOT / "data").resolve()
     resolved = staging.resolve()
@@ -272,6 +314,19 @@ def _fetch_entry(
             extra={"http_status": response.status_code},
         )
 
+    if spec.protocol == "stac_search":
+        record = stac.fetch_ndvi(
+            spec, bbox=entry.request.bbox, fetch=fetch, out_path=out_path
+        )
+        return UpstreamProvenance(
+            source_id=spec.source_id,
+            urls=(record.pop("endpoint"),),
+            retrieved_at=_now_utc(),
+            license=spec.license,
+            upstream_version=",".join(record.get("items_selected", [])),
+            extra=record,
+        )
+
     raise ConnectorError(f"protocol {spec.protocol!r} has no executor operation")
 
 
@@ -312,7 +367,14 @@ def _resume_result(
         recorded = {entry_["path"]: entry_["sha256"] for entry_ in receipt["files"]}
         upstream_payload = receipt["upstream"]
         temporal_class = receipt["temporal_class"]
+        recorded_request = receipt["request"]
     except (json.JSONDecodeError, KeyError, TypeError):
+        return None
+    # A staged receipt only satisfies the CURRENT plan entry: if the plan's
+    # request changed (new where-clause, out_fields, window...), the staged
+    # bytes answer a different question and must be refetched (P2 drill fix).
+    current_request = json.loads(json.dumps(entry.request.as_payload()))
+    if recorded_request != current_request:
         return None
     actual = {_logical(path): receipts.sha256_file(path) for path in outputs_abs}
     if actual != recorded:
@@ -385,12 +447,13 @@ def run_plan(
                 data_window=entry.request.time_window,
                 event_start=plan.event_window[0],
                 event_end=plan.event_window[1],
+                version_published=_upstream_version_published(spec, upstream),
             )
             result = fetch_result_from_files(
                 entry.request, tuple(outputs_abs), upstream, temporal_class
             )
 
-        checks = verify_result(result, variable)
+        checks = verify_result(result, _effective_variable(variable, spec))
         _write_stage_receipt(_stage_receipt_path(staging, entry.request_id), result, checks, status)
         records.append(
             ExecutionRecord(

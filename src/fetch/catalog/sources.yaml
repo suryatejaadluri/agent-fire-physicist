@@ -145,15 +145,39 @@ planetary_computer_sentinel2_l2a:
   protocol: stac_search
   endpoint: "https://planetarycomputer.microsoft.com/api/stac/v1"
   variables: [ndvi_pre]
-  license: "TODO: not stated in the harvested script."
+  license: >-
+    Sentinel data free under the Copernicus/ESA open licence (attribution:
+    contains modified Copernicus Sentinel data); Planetary Computer mirror
+    terms permit open use.
   temporal:
-    model: archive_cycled
-    publication_lag_hours: null  # P2 pins per-item published timestamps from STAC metadata
-  negative_control: TODO
+    model: revisioned
+    version_published: null  # per-fetch: the L2A production stamp in each product id
+  negative_control:
+    kind: stac_empty_search
+    description: >-
+      Sentinel-2A launched 2015-06-23, so a search over the same bbox for
+      calendar 2014 must return ZERO items — proving the search cannot match
+      trivially. The positive control proves the same query shape finds
+      scenes where they exist (the marshall2021 pre-fire window).
+    empty_search:
+      collection: sentinel-2-l2a
+      datetime: "2014-01-01T00:00:00Z/2014-12-31T23:59:59Z"
+      expect_items: 0
+    positive_controls:
+      - collection: sentinel-2-l2a
+        datetime: "2021-11-01T00:00:00Z/2021-12-29T23:59:59Z"
+        min_items: 1
   replayable: true
-  status: registered_only  # STAC connector lands in P2 (ADR-002 decision 8)
   harvested_from: [scripts/acquire/download_ndvi.py, scripts/acquire/la_fires.py]
-  notes: Scene acquisition datetimes are baked into STAC item ids/metadata.
+  notes: >-
+    Connector landed in P2 with the marshall2021 drill (ADR-002 decision 8):
+    lowest-cloud scene per MGRS tile, windowed B04/B08 reads, NDVI mosaic
+    reprojected to EPSG:4326 — the download_ndvi.py pipeline, extracted.
+    The L2A production datetime is baked into each product id's trailing
+    stamp; the connector reports the latest one as version_published, which
+    the temporal law classifies per fetch. Upstream reprocessing (a new
+    processing baseline) changes product ids and bytes — that drift shows in
+    the receipt, exactly as ADR-002 decision 5 wants.
 
 overpass_osm:
   name: OpenStreetMap via Overpass API (mirrored)
@@ -286,6 +310,7 @@ nifc_perimeter_history:
       choices:
         - InterAgencyFirePerimeterHistory_All_Years_View
         - WFIGS_-_Wildland_Fire_Perimeters_Full_History
+        - WFIGS_Interagency_Perimeters
   variables: [perimeter]
   license: >-
     Federal fire data requires source attribution and may have
@@ -295,6 +320,12 @@ nifc_perimeter_history:
   negative_control: TODO
   replayable: false
   harvested_from: [scripts/acquire/fetch_irwin_campfire.py]
+  notes: >-
+    P2 drill fix: the All_Years view does NOT contain the 2021 Marshall Fire
+    (verified 2026-07-07 — a bbox query over Boulder County returns only
+    Flagstaff 2012); WFIGS_Interagency_Perimeters is the NIFC-authoritative
+    layer that does (fields poly_IncidentName / attr_IrwinID). Pin perimeter
+    where-clauses to attr_IrwinID, never to a name match.
 
 nifc_geomac_historic:
   name: NIFC historic GeoMAC perimeters (frozen archives)
@@ -333,6 +364,182 @@ ics209_plus_figshare:
   notes: >-
     Versioned DOI dataset; the article API supplies file listings with
     download URLs and sizes.
+
+# ---------------------------------------------------------------------------
+# P2 harvest — sources added by the marshall2021 new-event drill (2026-07-07).
+# Every entry below exists because the drill needed it and the catalog lacked
+# it (ADR-002 decision 10: a plan needing an unregistered source must add the
+# SourceSpec in the same PR).
+# ---------------------------------------------------------------------------
+
+fema_marshall_damage_assessment:
+  name: FEMA Marshall Fire Final Damage Assessment (structure polygons)
+  connector: arcgis
+  protocol: arcgis_feature
+  endpoint: "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/Marshall_Fire_Final_Damage_Assessmsnt/FeatureServer/0"
+  variables: [damage_labels]
+  license: >-
+    FEMA public disaster-assessment data (U.S. Government work); retain
+    source attribution (FEMA_MAC, hub item 6f16d3adb23949be8c82a6dce62263c7).
+  temporal:
+    model: live_service
+  negative_control: TODO
+  replayable: false
+  checks:
+    geometry: [Polygon, MultiPolygon]
+    required_fields: [BUILD_ID, DewDamageClass]
+  notes: >-
+    The service name's "Assessmsnt" typo is upstream's, verbatim — do not
+    "fix" it. Polygons are USA-Structures footprints (PROD_DATE ~2012)
+    enriched with damage classes; DewDamageClass is the only fully-populated
+    label field (2,979/2,979; DamageForMap and BoulderDamageClass are null on
+    2/3 of records). Known over-count: DewDamageClass=Destroyed totals 1,157
+    vs the county's published 1,091 destroyed structures (+6.05%) because it
+    labels outbuildings separately — Boulder County RDA/CDA is the G1-passing
+    label source; this layer is the supplementary geometry/cross-check.
+    Evaluation labels only (leakage law).
+
+boulder_county_marshall_damage:
+  name: Boulder County Marshall Fire damage assessments (RDA residential / CDA commercial)
+  connector: arcgis
+  protocol: arcgis_feature
+  endpoint: "https://services3.arcgis.com/0jWpHMuhmHsukKE3/arcgis/rest/services/{service}/FeatureServer/0"
+  endpoint_params:
+    service:
+      choices: [RDA_Public_View, CDA_Public_View]
+  variables: [damage_labels]
+  license: >-
+    Boulder County public damage-assessment release (county news release
+    2022-01; ArcGIS app 9f3314c39ad64fac925101aae0bdd62c); retain attribution.
+  temporal:
+    model: live_service
+  negative_control: TODO
+  replayable: false
+  checks:
+    geometry: [Point]
+    required_fields: [addr, damage]
+  notes: >-
+    The machine-readable form of the county's published damaged/destroyed
+    list — the prereg W1-04 G1 cross-check target. Verified 2026-07-07:
+    damage='Destroyed' counts 1,101 (RDA) + 8 (CDA) = 1,109 vs the published
+    1,084 residential + 7 commercial. Evaluation labels only (leakage law).
+
+microsoft_us_building_footprints_v2:
+  name: Microsoft US Building Footprints v2 (statewide GeoJSON archives)
+  connector: http_tile
+  protocol: http_get
+  endpoint: "https://minedbuildings.z5.web.core.windows.net/legacy/usbuildings-v2/{state}.geojson.zip"
+  endpoint_params:
+    state:
+      pattern: "^[A-Z][A-Za-z]+$"
+  variables: [building_footprints]
+  license: >-
+    Open Data Commons Open Database License (ODbL) v1.0, per
+    microsoft/USBuildingFootprints. Attribution required.
+  temporal:
+    model: revisioned
+    version_published: "2021-03-27T09:27:22+00:00"  # the v2 "US refresh" README commit (github.com/microsoft/USBuildingFootprints)
+  negative_control: TODO
+  replayable: true
+  notes: >-
+    P2 drill finding (2026-07-07): the original 2018-release hosting is DEAD
+    (usbuildingdata.blob.core.windows.net answers 409 "public access not
+    permitted"; minedbuildings legacy v1/v1-1 paths 404). v2 is the surviving
+    official distribution: published 2021-03-27 (machine-checkable via the
+    GitHub README commit), focal-area footprints extracted from 2019-2020
+    imagery — strictly pre-Marshall in BOTH availability and content, so the
+    prereg's binding constraint (outlines predate 2021-12-30) holds; using v2
+    instead of the named "2018 release" is a recorded prereg deviation.
+    Blob Last-Modified (2024-11-07) is the storage migration date, not a data
+    revision (our own sha256 in the receipt is authoritative — upstream
+    checksums are never trusted blindly).
+
+usfs_wrc_imageserver:
+  name: USFS Wildfire Risk to Communities ImageServers (current = 2024 edition)
+  connector: arcgis
+  protocol: arcgis_image
+  endpoint: "https://imagery.geoplatform.gov/iipp/rest/services/Fire_Aviation/{service}/ImageServer"
+  endpoint_params:
+    service:
+      choices:
+        - USFS_EDW_RMRS_WRC_BurnProbability
+        - USFS_EDW_RMRS_WRC_RiskToPotentialStructures
+  variables: [wrc_score]
+  license: >-
+    USFS Rocky Mountain Research Station public data (U.S. Government work).
+    Attribution requested: USDA Forest Service, Wildfire Risk to Communities.
+  temporal:
+    model: live_service
+  negative_control: TODO
+  replayable: false
+  harvested_from: [scripts/audit_public_wildfire_models.py]
+  notes: >-
+    Serves the CURRENT WRC edition only (2024 at registration; native scaled
+    U16, EPSG:3857, 30 m). The 2024 edition's fuels include 2021-2022
+    disturbances — for any pre-2023 event it is hindsight-contaminated by
+    construction, and the live_service temporal class quarantines it as
+    post_event_evaluation_only automatically. NEVER a primary forecast
+    baseline for such events; the pre-fire edition lane is
+    usfs_rds_wrc_v1.
+
+usfs_rds_wrc_v1:
+  name: USFS WRC 1st edition 30m rasters (RDS-2020-0016, per-state archives)
+  connector: http_tile
+  protocol: http_get
+  endpoint: "https://s3-us-west-2.amazonaws.com/fs.usda.rds/RDS-2020-0016/RDS-2020-0016_{state}.zip"
+  endpoint_params:
+    state:
+      pattern: "^[A-Z][A-Za-z]+$"
+  variables: [wrc_score]
+  license: >-
+    USFS Research Data Archive public dataset (U.S. Government work), DOI
+    10.2737/RDS-2020-0016. Attribution: Dillon et al. 2020, Wildfire Risk to
+    Communities.
+  temporal:
+    model: revisioned
+    version_published: null  # published 2020 per the RDS catalog; exact date to be pinned from the archive metadata at ingest
+  negative_control: TODO
+  replayable: true
+  status: registered_only
+  notes: >-
+    P2 drill finding (2026-07-07): NO reachable programmatic distribution.
+    The whole www.fs.usda.gov domain answers 403 from this network (WAF/geo
+    block; browser UA makes no difference; the DOI resolves straight back to
+    the blocked host); the historical S3 bucket fs.usda.rds (endpoint above,
+    from the 2023-09-26 Wayback capture of the catalog page) now answers
+    NoSuchBucket; the per-state zips were never captured by the Wayback
+    Machine (CDX empty); research.fs.usda.gov 404s the migrated paths; the
+    Earth Engine mirror (USDA_WRC_v0) needs authenticated GEE access, which
+    is outside the deterministic-connector lane. Kept registered_only so no
+    plan can pretend to fetch it. Unblock paths: (a) file_drop ingestion of a
+    browser/VPN download from a US network, with provenance sidecar; (b) a
+    reviewed GEE export through the file_drop lane. The marshall2021 prereg's
+    PRIMARY baseline depends on this source — flagged as a pre-analysis
+    blocker in the pack receipt.
+
+landfire_lf2016_fbfm40:
+  name: LANDFIRE LF2016 Remap FBFM40 fuel model (ImageServer, pre-2021 edition)
+  connector: arcgis
+  protocol: arcgis_image
+  endpoint: "https://lfps.usgs.gov/arcgis/rest/services/Landfire_LF2016/LF2016_FBFM40_CONUS/ImageServer"
+  variables: [fuel_model]
+  license: >-
+    USGS/LANDFIRE public data generally allow broad use with attribution
+    (docs/DATA_STANDARD.md license notes).
+  temporal:
+    model: revisioned
+    version_published: null  # LF2016 Remap CONUS rollout completed 2020; exact citable date not pinned yet (classifies eval-only until it is)
+  negative_control: TODO
+  replayable: false
+  harvested_from: [scripts/acquire/la_fires.py]
+  notes: >-
+    P2 drill fix: the registered landfire_fbfm40 source pins the LF2024
+    edition, whose disturbance layers include 2021-2022 — for the 2021
+    Marshall Fire that bakes the burn scar itself into the fuels. LF2016
+    Remap is the edition actually in force pre-ignition. version_published
+    stays null until a citable release date is pinned (honesty over
+    convenience: the fetch classifies post_event_evaluation_only until then,
+    and flipping it is a one-line catalog fix plus re-fetch).
 
 arcgis_online_search:
   name: ArcGIS Online item/service search (discovery only)

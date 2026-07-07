@@ -58,9 +58,10 @@ _FETCH_KEYS: dict[str, tuple[set[str], set[str]]] = {
     "arcgis_image": ({"cell_size_m"}, {"cell_size_m", "pixel_type"}),
     "http_get": (set(), {"query"}),
     "http_post_form": ({"form"}, {"form"}),
+    "stac_search": ({"collection", "datetime"}, {"collection", "datetime", "cloud_cover_lt"}),
 }
 
-TRANSFORM_KINDS = frozenset({"dins_points"})
+TRANSFORM_KINDS = frozenset({"dins_points", "damage_points", "geojson_zip_clip"})
 
 
 class PlanError(ValueError):

@@ -193,6 +193,15 @@ def fetch_all_features(
         payload = _get_json(build_feature_query(spec, params, page), client)
         features.extend(payload.get("features", []))
 
+    # metadata.fields must describe what this fetch DELIVERS: with a
+    # restricted out_fields the full layer schema would make the post-fire
+    # token scan judge fields that never left the server (P2 drill fix —
+    # la_fires.py only ever fetched "*", so the restricted path is new).
+    layer_fields = [f.get("name") for f in info.get("fields", [])]
+    if out_fields.strip() != "*":
+        requested = {name.strip() for name in out_fields.split(",") if name.strip()}
+        layer_fields = [name for name in layer_fields if name in requested]
+
     return {
         "type": "FeatureCollection",
         "features": features,
@@ -202,7 +211,7 @@ def fetch_all_features(
             "retrieved_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "reported_count": total,
             "downloaded_count": len(features),
-            "fields": [f.get("name") for f in info.get("fields", [])],
+            "fields": layer_fields,
         },
     }
 
