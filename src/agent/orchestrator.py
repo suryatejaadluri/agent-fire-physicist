@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import signal
@@ -12,6 +11,8 @@ import shutil
 import subprocess
 import sys
 import time
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -21,7 +22,8 @@ import numpy as np
 import pandas as pd
 from shapely.geometry import Point
 
-from src.agent.payloads import build_payloads, find_forbidden_payload_keys
+from src import receipts
+from src.features import build_payloads, find_forbidden_payload_keys
 from src.agent.system_prompt import SYSTEM_PROMPT
 from src.agent.tools import BuildingRecord, PhysicsToolkit
 from src.data_paths import resolve_data_path
@@ -108,6 +110,34 @@ MANDATORY_EVIDENCE_TOOLS = [
 ]
 
 
+@dataclass(frozen=True)
+class HarnessRunConfig:
+    """One harness run's model/prompt/toolset/temperature (ADR-001 decision 7).
+
+    Every default is exactly the value this module used to hard-code, so
+    ``HarnessRunConfig()`` reproduces the frozen R4 harness bit-for-bit and a
+    variant study constructs a config instead of rewriting orchestrator code.
+    """
+
+    model: str = DEFAULT_MODEL
+    temperature: float = 0.0
+    provider: str = DEFAULT_PROVIDER
+    tool_loop_mode: str = "react"
+    prompt_version: str = TOOL_LOOP_PROMPT_VERSION
+    system_prompt: str = SYSTEM_PROMPT
+    tool_loop_instructions: str = TOOL_LOOP_INSTRUCTIONS
+    evidence_pack_instructions: str = EVIDENCE_PACK_INSTRUCTIONS
+    tool_descriptions: Mapping[str, str] = field(
+        default_factory=lambda: dict(TOOL_DESCRIPTIONS)
+    )
+    mandatory_evidence_tools: tuple[str, ...] = tuple(MANDATORY_EVIDENCE_TOOLS)
+    max_tool_turns: int = 8
+    max_parse_turns: int = 2
+
+
+DEFAULT_HARNESS_CONFIG = HarnessRunConfig()
+
+
 class AgentRuntimeError(RuntimeError):
     """Raised when live agent execution is unavailable or invalid."""
 
@@ -116,12 +146,11 @@ def _json_dumps(obj: Any) -> str:
     return json.dumps(obj, indent=2, sort_keys=True, default=str)
 
 
-def _sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1024 * 1024), b""):
-            h.update(chunk)
-    return h.hexdigest()
+# Shared receipt plumbing (src/receipts.py); the underscore aliases stay because
+# variant-study scripts import them from this module.
+_sha256_file = receipts.sha256_file
+_sha256_text = receipts.sha256_text
+_git_commit = receipts.git_commit
 
 
 def verify_r4_inputs(manifest: Path = R4_MANIFEST) -> str:
@@ -151,9 +180,7 @@ def verify_r4_inputs(manifest: Path = R4_MANIFEST) -> str:
         print(f"R4 manifest verification skipped: {manifest.name} absent")
         return "skipped"
 
-    from scripts.acquire_verify import parse_manifest, sha256_file
-
-    entries = parse_manifest(manifest)
+    entries = receipts.parse_manifest(manifest)
     missing = [entry.path for entry in entries if not entry.absolute_path.exists()]
     if missing:
         print(
@@ -163,7 +190,7 @@ def verify_r4_inputs(manifest: Path = R4_MANIFEST) -> str:
         return "skipped"
 
     mismatched = [
-        entry.path for entry in entries if sha256_file(entry.absolute_path) != entry.sha256
+        entry.path for entry in entries if receipts.sha256_file(entry.absolute_path) != entry.sha256
     ]
     if mismatched:
         raise AgentRuntimeError(
@@ -180,17 +207,6 @@ def _relative_to_project(path: Path) -> str:
         return str(resolved.relative_to(PROJECT_ROOT))
     except ValueError:
         return str(resolved)
-
-
-def _git_commit() -> str | None:
-    try:
-        return subprocess.check_output(
-            ["git", "rev-parse", "HEAD"],
-            cwd=PROJECT_ROOT,
-            text=True,
-        ).strip()
-    except Exception:
-        return None
 
 
 def _extract_json(text: str) -> dict[str, Any]:
@@ -225,16 +241,14 @@ def _normalize_judgment(raw: dict[str, Any], prior_probability: float) -> dict[s
     }
 
 
-def _sha256_text(text: str) -> str:
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+def prompt_text(config: HarnessRunConfig | None = None) -> str:
+    cfg = config or DEFAULT_HARNESS_CONFIG
+    return cfg.system_prompt + "\n\n" + cfg.tool_loop_instructions
 
 
-def prompt_text() -> str:
-    return SYSTEM_PROMPT + "\n\n" + TOOL_LOOP_INSTRUCTIONS
-
-
-def evidence_pack_prompt_text() -> str:
-    return SYSTEM_PROMPT + "\n\n" + EVIDENCE_PACK_INSTRUCTIONS
+def evidence_pack_prompt_text(config: HarnessRunConfig | None = None) -> str:
+    cfg = config or DEFAULT_HARNESS_CONFIG
+    return cfg.system_prompt + "\n\n" + cfg.evidence_pack_instructions
 
 
 def config_hash(config: dict[str, Any]) -> str:
@@ -402,7 +416,9 @@ def build_turn_prompt(
     available_tools: list[str],
     tool_calls: list[dict[str, Any]],
     parse_error: str | None = None,
+    config: HarnessRunConfig | None = None,
 ) -> str:
+    cfg = config or DEFAULT_HARNESS_CONFIG
     transcript = [
         {
             "turn": call["turn"],
@@ -415,21 +431,23 @@ def build_turn_prompt(
     body = {
         "task": "Assess one building using the tool loop.",
         "allowed_tools": [
-            {"name": name, "description": TOOL_DESCRIPTIONS.get(name, "")}
+            {"name": name, "description": cfg.tool_descriptions.get(name, "")}
             for name in available_tools
         ],
         "building_payload_without_tool_outputs": _safe_agent_payload(payload),
         "tool_call_transcript": transcript,
         "parse_error_to_fix": parse_error,
     }
-    return prompt_text() + "\n\n" + _json_dumps(body)
+    return prompt_text(cfg) + "\n\n" + _json_dumps(body)
 
 
 def build_evidence_pack_prompt(
     payload: dict[str, Any],
     tool_calls: list[dict[str, Any]],
     parse_error: str | None = None,
+    config: HarnessRunConfig | None = None,
 ) -> str:
+    cfg = config or DEFAULT_HARNESS_CONFIG
     body = {
         "task": "Assess one building from the executed leak-free physics evidence pack.",
         "building_payload_without_precomputed_tool_outputs": _safe_agent_payload(payload),
@@ -443,12 +461,17 @@ def build_evidence_pack_prompt(
         ],
         "parse_error_to_fix": parse_error,
     }
-    return evidence_pack_prompt_text() + "\n\n" + _json_dumps(body)
+    return evidence_pack_prompt_text(cfg) + "\n\n" + _json_dumps(body)
 
 
-def execute_evidence_pack(payload: dict[str, Any], toolkit: PhysicsToolkit) -> list[dict[str, Any]]:
+def execute_evidence_pack(
+    payload: dict[str, Any],
+    toolkit: PhysicsToolkit,
+    config: HarnessRunConfig | None = None,
+) -> list[dict[str, Any]]:
+    cfg = config or DEFAULT_HARNESS_CONFIG
     tool_calls = []
-    for turn, tool_name in enumerate(MANDATORY_EVIDENCE_TOOLS, start=1):
+    for turn, tool_name in enumerate(cfg.mandatory_evidence_tools, start=1):
         tool_input = {"building_id": payload["building_id"]}
         result = toolkit.dispatch_dict(tool_name, tool_input)
         tool_calls.append(
@@ -463,11 +486,15 @@ def execute_evidence_pack(payload: dict[str, Any], toolkit: PhysicsToolkit) -> l
     return tool_calls
 
 
-def tool_schema_receipt(tool_names: list[str]) -> list[dict[str, Any]]:
+def tool_schema_receipt(
+    tool_names: list[str],
+    config: HarnessRunConfig | None = None,
+) -> list[dict[str, Any]]:
+    cfg = config or DEFAULT_HARNESS_CONFIG
     return [
         {
             "name": name,
-            "description": TOOL_DESCRIPTIONS.get(name, ""),
+            "description": cfg.tool_descriptions.get(name, ""),
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -492,19 +519,21 @@ def write_request_debug_receipt(
     temperature: float,
     provider: str,
     tool_loop_mode: str,
+    config: HarnessRunConfig | None = None,
 ) -> None:
+    cfg = config or DEFAULT_HARNESS_CONFIG
     path.parent.mkdir(parents=True, exist_ok=True)
     if tool_loop_mode == "evidence_pack":
-        tool_calls = execute_evidence_pack(payload, toolkit)
-        prompt = build_evidence_pack_prompt(payload, tool_calls)
-        prompt_version = TOOL_LOOP_PROMPT_VERSION
+        tool_calls = execute_evidence_pack(payload, toolkit, cfg)
+        prompt = build_evidence_pack_prompt(payload, tool_calls, config=cfg)
+        prompt_version = cfg.prompt_version
         loop_wiring = "mandatory_evidence_pack_then_single_final_model_turn"
         native_tool_schemas_present = False
         tool_choice = "not_applicable_openclaw_cli_no_native_tool_choice"
     else:
         tool_calls = []
-        prompt = build_turn_prompt(payload, toolkit.tool_names(), tool_calls)
-        prompt_version = TOOL_LOOP_PROMPT_VERSION
+        prompt = build_turn_prompt(payload, toolkit.tool_names(), tool_calls, config=cfg)
+        prompt_version = cfg.prompt_version
         loop_wiring = "react_json_multi_turn_model_requests_tool_then_harness_dispatches"
         native_tool_schemas_present = False
         tool_choice = "not_applicable_openclaw_cli_no_native_tool_choice"
@@ -534,13 +563,13 @@ def write_request_debug_receipt(
             "transport": "openclaw_gateway_cli",
             "command": command,
             "secrets_redacted": True,
-            "max_turns": 1 if tool_loop_mode == "evidence_pack" else 9,
+            "max_turns": 1 if tool_loop_mode == "evidence_pack" else cfg.max_tool_turns + 1,
             "parser_expectation": "exactly one JSON object",
             "parser_handles_native_tool_call_blocks": False,
             "parser_handles_text_json_tool_actions": True,
         },
-        "available_tool_schemas": tool_schema_receipt(toolkit.tool_names()),
-        "mandatory_evidence_tools": MANDATORY_EVIDENCE_TOOLS
+        "available_tool_schemas": tool_schema_receipt(toolkit.tool_names(), cfg),
+        "mandatory_evidence_tools": list(cfg.mandatory_evidence_tools)
         if tool_loop_mode == "evidence_pack"
         else [],
         "pre_executed_tool_calls": tool_calls,
@@ -564,10 +593,14 @@ def call_evidence_pack_agent(
     toolkit: PhysicsToolkit,
     model: str,
     temperature: float,
-    max_parse_turns: int = 2,
+    max_parse_turns: int | None = None,
+    config: HarnessRunConfig | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
+    cfg = config or DEFAULT_HARNESS_CONFIG
+    if max_parse_turns is None:
+        max_parse_turns = cfg.max_parse_turns
     prior_probability = float(payload["v12_prior"]["probability_after_gates"])
-    tool_calls = execute_evidence_pack(payload, toolkit)
+    tool_calls = execute_evidence_pack(payload, toolkit, cfg)
     model_turns: list[dict[str, Any]] = []
     parse_error: str | None = None
     model_metadata: dict[str, Any] = {
@@ -576,11 +609,11 @@ def call_evidence_pack_agent(
         "temperature_transport": "OpenClaw infer model run CLI has no temperature flag",
         "provider_path": "openclaw infer model run --gateway via Codex subscription OAuth",
         "tool_loop_mode": "evidence_pack",
-        "mandatory_evidence_tools": MANDATORY_EVIDENCE_TOOLS,
+        "mandatory_evidence_tools": list(cfg.mandatory_evidence_tools),
     }
 
     for turn in range(1, max_parse_turns + 1):
-        prompt = build_evidence_pack_prompt(payload, tool_calls, parse_error)
+        prompt = build_evidence_pack_prompt(payload, tool_calls, parse_error, cfg)
         text, turn_metadata = call_openclaw_model(prompt, model)
         model_metadata.update(
             {
@@ -632,9 +665,13 @@ def call_tool_loop_agent(
     toolkit: PhysicsToolkit,
     model: str,
     temperature: float,
-    max_tool_turns: int = 8,
+    max_tool_turns: int | None = None,
+    config: HarnessRunConfig | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Run the ReAct-style tool loop through OpenClaw model turns."""
+    cfg = config or DEFAULT_HARNESS_CONFIG
+    if max_tool_turns is None:
+        max_tool_turns = cfg.max_tool_turns
     prior_probability = float(payload["v12_prior"]["probability_after_gates"])
     available_tools = toolkit.tool_names()
     tool_calls: list[dict[str, Any]] = []
@@ -648,7 +685,7 @@ def call_tool_loop_agent(
     }
 
     for turn in range(1, max_tool_turns + 2):
-        prompt = build_turn_prompt(payload, available_tools, tool_calls, parse_error)
+        prompt = build_turn_prompt(payload, available_tools, tool_calls, parse_error, cfg)
         text, turn_metadata = call_openclaw_model(prompt, model)
         model_metadata.update(
             {
@@ -731,10 +768,12 @@ def call_openai_agent(
     temperature: float,
     base_url: str,
     api_key: str,
+    config: HarnessRunConfig | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Call an OpenAI-compatible chat completions endpoint."""
     import httpx
 
+    cfg = config or DEFAULT_HARNESS_CONFIG
     if not api_key:
         raise AgentRuntimeError("OPENAI_API_KEY is not set")
 
@@ -747,7 +786,7 @@ def call_openai_agent(
         "model": model,
         "temperature": temperature,
         "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": cfg.system_prompt},
             {"role": "user", "content": user_content},
         ],
     }
@@ -978,7 +1017,9 @@ def run_payloads(
     provider: str,
     resume_traces: bool = False,
     tool_loop_mode: str = "react",
+    config: HarnessRunConfig | None = None,
 ) -> tuple[list[dict[str, Any]], list[Path], dict[str, Any]]:
+    cfg = config or DEFAULT_HARNESS_CONFIG
     judgments: list[dict[str, Any]] = []
     traces: list[Path] = []
     model_metadata: dict[str, Any] = {
@@ -1001,7 +1042,7 @@ def run_payloads(
                 validate_existing_trace_prompt(
                     trace,
                     existing,
-                    expected_resume_prompt_sha256(payload, toolkit, tool_loop_mode),
+                    expected_resume_prompt_sha256(payload, toolkit, tool_loop_mode, cfg),
                 )
                 judgments.append(trace["final_judgment"])
                 traces.append(existing.resolve())
@@ -1017,6 +1058,7 @@ def run_payloads(
                     toolkit=toolkit,
                     model=model,
                     temperature=temperature,
+                    config=cfg,
                 )
             else:
                 judgment, model_metadata = call_tool_loop_agent(
@@ -1024,6 +1066,7 @@ def run_payloads(
                     toolkit=toolkit,
                     model=model,
                     temperature=temperature,
+                    config=cfg,
                 )
         else:
             raise AgentRuntimeError(f"Unsupported provider for tool-loop run: {provider}")
@@ -1043,10 +1086,14 @@ def expected_resume_prompt_sha256(
     payload: dict[str, Any],
     toolkit: PhysicsToolkit,
     tool_loop_mode: str,
+    config: HarnessRunConfig | None = None,
 ) -> str:
+    cfg = config or DEFAULT_HARNESS_CONFIG
     if tool_loop_mode == "evidence_pack":
-        return _sha256_text(build_evidence_pack_prompt(payload, execute_evidence_pack(payload, toolkit)))
-    return _sha256_text(build_turn_prompt(payload, toolkit.tool_names(), []))
+        return _sha256_text(
+            build_evidence_pack_prompt(payload, execute_evidence_pack(payload, toolkit, cfg), config=cfg)
+        )
+    return _sha256_text(build_turn_prompt(payload, toolkit.tool_names(), [], config=cfg))
 
 
 def _trace_prompt_sha256(trace: dict[str, Any]) -> str | None:
@@ -1133,6 +1180,7 @@ def run_precondition(
     provider: str,
     resume_traces: bool = False,
     tool_loop_mode: str = "react",
+    config: HarnessRunConfig | None = None,
 ) -> tuple[list[dict[str, Any]], list[Path], dict[str, Any]]:
     sample_payloads = payloads[:2]
     judgments, traces, metadata = run_payloads(
@@ -1145,6 +1193,7 @@ def run_precondition(
         provider,
         resume_traces=resume_traces,
         tool_loop_mode=tool_loop_mode,
+        config=config,
     )
     proof = []
     for payload, judgment, trace_path in zip(sample_payloads, judgments, traces):
@@ -1219,15 +1268,17 @@ def write_receipt(
     commands: list[str] | None = None,
     leakage_check: dict[str, Any] | None = None,
     tool_loop_mode: str = "react",
+    config: HarnessRunConfig | None = None,
 ) -> None:
+    cfg = config or DEFAULT_HARNESS_CONFIG
     path.parent.mkdir(parents=True, exist_ok=True)
     run_config = {
         "provider": provider,
         "model": model,
         "temperature": temperature,
-        "prompt_version": TOOL_LOOP_PROMPT_VERSION,
+        "prompt_version": cfg.prompt_version,
         "tool_loop": tool_loop_mode,
-        "mandatory_evidence_tools": MANDATORY_EVIDENCE_TOOLS
+        "mandatory_evidence_tools": list(cfg.mandatory_evidence_tools)
         if tool_loop_mode == "evidence_pack"
         else [],
         "edge10_gate": (
@@ -1245,11 +1296,15 @@ def write_receipt(
             "config_sha256": config_hash(run_config),
         },
         "prompt": {
-            "version": TOOL_LOOP_PROMPT_VERSION,
+            "version": cfg.prompt_version,
             "sha256": _sha256_text(
-                evidence_pack_prompt_text() if tool_loop_mode == "evidence_pack" else prompt_text()
+                evidence_pack_prompt_text(cfg)
+                if tool_loop_mode == "evidence_pack"
+                else prompt_text(cfg)
             ),
-            "text": evidence_pack_prompt_text() if tool_loop_mode == "evidence_pack" else prompt_text(),
+            "text": evidence_pack_prompt_text(cfg)
+            if tool_loop_mode == "evidence_pack"
+            else prompt_text(cfg),
         },
         "model": {
             "requested": model,
@@ -1266,18 +1321,14 @@ def write_receipt(
             "status": manifest_status,
         },
         "commands": commands or [],
-        "data_hashes": {
-            str(path.relative_to(PROJECT_ROOT)): _sha256_file(path)
-            for path in data_files
-            if path.exists()
-        },
+        "data_hashes": receipts.data_hashes(data_files, PROJECT_ROOT),
         "trace_manifest": trace_manifest(trace_paths),
         "harness_precondition": precondition or [],
         "leakage_check": leakage_check or {},
         "computed_metrics": runs,
         "blocker": blocker,
     }
-    path.write_text(_json_dumps(receipt) + "\n", encoding="utf-8")
+    receipts.write_receipt(path, receipt, default=str)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -1435,6 +1486,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     if args.skip_manifest_verify:
         os.environ["R4_SKIP_MANIFEST_VERIFY"] = "1"
+    run_config = HarnessRunConfig(
+        model=args.model,
+        temperature=args.temperature,
+        provider=args.provider,
+        tool_loop_mode=args.tool_loop_mode,
+    )
     manifest_status = verify_r4_inputs()
     data_10 = resolve_data_path("test_buildings_10.csv")
     data_150 = resolve_data_path("test_buildings_150.csv")
@@ -1478,6 +1535,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.temperature,
                 args.provider,
                 args.tool_loop_mode,
+                config=run_config,
             )
 
         precondition, precondition_traces, model_metadata = run_precondition(
@@ -1489,6 +1547,7 @@ def main(argv: list[str] | None = None) -> int:
             args.provider,
             resume_traces=args.resume_traces,
             tool_loop_mode=args.tool_loop_mode,
+            config=run_config,
         )
         all_traces.extend(precondition_traces)
         if args.precondition_only:
@@ -1511,6 +1570,7 @@ def main(argv: list[str] | None = None) -> int:
                 commands=[command + " --precondition-only"],
                 leakage_check=leakage_check,
                 tool_loop_mode=args.tool_loop_mode,
+                config=run_config,
             )
             print(
                 "HARNESS_PRECONDITION_STATUS: "
@@ -1528,6 +1588,7 @@ def main(argv: list[str] | None = None) -> int:
             args.provider,
             resume_traces=args.resume_traces,
             tool_loop_mode=args.tool_loop_mode,
+            config=run_config,
         )
         all_traces.extend(traces_10)
         runs["edge10"] = evaluate_predictions(
@@ -1567,6 +1628,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.provider,
                 resume_traces=args.resume_traces,
                 tool_loop_mode=args.tool_loop_mode,
+                config=run_config,
             )
             all_traces.extend(traces_150)
             runs["validation150"] = evaluate_predictions(
@@ -1608,6 +1670,7 @@ def main(argv: list[str] | None = None) -> int:
             commands=[command],
             leakage_check=leakage_check,
             tool_loop_mode=args.tool_loop_mode,
+            config=run_config,
         )
         print(f"AGENT VALIDATION BLOCKED: {exc}", file=sys.stderr)
         return 2
@@ -1627,6 +1690,7 @@ def main(argv: list[str] | None = None) -> int:
         commands=[command],
         leakage_check=leakage_check,
         tool_loop_mode=args.tool_loop_mode,
+        config=run_config,
     )
     print(_json_dumps(runs))
     print(f"Receipt written to {args.receipt}")

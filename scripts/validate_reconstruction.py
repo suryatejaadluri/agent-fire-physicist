@@ -22,9 +22,6 @@ Usage:
 
 import argparse
 import json
-import os
-import platform
-import subprocess
 import sys
 import logging
 from pathlib import Path
@@ -37,6 +34,7 @@ from shapely.geometry import Point
 # Project imports
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from src import receipts
 from src.config import (
     CAMP_FIRE,
     RESULTS_DIR,
@@ -259,17 +257,7 @@ def compute_edge_metrics(df, score_col, label_col="is_destroyed"):
 
 
 def git_commit() -> str | None:
-    result = subprocess.run(
-        ["git", "rev-parse", "HEAD"],
-        cwd=PROJECT_ROOT,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
-        check=False,
-    )
-    if result.returncode != 0:
-        return None
-    return result.stdout.strip()
+    return receipts.git_commit(PROJECT_ROOT)
 
 
 # ---------------------------------------------------------------------------
@@ -453,13 +441,8 @@ def run_single_config(config: str, json_output: Path | None = None):
         "config": config,
         "description": CONFIGS[config],
         "engine_commit": git_commit(),
-        "command": " ".join(sys.argv),
-        "environment": {
-            "python": sys.version,
-            "executable": sys.executable,
-            "platform": platform.platform(),
-            "cwd": os.getcwd(),
-        },
+        "command": receipts.command_line(),
+        "environment": receipts.environment_fingerprint(),
         "n_parcels": int(len(labels)),
         "n_destroyed": int(labels.sum()),
         "destruction_rate": float(labels.mean()),
