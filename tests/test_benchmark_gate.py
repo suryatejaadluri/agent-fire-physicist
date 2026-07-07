@@ -33,6 +33,7 @@ GATE_PATHS = [
     PROJECT_ROOT / "scripts" / "summarize_la_generalization.py",
     PROJECT_ROOT / "experiments" / "model-validation-receipts" / "audit_public_wildfire_models.py",
     PROJECT_ROOT / "experiments" / "fhsz-audit" / "audit_fhsz.py",
+    PROJECT_ROOT / "scripts" / "marshall_pack_gates.py",
 ]
 
 # sklearn is banned wholesale EXCEPT evaluation-only metrics (roc_auc_score etc.).

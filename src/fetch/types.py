@@ -182,6 +182,11 @@ class SourceSpec:
     mirrors: tuple[str, ...] = ()
     harvested_from: tuple[str, ...] = ()
     notes: str = ""
+    # Per-source expected-shape overrides (P2 harvest): variable checks are
+    # calibrated to one upstream's schema (la2025 DINS), so a source serving
+    # the same variable with a different attribute layout declares its own
+    # contract here. Keys as VariableSpec.checks; merged over the variable's.
+    checks: Mapping[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         for label, value in (
@@ -204,6 +209,16 @@ class SourceSpec:
                 )
         elif "kind" not in self.negative_control:
             raise ValueError(f"source {self.source_id!r}: negative_control spec needs a 'kind'")
+        unknown_checks = set(self.checks) - {
+            "dtype",
+            "max_nodata_fraction",
+            "required_fields",
+            "geometry",
+        }
+        if unknown_checks:
+            raise ValueError(
+                f"source {self.source_id!r}: unknown checks keys {sorted(unknown_checks)}"
+            )
 
     @property
     def has_negative_control(self) -> bool:

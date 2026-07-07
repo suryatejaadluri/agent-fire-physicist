@@ -58,8 +58,8 @@ def catalog():
 
 def test_catalog_loads_from_the_committed_files(catalog) -> None:
     assert CATALOG_DIR.name == "catalog"
-    assert len(catalog.sources) == 16
-    assert len(catalog.variables) == 11
+    assert len(catalog.sources) == 22
+    assert len(catalog.variables) == 13
 
 
 def test_every_source_carries_license_temporal_and_control(catalog) -> None:
@@ -71,8 +71,18 @@ def test_every_source_carries_license_temporal_and_control(catalog) -> None:
 
 
 def test_every_harvested_from_script_exists_on_disk(catalog) -> None:
+    # P0 sources were all extracted from proven scripts and must keep those
+    # citations; sources added by drills (P2+) may have none — they originate
+    # from a reviewed plan PR (ADR-002 decision 10), not a script.
+    drill_sources = {
+        "fema_marshall_damage_assessment",
+        "boulder_county_marshall_damage",
+        "microsoft_us_building_footprints_v2",
+        "usfs_rds_wrc_v1",
+    }
     for spec in catalog.sources.values():
-        assert spec.harvested_from, f"{spec.source_id} must name its origin script"
+        if spec.source_id not in drill_sources:
+            assert spec.harvested_from, f"{spec.source_id} must name its origin script"
         for script in spec.harvested_from:
             assert (ROOT / script).is_file(), f"{spec.source_id}: missing {script}"
 
@@ -81,9 +91,12 @@ def test_unbuilt_connectors_are_registered_only(catalog) -> None:
     for spec in catalog.sources.values():
         if spec.connector not in AVAILABLE_CONNECTORS:
             assert spec.status == "registered_only", spec.source_id
+    # The stac connector landed in P2 (ADR-002 decision 8).
     stac = catalog.source("planetary_computer_sentinel2_l2a")
     assert stac.connector == "stac"
-    assert stac.status == "registered_only"
+    assert stac.status == "harvested"
+    # Dead-upstream sources stay unplannable even with a built connector.
+    assert catalog.source("usfs_rds_wrc_v1").status == "registered_only"
 
 
 def test_discovery_endpoints_are_marked_as_scout_territory(catalog) -> None:

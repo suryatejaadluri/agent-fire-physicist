@@ -1,0 +1,201 @@
+{
+  "all_deciding_gates_pass": true,
+  "command": "scripts/marshall_pack_gates.py",
+  "environment": {
+    "cwd": "/private/tmp/bench-wt-p2",
+    "executable": "/Users/suryatejaadluri/repos/agent-fire-physicist/.venv/bin/python",
+    "platform": "macOS-15.6-arm64-arm-64bit",
+    "python": "3.11.14 (main, Oct  9 2025, 16:16:55) [Clang 17.0.0 (clang-1700.6.3.2)]"
+  },
+  "event": "marshall2021",
+  "gates": [
+    {
+      "assembled_destroyed": 1109,
+      "destroyed_cda": 8,
+      "destroyed_rda": 1101,
+      "detail": "primary labels = Boulder County RDA+CDA points; assembled destroyed 1109 vs published 1091 (+1.65%, tolerance \u00b15%)",
+      "deviation": 0.016499,
+      "gate": "G1_label_reconciliation",
+      "published_destroyed": 1091,
+      "status": "PASS"
+    },
+    {
+      "destroyed_fema": 1157,
+      "detail": "FEMA DewDamageClass destroyed count (supplementary geometry layer; known outbuilding over-count, catalog note) 1157 vs published 1091 (+6.05%) \u2014 reported, not deciding",
+      "deviation": 0.060495,
+      "gate": "G1_fema_crosscheck",
+      "status": "REPORT"
+    },
+    {
+      "destroyed_in_zone": 1109,
+      "detail": "footprint centroids in perimeter+500m: 5902; destroyed label points in zone: 1109; survivor share 81.2% (threshold 15%). Approximation: the exact per-building label join is part of the frozen post-bridge analysis, not this data gate",
+      "eval_footprints": 5902,
+      "gate": "G2_survivor_share_500m",
+      "status": "PASS",
+      "survivor_share": 0.8121
+    },
+    {
+      "destroyed_in_zone": 1109,
+      "detail": "footprint centroids in perimeter+1000m: 8116; destroyed label points in zone: 1109; survivor share 86.3% (threshold 15%). Approximation: the exact per-building label join is part of the frozen post-bridge analysis, not this data gate",
+      "eval_footprints": 8116,
+      "gate": "G2_survivor_share_1000m",
+      "status": "REPORT",
+      "survivor_share": 0.8634
+    },
+    {
+      "detail": "1367 rows; duplicate ids 0; non-binary flags 0; outside bbox 0",
+      "gate": "G3_labels_boulder_rda_points.csv",
+      "rows": 1367,
+      "status": "PASS"
+    },
+    {
+      "detail": "43 rows; duplicate ids 0; non-binary flags 0; outside bbox 0",
+      "gate": "G3_labels_boulder_cda_points.csv",
+      "rows": 43,
+      "status": "PASS"
+    },
+    {
+      "detail": "2891 rows; duplicate ids 0; non-binary flags 0; outside bbox 0",
+      "gate": "G3_labels_fema_damage_points.csv",
+      "rows": 2891,
+      "status": "PASS"
+    },
+    {
+      "conflicting_build_ids": [
+        "15689053",
+        "15711106",
+        "15711119",
+        "5654965"
+      ],
+      "detail": "41 BUILD_IDs carry multiple assessed sub-structures; 4 of them have conflicting part-labels (ids: ['15689053', '15711106', '15711119', '5654965'])",
+      "gate": "G3_fema_build_id_multiplicity",
+      "multi_part_build_ids": 41,
+      "status": "REPORT"
+    },
+    {
+      "detail": "1 feature(s); 0 OGC-invalid (invalidity is WARN-level, matching verify.py's calibrated stance)",
+      "features": 1,
+      "gate": "G3_perimeter",
+      "ogc_invalid": 0,
+      "status": "PASS"
+    },
+    {
+      "detail": "33071 pre-fire footprints; geometry types ['Polygon']; post-fire schema tokens none",
+      "features": 33071,
+      "gate": "G3_footprints",
+      "status": "PASS"
+    },
+    {
+      "bounds_wgs84": [
+        -105.30003,
+        39.91,
+        -105.09997,
+        40.02
+      ],
+      "crs": "EPSG:3857",
+      "detail": "crs EPSG:3857; dtype float32; covers bbox True; values [1575.10, 2594.26] within plausible [1300.0, 2600.0]: True; nodata 0.00%",
+      "dtype": "float32",
+      "gate": "G3_raster_dem",
+      "max": 2594.259765625,
+      "min": 1575.1048583984375,
+      "nodata_fraction": 0.0,
+      "status": "PASS"
+    },
+    {
+      "bounds_wgs84": [
+        -105.30003,
+        39.91,
+        -105.09997,
+        40.02
+      ],
+      "crs": "EPSG:3857",
+      "detail": "crs EPSG:3857; dtype uint8; covers bbox True; values [0.00, 78.00] within plausible [0.0, 100.0]: True; nodata 0.00%",
+      "dtype": "uint8",
+      "gate": "G3_raster_canopy",
+      "max": 78.0,
+      "min": 0.0,
+      "nodata_fraction": 0.0,
+      "status": "PASS"
+    },
+    {
+      "bounds_wgs84": [
+        -105.31228,
+        39.90996,
+        -105.088,
+        40.02004
+      ],
+      "crs": "EPSG:5070",
+      "detail": "crs EPSG:5070; dtype int16; covers bbox True; values [91.00, 189.00] within plausible [-9999.0, 300.0]: True; nodata 0.00%",
+      "dtype": "int16",
+      "gate": "G3_raster_fbfm40",
+      "max": 189.0,
+      "min": 91.0,
+      "nodata_fraction": 0.0,
+      "status": "PASS"
+    },
+    {
+      "bounds_wgs84": [
+        -105.30048,
+        39.90964,
+        -105.09983,
+        40.02035
+      ],
+      "crs": "EPSG:4326",
+      "detail": "crs EPSG:4326; dtype float32; covers bbox True; values [-1.00, 1.00] within plausible [-1.0, 1.0]: True; nodata 14.92%",
+      "dtype": "float32",
+      "gate": "G3_raster_ndvi",
+      "max": 0.9995861053466797,
+      "min": -0.9955663681030273,
+      "nodata_fraction": 0.1492,
+      "status": "PASS"
+    },
+    {
+      "bounds_wgs84": [
+        -105.30003,
+        39.91,
+        -105.09997,
+        40.02
+      ],
+      "crs": "EPSG:3857",
+      "detail": "crs EPSG:3857; dtype uint16; covers bbox True; values [0.00, 161.00] within plausible [0.0, 65535.0]: True; nodata 0.00%",
+      "dtype": "uint16",
+      "gate": "G3_raster_wrc_bp",
+      "max": 161.0,
+      "min": 0.0,
+      "nodata_fraction": 0.0,
+      "status": "PASS"
+    },
+    {
+      "bounds_wgs84": [
+        -105.30003,
+        39.91,
+        -105.09997,
+        40.02
+      ],
+      "crs": "EPSG:3857",
+      "detail": "crs EPSG:3857; dtype uint16; covers bbox True; values [0.00, 158.00] within plausible [0.0, 65535.0]: True; nodata 0.00%",
+      "dtype": "uint16",
+      "gate": "G3_raster_wrc_rps",
+      "max": 158.0,
+      "min": 0.0,
+      "nodata_fraction": 0.0,
+      "status": "PASS"
+    },
+    {
+      "detail": "15 manifest entries; 0 missing; 0 hash mismatches",
+      "entries": 15,
+      "gate": "G4_manifest",
+      "mismatched": [],
+      "missing": [],
+      "status": "PASS"
+    }
+  ],
+  "generated_at": "2026-07-07T15:06:00.271729+00:00",
+  "git_commit": "9347f49c40964070db5397e68ecb2df6abe979f0",
+  "kind": "pack_acceptance_gates",
+  "pack_manifest": "data/events/marshall2021/MANIFEST.sha256",
+  "pack_manifest_sha256": "86839887e3b1923d7a881950eb7ffad2d65f753e0f4dd210a6940eb1cfd18ac1",
+  "prereg": "prereg-w1-fourth-fire-w5-next-receipt-2026-07-07 (W1-04 \u00a71.4)",
+  "schema": "pack_acceptance_gates_v1",
+  "scope_note": "Data-quality gates only. The enrichment analysis (AUC deltas, blends) is pre-registered as post-bridge and is NOT run here."
+}

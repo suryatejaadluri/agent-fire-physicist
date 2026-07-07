@@ -1,0 +1,227 @@
+# Acquisition plan for the marshall2021 event pack — ADR-002 P2 new-event
+# drill (prereg W1-04, vault: prereg-w1-fourth-fire-w5-next-receipt-2026-07-07).
+#
+# DATA PACK ONLY. The enrichment analysis (AUC deltas, blends) is
+# pre-registered as post-bridge and is NOT run by anything in this plan.
+# Executing the plan is the reproduction command for the pack:
+#
+#   .venv/bin/python scripts/run_plan.py data/events/marshall2021/PLAN.yaml
+#
+# Event: Marshall Fire, Boulder County CO. WFIGS discovery time
+# 2021-12-30T22:38Z (attr_FireDiscoveryDateTime); the event window starts at
+# 00:00Z that day so the forecast_clean cut is strictly earlier than any
+# plausible ignition clock. Contained after the 2021-12-31/2022-01-01
+# snowfall; window closes 2022-01-02.
+#
+# bbox [-105.30, 39.91, -105.10, 40.02] covers the 6,080-acre WFIGS perimeter
+# (Superior / Louisville / unincorporated Boulder County) with margin beyond
+# the prereg's 500 m evaluation buffer and its one pre-approved widening to
+# 1,000 m (G2).
+#
+# Facts pinned by the drill's discovery pass (2026-07-07):
+#   * Labels: Boulder County RDA/CDA points are the county's published list
+#     in machine-readable form (G1 target: 1,084 residential + 7 commercial
+#     destroyed). The FEMA polygon layer is the geometry-rich secondary; its
+#     DewDamageClass over-counts (1,157) by labeling outbuildings — recorded
+#     in the catalog entry, reported by the G1 gate.
+#   * Perimeter: pinned by attr_IrwinID (the All_Years history view does NOT
+#     carry this fire — catalog note).
+#   * WRC 1st edition (RDS-2020-0016), the prereg's PRIMARY baseline, is
+#     unreachable programmatically (usfs_rds_wrc_v1, registered_only, full
+#     failure log in the catalog note) — DELIBERATELY ABSENT here; unblocking
+#     it is a named follow-up through the file_drop lane. The reachable WRC
+#     ImageServers carry the 2024 edition: fetched for the prereg's
+#     SENSITIVITY lane only, auto-quarantined post_event_evaluation_only by
+#     the temporal law (its fuels include the Marshall scar).
+#   * NDVI: pre-ignition window Nov 1 - Dec 29 2021 per the prereg; the STAC
+#     connector lands with this plan (ADR-002 decision 8).
+#   * Fuel: LF2016 Remap (in force pre-ignition), NOT LF2024 (whose
+#     disturbance layers bake in the 2021-2022 burn scars).
+#   * Weather (HRRR): prereg records provenance ONLY — no feature uses it, so
+#     nothing is fetched. The catalog's noaa_hrrr_conus entry already pins
+#     the archive (noaa-hrrr-bdp-pds covers Dec 2021; MASSDEN present since
+#     HRRR v4, Dec 2020 — its positive control probes 2021-01-08). NWS
+#     Boulder event documentation: https://www.weather.gov/bou/HighWinds12_30_2021
+schema: acquisition_plan_v1
+event: marshall2021
+event_window:
+  start: "2021-12-30T00:00:00+00:00"
+  end: "2022-01-02T23:59:59+00:00"
+
+requests:
+  # --- damage labels (evaluation-only; leakage law) ------------------------
+  - id: marshall_rda
+    variable: damage_labels
+    source: boulder_county_marshall_damage
+    endpoint_params: {service: RDA_Public_View}
+    bbox: [-105.30, 39.91, -105.10, 40.02]
+    time_window:
+      start: "2021-12-30T00:00:00+00:00"
+      end: "2022-03-31T23:59:59+00:00"
+    fetch: {where: "1=1"}
+    outputs: [labels/boulder_rda_raw.geojson]
+
+  - id: marshall_cda
+    variable: damage_labels
+    source: boulder_county_marshall_damage
+    endpoint_params: {service: CDA_Public_View}
+    bbox: [-105.30, 39.91, -105.10, 40.02]
+    time_window:
+      start: "2021-12-30T00:00:00+00:00"
+      end: "2022-03-31T23:59:59+00:00"
+    fetch: {where: "1=1"}
+    outputs: [labels/boulder_cda_raw.geojson]
+
+  - id: marshall_fema_damage
+    variable: damage_labels
+    source: fema_marshall_damage_assessment
+    bbox: [-105.30, 39.91, -105.10, 40.02]
+    time_window:
+      start: "2021-12-30T00:00:00+00:00"
+      end: "2022-03-31T23:59:59+00:00"
+    fetch: {where: "1=1"}
+    outputs: [labels/fema_damage_raw.geojson]
+
+  # --- final perimeter (slicing only, never an input) ----------------------
+  - id: marshall_perimeter
+    variable: perimeter
+    source: nifc_perimeter_history
+    endpoint_params: {service: WFIGS_Interagency_Perimeters}
+    bbox: [-105.30, 39.91, -105.10, 40.02]
+    time_window:
+      start: "2021-12-30T00:00:00+00:00"
+      end: "2022-01-31T23:59:59+00:00"
+    # out_fields restricted: the WFIGS schema carries containment fields
+    # (attr_ContainmentDateTime, attr_PercentContained, ...) that trip the
+    # post-fire token scan for this non-eval variable — and rightly so; the
+    # pack needs only the geometry plus identification.
+    fetch:
+      where: "attr_IrwinID = '{C63FC371-BC70-4615-841B-B0838C21064F}'"
+      out_fields: "poly_IncidentName,poly_GISAcres,poly_DateCurrent,attr_IrwinID,attr_FireDiscoveryDateTime"
+    outputs: [perimeter/marshall_wfigs_perimeter.geojson]
+
+  # --- evaluation universe: pre-fire building footprints -------------------
+  - id: marshall_footprints
+    variable: building_footprints
+    source: microsoft_us_building_footprints_v2
+    endpoint_params: {state: Colorado}
+    bbox: [-105.30, 39.91, -105.10, 40.02]
+    time_window:
+      start: "2019-01-01T00:00:00+00:00"
+      end: "2021-03-27T23:59:59+00:00"
+    fetch: {}
+    outputs: [footprints/colorado_footprints_v2.geojson.zip]
+
+  # --- physics-feature substrate rasters -----------------------------------
+  - id: marshall_dem
+    variable: dem
+    source: usgs_3dep_imageserver
+    bbox: [-105.30, 39.91, -105.10, 40.02]
+    time_window:
+      start: "2020-01-01T00:00:00+00:00"
+      end: "2021-12-29T23:59:59+00:00"
+    fetch: {cell_size_m: 30, pixel_type: F32}
+    outputs: [rasters/marshall_dem_3dep.tif]
+
+  - id: marshall_tree_canopy
+    variable: canopy_cover
+    source: nlcd_tree_canopy
+    bbox: [-105.30, 39.91, -105.10, 40.02]
+    time_window:
+      start: "2020-01-01T00:00:00+00:00"
+      end: "2021-12-29T23:59:59+00:00"
+    fetch: {cell_size_m: 30, pixel_type: U8}
+    outputs: [rasters/marshall_tree_canopy_cover.tif]
+
+  - id: marshall_fbfm40_lf2016
+    variable: fuel_model
+    source: landfire_lf2016_fbfm40
+    bbox: [-105.30, 39.91, -105.10, 40.02]
+    time_window:
+      start: "2020-01-01T00:00:00+00:00"
+      end: "2021-12-29T23:59:59+00:00"
+    fetch: {cell_size_m: 30, pixel_type: S16}
+    outputs: [rasters/marshall_fbfm40_lf2016.tif]
+
+  - id: marshall_ndvi_pre
+    variable: ndvi_pre
+    source: planetary_computer_sentinel2_l2a
+    bbox: [-105.30, 39.91, -105.10, 40.02]
+    time_window:
+      start: "2021-11-01T00:00:00+00:00"
+      end: "2021-12-29T23:59:59+00:00"
+    fetch:
+      collection: sentinel-2-l2a
+      datetime: "2021-11-01T00:00:00Z/2021-12-29T23:59:59Z"
+      cloud_cover_lt: 20
+    outputs: [rasters/marshall_ndvi_pre.tif]
+
+  # --- WRC 2024 edition: SENSITIVITY lane only (prereg 1.3.3) --------------
+  # The temporal law classifies these post_event_evaluation_only (live
+  # service, fuels include the 2021-22 scars). Never a primary baseline.
+  - id: marshall_wrc2024_bp
+    variable: wrc_score
+    source: usfs_wrc_imageserver
+    endpoint_params: {service: USFS_EDW_RMRS_WRC_BurnProbability}
+    bbox: [-105.30, 39.91, -105.10, 40.02]
+    time_window:
+      start: "2024-01-01T00:00:00+00:00"
+      end: "2026-07-07T23:59:59+00:00"
+    fetch: {cell_size_m: 30, pixel_type: U16}
+    outputs: [rasters/marshall_wrc2024_bp.tif]
+
+  - id: marshall_wrc2024_rps
+    variable: wrc_score
+    source: usfs_wrc_imageserver
+    endpoint_params: {service: USFS_EDW_RMRS_WRC_RiskToPotentialStructures}
+    bbox: [-105.30, 39.91, -105.10, 40.02]
+    time_window:
+      start: "2024-01-01T00:00:00+00:00"
+      end: "2026-07-07T23:59:59+00:00"
+    fetch: {cell_size_m: 30, pixel_type: U16}
+    outputs: [rasters/marshall_wrc2024_rps.tif]
+
+transforms:
+  - id: marshall_rda_points
+    kind: damage_points
+    from: marshall_rda
+    output: labels/boulder_rda_points.csv
+    params:
+      fire: marshall
+      id_field: FID
+      damage_field: damage
+      destroyed_values: [Destroyed]
+
+  - id: marshall_cda_points
+    kind: damage_points
+    from: marshall_cda
+    output: labels/boulder_cda_points.csv
+    params:
+      fire: marshall
+      id_field: FID
+      damage_field: damage
+      destroyed_values: [Destroyed]
+
+  # id_field is the layer's own row key (OBJECTID_1: 2,979/2,979 unique).
+  # BUILD_ID rides along as source_globalid — it is a USA-Structures
+  # FOOTPRINT reference, not a row key: 41 footprints carry multiple
+  # assessed sub-structures (4 with conflicting part-labels), an upstream
+  # characteristic the G3 gate reports.
+  - id: marshall_fema_points
+    kind: damage_points
+    from: marshall_fema_damage
+    output: labels/fema_damage_points.csv
+    params:
+      fire: marshall
+      id_field: OBJECTID_1
+      globalid_field: BUILD_ID
+      damage_field: DewDamageClass
+      destroyed_values: [Destroyed]
+      exclude_values: ["Not Building/Remove", "UNK"]
+
+  - id: marshall_footprints_clip
+    kind: geojson_zip_clip
+    from: marshall_footprints
+    output: footprints/marshall_footprints_prefire.geojson
+    params:
+      member: Colorado.geojson
