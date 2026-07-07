@@ -32,7 +32,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_script(name: str):
-    path = ROOT / "scripts" / "acquire" / f"{name}.py"
+    # Harvested one-offs live in scripts/acquire/ while active; the smoke-exposure
+    # pair was retired to attic/smoke-exposure/ (see its POSTMORTEM.md).
+    candidates = [
+        ROOT / "scripts" / "acquire" / f"{name}.py",
+        ROOT / "attic" / "smoke-exposure" / f"{name}.py",
+    ]
+    path = next(p for p in candidates if p.is_file())
     spec = importlib.util.spec_from_file_location(f"{name}_for_fetch_registry_test", path)
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)

@@ -193,8 +193,12 @@ def _validate_source(spec: SourceSpec, variables: Mapping[str, VariableSpec]) ->
             f"{sorted(unknown_variables)}"
         )
     for script in spec.harvested_from:
-        if not script.startswith("scripts/"):
+        # Active one-offs live under scripts/; retired ones under attic/
+        # (e.g. the smoke-exposure pair, per its POSTMORTEM.md); experiment
+        # leaves under experiments/ (ADR-001 M3 moved the public-model audit
+        # there after usfs_wrc_live was harvested from it).
+        if not script.startswith(("scripts/", "attic/", "experiments/")):
             raise CatalogError(
-                f"sources.yaml: {spec.source_id}: harvested_from must cite scripts/ paths, "
-                f"got {script!r}"
+                f"sources.yaml: {spec.source_id}: harvested_from must cite scripts/, "
+                f"attic/ or experiments/ paths, got {script!r}"
             )

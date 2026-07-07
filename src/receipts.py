@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Any
 
 from src.config import PROJECT_ROOT
+from src.data_paths import legacy_relpath, resolve_data_path, resolve_manifest_path
 
 
 # Hard ceiling on a reference receipt's pass/fail tolerance. The receipt is
@@ -40,6 +41,9 @@ from src.config import PROJECT_ROOT
 # benchmark.
 MAX_TOLERANCE = 0.005
 
+# Pre-M2 legacy manifest location, kept for callers that pin it explicitly. The
+# DEFAULT binding manifest resolves dual-layout (ADR-001 M2): the camp2018
+# event-pack manifest when the events layout exists, else this legacy path.
 MANIFEST_REL = Path("data") / "MANIFEST.sha256"
 
 
@@ -141,7 +145,15 @@ class ManifestEntry:
 
     @property
     def absolute_path(self) -> Path:
-        return PROJECT_ROOT / self.path
+        # Dual-layout: an event-pack entry (data/events/<event>/...) also
+        # resolves at its legacy flat location on an unmigrated tree, and vice
+        # versa; the hash check still pins the exact bytes either way.
+        return resolve_data_path(self.path)
+
+    @property
+    def legacy_path(self) -> str:
+        """The entry's legacy-form repo path, for layout-independent matching."""
+        return "data/" + legacy_relpath(self.path)
 
 
 def parse_manifest(path: Path) -> list[ManifestEntry]:
@@ -173,9 +185,19 @@ def manifest_hashes(path: Path) -> dict[str, str]:
     return {entry.path: entry.sha256 for entry in parse_manifest(path)}
 
 
-def manifest_digest(root: Path = PROJECT_ROOT, manifest_rel: Path = MANIFEST_REL) -> str:
-    """SHA-256 of the locked data manifest file itself at run time."""
-    return hashlib.sha256((root / manifest_rel).read_bytes()).hexdigest()
+def binding_manifest_path(root: Path = PROJECT_ROOT) -> Path:
+    """The Camp manifest reference receipts bind to, resolved dual-layout."""
+    return resolve_manifest_path("camp2018", root=root / "data")
+
+
+def manifest_digest(root: Path = PROJECT_ROOT, manifest_rel: Path | None = None) -> str:
+    """SHA-256 of the locked data manifest file itself at run time.
+
+    ``manifest_rel`` pins an explicit root-relative manifest; the default
+    resolves dual-layout via ``binding_manifest_path``.
+    """
+    path = root / manifest_rel if manifest_rel is not None else binding_manifest_path(root)
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 # ---------------------------------------------------------------------------
@@ -206,25 +228,26 @@ def effective_tolerance(receipt: dict[str, Any]) -> float:
 def manifest_binding_error(
     receipt: dict[str, Any],
     root: Path = PROJECT_ROOT,
-    manifest_rel: Path = MANIFEST_REL,
+    manifest_rel: Path | None = None,
 ) -> str | None:
     """Return a failure reason if the receipt is not bound to the current manifest.
 
     The receipt names the exact ``data_manifest_sha256`` it was measured against.
     If that digest is missing, or does not match the SHA-256 of the manifest file
     on disk, the receipt and the data have drifted apart and the gate must fail.
+    The manifest resolves dual-layout by default (see ``binding_manifest_path``).
     """
     expected = receipt.get("data_manifest_sha256")
     if not expected:
         return "receipt is missing data_manifest_sha256; cannot bind receipt to locked data"
-    manifest_path = root / manifest_rel
+    manifest_path = root / manifest_rel if manifest_rel is not None else binding_manifest_path(root)
     if not manifest_path.exists():
         return f"data manifest not found for binding check: {manifest_path}"
     actual = manifest_digest(root, manifest_rel)
     if expected != actual:
         return (
-            "receipt data_manifest_sha256 does not match the manifest on disk: "
-            f"receipt={expected} actual={actual}"
+            "receipt data_manifest_sha256 does not match the manifest on disk "
+            f"({manifest_path}): receipt={expected} actual={actual}"
         )
     return None
 

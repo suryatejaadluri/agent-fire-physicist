@@ -101,8 +101,15 @@ def build_export_image_query(
     """The ``exportImage`` parameters, from the service's own spatial reference.
 
     Reprojects the WGS84 bbox into the service CRS and sizes the export at
-    ``cell_size_m`` with the 8000-pixel cap — byte-for-byte the parameter
-    construction of ``la_fires.py::export_image_server``.
+    ``cell_size_m`` with the 8000-pixel cap. Parameter construction follows
+    ``la_fires.py::export_image_server`` EXCEPT the bbox reprojection — a
+    deliberate divergence: the harvested script transformed only the SW and
+    NE corners, which in a conic service CRS (EPSG:5070) clips the NW/SE
+    corners of the requested rectangle (the la2025 plan bboxes lose ~5.3 km
+    on both Y edges for Eaton, ~7.5 km for Palisades). The service-CRS bbox
+    is now the densified envelope of the whole WGS84 rectangle
+    (expand-to-cover, never clip), so exports acquired through this
+    connector fully contain the requested extent.
     """
 
     from pyproj import Transformer
@@ -113,10 +120,7 @@ def build_export_image_query(
         raise ConnectorError(f"image service lacks a spatial reference: {service_info.get('name')}")
 
     transformer = Transformer.from_crs("EPSG:4326", f"EPSG:{wkid}", always_xy=True)
-    minx, miny = transformer.transform(bbox_wgs84[0], bbox_wgs84[1])
-    maxx, maxy = transformer.transform(bbox_wgs84[2], bbox_wgs84[3])
-    left, right = sorted((minx, maxx))
-    bottom, top = sorted((miny, maxy))
+    left, bottom, right, top = transformer.transform_bounds(*bbox_wgs84, densify_pts=21)
     width = max(1, min(MAX_EXPORT_PIXELS, int(math.ceil((right - left) / cell_size_m))))
     height = max(1, min(MAX_EXPORT_PIXELS, int(math.ceil((top - bottom) / cell_size_m))))
     query: dict[str, Any] = {

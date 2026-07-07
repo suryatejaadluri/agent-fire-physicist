@@ -28,6 +28,8 @@ Physics basis:
   - Cascade potential from pre-event structure spacing
 """
 
+from __future__ import annotations
+
 import math
 import logging
 from pathlib import Path

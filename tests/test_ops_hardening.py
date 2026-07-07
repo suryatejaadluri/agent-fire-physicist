@@ -40,6 +40,22 @@ def test_doctor_manifest_structure_passes_for_valid_manifest(tmp_path: Path) -> 
     assert "2 entries" in result.message
 
 
+def test_doctor_manifest_pack_entries_satisfy_legacy_required_paths(tmp_path: Path) -> None:
+    """Event-pack entries must satisfy legacy-form required_paths (dual layout)."""
+    module = load_module(ROOT / "scripts" / "doctor.py", "doctor_pack_manifest_test")
+    manifest = tmp_path / "MANIFEST.sha256"
+    manifest.write_text(
+        "0" * 64 + "  data/events/camp2018/example.txt\n",
+        encoding="utf-8",
+    )
+
+    result = module.check_data_manifest(
+        {"path": str(manifest), "required_paths": ["data/example.txt"]}
+    )
+
+    assert result.passed is True
+
+
 def test_doctor_manifest_structure_fails_for_bad_paths(tmp_path: Path) -> None:
     module = load_module(ROOT / "scripts" / "doctor.py", "doctor_bad_manifest_test")
     manifest = tmp_path / "MANIFEST.sha256"
