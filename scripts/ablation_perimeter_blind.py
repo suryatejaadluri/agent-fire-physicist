@@ -12,13 +12,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import math
 import os
 import platform
 import shlex
 import subprocess
 import sys
-from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -32,39 +30,22 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.validate_reconstruction import compute_edge_metrics, compute_metrics  # noqa: E402
-from src.config import (  # noqa: E402
-    CAMP_FIRE,
-    FUEL_LOADS_KG_M2,
-    FUEL_MODELS,
-    HEAT_OF_COMBUSTION,
-    HEAT_THRESHOLDS,
+from src.config import CAMP_FIRE  # noqa: E402
+from src.engine.forecast import (  # noqa: E402
+    ORIGIN_DECAY_M,
+    WIND_CONE_HALF_ANGLE_DEG,
+    RasterBundle,
+    load_rasters,
+    score_forecast_exposure,
 )
-from src.data.fetch_fuel import get_fuel_model_at, load_fuel_raster  # noqa: E402
-from src.data.fetch_terrain import load_dem  # noqa: E402
-from src.data.fetch_vegetation import (  # noqa: E402
-    get_canopy_at,
-    get_ndvi_at,
-    load_canopy_raster,
-    load_ndvi_raster,
-    vegetation_dryness_score,
-)
-from src.engine.ember import ember_probability_zones  # noqa: E402
-from src.engine.intensity import adjust_ember_for_canopy, reconstruction_intensity_score  # noqa: E402
-from src.engine.neighborhood import compute_neighborhood_features  # noqa: E402
-from src.engine.physics import rothermel_rate_of_spread, stefan_boltzmann_heat_flux  # noqa: E402
-from src.engine.reconstructor import (  # noqa: E402
-    byram_flame_length,
-    classify_fire_zone,
-    compute_cascade_potential,
-    reconstruct_fire_exposure,
-)
-from src.engine.terrain import (  # noqa: E402
-    compute_terrain_grid,
-    get_terrain_features_at_point,
-    wind_acceleration_factor,
-)
+
+# Re-exported for tests that import these from this module; the perimeter-blind
+# geometry helpers and per-parcel forecast kernel now live in src.engine.forecast
+# so the product engine (reconstruct_fire_exposure(mode="forecast")) and this
+# ablation share one canonical code path.
+from src.engine.forecast import origin_decay_score, wind_exposure_from_origin  # noqa: E402,F401
+from src.engine.reconstructor import reconstruct_fire_exposure  # noqa: E402
 from src.spatial.analysis import load_fire_perimeter  # noqa: E402
-from src.spatial.distance import DEGREES_TO_METERS, distance_from_origin  # noqa: E402
 from src.validation.ground_truth import load_ground_truth  # noqa: E402
 
 
@@ -72,33 +53,6 @@ DEFAULT_DATA_DIR = Path(os.environ.get("DATA_DIR", PROJECT_ROOT / "data"))
 DEFAULT_RECEIPT = PROJECT_ROOT / "results/perimeter_blind_ablation_receipt.json"
 DEFAULT_SUMMARY = PROJECT_ROOT / "results/perimeter_blind_ablation_summary.md"
 FINAL_PERIMETER_REL = Path("data/processed/camp_fire_final.geojson")
-ORIGIN_DECAY_M = float(CAMP_FIRE["max_spotting_distance_km"]) * 1000.0
-WIND_CONE_HALF_ANGLE_DEG = 45.0
-NON_BURNABLE = {91, 92, 93, 98, 99}
-
-
-@dataclass(frozen=True)
-class RasterBundle:
-    dem_path: Path | None
-    fuel_path: Path | None
-    canopy_path: Path | None
-    ndvi_path: Path | None
-    dem_data: Any
-    dem_transform: Any
-    dem_crs: Any
-    terrain_grids: Any
-    fuel_data: Any
-    fuel_transform: Any
-    fuel_crs: Any
-    fuel_nodata: Any
-    canopy_data: Any
-    canopy_transform: Any
-    canopy_crs: Any
-    canopy_nodata: Any
-    ndvi_data: Any
-    ndvi_transform: Any
-    ndvi_crs: Any
-    ndvi_nodata: Any
 
 
 def json_dumps(value: Any) -> str:
@@ -200,220 +154,28 @@ def raster_paths(data_dir: Path) -> dict[str, Path | None]:
     return {key: path if path.exists() else None for key, path in candidates.items()}
 
 
-def load_rasters(paths: dict[str, Path | None]) -> RasterBundle:
-    dem_data = dem_transform = dem_crs = terrain_grids = None
-    if paths["dem"] is not None:
-        dem_data, dem_transform, dem_crs = load_dem(paths["dem"])
-        terrain_grids = compute_terrain_grid(dem_data, dem_transform)
-
-    fuel_data = fuel_transform = fuel_crs = fuel_nodata = None
-    if paths["fuel"] is not None:
-        fuel_data, fuel_transform, fuel_crs, fuel_nodata = load_fuel_raster(paths["fuel"])
-
-    canopy_data = canopy_transform = canopy_crs = canopy_nodata = None
-    if paths["canopy"] is not None:
-        canopy_data, canopy_transform, canopy_crs, canopy_nodata = load_canopy_raster(paths["canopy"])
-
-    ndvi_data = ndvi_transform = ndvi_crs = ndvi_nodata = None
-    if paths["ndvi"] is not None:
-        ndvi_data, ndvi_transform, ndvi_crs, ndvi_nodata = load_ndvi_raster(paths["ndvi"])
-
-    return RasterBundle(
-        dem_path=paths["dem"],
-        fuel_path=paths["fuel"],
-        canopy_path=paths["canopy"],
-        ndvi_path=paths["ndvi"],
-        dem_data=dem_data,
-        dem_transform=dem_transform,
-        dem_crs=dem_crs,
-        terrain_grids=terrain_grids,
-        fuel_data=fuel_data,
-        fuel_transform=fuel_transform,
-        fuel_crs=fuel_crs,
-        fuel_nodata=fuel_nodata,
-        canopy_data=canopy_data,
-        canopy_transform=canopy_transform,
-        canopy_crs=canopy_crs,
-        canopy_nodata=canopy_nodata,
-        ndvi_data=ndvi_data,
-        ndvi_transform=ndvi_transform,
-        ndvi_crs=ndvi_crs,
-        ndvi_nodata=ndvi_nodata,
-    )
-
-
-def bearing_from_origin(lon: float, lat: float) -> float:
-    origin_lon, origin_lat = CAMP_FIRE["origin"]
-    dx = (lon - origin_lon) * DEGREES_TO_METERS * math.cos(math.radians(lat))
-    dy = (lat - origin_lat) * DEGREES_TO_METERS
-    return math.degrees(math.atan2(dx, dy)) % 360
-
-
-def angular_difference(a: float, b: float) -> float:
-    diff = abs(a - b)
-    return 360.0 - diff if diff > 180.0 else diff
-
-
-def wind_exposure_from_origin(lon: float, lat: float, half_angle: float = WIND_CONE_HALF_ANGLE_DEG) -> float:
-    wind_push_dir = (float(CAMP_FIRE["wind_direction_deg"]) + 180.0) % 360.0
-    diff = angular_difference(bearing_from_origin(lon, lat), wind_push_dir)
-    return max(0.0, 1.0 - diff / half_angle)
-
-
-def origin_decay_score(distance_m: float, wind_exposure: float = 0.0) -> float:
-    base = 0.5 * math.exp(-distance_m / ORIGIN_DECAY_M)
-    return float(min(1.0, max(0.0, base * (0.25 + 0.75 * wind_exposure if wind_exposure else 1.0))))
-
-
 def compute_blind_leg(
     parcels_gdf: gpd.GeoDataFrame,
     rasters: RasterBundle,
     leg: str,
 ) -> pd.DataFrame:
+    """Score a perimeter-blind leg via the shared canonical forecast kernel.
+
+    Leg A ("ignition_point_only") is exactly the forecast path the product engine
+    runs as reconstruct_fire_exposure(mode="forecast"); leg B adds the downwind
+    wind cone. Both delegate to src.engine.forecast.score_forecast_exposure, so
+    this ablation measures the same code the product ships.
+    """
     if leg not in {"ignition_point_only", "ignition_wind_cone"}:
         raise ValueError(f"unknown blind leg: {leg}")
-
-    neighborhood = compute_neighborhood_features(parcels_gdf, fire_perimeter_geom=None)
-    rows = []
-    for idx in parcels_gdf.index:
-        geom = parcels_gdf.loc[idx, "geometry"]
-        centroid = geom.centroid
-        lon, lat = centroid.x, centroid.y
-        origin_distance_m = distance_from_origin(lon, lat, CAMP_FIRE["origin"])
-
-        if leg == "ignition_point_only":
-            wind_exp = 0.0
-            is_downwind = False
-        else:
-            wind_exp = wind_exposure_from_origin(lon, lat)
-            is_downwind = wind_exp > 0.0
-
-        synthetic_distance_m = origin_distance_m
-        distance_score = origin_decay_score(synthetic_distance_m, wind_exp)
-        fire_zone = classify_fire_zone(synthetic_distance_m, wind_exp)
-
-        slope_deg = 0.0
-        aspect_deg = 0.0
-        terrain_class = 4
-        terrain_wind_mult = 1.0
-        if rasters.terrain_grids is not None and rasters.dem_transform is not None:
-            terrain = get_terrain_features_at_point(
-                lat, lon, rasters.terrain_grids, rasters.dem_transform, rasters.dem_crs
-            )
-            if not np.isnan(terrain.get("slope", np.nan)):
-                slope_deg = float(terrain["slope"])
-                aspect_deg = float(terrain["aspect"])
-                terrain_class = int(terrain["terrain_class"])
-                terrain_wind_mult = wind_acceleration_factor(
-                    terrain_class,
-                    float(CAMP_FIRE["wind_direction_deg"]),
-                    aspect_deg,
-                )
-
-        effective_wind = float(CAMP_FIRE["wind_speed_kmh"]) * terrain_wind_mult
-
-        fuel_model = 9
-        if rasters.fuel_data is not None and rasters.fuel_transform is not None:
-            sampled = get_fuel_model_at(
-                lat,
-                lon,
-                rasters.fuel_data,
-                rasters.fuel_transform,
-                rasters.fuel_crs,
-                rasters.fuel_nodata,
-            )
-            if sampled in FUEL_MODELS:
-                fuel_model = int(sampled)
-        raw_fuel_model = fuel_model
-        if fuel_model in NON_BURNABLE:
-            fuel_model = 9
-
-        spread_rate = rothermel_rate_of_spread(fuel_model, effective_wind, slope_deg)
-        fireline_intensity = HEAT_OF_COMBUSTION * FUEL_LOADS_KG_M2.get(fuel_model, 0.16) * (spread_rate / 60.0)
-        flame_length = byram_flame_length(fireline_intensity)
-        heat_flux = stefan_boltzmann_heat_flux(
-            1000.0,
-            max(synthetic_distance_m, 1.0),
-            flame_length if flame_length > 0 else 10.0,
-        )
-
-        ember_exp = ember_probability_zones(synthetic_distance_m, float(CAMP_FIRE["wind_speed_kmh"]), is_downwind)
-
-        canopy_pct = 30.0
-        if rasters.canopy_data is not None and rasters.canopy_transform is not None:
-            canopy_pct = get_canopy_at(
-                lat,
-                lon,
-                rasters.canopy_data,
-                rasters.canopy_transform,
-                rasters.canopy_crs,
-                rasters.canopy_nodata,
-            )
-
-        ndvi_val = 0.3
-        if rasters.ndvi_data is not None and rasters.ndvi_transform is not None:
-            ndvi_val = get_ndvi_at(
-                lat,
-                lon,
-                rasters.ndvi_data,
-                rasters.ndvi_transform,
-                rasters.ndvi_crs,
-                rasters.ndvi_nodata,
-            )
-
-        n_10m = neighborhood.loc[idx, "n_within_10m"] if idx in neighborhood.index else 0
-        n_30m = neighborhood.loc[idx, "n_within_30m"] if idx in neighborhood.index else 0
-        spacing = neighborhood.loc[idx, "building_spacing_score"] if idx in neighborhood.index else 0.0
-        n_10m = 0 if pd.isna(n_10m) else float(n_10m)
-        n_30m = 0 if pd.isna(n_30m) else float(n_30m)
-        spacing = 0.0 if pd.isna(spacing) else float(spacing)
-        cascade_potential = compute_cascade_potential(n_10m, n_30m, spacing)
-
-        norm_fireline = min(1.0, math.log1p(fireline_intensity) / math.log1p(10000)) if fireline_intensity > 0 else 0.0
-        norm_heat = min(1.0, heat_flux / HEAT_THRESHOLDS["structural_failure"])
-        ember_adjusted = adjust_ember_for_canopy(ember_exp, canopy_pct)
-        canopy_score = canopy_pct / 100.0
-
-        intensity_score = reconstruction_intensity_score(
-            distance_to_edge_m=synthetic_distance_m,
-            distance_score=distance_score,
-            canopy_score=canopy_score,
-            cascade_potential=cascade_potential,
-            norm_fireline=norm_fireline,
-            norm_heat=norm_heat,
-            ember_adjusted=ember_adjusted,
-            wind_exposure=wind_exp,
-        )
-
-        rows.append(
-            {
-                "distance_to_edge_m": synthetic_distance_m,
-                "distance_score": distance_score,
-                "origin_distance_m": origin_distance_m,
-                "wind_cone_exposure": wind_exp,
-                "fire_zone": fire_zone,
-                "estimated_heat_flux_kw": heat_flux,
-                "ember_exposure": ember_exp,
-                "wind_exposure": wind_exp,
-                "terrain_wind_multiplier": terrain_wind_mult,
-                "effective_wind_speed": effective_wind,
-                "spread_rate_m_min": spread_rate,
-                "fireline_intensity_kw_m": fireline_intensity,
-                "flame_length_m": flame_length,
-                "fuel_model": fuel_model,
-                "raw_fuel_model": raw_fuel_model,
-                "fuel_load_kg_m2": FUEL_LOADS_KG_M2.get(fuel_model, 0.16),
-                "canopy_cover_pct": canopy_pct,
-                "ndvi": ndvi_val,
-                "vegetation_dryness": vegetation_dryness_score(ndvi_val),
-                "n_within_10m": n_10m,
-                "n_within_30m": n_30m,
-                "building_spacing_score": spacing,
-                "cascade_potential": cascade_potential,
-                "intensity_score": intensity_score,
-            }
-        )
-    return pd.DataFrame(rows, index=parcels_gdf.index)
+    return score_forecast_exposure(
+        parcels_gdf,
+        rasters,
+        ignition_point=CAMP_FIRE["origin"],
+        wind_dir_deg=float(CAMP_FIRE["wind_direction_deg"]),
+        wind_speed_kmh=float(CAMP_FIRE["wind_speed_kmh"]),
+        use_wind_cone=(leg == "ignition_wind_cone"),
+    )
 
 
 def metric_block(scores: np.ndarray, labels: np.ndarray, edge_mask: np.ndarray, name: str) -> dict[str, Any]:
@@ -454,6 +216,7 @@ def run_hindcast_reference(
         fuel_path=raster_path_map["fuel"],
         canopy_path=raster_path_map["canopy"],
         ndvi_path=raster_path_map["ndvi"],
+        mode="reconstruction",
     )
     return result, perimeter
 

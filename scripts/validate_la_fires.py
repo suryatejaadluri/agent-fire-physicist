@@ -192,6 +192,7 @@ def run_fire(fire_key: str, data_dir: Path, manifest: Path, receipt: Path) -> di
         fuel_path=rasters["fuel"],
         canopy_path=rasters["canopy"],
         ndvi_path=rasters["ndvi"],
+        mode="reconstruction",
     )
 
     scores = result_df["intensity_score"].to_numpy(dtype=float)
