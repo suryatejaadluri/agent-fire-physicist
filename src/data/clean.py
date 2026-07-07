@@ -150,7 +150,7 @@ def clean_gold_file(src_path: Path = None, out_path: Path = None) -> pd.DataFram
     df["vulnerability_score"] = df[vuln_cols].fillna(False).astype(int).sum(axis=1)
 
     for col in vuln_cols:
-        true_n = (df[col] == True).sum()
+        true_n = df[col].eq(True).sum()
         print(f"    {col}: True={true_n}")
     print(f"  Vulnerability score dist:\n{df['vulnerability_score'].value_counts().sort_index().to_string()}")
 

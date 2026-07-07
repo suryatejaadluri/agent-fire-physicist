@@ -1,0 +1,139 @@
+# Acquisition plan for the la2025 event pack (ADR-002 decision 1).
+#
+# This re-expresses the proven scripts/acquire/la_fires.py acquisition of
+# 2026-07-04 (the run that produced data/MANIFEST-la2025.sha256) as a
+# committed, human-reviewable plan. Executing it IS the reproduction command:
+#
+#   .venv/bin/python scripts/run_plan.py data/events/la2025/PLAN.yaml
+#
+# Facts pinned from the original run's acquisition reports:
+#   * FRAP served both 2025 perimeters directly (no LA-County fallback fired).
+#   * NDVI was skipped by the operator (planetary_computer_sentinel2_l2a is
+#     status: registered_only until the STAC connector lands in P2), so it is
+#     deliberately absent here.
+#   * The legacy *_acquisition_report.json / la2025_acquisition_summary.json
+#     files are the old script's run logs, not upstream data; the executor
+#     replaces them with receipts (staging receipts + the lock_pack receipt).
+schema: acquisition_plan_v1
+event: la2025
+event_window:
+  start: "2025-01-07T00:00:00+00:00"
+  end: "2025-01-31T23:59:59+00:00"
+
+requests:
+  # --- Eaton -------------------------------------------------------------
+  - id: eaton_dins
+    variable: damage_labels
+    source: calfire_dins_2025
+    endpoint_params: {fire: Eaton}
+    bbox: [-118.23, 34.11, -117.98, 34.25]
+    time_window:
+      start: "2025-01-07T00:00:00+00:00"
+      end: "2025-02-28T23:59:59+00:00"
+    fetch: {where: "1=1"}
+    outputs: [eaton/eaton_dins_raw.geojson]
+
+  - id: eaton_perimeter
+    variable: perimeter
+    source: frap_fire_perimeters
+    bbox: [-118.23, 34.11, -117.98, 34.25]
+    time_window:
+      start: "2025-01-07T00:00:00+00:00"
+      end: "2025-01-31T23:59:59+00:00"
+    fetch: {where: "FIRE_NAME = 'EATON' AND YEAR_ = 2025"}
+    outputs: [eaton/eaton_frap_perimeter.geojson]
+
+  - id: eaton_dem
+    variable: dem
+    source: usgs_3dep_imageserver
+    bbox: [-118.23, 34.11, -117.98, 34.25]
+    time_window:
+      start: "2024-01-01T00:00:00+00:00"
+      end: "2025-01-06T23:59:59+00:00"
+    fetch: {cell_size_m: 30, pixel_type: F32}
+    outputs: [eaton/rasters/eaton_dem_3dep.tif]
+
+  - id: eaton_fbfm40
+    variable: fuel_model
+    source: landfire_fbfm40
+    bbox: [-118.23, 34.11, -117.98, 34.25]
+    time_window:
+      start: "2024-01-01T00:00:00+00:00"
+      end: "2025-01-06T23:59:59+00:00"
+    fetch: {cell_size_m: 30, pixel_type: S16}
+    outputs: [eaton/rasters/eaton_fbfm40.tif]
+
+  - id: eaton_tree_canopy
+    variable: canopy_cover
+    source: nlcd_tree_canopy
+    bbox: [-118.23, 34.11, -117.98, 34.25]
+    time_window:
+      start: "2024-01-01T00:00:00+00:00"
+      end: "2025-01-06T23:59:59+00:00"
+    fetch: {cell_size_m: 30, pixel_type: U8}
+    outputs: [eaton/rasters/eaton_tree_canopy_cover.tif]
+
+  # --- Palisades ----------------------------------------------------------
+  - id: palisades_dins
+    variable: damage_labels
+    source: calfire_dins_2025
+    endpoint_params: {fire: Palisades}
+    bbox: [-118.75, 33.98, -118.40, 34.13]
+    time_window:
+      start: "2025-01-07T00:00:00+00:00"
+      end: "2025-02-28T23:59:59+00:00"
+    fetch: {where: "1=1"}
+    outputs: [palisades/palisades_dins_raw.geojson]
+
+  - id: palisades_perimeter
+    variable: perimeter
+    source: frap_fire_perimeters
+    bbox: [-118.75, 33.98, -118.40, 34.13]
+    time_window:
+      start: "2025-01-07T00:00:00+00:00"
+      end: "2025-01-31T23:59:59+00:00"
+    fetch: {where: "FIRE_NAME = 'PALISADES' AND YEAR_ = 2025"}
+    outputs: [palisades/palisades_frap_perimeter.geojson]
+
+  - id: palisades_dem
+    variable: dem
+    source: usgs_3dep_imageserver
+    bbox: [-118.75, 33.98, -118.40, 34.13]
+    time_window:
+      start: "2024-01-01T00:00:00+00:00"
+      end: "2025-01-06T23:59:59+00:00"
+    fetch: {cell_size_m: 30, pixel_type: F32}
+    outputs: [palisades/rasters/palisades_dem_3dep.tif]
+
+  - id: palisades_fbfm40
+    variable: fuel_model
+    source: landfire_fbfm40
+    bbox: [-118.75, 33.98, -118.40, 34.13]
+    time_window:
+      start: "2024-01-01T00:00:00+00:00"
+      end: "2025-01-06T23:59:59+00:00"
+    fetch: {cell_size_m: 30, pixel_type: S16}
+    outputs: [palisades/rasters/palisades_fbfm40.tif]
+
+  - id: palisades_tree_canopy
+    variable: canopy_cover
+    source: nlcd_tree_canopy
+    bbox: [-118.75, 33.98, -118.40, 34.13]
+    time_window:
+      start: "2024-01-01T00:00:00+00:00"
+      end: "2025-01-06T23:59:59+00:00"
+    fetch: {cell_size_m: 30, pixel_type: U8}
+    outputs: [palisades/rasters/palisades_tree_canopy_cover.tif]
+
+transforms:
+  - id: eaton_dins_points
+    kind: dins_points
+    from: eaton_dins
+    output: eaton/eaton_dins_points.csv
+    params: {fire: eaton}
+
+  - id: palisades_dins_points
+    kind: dins_points
+    from: palisades_dins
+    output: palisades/palisades_dins_points.csv
+    params: {fire: palisades}

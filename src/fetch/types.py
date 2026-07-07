@@ -132,17 +132,27 @@ def compute_temporal_class(
 
 @dataclass(frozen=True)
 class VariableSpec:
-    """One canonical variable name in ``catalog/variables.yaml``."""
+    """One canonical variable name in ``catalog/variables.yaml``.
+
+    ``checks`` is the variable's expected-shape contract for ``verify.py``
+    (P1): raster ``dtype``/``max_nodata_fraction``, vector ``required_fields``
+    and ``geometry`` types. Absent keys mean the check reports SKIP — an
+    unchecked shape is declared, never silently passed.
+    """
 
     name: str
     description: str
     eval_only: bool = False
+    checks: Mapping[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if not self.name:
             raise ValueError("variable name must be non-empty")
         if not self.description:
             raise ValueError(f"variable {self.name!r} needs a description")
+        unknown = set(self.checks) - {"dtype", "max_nodata_fraction", "required_fields", "geometry"}
+        if unknown:
+            raise ValueError(f"variable {self.name!r}: unknown checks keys {sorted(unknown)}")
 
 
 @dataclass(frozen=True)
