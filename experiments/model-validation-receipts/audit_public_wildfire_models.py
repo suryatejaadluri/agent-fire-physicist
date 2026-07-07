@@ -75,7 +75,7 @@ from scripts.validate_reconstruction import (  # noqa: E402
 from src.config import CAMP_FIRE  # noqa: E402
 from src.engine.reconstructor import reconstruct_fire_exposure  # noqa: E402
 from src.spatial.analysis import load_fire_perimeter  # noqa: E402
-from src.validation.manifests import sha256_file  # noqa: E402
+from src.receipts import sha256_file  # noqa: E402
 from src.validation.wrc_rasters import (  # noqa: E402
     WRC_ACQUISITION_MANIFEST,
     WRC_EDITION,

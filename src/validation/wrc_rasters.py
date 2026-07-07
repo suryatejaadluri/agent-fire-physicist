@@ -22,7 +22,7 @@ import rasterio
 from pyproj import Transformer
 from rasterio.transform import rowcol
 
-from src.validation.manifests import sha256_file
+from src.receipts import sha256_file
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 

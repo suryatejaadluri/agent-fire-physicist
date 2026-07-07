@@ -9,7 +9,6 @@ import sys
 from pathlib import Path
 from typing import Any
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
@@ -18,12 +17,10 @@ from src.data_paths import (  # noqa: E402  (path bootstrap must precede import)
     resolve_manifest_path,
 )
 
-# Manifest parsing/hashing is spine (src/validation/manifests.py): the agent
-# run harness verifies the same manifests and src/ may not import scripts/
-# (ADR-001 decision 4). Re-exported here so this gate entrypoint's public
-# surface is unchanged.
-from src.validation.manifests import ManifestEntry, parse_manifest, sha256_file  # noqa: E402
-
+# Manifest parsing/hashing is the shared receipt core in src/receipts.py
+# (ADR-001 decision 7b); re-exported here because this script is a gate
+# entrypoint with a pinned import surface.
+from src.receipts import ManifestEntry, parse_manifest, sha256_file  # noqa: E402, F401
 
 CAMP_FIRE_BOUNDS_WGS84 = {
     "min_lon": -121.95,

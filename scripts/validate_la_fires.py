@@ -4,11 +4,7 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
-import os
-import platform
-import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -27,6 +23,7 @@ from scripts.validate_reconstruction import (  # noqa: E402
     compute_metrics,
     distance_baseline,
 )
+from src import receipts  # noqa: E402
 from src.config import CAMP_FIRE  # noqa: E402
 from src.engine.reconstructor import reconstruct_fire_exposure  # noqa: E402
 from src.spatial.analysis import load_fire_perimeter  # noqa: E402
@@ -34,25 +31,14 @@ from src.spatial.analysis import load_fire_perimeter  # noqa: E402
 
 SAFE_ENGINE_COLUMNS = {"fire", "source_objectid", "lon", "lat", "geometry"}
 
-
-def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+# Shared receipt plumbing (src/receipts.py, ADR-001 decision 7b).
+sha256_file = receipts.sha256_file
 
 
 def parse_manifest(path: Path) -> dict[str, str]:
-    entries: dict[str, str] = {}
     if not path.exists():
-        return entries
-    for raw_line in path.read_text(encoding="utf-8").splitlines():
-        if not raw_line.strip():
-            continue
-        digest, rel_path = raw_line.split(maxsplit=1)
-        entries[rel_path] = digest
-    return entries
+        return {}
+    return receipts.manifest_hashes(path)
 
 
 def rel(path: Path) -> str:
@@ -70,17 +56,7 @@ def rel(path: Path) -> str:
 
 
 def git_commit() -> str | None:
-    result = subprocess.run(
-        ["git", "rev-parse", "HEAD"],
-        cwd=PROJECT_ROOT,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
-        check=False,
-    )
-    if result.returncode != 0:
-        return None
-    return result.stdout.strip()
+    return receipts.git_commit(PROJECT_ROOT)
 
 
 def load_points(path: Path, fire_key: str) -> tuple[gpd.GeoDataFrame, np.ndarray, list[dict[str, Any]]]:
@@ -229,13 +205,8 @@ def run_fire(fire_key: str, data_dir: Path, manifest: Path, receipt: Path) -> di
             "wind_direction_deg": CAMP_FIRE["wind_direction_deg"],
             "wind_speed_kmh": CAMP_FIRE["wind_speed_kmh"],
         },
-        "command": " ".join(sys.argv),
-        "environment": {
-            "python": sys.version,
-            "executable": sys.executable,
-            "platform": platform.platform(),
-            "cwd": os.getcwd(),
-        },
+        "command": receipts.command_line(),
+        "environment": receipts.environment_fingerprint(),
         "n_buildings": int(len(labels)),
         "n_destroyed": int(labels.sum()),
         "n_not_destroyed": int(len(labels) - labels.sum()),
@@ -270,8 +241,7 @@ def run_fire(fire_key: str, data_dir: Path, manifest: Path, receipt: Path) -> di
             "and geometry."
         ),
     }
-    receipt.parent.mkdir(parents=True, exist_ok=True)
-    receipt.write_text(json.dumps(receipt_data, indent=2, sort_keys=True), encoding="utf-8")
+    receipts.write_receipt(receipt, receipt_data, trailing_newline=False)
     print(json.dumps(receipt_data, indent=2, sort_keys=True))
     return receipt_data
 
