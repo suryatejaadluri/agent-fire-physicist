@@ -18,91 +18,34 @@ lane drifts.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import subprocess
 import sys
 import tempfile
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+# The guard lane (tolerance cap, manifest binding, expected-vs-actual compare)
+# is the shared receipt verifier in src/receipts.py (ADR-001 decision 7b); the
+# names are re-exported here because this script is a gate entrypoint whose
+# import surface is pinned by tests.
+from src.receipts import (  # noqa: E402, F401
+    MANIFEST_REL,
+    MAX_TOLERANCE,
+    GateResult,
+    compare_expected,
+    effective_tolerance,
+    manifest_binding_error,
+    manifest_digest,
+    receipt_tolerance,
+    tolerance_error,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 FORECAST_RECEIPT = PROJECT_ROOT / "receipts" / "reference" / "forecast_receipt.json"
 RECONSTRUCTION_RECEIPT = PROJECT_ROOT / "receipts" / "reference" / "reconstruction_receipt.json"
-
-# Hard ceiling on the pass/fail tolerance. The receipt is PR-editable, so it may
-# request a *tighter* tolerance but never a looser one. A receipt asking for
-# anything above this cap fails the gate outright -- widening the tolerance is a
-# way to smuggle a drifted metric past the frozen benchmark.
-MAX_TOLERANCE = 0.005
-
-MANIFEST_REL = Path("data") / "MANIFEST.sha256"
-
-
-def receipt_tolerance(receipt: dict[str, Any]) -> float:
-    """Tolerance requested by the receipt itself."""
-    return float(receipt["expected"]["tolerance"])
-
-
-def tolerance_error(receipt: dict[str, Any]) -> str | None:
-    """Return a failure reason if the receipt requests a looser tolerance than the cap."""
-    requested = receipt_tolerance(receipt)
-    if requested > MAX_TOLERANCE:
-        return (
-            f"receipt tolerance {requested:g} exceeds hard cap {MAX_TOLERANCE:g}; "
-            "the gate refuses to loosen the frozen-metric tolerance"
-        )
-    return None
-
-
-def effective_tolerance(receipt: dict[str, Any]) -> float:
-    """Tolerance actually used for comparison: never looser than the hard cap."""
-    return min(receipt_tolerance(receipt), MAX_TOLERANCE)
-
-
-def manifest_digest(root: Path) -> str:
-    """SHA-256 of the locked data manifest file at run time."""
-    return hashlib.sha256((root / MANIFEST_REL).read_bytes()).hexdigest()
-
-
-def manifest_binding_error(receipt: dict[str, Any], root: Path) -> str | None:
-    """Return a failure reason if the receipt is not bound to the current manifest.
-
-    The receipt names the exact ``data_manifest_sha256`` it was measured against.
-    If that digest is missing, or does not match the SHA-256 of the manifest file
-    on disk, the receipt and the data have drifted apart and the gate must fail.
-    """
-    expected = receipt.get("data_manifest_sha256")
-    if not expected:
-        return "receipt is missing data_manifest_sha256; cannot bind receipt to locked data"
-    manifest_path = root / MANIFEST_REL
-    if not manifest_path.exists():
-        return f"data manifest not found for binding check: {manifest_path}"
-    actual = manifest_digest(root)
-    if expected != actual:
-        return (
-            "receipt data_manifest_sha256 does not match the manifest on disk: "
-            f"receipt={expected} actual={actual}"
-        )
-    return None
-
-
-@dataclass(frozen=True)
-class GateResult:
-    name: str
-    actual: float
-    expected: float
-    tolerance: float
-
-    @property
-    def delta(self) -> float:
-        return abs(self.actual - self.expected)
-
-    @property
-    def passed(self) -> bool:
-        return self.delta <= self.tolerance
 
 
 def run_step(label: str, command: list[str]) -> subprocess.CompletedProcess[str]:
@@ -134,43 +77,25 @@ def metric_value(report: dict[str, Any], section: str, key: str) -> float:
 
 
 def compare_metrics(receipt: dict[str, Any], validation_report: dict[str, Any]) -> list[GateResult]:
-    expected = receipt["expected"]
-    tolerance = effective_tolerance(receipt)
-    return [
-        GateResult(
-            name="overall_auc",
-            actual=metric_value(validation_report, "all_parcels", "auc"),
-            expected=float(expected["overall_auc"]),
-            tolerance=tolerance,
-        ),
-        GateResult(
-            name="edge_auc",
-            actual=metric_value(validation_report, "edge_zone", "auc"),
-            expected=float(expected["edge_auc"]),
-            tolerance=tolerance,
-        ),
-    ]
+    return compare_expected(
+        receipt,
+        {
+            "overall_auc": metric_value(validation_report, "all_parcels", "auc"),
+            "edge_auc": metric_value(validation_report, "edge_zone", "auc"),
+        },
+    )
 
 
 def compare_forecast(receipt: dict[str, Any], ablation_report: dict[str, Any]) -> list[GateResult]:
     """Compare forecast_receipt to the ablation's perimeter-blind ignition-only leg."""
-    expected = receipt["expected"]
-    tolerance = effective_tolerance(receipt)
     leg = ablation_report["metrics"]["ignition_point_only"]
-    return [
-        GateResult(
-            name="overall_auc",
-            actual=metric_value(leg, "overall", "auc"),
-            expected=float(expected["overall_auc"]),
-            tolerance=tolerance,
-        ),
-        GateResult(
-            name="edge_auc",
-            actual=metric_value(leg, "edge", "auc"),
-            expected=float(expected["edge_auc"]),
-            tolerance=tolerance,
-        ),
-    ]
+    return compare_expected(
+        receipt,
+        {
+            "overall_auc": metric_value(leg, "overall", "auc"),
+            "edge_auc": metric_value(leg, "edge", "auc"),
+        },
+    )
 
 
 def print_comparison_table(title: str, results: list[GateResult]) -> None:
