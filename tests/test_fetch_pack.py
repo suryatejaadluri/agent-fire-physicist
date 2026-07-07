@@ -242,3 +242,73 @@ def test_relock_identical_present_bytes_copies_nothing(tmp_path, monkeypatch):
     monkeypatch.setattr("src.fetch.pack.shutil.copy2", explode)
     second = lock_pack(EVENT, staging, report, repo_root=root)
     assert second.manifest_sha256 == first.manifest_sha256
+
+
+def test_overwrite_of_existing_unlocked_bytes_refused(tmp_path):
+    """No manifest anywhere: an existing destination holding different bytes
+    is still an overwrite and still refused (the LOCKED_OUTPUT_MESSAGE branch
+    reproduce mode must not weaken)."""
+    staging, report = green_report(tmp_path)
+    root = repo_root(tmp_path)
+    dest = root / "data" / "events" / EVENT / "eaton" / "eaton_dins_raw.geojson"
+    dest.parent.mkdir(parents=True)
+    dest.write_text("junk bytes that are not the staged run")
+    with pytest.raises(PackError, match="Refusing to overwrite"):
+        lock_pack(EVENT, staging, report, repo_root=root)
+    lock_pack(EVENT, staging, report, repo_root=root, update_manifest=True)
+
+
+def test_all_overwrite_conflicts_listed(tmp_path):
+    """Every conflicting destination is named in one refusal, not just the
+    first one the walk happens to hit."""
+    staging, report = green_report(tmp_path)
+    root = repo_root(tmp_path)
+    for out in report.staged_files():
+        dest = root / "data" / "events" / EVENT / out
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(f"junk for {out}")
+    with pytest.raises(PackError) as excinfo:
+        lock_pack(EVENT, staging, report, repo_root=root)
+    message = str(excinfo.value)
+    for out in report.staged_files():
+        assert f"data/events/{EVENT}/{out}" in message
+
+
+def test_reproduce_mode_never_repairs_existing_bytes(tmp_path):
+    """Staged bytes hash to the manifest entry, but the on-disk target differs
+    from both: reproduce mode must NOT silently repair an existing file."""
+    staging, report = green_report(tmp_path)
+    root = repo_root(tmp_path)
+    rel = f"data/events/{EVENT}/eaton/eaton_dins_raw.geojson"
+    digest = report.staged_files()["eaton/eaton_dins_raw.geojson"]
+    (root / "data" / "MANIFEST.sha256").write_text(f"{digest}  {rel}\n")
+    dest = root / rel
+    dest.parent.mkdir(parents=True)
+    dest.write_text("corrupted on-disk bytes")
+    with pytest.raises(PackError, match="Refusing to overwrite"):
+        lock_pack(EVENT, staging, report, repo_root=root)
+
+
+def test_drift_reported_even_with_overwrite_conflict(tmp_path):
+    """Mixed failure: one output drifts from the manifest, another hits an
+    overwrite conflict. The per-file drift listing must win — a conflict
+    encountered earlier in the walk cannot mask it."""
+    staging, report = green_report(tmp_path)
+    root = repo_root(tmp_path)
+    staged = report.staged_files()
+    drifted_rel = f"data/events/{EVENT}/eaton/eaton_dins_raw.geojson"
+    _committed_pack_manifest(
+        root, {"eaton/eaton_dins_raw.geojson": staged["eaton/eaton_dins_raw.geojson"]},
+        override={drifted_rel: "e" * 64},
+    )
+    # The csv sorts BEFORE the drifted geojson and conflicts on disk.
+    conflict = root / "data" / "events" / EVENT / "eaton" / "eaton_dins_points.csv"
+    conflict.parent.mkdir(parents=True, exist_ok=True)
+    conflict.write_text("junk bytes on the earlier-walked output")
+
+    with pytest.raises(PackError, match="do not reproduce the committed manifest") as excinfo:
+        lock_pack(EVENT, staging, report, repo_root=root)
+    message = str(excinfo.value)
+    assert drifted_rel in message
+    assert "e" * 64 in message
+    assert staged["eaton/eaton_dins_raw.geojson"] in message

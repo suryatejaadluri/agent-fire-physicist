@@ -15,7 +15,8 @@ Refusals (all loud, none silent):
 * any *existing* destination holding different bytes, unless
   ``update_manifest=True`` — the locked-output refusal pattern extracted from
   ``scripts/acquire/_guard.py`` (extracted, never imported; ADR-001
-  decision 4).
+  decision 4). Every conflicting destination is named, and reproduction
+  drift is reported first — an overwrite conflict never masks it.
 
 Reproduce-mode semantics: a manifest-locked path whose target is absent (or
 byte-identical) and whose staged hash EQUALS the committed manifest entry is
@@ -140,6 +141,7 @@ def lock_pack(
     # in one loud, per-file listing before a single byte is copied.
     copies: list[tuple[Path, Path, str]] = []
     drift: list[str] = []
+    conflicts: list[str] = []
     for out, digest in sorted(staged.items()):
         rel = f"data/{EVENTS_DIRNAME}/{event}/{out}"
         dest = repo_root / rel
@@ -153,10 +155,15 @@ def lock_pack(
             if existing == digest:
                 continue
             if not update_manifest:
-                raise PackError(LOCKED_OUTPUT_MESSAGE.format(path=rel))
+                conflicts.append(rel)
+                continue
         copies.append((staging / out, dest, digest))
     if drift:
         raise PackError(REPRODUCTION_DRIFT_MESSAGE + ":\n  " + "\n  ".join(drift))
+    if conflicts:
+        raise PackError(
+            "\n".join(LOCKED_OUTPUT_MESSAGE.format(path=rel) for rel in conflicts)
+        )
 
     for src_path, dest, digest in copies:
         dest.parent.mkdir(parents=True, exist_ok=True)
