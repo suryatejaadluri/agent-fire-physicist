@@ -9,12 +9,9 @@ pre-fire and fire-time inputs.
 from __future__ import annotations
 
 import argparse
-import hashlib
-import json
 import os
 import subprocess
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +22,10 @@ from shapely.geometry import Point
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from src import receipts  # noqa: E402
+
 DEFAULT_RECEIPT = PROJECT_ROOT / "intermediate_damage_receipt.json"
 
 DAMAGE_ORDER = {
@@ -76,24 +77,14 @@ def repo_rel(path: Path) -> str:
 def file_sha256(path: Path) -> str | None:
     if not path.exists() or not path.is_file():
         return None
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+    return receipts.sha256_file(path)
 
 
 def manifest_hashes() -> dict[str, str]:
     manifest = PROJECT_ROOT / "data" / "MANIFEST.sha256"
     if not manifest.exists():
         return {}
-    hashes: dict[str, str] = {}
-    for line in manifest.read_text(encoding="utf-8").splitlines():
-        if not line.strip():
-            continue
-        digest, rel_path = line.split(maxsplit=1)
-        hashes[rel_path] = digest
-    return hashes
+    return receipts.manifest_hashes(manifest)
 
 
 def git_command(args: list[str]) -> subprocess.CompletedProcess[str]:
@@ -443,8 +434,8 @@ def build_receipt(df: pd.DataFrame, paths: dict[str, Path], args: argparse.Names
         "schema_version": 1,
         "analysis": "satellite_blind_spot_intermediate_damage",
         "experiment_name": "SATELLITE-BLIND-SPOT intermediate DINS damage",
-        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "command": " ".join(sys.argv),
+        "timestamp_utc": receipts.generated_at(),
+        "command": receipts.command_line(),
         "reproduction_commands": [
             "cd /Users/jarvis-ops/agent-fire-physicist && .venv/bin/python scripts/acquire_verify.py",
             (
@@ -613,11 +604,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     output_path = args.receipt if args.receipt.is_absolute() else PROJECT_ROOT / args.receipt
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(
-        json.dumps(_json_safe(receipt), indent=2, sort_keys=True),
-        encoding="utf-8",
-    )
+    receipts.write_receipt(output_path, _json_safe(receipt), trailing_newline=False)
     print_summary(receipt)
     print(f"\nReceipt written: {output_path}")
     return 0
