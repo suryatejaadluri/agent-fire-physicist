@@ -135,7 +135,7 @@ def test_locked_output_guard_refuses_different_bytes(tmp_path):
     root = repo_root(tmp_path)
     rel = f"data/events/{EVENT}/eaton/eaton_dins_raw.geojson"
     (root / "data" / "MANIFEST.sha256").write_text(f"{'0' * 64}  {rel}\n")
-    with pytest.raises(PackError, match="manifest-locked"):
+    with pytest.raises(PackError, match="do not reproduce the committed manifest"):
         lock_pack(EVENT, staging, report, repo_root=root)
     # The documented data-lock procedure is the only way through.
     lock_pack(EVENT, staging, report, repo_root=root, update_manifest=True)
@@ -165,12 +165,80 @@ def test_manifest_extends_without_rewriting(tmp_path):
 
 
 def test_conflicting_pack_manifest_entry_refused(tmp_path):
-    # The per-event manifest is itself a manifest: a conflicting entry trips
-    # the locked-output guard before the merge step ever runs.
+    # The per-event manifest is itself a manifest: a conflicting entry is
+    # reproduction drift and is refused before the merge step ever runs.
     staging, report = green_report(tmp_path)
     root = repo_root(tmp_path)
     manifest = root / "data" / "events" / EVENT / "MANIFEST.sha256"
     manifest.parent.mkdir(parents=True)
     manifest.write_text(f"{'b' * 64}  data/events/{EVENT}/eaton/eaton_dins_points.csv\n")
-    with pytest.raises(PackError, match="manifest-locked"):
+    with pytest.raises(PackError, match="do not reproduce the committed manifest"):
         lock_pack(EVENT, staging, report, repo_root=root)
+
+
+# ---------------------------------------------------------------------------
+# Reproduce-mode semantics: manifest + receipts committed, pack bytes gone
+# (the marshall2021 re-materialization case).
+# ---------------------------------------------------------------------------
+
+
+def _committed_pack_manifest(root, staged, override=None):
+    manifest = root / "data" / "events" / EVENT / "MANIFEST.sha256"
+    manifest.parent.mkdir(parents=True)
+    lines = []
+    for out, digest in sorted(staged.items()):
+        rel = f"data/events/{EVENT}/{out}"
+        lines.append(f"{(override or {}).get(rel, digest)}  {rel}\n")
+    manifest.write_text("".join(lines))
+    return manifest
+
+
+def test_rematerialization_writes_absent_manifest_locked_paths(tmp_path):
+    """Absent target + staged hash EQUAL to the committed manifest entry must
+    lock without update_manifest: reproducing committed evidence is not a
+    modification (this exact refusal blocked the marshall2021 re-run)."""
+    staging, report = green_report(tmp_path)
+    root = repo_root(tmp_path)
+    staged = report.staged_files()
+    _committed_pack_manifest(root, staged)
+
+    lock_pack(EVENT, staging, report, repo_root=root)
+    for out, digest in staged.items():
+        written = root / "data" / "events" / EVENT / out
+        assert written.is_file(), out
+        assert receipts.sha256_file(written) == digest
+
+
+def test_rematerialization_drift_fails_loudly_and_writes_nothing(tmp_path):
+    """A staged hash differing from the committed manifest entry is refused
+    with per-file drift named — and no file (not even a clean one) is
+    materialized, so a drifted re-run cannot leave a partial pack."""
+    staging, report = green_report(tmp_path)
+    root = repo_root(tmp_path)
+    staged = report.staged_files()
+    drifted_rel = f"data/events/{EVENT}/eaton/eaton_dins_raw.geojson"
+    _committed_pack_manifest(root, staged, override={drifted_rel: "c" * 64})
+
+    with pytest.raises(PackError, match="do not reproduce the committed manifest") as excinfo:
+        lock_pack(EVENT, staging, report, repo_root=root)
+    message = str(excinfo.value)
+    assert drifted_rel in message
+    assert "c" * 64 in message
+    assert staged["eaton/eaton_dins_raw.geojson"] in message
+    for out in staged:
+        assert not (root / "data" / "events" / EVENT / out).exists(), out
+
+
+def test_relock_identical_present_bytes_copies_nothing(tmp_path, monkeypatch):
+    """Present + byte-identical + manifest-matching is an idempotent no-op:
+    the second lock must not copy a single file."""
+    staging, report = green_report(tmp_path)
+    root = repo_root(tmp_path)
+    first = lock_pack(EVENT, staging, report, repo_root=root)
+
+    def explode(*args, **kwargs):
+        raise AssertionError("identical present bytes must not be re-copied")
+
+    monkeypatch.setattr("src.fetch.pack.shutil.copy2", explode)
+    second = lock_pack(EVENT, staging, report, repo_root=root)
+    assert second.manifest_sha256 == first.manifest_sha256
