@@ -69,7 +69,7 @@ removed.
    `python -m pytest` must both pass locally first.
 6. **Every claimed number ships with its command and hashed data.** Result-
    claiming PRs (anything that moves or asserts a metric) also need the founder's
-   one-paragraph sign-off before they land. See `CLAUDE.md` builder rules 1–6 and
+   one-paragraph sign-off before they land. See `CLAUDE.md` builder rules 1–5 and
    `docs/DATA_STANDARD.md`.
 7. **Never bend physics or data to make a test pass; never hard-code a metric;
    never train on outcome labels as product; no post-fire fields as inputs.**

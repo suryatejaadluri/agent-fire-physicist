@@ -1,6 +1,7 @@
 # Data bytes and environments never enter git; committed exceptions are the
-# receipts about data: top-level manifests, per-event pack manifests, and the
-# per-event PLAN.yaml (ADR-002 decision 1 — the plan is a committed artifact).
+# receipts about data: top-level manifests, per-event pack manifests, the
+# per-event PLAN.yaml (ADR-002 decision 1 — the plan is a committed artifact),
+# and a per-event DRIFT-NOTE.md documenting known re-acquisition drift.
 data/*
 !data/*.sha256
 !data/events/
@@ -9,6 +10,7 @@ data/events/*
 data/events/*/*
 !data/events/*/PLAN.yaml
 !data/events/*/MANIFEST.sha256
+!data/events/*/DRIFT-NOTE.md
 staging/
 .venv/
 
@@ -26,6 +28,19 @@ traces/
 !receipts/r4_harness_debug/**/traces/*.json
 !receipts/r4_harness_debug/**/*_traces/
 !receipts/r4_harness_debug/**/*_traces/*.json
+# Same un-shadowing for the other pre-ADR-001 receipts whose trace bodies are
+# committed evidence (the traces/ and *_traces/ rules above would ignore-shadow
+# these tracked files). Scoped per receipt directory on purpose: ADR-001
+# decision 5 keeps bulky receipts/runs/ trace bodies hashed-not-tracked, so this
+# stays narrow rather than a repo-wide receipts/** negation.
+!receipts/blind_spot_agent_probe/**/traces/
+!receipts/blind_spot_agent_probe/**/traces/*.json
+!receipts/blind_spot_agent_probe/**/*_traces/
+!receipts/blind_spot_agent_probe/**/*_traces/*.json
+!receipts/r4_decisive_tool_loop/**/traces/
+!receipts/r4_decisive_tool_loop/**/traces/*.json
+!receipts/r4_decisive_tool_loop/**/*_traces/
+!receipts/r4_decisive_tool_loop/**/*_traces/*.json
 .DS_Store
 nohup.out
 *.log

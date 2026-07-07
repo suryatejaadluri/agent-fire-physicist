@@ -2,41 +2,52 @@
 
 ## What this is
 
-This project builds the **Fire Physicist**: a reasoning agent that looks at each
-building, one at a time, during a live wildfire and judges how likely that
-building is to be damaged.
+This repository is a **measurement lab**. Its durable asset is not a shipping
+product but a *trustworthy way to measure catastrophe risk from data* — starting
+with wildfire. That asset is three things kept together:
 
-The agent reasons using three things:
+- **Locked per-event datasets.** For each fire (the 2018 Camp Fire, the 2025
+  Palisades and Eaton fires, the 2021 Marshall Fire) every input file is hashed
+  in a manifest, so a result can always be traced back to the exact bytes it was
+  computed from.
+- **A deterministic physics engine.** Plain calculations — no trained model —
+  that score how a fire interacts with a building from terrain, fuel, vegetation,
+  wind, and distance to the fire.
+- **The apparatus that keeps measurement honest.** Receipts (a result shipped
+  next to the exact command and data hashes that produce it), gates (automated
+  checks that recompute every headline number and fail if it drifts), and
+  guardrails that forbid the two ways a risk score can secretly cheat —
+  *leakage* (learning from data recorded after the fire, which nobody would have
+  during a live fire) and *fitting to the answer* (tuning the engine against the
+  known outcome).
 
-- A set of about 20 tools that pull map and physics data for a building (terrain,
-  fuel, vegetation, wind, distance to the fire, and so on).
-- Hard physics rules that can rule a building out — the plainest being "no fuel,
-  no fire."
-- One frame for the judgment: **DAMAGE = EXPOSURE × VULNERABILITY × CASCADE** —
-  how much fire reaches the building, how easily it burns, and whether nearby
-  burning makes it worse. The three multiply, so if any one is near zero the risk
-  is near zero.
+**Shape: spine and leaves** (defined in `docs/adr/ADR-001-spine-and-leaves.md`).
+The **spine** is the shared, trusted capability every question reuses — the
+engine, the data packs, the gates, the reference results. The **leaves** are
+`experiments/<name>/` directories: one self-contained hypothesis each, added
+cheaply, killed cheaply, and never allowed to rewrite the spine. The shape states
+the business truth — the lab is the spine; every product idea is a lens onto it.
 
-**The product is not a trained model.** During a live fire nobody yet knows which
-buildings will burn, so there are no outcome labels to train on. The product uses
-only data that exists **before and during** the fire — never anything recorded
-after it. That rule ("no post-fire data as input") keeps the system honest: it
-can't quietly learn from the answer. Learning from the answer is called leakage,
-and it is banned.
+### The product thesis that closed
 
-Under the agent sits a deterministic physics engine — plain calculations, no
-model. That engine is the **tool layer**, the thing the agent calls. It is not
-the product.
+This repo began with a different goal: the **Fire Physicist**, an AI agent that
+would reason about each building one at a time during a live fire and judge its
+damage risk. That thesis **closed on 2026-07-05** by founder decision (receipt:
+merged PR #18). The closing evidence: on a held-out set the per-building LLM
+reasoning did **not** beat the plain physics — GPT-5.5 scored AUC 0.6446 and Qwen
+0.6656 at roughly $0.012 per building, and the agents added no usable damage-
+severity signal across three model-capability tiers. Per-building reasoning is
+not the product. The physics engine it was built on **survives as the
+measurement/tool layer** — which is exactly the spine described above.
 
-If any trained model ever appears in this repo — for example a frozen scorer used
-to benchmark the physics — it is only a **measuring stick** for grading the tool
-layer. It is never a part of the product. The product trains nothing.
+("AUC" is used throughout: a 0.5-to-1.0 score for how well a ranking separates
+buildings that burned from buildings that did not. 0.5 is a coin flip, 1.0 is
+perfect.)
 
 ## What is proven so far
 
 Every number here comes with where it came from. Nothing is quoted without a
-receipt. AUC is a 0.5-to-1.0 score for how well the ranking separates burned from
-unburned buildings; 0.5 is a coin flip, 1.0 is perfect.
+receipt, and each receipt's headline is recomputed by a gate on every run.
 
 **Two lanes, and it matters which one a number comes from.** The engine can score
 a building two ways, and they are never mixed silently
@@ -57,34 +68,51 @@ On the **Camp Fire 2018**:
   near the fire's edge, where the call is hardest). Perimeter-blind. Recomputed by
   the gate from `scripts/ablation_perimeter_blind.py`; receipt:
   `receipts/reference/forecast_receipt.json`.
-- **Reconstruction (hindcast) — AUC 0.7104 overall, 0.8141 edge.** Conditions on
-  the final perimeter; receipt: `receipts/reference/reconstruction_receipt.json`. An earlier
-  pure-physics hindcast (0.739 / 0.827) was reproduced exactly on 2026-07-02 and
-  is documented in `REPRODUCTION.md`; it too is a hindcast reference, not a
-  forecast.
-
-- **Reasoning agent — April 2026.** On 10 hard edge cases it went from 6/10 to
-  9/10. On the 150-building validation set it reported AUC 0.820 and 95%
-  precision in its top 20. These are **historical claims, pending re-validation
-  in phase R4** — they have not yet been reproduced on the clean rebuild, so treat
-  them as "claimed, not yet re-proven."
+- **Reconstruction (hindcast) — AUC 0.6890 overall, 0.8042 edge.** Conditions on
+  the final perimeter; receipt: `receipts/reference/reconstruction_receipt.json`.
+  This is the honest post-fix value: PR #30 removed a heat-flux boundary artifact
+  that had propped the earlier 0.7104/0.8141, and the founder ratified the
+  regression. An earlier pure-physics hindcast (0.739 / 0.827, a different March
+  configuration) was reproduced exactly on 2026-07-02 and is documented in
+  `REPRODUCTION.md`; it too is a hindcast reference, not a forecast.
 
 ## Repo map
 
-The system is built in layers, and each layer lands as its own reviewed pull
-request. The order is deliberate — you can't trust the agent's judgment until you
-trust the tools it calls, and you can't trust the tools until you trust the data.
+The lab is built in layers, and each layer lands as its own reviewed pull
+request. The order is deliberate — you can't trust a result until you trust the
+engine that computed it, and you can't trust the engine until you trust the data.
 
 ```
-data           →   the datasets + a manifest that hashes every file
-physics tools  →   the deterministic engine the agent calls (~20 tools)
-reasoning agent →  the Fire Physicist itself (the product)
+src/                     the spine: shared, trusted capability
+  ├── engine/            the deterministic physics engine (no trained model)
+  ├── features/          per-building feature assembly
+  ├── fetch/             acquisition promoted to receipt-producing, callable code
+  ├── data/, data_paths  dataset loaders + the legacy→event-pack path resolver
+  ├── validation/        scoring + evaluation helpers
+  └── receipts.py        the shared receipt writer/verifier
+scripts/                 gate entrypoints (benchmark_gate, ablation_perimeter_blind,
+                         acquire_verify, gate_data_check) — a public API for review
+data/events/<event>/     one locked pack per fire: MANIFEST.sha256 + PLAN.yaml
+receipts/
+  ├── reference/         small, committed, gate-enforced headline receipts
+  ├── runs/              per-experiment run receipts (bulky traces hashed, not tracked)
+  └── RELOCATIONS.md     pre-migration path → current location map
+experiments/<name>/      the leaves: one hypothesis each, with a HYPOTHESIS.md
+  └── LEDGER.md          the in-repo registry of live/killed hypotheses
+attic/                   killed hypotheses + their postmortems
+docs/
+  ├── adr/               architecture decisions (ADR-001 spine-and-leaves, ADR-002)
+  ├── DATA_STANDARD.md   field meanings + the post-fire leakage rules
+  └── OPERATIONS.md      deterministic ops helpers (doctor, backup, canary)
+ops/                     operational config (no model/scoring/physics logic)
+tests/                   the guardrails and gate tests
 ```
 
 - `docs/DATA_STANDARD.md` — how data is acquired, what each field means, and the
   leakage rules (which fields are post-fire and therefore forbidden as inputs).
-- `REPRODUCTION.md` — the receipt for the physics number: exact command, environment,
-  and data hashes.
+- `REPRODUCTION.md` — the receipt for the physics number: exact command,
+  environment, and data hashes.
+- `CLAUDE.md` / `AGENTS.md` — the rules any agent (or human) follows in this repo.
 
 ## How to reproduce the physics result
 
