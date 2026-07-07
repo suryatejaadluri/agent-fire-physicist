@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import inspect
 import json
 import os
 import platform
@@ -44,6 +45,11 @@ from src.engine.forecast import (  # noqa: E402
 # so the product engine (reconstruct_fire_exposure(mode="forecast")) and this
 # ablation share one canonical code path.
 from src.engine.forecast import origin_decay_score, wind_exposure_from_origin  # noqa: E402,F401
+
+# Module handle for the blind-scoring source guard: it introspects the real
+# forecast kernel and its geometry helpers (public + private) to prove the
+# perimeter-blind code path never reaches for the final perimeter.
+from src.engine import forecast as forecast_engine  # noqa: E402
 from src.engine.reconstructor import reconstruct_fire_exposure  # noqa: E402
 from src.spatial.analysis import load_fire_perimeter  # noqa: E402
 from src.validation.ground_truth import load_ground_truth  # noqa: E402
@@ -53,6 +59,18 @@ DEFAULT_DATA_DIR = Path(os.environ.get("DATA_DIR", PROJECT_ROOT / "data"))
 DEFAULT_RECEIPT = PROJECT_ROOT / "receipts/reference/perimeter_blind_ablation_receipt.json"
 DEFAULT_SUMMARY = PROJECT_ROOT / "results/perimeter_blind_ablation_summary.md"
 FINAL_PERIMETER_REL = Path("data/processed/camp_fire_final.geojson")
+
+# Substrings that must never appear in the perimeter-blind scoring source. Each
+# is a real final-perimeter access path in this codebase (the perimeter loader,
+# the signed-distance-to-perimeter feature, the perimeter wind-exposure feature,
+# and the final-perimeter file itself). If any leaks into the blind code path the
+# static guard fails before a single parcel is scored.
+FORBIDDEN_BLIND_SOURCE_TOKENS = {
+    "signed_distance_to_perimeter",
+    "compute_wind_exposure_perimeter",
+    "load_fire_perimeter",
+    "camp_fire_final.geojson",
+}
 
 
 def json_dumps(value: Any) -> str:
@@ -124,14 +142,74 @@ def rel_logical_data_path(data_dir: Path, path: Path) -> str:
         return rel(path)
 
 
-def assert_no_final_perimeter_in_blind_inputs(paths: list[Path]) -> None:
+def assert_no_final_perimeter_in_blind_inputs(data_dir: Path, paths: list[Path]) -> None:
+    """Reject any blind-scoring input that resolves to the final fire perimeter.
+
+    ``data_dir`` is the read-only data root the logical path is taken relative
+    to, so the check no longer depends on each path's own parent directory.
+    """
     forbidden = FINAL_PERIMETER_REL.as_posix()
-    offenders = [path for path in paths if rel_logical_data_path(Path(path).parent, path).endswith(forbidden)]
-    offenders.extend(path for path in paths if path.name == FINAL_PERIMETER_REL.name)
+    offenders = []
+    for path in paths:
+        logical = rel_logical_data_path(data_dir, Path(path))
+        if logical == forbidden or logical.endswith(forbidden) or Path(path).name == FINAL_PERIMETER_REL.name:
+            offenders.append(str(path))
     if offenders:
         raise RuntimeError(
             "perimeter-blind scoring leg attempted to use the final perimeter: "
-            + ", ".join(str(path) for path in offenders)
+            + ", ".join(offenders)
+        )
+
+
+def assert_output_not_under_data_root(data_dir: Path, output_paths: list[Path]) -> None:
+    """Reject writing any ablation output under the read-only data root.
+
+    The locked data root is an input contract; receipts and summaries belong in
+    the worktree (results/, receipts/), never inside data/.
+    """
+    data_root_resolved = data_dir.resolve()
+    offenders = []
+    for output in output_paths:
+        resolved = Path(output).resolve()
+        if resolved == data_root_resolved or data_root_resolved in resolved.parents:
+            offenders.append(str(output))
+    if offenders:
+        raise RuntimeError(
+            "ablation outputs must not be written under the read-only data root: "
+            + ", ".join(offenders)
+        )
+
+
+def _scan_forbidden_perimeter_tokens(source: str) -> list[str]:
+    """Return the forbidden perimeter-access tokens present in ``source``."""
+    return sorted(token for token in FORBIDDEN_BLIND_SOURCE_TOKENS if token in source)
+
+
+def assert_blind_scoring_source_is_perimeter_free() -> None:
+    """Static guard: the perimeter-blind scoring code path must not read the
+    final perimeter.
+
+    Introspects the exact functions the blind legs run -- ``compute_blind_leg``
+    plus the ``score_forecast_exposure`` kernel and its geometry helpers -- and
+    fails if any final-perimeter access token appears in their source.
+    """
+    functions = (
+        compute_blind_leg,
+        forecast_engine.score_forecast_exposure,
+        forecast_engine.origin_decay_score,
+        forecast_engine.wind_exposure_from_origin,
+        forecast_engine.bearing_from_origin,
+        forecast_engine._origin_decay,
+        forecast_engine._wind_cone_exposure,
+        forecast_engine._bearing_from_origin,
+        forecast_engine.angular_difference,
+    )
+    source = "\n".join(inspect.getsource(func) for func in functions)
+    offenders = _scan_forbidden_perimeter_tokens(source)
+    if offenders:
+        raise RuntimeError(
+            "perimeter-blind scoring source contains forbidden perimeter access: "
+            + ", ".join(offenders)
         )
 
 
@@ -287,11 +365,16 @@ def format_metric(value: float | None, signed: bool = False) -> str:
 
 def build_receipt(args: argparse.Namespace) -> dict[str, Any]:
     data_dir = args.data_dir.resolve()
+    receipt_path = args.receipt if args.receipt.is_absolute() else PROJECT_ROOT / args.receipt
+    summary_path = args.summary if args.summary.is_absolute() else PROJECT_ROOT / args.summary
+    assert_output_not_under_data_root(data_dir, [receipt_path, summary_path])
+    assert_blind_scoring_source_is_perimeter_free()
+
     parcels_gdf, gt_df, labels = load_camp_fire_points(data_dir)
     paths = raster_paths(data_dir)
     blind_input_paths = [data_dir / "raw/camp_fire_full_with_addresses.csv"]
     blind_input_paths.extend(path for path in paths.values() if path is not None)
-    assert_no_final_perimeter_in_blind_inputs(blind_input_paths)
+    assert_no_final_perimeter_in_blind_inputs(data_dir, blind_input_paths)
 
     rasters = load_rasters(paths)
     ignition_only = compute_blind_leg(parcels_gdf, rasters, "ignition_point_only")
