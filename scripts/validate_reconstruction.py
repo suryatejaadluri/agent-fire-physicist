@@ -20,6 +20,8 @@ Usage:
     python scripts/validate_reconstruction.py --ablation    # Run all 4 + baselines
 """
 
+from __future__ import annotations
+
 import argparse
 import json
 import sys

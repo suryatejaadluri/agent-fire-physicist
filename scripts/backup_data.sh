@@ -4,12 +4,16 @@ set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="${BACKUP_DEST:-$HOME/backups/agent-fire-physicist}"
 SOURCE="${BACKUP_SOURCE:-$ROOT}"
-MANIFEST="$SOURCE/data/MANIFEST.sha256"
+# Camp manifest, dual-layout: event-pack location first, legacy fallback.
+MANIFEST="$SOURCE/data/events/camp2018/MANIFEST.sha256"
+if [ ! -f "$MANIFEST" ]; then
+  MANIFEST="$SOURCE/data/MANIFEST.sha256"
+fi
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 SNAPSHOT="$DEST/$STAMP"
 
 if [ ! -f "$MANIFEST" ]; then
-  echo "manifest missing: $MANIFEST" >&2
+  echo "manifest missing: $SOURCE/data/events/camp2018/MANIFEST.sha256 (and no legacy data/MANIFEST.sha256)" >&2
   exit 1
 fi
 
@@ -21,7 +25,7 @@ fi
 mkdir -p "$SNAPSHOT"
 rsync -aL "$SOURCE/data/" "$SNAPSHOT/data/"
 
-for receipt in "$SOURCE"/*receipt*.json "$SOURCE"/REPRODUCTION.md "$SOURCE"/data/MANIFEST.sha256; do
+for receipt in "$SOURCE"/*receipt*.json "$SOURCE"/REPRODUCTION.md "$MANIFEST"; do
   [ -e "$receipt" ] || continue
   rel="${receipt#$SOURCE/}"
   mkdir -p "$SNAPSHOT/$(dirname "$rel")"
