@@ -50,7 +50,7 @@ from src.validation.ground_truth import load_ground_truth  # noqa: E402
 
 
 DEFAULT_DATA_DIR = Path(os.environ.get("DATA_DIR", PROJECT_ROOT / "data"))
-DEFAULT_RECEIPT = PROJECT_ROOT / "results/perimeter_blind_ablation_receipt.json"
+DEFAULT_RECEIPT = PROJECT_ROOT / "receipts/reference/perimeter_blind_ablation_receipt.json"
 DEFAULT_SUMMARY = PROJECT_ROOT / "results/perimeter_blind_ablation_summary.md"
 FINAL_PERIMETER_REL = Path("data/processed/camp_fire_final.geojson")
 

@@ -148,7 +148,7 @@ FIRSTSTREET_NOTE = {
 # perimeter) is the honest pre-event comparator for the pre-event WRC products;
 # the hindcast leg is reported only as the perimeter-conditional upper bound.
 PERIMETER_BLIND_ABLATION_RECEIPT = (
-    PROJECT_ROOT / "results" / "perimeter_blind_ablation_receipt.json"
+    PROJECT_ROOT / "receipts" / "reference" / "perimeter_blind_ablation_receipt.json"
 )
 
 
