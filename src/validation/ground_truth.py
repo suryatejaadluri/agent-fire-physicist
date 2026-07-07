@@ -7,7 +7,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.config import RAW_DIR, MATCH_RADIUS_M
+from src.config import MATCH_RADIUS_M
+from src.data_paths import resolve_data_path
 from src.spatial.distance import haversine_distance
 
 CAMP_FIRE_BOUNDS_WGS84 = {
@@ -45,7 +46,7 @@ def load_ground_truth(filepath: Path = None) -> pd.DataFrame:
     Returns DataFrame with lat, lon, damage, is_destroyed columns.
     """
     if filepath is None:
-        filepath = RAW_DIR / "camp_fire_full_with_addresses.csv"
+        filepath = resolve_data_path("raw/camp_fire_full_with_addresses.csv")
 
     records = []
     excluded_records = []

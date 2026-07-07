@@ -16,7 +16,8 @@ from scipy.spatial import cKDTree
 from shapely.geometry import Point
 
 from src.agent.v12 import code_era, deterministic_v12_prior, structural_vulnerability
-from src.config import CAMP_FIRE, EXTERNAL_DIR, PROJECT_ROOT
+from src.config import CAMP_FIRE
+from src.data_paths import resolve_data_path
 from src.data.fetch_fuel import get_fuel_model_at, load_fuel_raster
 from src.data.fetch_terrain import load_dem
 from src.data.fetch_vegetation import (
@@ -133,18 +134,18 @@ def payload_fingerprint(payload: dict[str, Any]) -> str:
 def load_rasters() -> RasterBundle:
     bundle = RasterBundle()
 
-    dem_path = PROJECT_ROOT / "data/external/dem/paradise_dem_3dep.tif"
+    dem_path = resolve_data_path("external/dem/paradise_dem_3dep.tif")
     if dem_path.exists():
         bundle.dem_data, bundle.dem_transform, bundle.dem_crs = load_dem(dem_path)
         bundle.terrain_grids = compute_terrain_grid(bundle.dem_data, bundle.dem_transform)
 
-    fuel_path = EXTERNAL_DIR / "landfire/fbfm40.tif"
+    fuel_path = resolve_data_path("external/landfire/fbfm40.tif")
     if fuel_path.exists():
         bundle.fuel_data, bundle.fuel_transform, bundle.fuel_crs, bundle.fuel_nodata = (
             load_fuel_raster(fuel_path)
         )
 
-    canopy_path = EXTERNAL_DIR / "nlcd/tree_canopy_cover.tif"
+    canopy_path = resolve_data_path("external/nlcd/tree_canopy_cover.tif")
     if canopy_path.exists():
         (
             bundle.canopy_data,
@@ -153,7 +154,7 @@ def load_rasters() -> RasterBundle:
             bundle.canopy_nodata,
         ) = load_canopy_raster(canopy_path)
 
-    ndvi_path = EXTERNAL_DIR / "ndvi/camp_fire_ndvi_pre.tif"
+    ndvi_path = resolve_data_path("external/ndvi/camp_fire_ndvi_pre.tif")
     if ndvi_path.exists():
         bundle.ndvi_data, bundle.ndvi_transform, bundle.ndvi_crs, bundle.ndvi_nodata = (
             load_ndvi_raster(ndvi_path)
@@ -188,7 +189,7 @@ def _address(row: pd.Series) -> str | None:
 
 
 def _load_geometry_context(targets: pd.DataFrame) -> tuple[gpd.GeoDataFrame, list[int]]:
-    ms_path = EXTERNAL_DIR / "microsoft_buildings/camp_fire_buildings.geojson"
+    ms_path = resolve_data_path("external/microsoft_buildings/camp_fire_buildings.geojson")
     if ms_path.exists():
         buildings = gpd.read_file(ms_path)[["geometry"]].copy()
         buildings = buildings.set_crs("EPSG:4326", allow_override=True)
@@ -207,7 +208,7 @@ def _load_geometry_context(targets: pd.DataFrame) -> tuple[gpd.GeoDataFrame, lis
 
 
 def _load_nsi_index() -> tuple[pd.DataFrame | None, cKDTree | None]:
-    nsi_path = EXTERNAL_DIR / "nsi/camp_fire_nsi.csv"
+    nsi_path = resolve_data_path("external/nsi/camp_fire_nsi.csv")
     if not nsi_path.exists():
         return None, None
     nsi = pd.read_csv(nsi_path)
@@ -363,7 +364,7 @@ def build_payloads(buildings_path: Path, limit: int | None = None) -> list[dict[
     """Build leak-free payloads from a validation CSV."""
     buildings = _read_building_csv(buildings_path, limit=limit)
     rasters = load_rasters()
-    perimeter = load_fire_perimeter(PROJECT_ROOT / "data/processed/camp_fire_final.geojson")
+    perimeter = load_fire_perimeter(resolve_data_path("processed/camp_fire_final.geojson"))
     combined_gdf, target_indices = _load_geometry_context(buildings)
     neighborhood_df = compute_neighborhood_features(combined_gdf, fire_perimeter_geom=None)
     nsi, nsi_tree = _load_nsi_index()

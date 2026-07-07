@@ -39,11 +39,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.config import (
     CAMP_FIRE,
-    PROCESSED_DIR,
     RESULTS_DIR,
     PROJECT_ROOT,
     VEGETATION_PATHS,
 )
+from src.data_paths import resolve_data_path
 from src.validation.ground_truth import load_ground_truth
 from src.validation.metrics import evaluate_model, precision_at_k
 from src.spatial.analysis import load_fire_perimeter
@@ -68,11 +68,12 @@ CONFIGS = {
 
 
 def _resolve_raster_path(rel_path: str) -> Path:
-    """Resolve a relative raster path against project root."""
+    """Resolve a data-relative raster path event-pack-first, legacy fallback."""
     p = Path(rel_path)
-    if not p.is_absolute():
-        p = PROJECT_ROOT / p
-    return p if p.exists() else None
+    if p.is_absolute():
+        return p if p.exists() else None
+    resolved = resolve_data_path(rel_path)
+    return resolved if resolved.exists() else None
 
 
 def _ensure_rasters_downloaded():
@@ -89,7 +90,7 @@ def _get_raster_paths(download=False):
     if download:
         _ensure_rasters_downloaded()
 
-    dem_path = PROJECT_ROOT / "data" / "external" / "dem" / "paradise_dem_3dep.tif"
+    dem_path = resolve_data_path("external/dem/paradise_dem_3dep.tif")
     fuel_path = _resolve_raster_path(VEGETATION_PATHS["fbfm40"])
     canopy_path = _resolve_raster_path(VEGETATION_PATHS["canopy_cover"])
     ndvi_path = _resolve_raster_path(VEGETATION_PATHS["ndvi"])
@@ -277,8 +278,8 @@ def git_commit() -> str | None:
 
 def load_data():
     """Load ground truth and fire perimeter, return (parcels_gdf, labels, fire_perimeter)."""
-    gt_path = PROJECT_ROOT / "data" / "raw" / "camp_fire_full_with_addresses.csv"
-    perimeter_path = PROCESSED_DIR / "camp_fire_final.geojson"
+    gt_path = resolve_data_path("raw/camp_fire_full_with_addresses.csv")
+    perimeter_path = resolve_data_path("processed/camp_fire_final.geojson")
 
     if not gt_path.exists():
         print(f"ERROR: Ground truth file not found: {gt_path}")

@@ -8,7 +8,8 @@ from pathlib import Path
 import pandas as pd
 import numpy as np
 
-from src.config import CAMP_FIRE, EXTERNAL_DIR
+from src.config import CAMP_FIRE
+from src.data_paths import resolve_data_path
 from src.engine.physics import calculate_exposure
 from src.engine.confidence import calculate_confidence
 
@@ -41,7 +42,7 @@ def score_buildings(
     # Try to load DEM for terrain features
     dem_data = dem_transform = dem_crs = None
     if dem_path is None:
-        dem_path = EXTERNAL_DIR / "dem" / "paradise_dem_3dep.tif"
+        dem_path = resolve_data_path("external/dem/paradise_dem_3dep.tif")
     if dem_path.exists():
         try:
             from src.data.fetch_terrain import load_dem, get_slope_aspect

@@ -133,15 +133,17 @@ def set_data_dir(data_dir: Path | None) -> None:
 
 
 def require_inputs() -> dict[str, Path]:
-    from src.config import DATA_DIR
+    from src.data_paths import resolve_data_path
 
+    # resolve_data_path honours a runtime os.environ["DATA_DIR"] override (set by
+    # set_data_dir) and is event-pack-first with a legacy fallback.
     paths = {
-        "dins": DATA_DIR / "raw" / "camp_fire_full_with_addresses.csv",
-        "perimeter": DATA_DIR / "processed" / "camp_fire_final.geojson",
-        "dem": DATA_DIR / "external" / "dem" / "paradise_dem_3dep.tif",
-        "fuel": DATA_DIR / "external" / "landfire" / "fbfm40.tif",
-        "canopy": DATA_DIR / "external" / "nlcd" / "tree_canopy_cover.tif",
-        "ndvi": DATA_DIR / "external" / "ndvi" / "camp_fire_ndvi_pre.tif",
+        "dins": resolve_data_path("raw/camp_fire_full_with_addresses.csv"),
+        "perimeter": resolve_data_path("processed/camp_fire_final.geojson"),
+        "dem": resolve_data_path("external/dem/paradise_dem_3dep.tif"),
+        "fuel": resolve_data_path("external/landfire/fbfm40.tif"),
+        "canopy": resolve_data_path("external/nlcd/tree_canopy_cover.tif"),
+        "ndvi": resolve_data_path("external/ndvi/camp_fire_ndvi_pre.tif"),
     }
     missing = [f"{name}: {path}" for name, path in paths.items() if not path.exists()]
     if missing:

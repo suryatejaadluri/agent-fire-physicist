@@ -20,14 +20,14 @@ import geopandas as gpd
 import pandas as pd
 import requests
 
-from src.config import EXTERNAL_DIR, RAW_DIR, PROCESSED_DIR
+from src.data_paths import resolve_data_path
 
 PARCEL_SERVICE_URL = (
     "https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/"
     "CA_Statewide_Parcels_Public_view/FeatureServer/0/query"
 )
 
-PARCELS_PATH = EXTERNAL_DIR / "butte_county_parcels.geojson"
+PARCELS_PATH = resolve_data_path("external/butte_county_parcels.geojson")
 
 
 def download_butte_parcels(output_path: Path = None) -> gpd.GeoDataFrame:
@@ -97,8 +97,10 @@ def run_parcel_matching(
 
     Returns dict with recall metrics.
     """
-    gt_path = gt_path or RAW_DIR / "camp_fire_full_with_addresses.csv"
-    buildings_path = buildings_path or EXTERNAL_DIR / "microsoft_buildings" / "camp_fire_buildings.geojson"
+    gt_path = gt_path or resolve_data_path("raw/camp_fire_full_with_addresses.csv")
+    buildings_path = buildings_path or resolve_data_path(
+        "external/microsoft_buildings/camp_fire_buildings.geojson"
+    )
     parcels_path = parcels_path or PARCELS_PATH
 
     # 1. Download/load parcels
@@ -196,7 +198,7 @@ def run_parcel_matching(
     results["by_type"] = type_results
 
     # 6. Fire-perimeter-scoped coverage analysis
-    perimeter_path = PROCESSED_DIR / "camp_fire_final.geojson"
+    perimeter_path = resolve_data_path("processed/camp_fire_final.geojson")
     if perimeter_path.exists():
         print("\n" + "=" * 70)
         print("FIRE PERIMETER COVERAGE ANALYSIS")

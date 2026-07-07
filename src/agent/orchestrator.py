@@ -24,7 +24,7 @@ from shapely.geometry import Point
 from src.agent.payloads import build_payloads, find_forbidden_payload_keys
 from src.agent.system_prompt import SYSTEM_PROMPT
 from src.agent.tools import BuildingRecord, PhysicsToolkit
-from src.config import EXTERNAL_DIR
+from src.data_paths import resolve_data_path
 from src.engine.neighborhood import compute_neighborhood_features
 from src.spatial.analysis import load_fire_perimeter
 from src.validation.metrics import precision_at_k
@@ -930,7 +930,7 @@ def _read_buildings_for_toolkit(buildings_path: Path, payloads: list[dict[str, A
 
 def build_toolkit(buildings_path: Path, payloads: list[dict[str, Any]]) -> PhysicsToolkit:
     rows = _read_buildings_for_toolkit(buildings_path, payloads)
-    perimeter = load_fire_perimeter(PROJECT_ROOT / "data/processed/camp_fire_final.geojson")
+    perimeter = load_fire_perimeter(resolve_data_path("processed/camp_fire_final.geojson"))
     records = []
     target_geometries = []
     target_index = []
@@ -952,7 +952,7 @@ def build_toolkit(buildings_path: Path, payloads: list[dict[str, Any]]) -> Physi
     toolkit = PhysicsToolkit(perimeter, records)
     toolkit.load_rasters()
 
-    ms_path = EXTERNAL_DIR / "microsoft_buildings/camp_fire_buildings.geojson"
+    ms_path = resolve_data_path("external/microsoft_buildings/camp_fire_buildings.geojson")
     if ms_path.exists():
         base = gpd.read_file(ms_path)[["geometry"]].copy()
         base = base.set_crs("EPSG:4326", allow_override=True)
@@ -1436,9 +1436,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.skip_manifest_verify:
         os.environ["R4_SKIP_MANIFEST_VERIFY"] = "1"
     manifest_status = verify_r4_inputs()
-    data_10 = PROJECT_ROOT / "data/test_buildings_10.csv"
-    data_150 = PROJECT_ROOT / "data/test_buildings_150.csv"
-    gt_150_path = PROJECT_ROOT / "data/ground_truth_150.json"
+    data_10 = resolve_data_path("test_buildings_10.csv")
+    data_150 = resolve_data_path("test_buildings_150.csv")
+    gt_150_path = resolve_data_path("ground_truth_150.json")
 
     if args.payloads_only:
         payloads = build_payloads(data_10, limit=args.limit)

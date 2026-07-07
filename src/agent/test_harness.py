@@ -12,6 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from src.agent.payloads import build_payloads, find_forbidden_payload_keys
+from src.data_paths import resolve_data_path
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -22,7 +23,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--buildings",
         type=Path,
-        default=PROJECT_ROOT / "data/test_buildings_10.csv",
+        default=resolve_data_path("test_buildings_10.csv"),
         help="CSV with lat/lon plus whitelisted pre-fire attributes.",
     )
     parser.add_argument("--limit", type=int, default=None)
