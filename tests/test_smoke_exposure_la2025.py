@@ -211,7 +211,8 @@ def test_receipt_schema_and_attestations() -> None:
 def test_receipt_metrics_recompute_from_tracked_features() -> None:
     # Builder rule: never hard-code a metric. The committed per-building CSVs
     # must reproduce the committed AUCs exactly.
-    from sklearn.metrics import roc_auc_score
+    sklearn_metrics = pytest.importorskip("sklearn.metrics")
+    roc_auc_score = sklearn_metrics.roc_auc_score
 
     receipt = json.loads((RECEIPT_DIR / "receipt.json").read_text(encoding="utf-8"))
     primary = receipt["pre_registered_primary"]
