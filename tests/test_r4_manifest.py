@@ -14,8 +14,13 @@ from pathlib import Path
 
 import pytest
 
+from src.data_paths import legacy_relpath, resolve_data_path, resolve_manifest_path
+
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = ROOT / "data" / "MANIFEST.sha256"
+# Dual-layout (ADR-001 M2): the canonical camp manifest resolves event-pack
+# first with a legacy fallback; MANIFEST-r4 is the curated cross-cutting subset
+# that stays at the data root in both layouts (its entry paths get remapped).
+MANIFEST = resolve_manifest_path("camp2018")
 R4_MANIFEST = ROOT / "data" / "MANIFEST-r4.sha256"
 
 # The exact input surface the R4 product reads (orchestrator.py + payloads.py +
@@ -44,17 +49,25 @@ def _entries(path: Path) -> dict[str, str]:
     return entries
 
 
+def _legacy_entries(path: Path) -> dict[str, str]:
+    """Entries keyed by legacy-form repo path, layout-independent."""
+    return {
+        "data/" + legacy_relpath(rel_path): digest
+        for rel_path, digest in _entries(path).items()
+    }
+
+
 def _r4_data_available() -> bool:
     if not R4_MANIFEST.exists():
         return False
-    return all((ROOT / rel_path).exists() for rel_path in _entries(R4_MANIFEST))
+    return all(resolve_data_path(rel_path).exists() for rel_path in _entries(R4_MANIFEST))
 
 
 def test_r4_manifest_parses_and_covers_exactly_the_product_inputs() -> None:
     assert R4_MANIFEST.exists()
     entries = _entries(R4_MANIFEST)
 
-    assert set(entries) == R4_PRODUCT_INPUTS
+    assert set(_legacy_entries(R4_MANIFEST)) == R4_PRODUCT_INPUTS
     assert all(len(digest) == 64 for digest in entries.values())
     assert all(
         all(char in "0123456789abcdef" for char in digest)
@@ -69,8 +82,8 @@ def test_r4_manifest_digests_match_canonical_manifest() -> None:
     R4 inputs are the same locked bytes as the Camp physics layer; a divergence
     here means MANIFEST-r4 drifted from the canonical hashes.
     """
-    r4 = _entries(R4_MANIFEST)
-    canonical = _entries(MANIFEST)
+    r4 = _legacy_entries(R4_MANIFEST)
+    canonical = _legacy_entries(MANIFEST)
 
     for rel_path, digest in r4.items():
         assert rel_path in canonical, f"{rel_path} not in canonical manifest"

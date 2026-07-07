@@ -50,6 +50,7 @@ from src.engine.forecast import origin_decay_score, wind_exposure_from_origin  #
 # forecast kernel and its geometry helpers (public + private) to prove the
 # perimeter-blind code path never reaches for the final perimeter.
 from src.engine import forecast as forecast_engine  # noqa: E402
+from src.data_paths import legacy_relpath, resolve_data_path, resolve_manifest_path  # noqa: E402
 from src.engine.reconstructor import reconstruct_fire_exposure  # noqa: E402
 from src.spatial.analysis import load_fire_perimeter  # noqa: E402
 from src.validation.ground_truth import load_ground_truth  # noqa: E402
@@ -107,7 +108,9 @@ def rel(path: Path) -> str:
 
 
 def parse_manifest(data_dir: Path) -> dict[str, str]:
-    manifest = data_dir / "MANIFEST.sha256"
+    # Camp manifest, dual-layout; keys normalized to legacy form so lookups by
+    # the receipt's legacy-form logical paths work in both layouts.
+    manifest = resolve_manifest_path("camp2018", root=data_dir)
     if not manifest.exists():
         return {}
     entries = {}
@@ -115,7 +118,7 @@ def parse_manifest(data_dir: Path) -> dict[str, str]:
         if not line.strip():
             continue
         digest, rel_path = line.split(maxsplit=1)
-        entries[rel_path] = digest
+        entries["data/" + legacy_relpath(rel_path)] = digest
     return entries
 
 
@@ -136,10 +139,19 @@ def data_hashes(data_dir: Path, paths: list[Path]) -> dict[str, dict[str, Any]]:
 
 
 def rel_logical_data_path(data_dir: Path, path: Path) -> str:
-    try:
-        return str(Path("data") / path.resolve().relative_to(data_dir.resolve()))
-    except ValueError:
-        return rel(path)
+    """Legacy-form logical path (``data/...``) of a locked input, layout-independent.
+
+    Lexical containment is tried before resolved containment so a symlink-farm
+    data root (links pointing outside ``data_dir``) still yields the logical
+    path; event-pack locations normalize back to their legacy form.
+    """
+    for candidate, base in ((path, data_dir), (path.resolve(), data_dir.resolve())):
+        try:
+            rel_under = candidate.relative_to(base)
+        except ValueError:
+            continue
+        return str(Path("data") / legacy_relpath(rel_under.as_posix()))
+    return rel(path)
 
 
 def assert_no_final_perimeter_in_blind_inputs(data_dir: Path, paths: list[Path]) -> None:
@@ -214,7 +226,7 @@ def assert_blind_scoring_source_is_perimeter_free() -> None:
 
 
 def load_camp_fire_points(data_dir: Path) -> tuple[gpd.GeoDataFrame, pd.DataFrame, np.ndarray]:
-    gt_path = data_dir / "raw/camp_fire_full_with_addresses.csv"
+    gt_path = resolve_data_path("raw/camp_fire_full_with_addresses.csv", root=data_dir)
     gt_df = load_ground_truth(gt_path)
     geometry = [Point(lon, lat) for lon, lat in zip(gt_df["lon"], gt_df["lat"], strict=True)]
     parcels = gpd.GeoDataFrame(gt_df, geometry=geometry, crs="EPSG:4326")
@@ -224,10 +236,10 @@ def load_camp_fire_points(data_dir: Path) -> tuple[gpd.GeoDataFrame, pd.DataFram
 
 def raster_paths(data_dir: Path) -> dict[str, Path | None]:
     candidates = {
-        "dem": data_dir / "external/dem/paradise_dem_3dep.tif",
-        "fuel": data_dir / "external/landfire/fbfm40.tif",
-        "canopy": data_dir / "external/nlcd/tree_canopy_cover.tif",
-        "ndvi": data_dir / "external/ndvi/camp_fire_ndvi_pre.tif",
+        "dem": resolve_data_path("external/dem/paradise_dem_3dep.tif", root=data_dir),
+        "fuel": resolve_data_path("external/landfire/fbfm40.tif", root=data_dir),
+        "canopy": resolve_data_path("external/nlcd/tree_canopy_cover.tif", root=data_dir),
+        "ndvi": resolve_data_path("external/ndvi/camp_fire_ndvi_pre.tif", root=data_dir),
     }
     return {key: path if path.exists() else None for key, path in candidates.items()}
 
@@ -283,7 +295,7 @@ def run_hindcast_reference(
     data_dir: Path,
     raster_path_map: dict[str, Path | None],
 ) -> tuple[pd.DataFrame, Any]:
-    perimeter_path = data_dir / "processed/camp_fire_final.geojson"
+    perimeter_path = resolve_data_path("processed/camp_fire_final.geojson", root=data_dir)
     perimeter = load_fire_perimeter(perimeter_path)
     result = reconstruct_fire_exposure(
         parcels_gdf=parcels_gdf,
@@ -372,7 +384,7 @@ def build_receipt(args: argparse.Namespace) -> dict[str, Any]:
 
     parcels_gdf, gt_df, labels = load_camp_fire_points(data_dir)
     paths = raster_paths(data_dir)
-    blind_input_paths = [data_dir / "raw/camp_fire_full_with_addresses.csv"]
+    blind_input_paths = [resolve_data_path("raw/camp_fire_full_with_addresses.csv", root=data_dir)]
     blind_input_paths.extend(path for path in paths.values() if path is not None)
     assert_no_final_perimeter_in_blind_inputs(data_dir, blind_input_paths)
 
@@ -404,7 +416,9 @@ def build_receipt(args: argparse.Namespace) -> dict[str, Any]:
             "Ignition point + wind cone",
         ),
     }
-    input_paths = blind_input_paths + [data_dir / "processed/camp_fire_final.geojson"]
+    input_paths = blind_input_paths + [
+        resolve_data_path("processed/camp_fire_final.geojson", root=data_dir)
+    ]
     receipt = {
         "schema_version": 1,
         "analysis": "perimeter_blind_ablation",

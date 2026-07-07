@@ -31,9 +31,16 @@ def _make_source(root: Path, files: dict[str, bytes]) -> Path:
     return src
 
 
-def _write_manifest(src: Path, entries: dict[str, str]) -> None:
+def _write_manifest(
+    src: Path,
+    entries: dict[str, str],
+    *,
+    manifest_rel: str = "data/MANIFEST.sha256",
+) -> None:
     lines = [f"{digest}  {rel}" for rel, digest in entries.items()]
-    (src / "data" / "MANIFEST.sha256").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    manifest = src / manifest_rel
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    manifest.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def _run(src: Path, dest: Path) -> subprocess.CompletedProcess[str]:
@@ -68,6 +75,25 @@ def test_backup_regular_files_ok(tmp_path: Path) -> None:
     copied = snap / "data" / "a.bin"
     assert copied.is_file()
     assert not copied.is_symlink()
+    assert copied.read_bytes() == b"alpha"
+
+
+def test_backup_events_layout_pack_manifest(tmp_path: Path) -> None:
+    """The migrated tree's camp2018 pack manifest must drive the verify loop."""
+    src = _make_source(
+        tmp_path, {"data/events/camp2018/a.bin": b"alpha", "data/events/la2025/c.bin": b"gamma"}
+    )
+    _write_manifest(
+        src,
+        {"data/events/camp2018/a.bin": _sha256(src / "data/events/camp2018/a.bin")},
+        manifest_rel="data/events/camp2018/MANIFEST.sha256",
+    )
+    result = _run(src, tmp_path / "dest")
+    assert result.returncode == 0, result.stdout + result.stderr
+
+    snap = _snapshot_dir(tmp_path / "dest")
+    copied = snap / "data" / "events" / "camp2018" / "a.bin"
+    assert copied.is_file()
     assert copied.read_bytes() == b"alpha"
 
 
