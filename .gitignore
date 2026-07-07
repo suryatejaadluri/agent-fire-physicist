@@ -1,5 +1,6 @@
 # Data and environments never enter git
 data/
+staging/
 .venv/
 
 # Caches and byproducts
