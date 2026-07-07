@@ -9,10 +9,19 @@ Refusals (all loud, none silent):
 
 * any UNFILLED plan entry, FAIL check, or skipped transform;
 * any staged byte that no longer matches the run report's hash (tamper check);
-* any destination already listed by a manifest with a *different* hash, unless
+* any staged file whose hash differs from its committed manifest entry — the
+  failure lists per-file drift (manifest hash vs staged hash) and writes
+  nothing, so a drifted re-run can never partially materialize a pack;
+* any *existing* destination holding different bytes, unless
   ``update_manifest=True`` — the locked-output refusal pattern extracted from
   ``scripts/acquire/_guard.py`` (extracted, never imported; ADR-001
-  decision 4). Re-locking identical bytes is an idempotent no-op.
+  decision 4).
+
+Reproduce-mode semantics: a manifest-locked path whose target is absent (or
+byte-identical) and whose staged hash EQUALS the committed manifest entry is
+written — re-materializing committed evidence is reproduction, not
+modification, and needs no flag. Only a hash mismatch requires
+``update_manifest=True``; re-locking identical bytes is an idempotent no-op.
 """
 
 from __future__ import annotations
@@ -33,6 +42,12 @@ MANIFEST_FILENAME = "MANIFEST.sha256"
 LOCKED_OUTPUT_MESSAGE = (
     "Refusing to overwrite manifest-locked output {path}. "
     "Pass update_manifest=True only as part of the documented data-lock procedure."
+)
+
+REPRODUCTION_DRIFT_MESSAGE = (
+    "staged bytes do not reproduce the committed manifest — refusing to lock. "
+    "update_manifest=True (documented data-lock procedure) is the only path for "
+    "an accepted change. Per-file drift"
 )
 
 
@@ -117,16 +132,22 @@ def lock_pack(
     manifest_path = pack_dir / MANIFEST_FILENAME
     locked = _manifest_locked_paths(repo_root)
 
-    # Locked-output guard (the _guard.py pattern): identical bytes are an
-    # idempotent no-op; different bytes need the explicit update flag.
+    # Locked-output guard (the _guard.py pattern) with reproduce-mode
+    # semantics: staged bytes matching the committed manifest entry may land on
+    # an absent (or identical) target — that is re-materialization of committed
+    # evidence, not modification. A staged hash that DIFFERS from its manifest
+    # entry is reproduction drift: collected across the whole run and refused
+    # in one loud, per-file listing before a single byte is copied.
     copies: list[tuple[Path, Path, str]] = []
+    drift: list[str] = []
     for out, digest in sorted(staged.items()):
         rel = f"data/{EVENTS_DIRNAME}/{event}/{out}"
         dest = repo_root / rel
         dest_real = Path(os.path.realpath(os.fspath(dest)))
         locked_digest = locked.get(rel)
         if locked_digest is not None and locked_digest != digest and not update_manifest:
-            raise PackError(LOCKED_OUTPUT_MESSAGE.format(path=rel))
+            drift.append(f"{rel}: manifest {locked_digest}, staged {digest}")
+            continue
         if dest_real.exists():
             existing = receipts.sha256_file(dest_real)
             if existing == digest:
@@ -134,6 +155,8 @@ def lock_pack(
             if not update_manifest:
                 raise PackError(LOCKED_OUTPUT_MESSAGE.format(path=rel))
         copies.append((staging / out, dest, digest))
+    if drift:
+        raise PackError(REPRODUCTION_DRIFT_MESSAGE + ":\n  " + "\n  ".join(drift))
 
     for src_path, dest, digest in copies:
         dest.parent.mkdir(parents=True, exist_ok=True)
