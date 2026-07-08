@@ -11,7 +11,7 @@ It is the single canonical forecast path: `reconstruct_fire_exposure(mode=
 blind.py`, leg A "ignition_point_only") both call `score_forecast_exposure` here,
 so the product API and the measured forecast receipt cannot drift apart. On the
 2018 Camp Fire the ignition-only forecast scores AUC 0.6708 overall / 0.7424 edge
-(receipt: `receipts/reference/forecast_receipt.json`), versus the 0.7104 / 0.8141 the
+(receipt: `receipts/reference/forecast_receipt.json`), versus the 0.6890 / 0.8042 the
 perimeter-conditioned hindcast produces (`receipts/reference/reconstruction_receipt.json`).
 """
 

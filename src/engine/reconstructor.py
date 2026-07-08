@@ -14,7 +14,7 @@ two modes, and the mode is never implicit:
   - mode="reconstruction": the HINDCAST lane. Requires the observed final fire
     perimeter and conditions on it, so its output is an after-the-fact estimate
     given where the fire burned, useful for post-event analysis -- never a
-    forecast. Camp Fire: AUC 0.7104 / 0.8141 edge.
+    forecast. Camp Fire: AUC 0.6890 / 0.8042 edge (hindcast).
 
 Neither lane trains on destruction labels or reads post-fire damage/inspection
 fields. All DEFAULT capability claims quote the forecast numbers; reconstruction

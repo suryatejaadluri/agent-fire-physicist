@@ -10,6 +10,10 @@
 # temporal models (ADR-002 decision 3): archive_cycled | revisioned |
 # live_service. Unpinned lags/versions stay null and classify as
 # post_event_evaluation_only until P1 pins them — honesty over convenience.
+#
+# file_drop connector status (2026-07-08): built and unit-tested
+# (src/fetch/connectors/file_drop.py); awaiting first real use — designated
+# candidate: usfs_rds_wrc_v1 via a US-network drop (see that entry's notes).
 
 calfire_dins_2025:
   name: CAL FIRE DINS 2025 damage inspections (Palisades/Eaton public views)

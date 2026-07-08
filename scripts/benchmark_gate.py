@@ -8,7 +8,7 @@ recomputes and freezes TWO receipts, never training or fitting a model.
     The gate re-runs scripts/ablation_perimeter_blind.py and reads its
     ignition_point_only leg (overall ~0.6708 / edge ~0.7424).
   - receipts/reference/reconstruction_receipt.json (hindcast lane): the Config D reconstruction that
-    conditions on the observed final perimeter (overall ~0.7104 / edge ~0.8141).
+    conditions on the observed final perimeter (hindcast, overall ~0.6890 / edge ~0.8042).
     Recomputed via scripts/validate_reconstruction.py --config D.
 
 Both receipts are tolerance-capped and manifest-bound. The gate fails if either

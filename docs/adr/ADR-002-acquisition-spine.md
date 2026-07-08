@@ -61,8 +61,9 @@ Real today:
 - **Decision 3, first half** (computed `temporal_class`): `src/fetch/types.compute_temporal_class`; unprovable availability degrades to evaluation-only.
 - **Decision 3, second half** (forecast entrypoints mechanically refuse non-`forecast_clean` fragments): `scripts/benchmark_gate.py` and `scripts/ablation_perimeter_blind.py` via `src/fetch/admission.py`. camp2018 inputs predate the receipt lane and are exempt by explicit allowlist (temporal law enforced there by H7 review).
 - **Decision 4** (registry + negative controls): git-versioned catalog under `src/fetch/catalog/`; every source carries a control or an explicit TODO, and the TODO count is ratcheted (pinned, decrease-only) in `tests/test_fetch_registry.py`.
-- **Decision 5** (harvest-first): P0/P1 merged; la2025 reproduced byte-for-byte.
+- **Decision 5** (harvest-first): P0/P1 merged; la2025 reproduced (6/15 files byte-identical, 4 identical modulo volatile metadata such as `retrieved_at`, 2 documented fbfm40 geotransform drifts [client float nondeterminism], 3 legacy run-logs of `scripts/acquire/la_fires.py` superseded by receipts — per-file evidence in `receipts/runs/acquire_la2025_p1_reproduction/proof_table.json`).
 - **Decisions 8–10**: stac connector landed in P2; the scout lives in `scripts/` (P3); registry growth rides the same PR as the plan needing it (review-enforced).
+- **file_drop connector** (the out-of-band/commercial ingestion lane): built and unit-tested (`src/fetch/connectors/file_drop.py`); awaiting first real use — designated candidate: `usfs_rds_wrc_v1` via a US-network drop (that source has no reachable programmatic distribution; see its `sources.yaml` notes).
 
 Deferred, tracked:
 
