@@ -1,5 +1,7 @@
 # LA 2025 Generalization Backtest Summary
 
+> STALENESS NOTE (pre-#30): generated before the M2 heat-flux boundary fix; the Camp hindcast reference shown as 0.7104/0.8141 is now 0.6890/0.8042 (see `receipts/reference/reconstruction_receipt.json`). Kept as the historical run record, not regenerated.
+
 Run condition: HINDCAST. Final public fire perimeter is supplied as an input, matching the Camp Fire frozen benchmark condition. The perimeter-blind ablation runs separately on Camp Fire.
 
 Leakage rule: DINS damage and post-fire fields are evaluation-only labels, never physics-engine inputs.

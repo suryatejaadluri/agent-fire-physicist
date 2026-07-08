@@ -1,5 +1,7 @@
 # Perimeter-Blind Ablation
 
+> STALENESS NOTE (pre-#30): generated before the M2 heat-flux boundary fix; the hindcast leg shown as 0.7104/0.8141 is now 0.6890/0.8042 (see `receipts/reference/reconstruction_receipt.json`). Kept as the historical run record, not regenerated.
+
 This result reframes the frozen Camp Fire benchmark as a hindcast conditional on the final fire perimeter. It does not invalidate the hindcast receipt.
 
 | Leg | Overall AUC | Edge AUC | Overall Delta | Edge Delta | Edge n |

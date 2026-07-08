@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -65,7 +66,17 @@ def print_table(rows: list[tuple[str, float]]) -> None:
     print("=" * 72)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description=(
+            "Evaluation-only dumb baselines (distance-only, static fuel+canopy "
+            "proxy, full engine) against the Camp Fire reconstruction run. "
+            "No fitting. Requires the locked camp2018 data pack; refuses "
+            "cleanly when the data is absent."
+        )
+    )
+    parser.parse_args(argv)
+
     parcels_gdf, gt_df, fire_perimeter = load_data()
     raster_paths = _get_raster_paths()
     result_df = run_reconstruction(parcels_gdf, fire_perimeter, raster_paths)

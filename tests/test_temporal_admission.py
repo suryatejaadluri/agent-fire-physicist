@@ -16,6 +16,7 @@ import pytest
 
 from src.fetch.admission import (
     PRE_RECEIPT_LANE_EVENTS,
+    ReceiptManifestMismatchError,
     TemporalAdmissionError,
     acquisition_temporal_classes,
     assert_forecast_admissible,
@@ -171,6 +172,114 @@ def test_unreceipted_pack_is_not_refused(tmp_path: Path) -> None:
 def test_paths_outside_the_data_root_are_ignored(tmp_path: Path) -> None:
     errors = forecast_admission_errors(
         [tmp_path / "elsewhere/file.tif"],
+        data_root=tmp_path / "data",
+        root=tmp_path,
+    )
+    assert errors == []
+
+
+# ---------------------------------------------------------------------------
+# Receipt/manifest digest cross-check: a receipt only classifies the committed
+# bytes if its per-file sha256 matches the committed manifest entry.
+# ---------------------------------------------------------------------------
+
+
+def write_event_manifest(root: Path, hashes: dict[str, str], event: str = EVENT) -> Path:
+    path = root / "data" / "events" / event / "MANIFEST.sha256"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        "".join(f"{digest}  {rel}\n" for rel, digest in hashes.items()), encoding="utf-8"
+    )
+    return path
+
+
+def test_receipt_matching_manifest_classifies_and_admits(tmp_path: Path) -> None:
+    write_fixture_receipt(tmp_path)
+    write_event_manifest(
+        tmp_path,
+        {
+            CLEAN_REL: CLEAN_DIGEST,
+            POST_REL: POST_DIGEST,
+            DERIVED_REL: DERIVED_DIGEST,
+            WINDOW_REL: WINDOW_DIGEST,
+        },
+    )
+    data_root = tmp_path / "data"
+
+    assert acquisition_temporal_classes(EVENT, root=tmp_path)[CLEAN_REL] == "forecast_clean"
+    admitted = forecast_admission_errors(
+        [data_root / f"events/{EVENT}/rasters/ndvi_pre.tif"],
+        data_root=data_root,
+        root=tmp_path,
+    )
+    assert admitted == []
+
+    # Non-clean entries still get the plain temporal refusal, not a mismatch.
+    refused = forecast_admission_errors(
+        [data_root / f"events/{EVENT}/perimeter/final.geojson"],
+        data_root=data_root,
+        root=tmp_path,
+    )
+    assert len(refused) == 1
+    assert "temporal_class=post_event_evaluation_only" in refused[0]
+    assert "mismatch" not in refused[0]
+
+
+def test_receipt_manifest_mismatch_is_refused_even_when_claimed_clean(tmp_path: Path) -> None:
+    # The receipt classifies CLEAN_REL as forecast_clean, but for bytes the
+    # committed manifest does not record: the classification proves nothing
+    # about the committed file, so the forecast run must refuse it.
+    write_fixture_receipt(tmp_path)
+    write_event_manifest(tmp_path, {CLEAN_REL: "f" * 64})
+    data_root = tmp_path / "data"
+
+    assert CLEAN_REL not in acquisition_temporal_classes(EVENT, root=tmp_path)
+
+    errors = forecast_admission_errors(
+        [data_root / f"events/{EVENT}/rasters/ndvi_pre.tif"],
+        data_root=data_root,
+        root=tmp_path,
+    )
+    assert len(errors) == 1
+    assert "receipt/manifest digest mismatch" in errors[0]
+    assert f"acquire_{EVENT}_20260101" in errors[0]
+    assert CLEAN_DIGEST in errors[0] and "f" * 64 in errors[0]
+
+    with pytest.raises(ReceiptManifestMismatchError, match="digest mismatch"):
+        assert_forecast_admissible(
+            [data_root / f"events/{EVENT}/rasters/ndvi_pre.tif"],
+            data_root=data_root,
+            root=tmp_path,
+        )
+
+
+def test_regenerated_receipt_supersedes_a_stale_one(tmp_path: Path) -> None:
+    # An old receipt binding stale bytes plus a regenerated receipt binding the
+    # committed bytes: the committed-matching receipt wins, nothing is refused.
+    write_fixture_receipt(tmp_path)  # acquire_evtest_20260101, stale for CLEAN_REL
+    relocked_digest = "f" * 64
+    write_event_manifest(tmp_path, {CLEAN_REL: relocked_digest})
+    fresh = {
+        "kind": "acquisition_pack",
+        "schema": "acquisition_pack_v1",
+        "event": EVENT,
+        "records": [
+            {
+                "request_id": "clean_raster",
+                "status": "fetched",
+                "temporal_class": "forecast_clean",
+                "files": {f"derived/staging/{EVENT}/rasters/ndvi_pre.tif": relocked_digest},
+            }
+        ],
+        "files": {CLEAN_REL: relocked_digest},
+    }
+    fresh_path = tmp_path / "receipts" / "runs" / f"acquire_{EVENT}_20260102" / "receipt.json"
+    fresh_path.parent.mkdir(parents=True, exist_ok=True)
+    fresh_path.write_text(json.dumps(fresh), encoding="utf-8")
+
+    assert acquisition_temporal_classes(EVENT, root=tmp_path)[CLEAN_REL] == "forecast_clean"
+    errors = forecast_admission_errors(
+        [tmp_path / "data" / f"events/{EVENT}/rasters/ndvi_pre.tif"],
         data_root=tmp_path / "data",
         root=tmp_path,
     )

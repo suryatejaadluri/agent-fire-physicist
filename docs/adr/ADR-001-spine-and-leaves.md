@@ -31,6 +31,29 @@ The repo was built when the product thesis was the Fire Physicist agent. That th
 
 M0 branch triage — land stranded shared tests from hypothesis branches onto main, then close branches. M1 receipts re-home (reference/ vs runs/). M2 data/events packs. M3 one PR per live hypothesis into experiments/ with HYPOTHESIS.md. M4 orientation re-center: CLAUDE.md spine-rules + per-experiment context files; merge duplicate CI workflows; fix the AGENTS.md ghost (dispatch templates referenced a file that never existed). M5 feature/receipt extractions (the two refactors), heavy lane. Naming hygiene rider: audit-finding IDs get an `F-` prefix henceforth; `H-` codes belong to gate rules alone.
 
+## Implementation status (as of the final honesty sweep, 2026-07-08)
+
+Honest ledger of which decisions are real (merged, machine-enforced where the decision calls for it) versus deferred or blocked. A gap listed here is tracked, not silent.
+
+Real today:
+
+- **Decision 1** (spine): `src/` + gate-entrypoint `scripts/` + `data/` manifests + `receipts/reference/` all committed; the heavy-lane rule is declared in `.github/PULL_REQUEST_TEMPLATE.md`.
+- **Decision 2** (event packs, M2): `data/events/{camp2018,la2025,marshall2021}/`, each with its own `MANIFEST.sha256`.
+- **Decision 3** (experiments additive on main, M3): `experiments/{fhsz-audit,model-validation-receipts,wrc-enrichment}/`, each with `HYPOTHESIS.md`, registered in `experiments/LEDGER.md`; one kill executed with its postmortem in `attic/smoke-exposure/`.
+- **Decision 4** (one-way dependency law): machine-enforced by the AST test `tests/test_dependency_law.py`.
+- **Decision 5** (receipts split, M1): `receipts/reference/` (gate-enforced, receipt_history supersession) vs `receipts/runs/` (receipt.json + `TRACES.sha256`; bulky traces hashed, not tracked).
+- **Decision 6** (lanes from files touched): declared as the mandatory lane checklist in the PR template and enforced by the external review gate (rule H2); there is no in-repo test for it, by design.
+- **Decision 7** (the two extractions + harness parameterization, M5): `src/features/` (assembly, leakage), shared receipt writer/verifier `src/receipts.py`, and `SealedRunConfig` carrying model/prompts/toolset/temperature as config.
+- **Decision 8** (no products pre-bridge): no `products/` directory exists; hypotheses live only in `experiments/` + `LEDGER.md`.
+- **Decision 9** (fetch spine): `src/fetch/` landed as a first-class spine package; its full scope is governed by ADR-002 (see that ADR's own ledger).
+- **Decision 10** (harvest rule): encoded as a mandatory checklist section in the PR template — review-enforced, not machine-enforced.
+- **Decision 11** (business-shape guard): a decision-gate process rule; nothing to enforce in code until an externalization proposal exists.
+- Migration M0/M1/M2/M3/M5 done (see above); naming-hygiene rider (`F-` prefixes for audit findings) adopted in subsequent audit docs.
+
+Deferred / blocked, tracked:
+
+- **M4, "merge duplicate CI workflows" — NOT done.** `tests.yml` and `gis-cross-check.yml` still duplicate the ruff+pytest steps. Blocked twice over: both job names (`ruff-and-pytest`, `Ruff, pytest, and GIS audit report`) are required branch-protection contexts on `main`, and the push token lacks the `workflow` scope, so no PR from the agent environment can modify `.github/workflows/**`. Founder action: update the required-contexts list in branch protection, then land the merged workflow from an admin-scoped push. The same constraint blocks extending the workflows' hardcoded pip list (no pyyaml on CI), so `scripts/run_plan.py` and `scripts/scout_acquisition.py` are optional-dependency-skipped in the entrypoint import-smoke test on CI while still enforced on environments that have it. The rest of M4 (CLAUDE.md spine rules, AGENTS.md ghost fix, PR template re-center) is done.
+
 ## Consequences
 
 New hypotheses cost a directory; killed ones cost a deletion PR; the gate spends its quota where errors compound; agents cold-start into a layout whose shape states the business truth: the lab is the spine, everything else is a lens.
