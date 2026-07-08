@@ -52,7 +52,7 @@ Real today:
 
 Deferred / blocked, tracked:
 
-- **M4, "merge duplicate CI workflows" — NOT done.** `tests.yml` and `gis-cross-check.yml` still duplicate the ruff+pytest steps. Blocked twice over: both job names (`ruff-and-pytest`, `Ruff, pytest, and GIS audit report`) are required branch-protection contexts on `main`, and the push token lacks the `workflow` scope, so no PR from the agent environment can modify `.github/workflows/**`. Founder action: update the required-contexts list in branch protection, then land the merged workflow from an admin-scoped push. The rest of M4 (CLAUDE.md spine rules, AGENTS.md ghost fix, PR template re-center) is done.
+- **M4, "merge duplicate CI workflows" — NOT done.** `tests.yml` and `gis-cross-check.yml` still duplicate the ruff+pytest steps. Blocked twice over: both job names (`ruff-and-pytest`, `Ruff, pytest, and GIS audit report`) are required branch-protection contexts on `main`, and the push token lacks the `workflow` scope, so no PR from the agent environment can modify `.github/workflows/**`. Founder action: update the required-contexts list in branch protection, then land the merged workflow from an admin-scoped push. The same constraint blocks extending the workflows' hardcoded pip list (no pyyaml on CI), so `scripts/run_plan.py` and `scripts/scout_acquisition.py` are optional-dependency-skipped in the entrypoint import-smoke test on CI while still enforced on environments that have it. The rest of M4 (CLAUDE.md spine rules, AGENTS.md ghost fix, PR template re-center) is done.
 
 ## Consequences
 
