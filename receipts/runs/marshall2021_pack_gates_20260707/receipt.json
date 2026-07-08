@@ -2,10 +2,10 @@
   "all_deciding_gates_pass": true,
   "command": "scripts/marshall_pack_gates.py",
   "environment": {
-    "cwd": "/private/tmp/bench-wt-p2",
-    "executable": "/Users/suryatejaadluri/repos/agent-fire-physicist/.venv/bin/python",
-    "platform": "macOS-15.6-arm64-arm-64bit",
-    "python": "3.11.14 (main, Oct  9 2025, 16:16:55) [Clang 17.0.0 (clang-1700.6.3.2)]"
+    "cwd": "/Users/jarvis-ops/agent-fire-physicist",
+    "executable": "/Users/jarvis-ops/agent-fire-physicist/.venv/bin/python",
+    "platform": "macOS-26.3-arm64-arm-64bit",
+    "python": "3.11.9 (main, Apr  1 2026, 15:10:12) [Clang 17.0.0 (clang-1700.6.4.2)]"
   },
   "event": "marshall2021",
   "gates": [
@@ -119,10 +119,10 @@
     },
     {
       "bounds_wgs84": [
-        -105.31228,
-        39.90996,
-        -105.088,
-        40.02004
+        -105.31417,
+        39.89543,
+        -105.08615,
+        40.03455
       ],
       "crs": "EPSG:5070",
       "detail": "crs EPSG:5070; dtype int16; covers bbox True; values [91.00, 189.00] within plausible [-9999.0, 300.0]: True; nodata 0.00%",
@@ -190,11 +190,11 @@
       "status": "PASS"
     }
   ],
-  "generated_at": "2026-07-07T15:06:00.271729+00:00",
-  "git_commit": "9347f49c40964070db5397e68ecb2df6abe979f0",
+  "generated_at": "2026-07-07T23:44:31.946964+00:00",
+  "git_commit": "3bff53fd4f3232191e8eaaeb33d97806b23e707e",
   "kind": "pack_acceptance_gates",
   "pack_manifest": "data/events/marshall2021/MANIFEST.sha256",
-  "pack_manifest_sha256": "86839887e3b1923d7a881950eb7ffad2d65f753e0f4dd210a6940eb1cfd18ac1",
+  "pack_manifest_sha256": "8492b46a401ec2755fd7ed88bd3b2335537bb96ccae7778b3048d9fb595bb9c3",
   "prereg": "prereg-w1-fourth-fire-w5-next-receipt-2026-07-07 (W1-04 \u00a71.4)",
   "schema": "pack_acceptance_gates_v1",
   "scope_note": "Data-quality gates only. The enrichment analysis (AUC deltas, blends) is pre-registered as post-bridge and is NOT run here."
