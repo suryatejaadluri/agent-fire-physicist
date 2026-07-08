@@ -22,6 +22,7 @@ Gates (prereg W1-04 §1.4):
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import sys
@@ -313,13 +314,18 @@ def gate_g3(results: list[dict[str, Any]]) -> None:
         )
 
 
-def gate_g4(results: list[dict[str, Any]]) -> str:
-    manifest_path = PACK_DIR / "MANIFEST.sha256"
+def _manifest_entries() -> dict[str, str]:
     entries: dict[str, str] = {}
-    for line in manifest_path.read_text(encoding="utf-8").splitlines():
+    for line in (PACK_DIR / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
         if line.strip():
             digest, rel = line.split(maxsplit=1)
             entries[rel.strip()] = digest
+    return entries
+
+
+def gate_g4(results: list[dict[str, Any]]) -> str:
+    manifest_path = PACK_DIR / "MANIFEST.sha256"
+    entries = _manifest_entries()
     mismatched = []
     missing = []
     for rel, digest in sorted(entries.items()):
@@ -342,7 +348,36 @@ def gate_g4(results: list[dict[str, Any]]) -> str:
     return receipts.sha256_file(manifest_path)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description=(
+            "marshall2021 pack acceptance gates (prereg W1-04 §1.4, G1-G4) -- "
+            "data quality only, run after lock_pack against the locked event "
+            "pack. Writes a receipt binding the pack manifest hash. No score, "
+            "no blend, no AUC: the pre-registered enrichment analysis is "
+            "post-bridge and needs the founder's signed result-claiming PR."
+        )
+    )
+    parser.parse_args(argv)
+
+    manifest_path = PACK_DIR / "MANIFEST.sha256"
+    if not manifest_path.is_file():
+        print(
+            f"REFUSED: no locked marshall2021 pack manifest at {manifest_path} -- "
+            "run scripts/run_plan.py + lock_pack first",
+            file=sys.stderr,
+        )
+        return 2
+    absent = [rel for rel in _manifest_entries() if not (REPO_ROOT / rel).is_file()]
+    if absent:
+        print(
+            f"REFUSED: {len(absent)} of {len(_manifest_entries())} manifest-listed pack "
+            f"files are absent under {PACK_DIR} (locked data is not committed to git; "
+            f"restore the pack before running gates). First missing: {absent[0]}",
+            file=sys.stderr,
+        )
+        return 2
+
     results: list[dict[str, Any]] = []
     gate_g1(results)
     gate_g2(results)
