@@ -16,16 +16,17 @@
     "data/events/summit2026/footprints/california_footprints_v2.geojson.zip": "e4dfe518311a1aaa0e0d5ece98f1b09feca3ba3e6461d2ca76abc3bc52aa0f86",
     "data/events/summit2026/footprints/summit_footprints_prefire.geojson": "bd593bb71b4395edc29edcff563096b144b963543ac11afde36c097d1aff8d64",
     "data/events/summit2026/perimeter/summit_wfigs_perimeter.geojson": "c81535656996e80811195bb966b18ea77137758fc80d9d51cb80894dea2a8592",
+    "data/events/summit2026/rasters/summit_dem_glo30.tif": "e14c164c62f40a1a8867818709a1611af3722a41164e50bb56fa15c4e2119286",
     "data/events/summit2026/rasters/summit_fbfm40_lf2024.tif": "5b99ff14bdb17938efc7f7501792500cb9d941e7c3cee9e5e2478e72dbe66dfe",
     "data/events/summit2026/rasters/summit_ndvi_pre.tif": "0ccf2ee00795a48525a67b230753deec7d664a9b66d70b26da176250801082d7"
   },
-  "generated_at": "2026-07-15T09:12:14.024930+00:00",
-  "git_commit": "5af5a98e4e2bf1095f52512e7653b38de78212a0",
+  "generated_at": "2026-07-15T09:37:28.581108+00:00",
+  "git_commit": "b0b4163d29d1a2d189cedbf8568484bdc12f9f32",
   "kind": "acquisition_pack",
   "pack_manifest": "data/events/summit2026/MANIFEST.sha256",
-  "pack_manifest_sha256": "def2e2d6789787a1d28ef7ab05d6de503465e528fa35a7f626bd31c7b7338503",
+  "pack_manifest_sha256": "8ea92b9356b3a6cb73e18b238cf55581febb0b21ed49c47d4bd73ecdcb7db3f4",
   "plan_path": "/Users/suryatejaadluri/repos/agent-fire-physicist/data/events/summit2026/PLAN.yaml",
-  "plan_sha256": "fcf050c15c7e64834793d86a82a877c63f79d15af02d3f5cd0f5bdd30c26a734",
+  "plan_sha256": "c76e3f3e45fb5ab11b786dc152f3ac11227f80b838af0bfb157bc44817b3af1f",
   "records": [
     {
       "checks": [
@@ -73,7 +74,7 @@
           "transport": "parallel HTTP range requests from the same registered endpoint (drill acquire.py); the registered URL throttles a single stream below the executor timeout. Bytes are byte-identical to a plain GET; only the transport differs."
         },
         "license": "Open Data Commons Open Database License (ODbL) v1.0, per microsoft/USBuildingFootprints. Attribution required.",
-        "retrieved_at": "2026-07-15T09:08:58+00:00",
+        "retrieved_at": "2026-07-15T09:32:29+00:00",
         "source_id": "microsoft_us_building_footprints_v2",
         "upstream_version": null,
         "urls": [
@@ -165,6 +166,74 @@
         "upstream_version": null,
         "urls": [
           "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Interagency_Perimeters/FeatureServer/0"
+        ]
+      }
+    },
+    {
+      "checks": [
+        {
+          "detail": "no declared service CRS on the provenance",
+          "name": "crs:summit_dem_glo30.tif",
+          "status": "SKIP"
+        },
+        {
+          "detail": "float32",
+          "name": "dtype:summit_dem_glo30.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "0.0000 <= 0.5",
+          "name": "nodata_fraction:summit_dem_glo30.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "raster bounds (-118.00014, 34.00014, -117.00014, 35.00014) vs request envelope (-117.75, 34.35, -117.6, 34.48) in EPSG:4326",
+          "name": "bbox_coverage:summit_dem_glo30.tif",
+          "status": "PASS"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/summit2026/rasters/summit_dem_glo30.tif": "e14c164c62f40a1a8867818709a1611af3722a41164e50bb56fa15c4e2119286"
+      },
+      "outputs": [
+        "rasters/summit_dem_glo30.tif"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -117.75,
+          34.35,
+          -117.6,
+          34.48
+        ],
+        "params": {
+          "endpoint_params": {
+            "tile": "Copernicus_DSM_COG_10_N34_00_W118_00_DEM"
+          },
+          "fetch": {}
+        },
+        "resolution_m": null,
+        "source_id": "copernicus_dem_glo30",
+        "time_window_utc": [
+          "2021-01-01T00:00:00+00:00",
+          "2026-07-09T23:59:59+00:00"
+        ],
+        "variable": "dem"
+      },
+      "request_id": "summit_dem_glo30",
+      "status": "fetched",
+      "temporal_class": "forecast_clean",
+      "upstream": {
+        "extra": {
+          "bytes": 39978922,
+          "http_status": 200
+        },
+        "license": "Copernicus DEM is free and open (ESA / European Commission). Attribution: Produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA. Mirrored on the AWS Registry of Open Data (bucket copernicus-dem-30m).",
+        "retrieved_at": "2026-07-15T09:34:56+00:00",
+        "source_id": "copernicus_dem_glo30",
+        "upstream_version": null,
+        "urls": [
+          "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N34_00_W118_00_DEM/Copernicus_DSM_COG_10_N34_00_W118_00_DEM.tif"
         ]
       }
     },

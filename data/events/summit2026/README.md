@@ -34,7 +34,8 @@ give the same ranking.
 The forecast's integrity rests on what is *absent*. This pack was built without,
 and contains none of, the following — and that is verifiable from
 `MANIFEST.sha256`, which lists only pre-fire footprints, LANDFIRE fuel, pre-fire
-NDVI, and the perimeter used solely to slice the study area:
+NDVI, a dated static elevation model, and the perimeter used solely to slice the
+study area:
 
 - CAL FIRE / DINS structure **damage inspections** for this fire;
 - any **post-ignition satellite or aerial imagery** of the structures;
@@ -102,16 +103,25 @@ Included (all `forecast_clean`):
 - **Pre-fire vegetation greenness (NDVI)** — Sentinel-2 satellite image from
   2026-07-06 (four days before ignition; 0.04% cloud). Greener/drier vegetation
   changes a building's exposure.
+- **Elevation / terrain (slope and aspect)** — Copernicus DEM GLO-30, a *dated,
+  static* global elevation model (2021 public edition; the underlying terrain was
+  measured around 2010–2015). Because it is a fixed, dated edition — not a live
+  service — the law can prove it predates the fire, so it is allowed. This matters:
+  the Summit Fire is in the San Gabriel Mountains, where slope is one of the
+  strongest drivers of fire behaviour, and running flat-terrain would badly
+  understate exposure on steep ground. One technical note recorded for honesty:
+  the model's slope math assumes a 30-metre pixel, and this global model's pixels
+  are 30 metres north–south but slightly less east–west at this latitude, so the
+  slopes are a close approximation rather than exact.
 
 Deliberately left out (honesty over coverage — a smaller honest forecast beats a
 bigger tainted one):
 
 - **Tree canopy** — the registered service mixes many years (1985–2024) and the
   deterministic fetcher cannot cleanly pick a single pre-fire edition to prove,
-  so we omitted it; the model uses a neutral canopy default.
-- **Elevation / terrain** — the only registered elevation source is a live
-  service the law cannot prove predates the fire, so we omitted it; the model
-  runs flat-terrain (no slope wind-acceleration).
+  so we omitted it; the model uses a neutral canopy default. (Canopy is a
+  secondary driver, so this costs the forecast far less than dropping terrain
+  would have.)
 
 Weather (wind):
 

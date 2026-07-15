@@ -11,9 +11,10 @@ this is the repository's deterministic "forecast lane" (the same
   * the pre-fire building footprints (the things we rank),
   * the fire's ignition point (to measure distance-decay of exposure),
   * the NWS wind FORECAST for the days ahead (as scalar wind parameters), and
-  * the forecast-clean landscape layers in the locked pack (LANDFIRE fuel and
-    pre-fire Sentinel-2 NDVI); elevation and canopy are absent by design and the
-    engine falls back to neutral defaults for them.
+  * the forecast-clean landscape layers in the locked pack (LANDFIRE fuel,
+    pre-fire Sentinel-2 NDVI, and a dated static Copernicus GLO-30 elevation
+    model that restores slope/aspect physics); canopy is absent by design and
+    the engine falls back to a neutral default for it.
 
 Before scoring, every locked pack file handed to the engine is passed through
 ``assert_forecast_admissible`` — the temporal-admission law — so the run REFUSES
@@ -60,6 +61,7 @@ OUT_DIR = Path(__file__).resolve().parent / "outputs"
 FOOTPRINTS = PACK / "footprints" / "summit_footprints_prefire.geojson"
 FUEL = PACK / "rasters" / "summit_fbfm40_lf2024.tif"
 NDVI = PACK / "rasters" / "summit_ndvi_pre.tif"
+DEM = PACK / "rasters" / "summit_dem_glo30.tif"
 
 # Scope + weather facts, pinned from the live public feeds on 2026-07-15.
 # Ignition point: NIFC WFIGS Incident Locations (current), IRWIN
@@ -110,7 +112,7 @@ def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     # 1) Prove every engine input is forecast_clean before touching the engine.
-    engine_inputs = [FOOTPRINTS, FUEL, NDVI]
+    engine_inputs = [FOOTPRINTS, DEM, FUEL, NDVI]
     assert_forecast_admissible(engine_inputs)
     classes = acquisition_temporal_classes("summit2026")
     admission = {
@@ -126,7 +128,7 @@ def main() -> int:
     parcels = parcels.to_crs("EPSG:4326")
     print(f"buildings in study area: {len(parcels)}")
 
-    rasters = load_rasters({"dem": None, "fuel": FUEL, "canopy": None, "ndvi": NDVI})
+    rasters = load_rasters({"dem": DEM, "fuel": FUEL, "canopy": None, "ndvi": NDVI})
 
     # 3) Primary forecast lane: canonical perimeter-blind, distance-decay only
     #    (use_wind_cone=False) -- the same lane as the Camp Fire headline receipt.
@@ -162,6 +164,8 @@ def main() -> int:
         "vegetation_dryness": primary["vegetation_dryness"].values,
         "n_within_30m": primary["n_within_30m"].values,
         "cascade_potential": primary["cascade_potential"].values,
+        "terrain_wind_multiplier": primary["terrain_wind_multiplier"].values,
+        "effective_wind_speed_kmh": primary["effective_wind_speed"].values,
         "intensity_score_windcone": windcone["intensity_score"].values,
         "wind_cone_exposure": windcone["wind_cone_exposure"].values,
     })
@@ -209,8 +213,8 @@ def main() -> int:
                 "This pack deliberately contains NO outcome information. Its "
                 "integrity rests on that abstention being verifiable from the pack "
                 "MANIFEST.sha256 (the only files are pre-fire footprints, LANDFIRE "
-                "fuel, pre-fire NDVI, and the perimeter used solely to slice the "
-                "study area)."
+                "fuel, pre-fire NDVI, a dated static elevation model, and the "
+                "perimeter used solely to slice the study area)."
             ),
             "deliberately_not_fetched": [
                 "CAL FIRE / DINS structure damage inspections for this fire",
@@ -258,8 +262,14 @@ def main() -> int:
                 "Summit-specific calibration exists, so the documented default "
                 "is used. No model is fit; no post-fire field is read."
             ),
+            "terrain": (
+                "Copernicus DEM GLO-30 (dated static 2021 edition, forecast_clean) "
+                "restores slope/aspect physics -- a first-order driver in the San "
+                "Gabriel Mountains. Native EPSG:4326 float32 ~30 m; slope/aspect use "
+                "a fixed 30 m cell size, a close approximation with minor east-west "
+                "foreshortening by cos(latitude)."
+            ),
             "absent_layers": {
-                "elevation_terrain": "no forecast-clean 3DEP source; flat-terrain default",
                 "canopy_cover": "NLCD TCC service multitemporal, not cleanly pinnable; 30% default",
             },
         },
