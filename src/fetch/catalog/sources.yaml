@@ -86,7 +86,19 @@ landfire_fbfm40:
     (docs/DATA_STANDARD.md license notes).
   temporal:
     model: revisioned
-    version_published: null  # LF2024 release date not recorded by the harvested script
+    # Pinned by the summit2026 live-forecast drill (2026-07-15). The LANDFIRE
+    # 2024 Update (capability year 2024, disturbances through FY2024) rolled
+    # out across CONUS through 2025 (CONUS-SW GeoArea, which covers southern
+    # California, released May 2025 per landfire.gov/data/lf2024); a ver. 2.0
+    # revision published March 2026 (USGS ScienceBase item 676eeb9e). Both
+    # revisions predate any 2026-summer ignition, so LF2024 is forecast_clean
+    # for a July 2026 event. Pinned to the LATER bound (2026-03-01) so
+    # availability is never over-claimed: whichever LF2024 revision the
+    # ImageServer serves, it became available on or before this date, which is
+    # still strictly before the Summit Fire ignition (2026-07-10). la2025
+    # (a Jan-2025 event) also reads this source; LF2024 is likewise pre-fire
+    # there, so this pin only makes both packs' fuel honestly forecast_clean.
+    version_published: "2026-03-01T00:00:00+00:00"
   negative_control: TODO
   replayable: false
   harvested_from: [scripts/acquire/la_fires.py]

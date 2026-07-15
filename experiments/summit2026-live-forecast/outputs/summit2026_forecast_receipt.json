@@ -1,0 +1,306 @@
+{
+  "kind": "summit2026_live_forecast",
+  "what_this_is": "A pre-outcome, perimeter-blind building-exposure forecast for the Summit Fire (Los Angeles County, CA), produced 2026-07-15 while the fire is still active and before any building damage outcomes are published. The commit timestamp and the pack fingerprints are the proof that this forecast predates the outcomes.",
+  "generated_at_utc": "2026-07-15T09:15:39.103898+00:00",
+  "git_commit": "5af5a98e4e2bf1095f52512e7653b38de78212a0",
+  "pack": "data/events/summit2026",
+  "pack_manifest_sha256": "def2e2d6789787a1d28ef7ab05d6de503465e528fa35a7f626bd31c7b7338503",
+  "plan_sha256": "fcf050c15c7e64834793d86a82a877c63f79d15af02d3f5cd0f5bdd30c26a734",
+  "temporal_admission": {
+    "checked_inputs": [
+      "data/events/summit2026/footprints/summit_footprints_prefire.geojson",
+      "data/events/summit2026/rasters/summit_fbfm40_lf2024.tif",
+      "data/events/summit2026/rasters/summit_ndvi_pre.tif"
+    ],
+    "classes": {
+      "data/events/summit2026/footprints/summit_footprints_prefire.geojson": "forecast_clean",
+      "data/events/summit2026/rasters/summit_fbfm40_lf2024.tif": "forecast_clean",
+      "data/events/summit2026/rasters/summit_ndvi_pre.tif": "forecast_clean"
+    },
+    "result": "PASS: all engine inputs forecast_clean"
+  },
+  "ignition": {
+    "feed": "NIFC WFIGS Incident Locations (current)",
+    "irwin_id": "{5A2DB248-4450-48D2-925C-0B1404F927A8}",
+    "fire_discovery_datetime_utc": "2026-07-10T19:48:05Z",
+    "lon": -117.68601,
+    "lat": 34.45499
+  },
+  "wind": {
+    "source": "NWS LOX gridpoint forecast api.weather.gov/gridpoints/LOX/178,58",
+    "generated_utc": "2026-07-15T08:33:53Z",
+    "forecast_periods_summary": [
+      "Overnight: W 5-10 mph",
+      "Wed: WNW 5 mph",
+      "Wed night: SW 0-5 mph",
+      "Thu: SSW 0-10 mph",
+      "Thu night: SSW 5-10 mph",
+      "Fri: S 5 mph"
+    ],
+    "wind_dir_deg_from": 292.5,
+    "wind_speed_kmh": 16.0,
+    "note": "A weather FORECAST issued during the fire; it is forward-looking and contains no building-damage-outcome information, so it is not leakage."
+  },
+  "engine": {
+    "lane": "forecast (perimeter-blind); src.engine.forecast.score_forecast_exposure",
+    "primary_leg": "ignition_point_only (use_wind_cone=False)",
+    "sensitivity_leg": "ignition_wind_cone (use_wind_cone=True)",
+    "origin_decay_m": 6300.0,
+    "wind_cone_half_angle_deg": 45.0,
+    "origin_decay_note": "ORIGIN_DECAY_M is the engine's default spotting-distance prior (derived from the Camp Fire max spotting distance); no Summit-specific calibration exists, so the documented default is used. No model is fit; no post-fire field is read.",
+    "absent_layers": {
+      "elevation_terrain": "no forecast-clean 3DEP source; flat-terrain default",
+      "canopy_cover": "NLCD TCC service multitemporal, not cleanly pinnable; 30% default"
+    }
+  },
+  "buildings_scored": 5322,
+  "score_summary": {
+    "intensity_score_max": 0.2567955640084498,
+    "intensity_score_mean": 0.12733796185567012,
+    "intensity_score_min": 0.08615516363395159
+  },
+  "outcomes_known_at_forecast_time": false,
+  "ranked_output_csv": "experiments/summit2026-live-forecast/outputs/summit2026_building_exposure_ranked.csv",
+  "top_20_buildings": [
+    {
+      "rank": 1,
+      "building_index": 849,
+      "lon": -117.6928948698,
+      "lat": 34.4572854415,
+      "intensity_score": 0.256795564,
+      "distance_to_ignition_m": 679.7001125123,
+      "fuel_model": 9,
+      "vegetation_dryness": 0.9,
+      "cascade_potential": 0.0,
+      "rank_windcone": 175
+    },
+    {
+      "rank": 2,
+      "building_index": 4016,
+      "lon": -117.6933357173,
+      "lat": 34.4571290502,
+      "intensity_score": 0.2558978514,
+      "distance_to_ignition_m": 711.2856348353,
+      "fuel_model": 121,
+      "vegetation_dryness": 0.9,
+      "cascade_potential": 0.0,
+      "rank_windcone": 192
+    },
+    {
+      "rank": 3,
+      "building_index": 4750,
+      "lon": -117.6845903076,
+      "lat": 34.4397041996,
+      "intensity_score": 0.2299090964,
+      "distance_to_ignition_m": 1701.6940283787,
+      "fuel_model": 9,
+      "vegetation_dryness": 0.9,
+      "cascade_potential": 0.0,
+      "rank_windcone": 510
+    },
+    {
+      "rank": 4,
+      "building_index": 4445,
+      "lon": -117.6747930014,
+      "lat": 34.4410368348,
+      "intensity_score": 0.2123617595,
+      "distance_to_ignition_m": 1858.2716133553,
+      "fuel_model": 121,
+      "vegetation_dryness": 0.9,
+      "cascade_potential": 0.0,
+      "rank_windcone": 2049
+    },
+    {
+      "rank": 5,
+      "building_index": 1828,
+      "lon": -117.7091865,
+      "lat": 34.464082,
+      "intensity_score": 0.2084457238,
+      "distance_to_ignition_m": 2348.9093173381,
+      "fuel_model": 9,
+      "vegetation_dryness": 0.9,
+      "cascade_potential": 0.1448201705,
+      "rank_windcone": 964
+    },
+    {
+      "rank": 6,
+      "building_index": 851,
+      "lon": -117.7093611857,
+      "lat": 34.4641465806,
+      "intensity_score": 0.2080633064,
+      "distance_to_ignition_m": 2366.4237691948,
+      "fuel_model": 121,
+      "vegetation_dryness": 0.9,
+      "cascade_potential": 0.1448201705,
+      "rank_windcone": 976
+    },
+    {
+      "rank": 7,
+      "building_index": 1225,
+      "lon": -117.7095171548,
+      "lat": 34.4535871625,
+      "intensity_score": 0.2054607713,
+      "distance_to_ignition_m": 2157.211521981,
+      "fuel_model": 9,
+      "vegetation_dryness": 0.9,
+      "cascade_potential": 0.0,
+      "rank_windcone": 1039
+    },
+    {
+      "rank": 8,
+      "building_index": 4537,
+      "lon": -117.7089977298,
+      "lat": 34.4596727285,
+      "intensity_score": 0.2052370162,
+      "distance_to_ignition_m": 2167.1457551464,
+      "fuel_model": 9,
+      "vegetation_dryness": 0.9,
+      "cascade_potential": 0.0,
+      "rank_windcone": 1045
+    },
+    {
+      "rank": 9,
+      "building_index": 3211,
+      "lon": -117.710172,
+      "lat": 34.4545495,
+      "intensity_score": 0.2042303591,
+      "distance_to_ignition_m": 2212.0364100201,
+      "fuel_model": 122,
+      "vegetation_dryness": 0.9,
+      "cascade_potential": 0.0,
+      "rank_windcone": 1068
+    },
+    {
+      "rank": 10,
+      "building_index": 4014,
+      "lon": -117.6590877458,
+      "lat": 34.4547724302,
+      "intensity_score": 0.2031213882,
+      "distance_to_ignition_m": 2464.2478413393,
+      "fuel_model": 121,
+      "vegetation_dryness": 0.9,
+      "cascade_potential": 0.0883136597,
+      "rank_windcone": 741
+    },
+    {
+      "rank": 11,
+      "building_index": 3018,
+      "lon": -117.6592446049,
+      "lat": 34.454765698,
+      "intensity_score": 0.2031113513,
+      "distance_to_ignition_m": 2449.8992738427,
+      "fuel_model": 121,
+      "vegetation_dryness": 0.9,
+      "cascade_potential": 0.0819448613,
+      "rank_windcone": 744
+    },
+    {
+      "rank": 12,
+      "building_index": 4945,
+      "lon": -117.7109761544,
+      "lat": 34.4546206087,
+      "intensity_score": 0.2025990012,
+      "distance_to_ignition_m": 2285.4643558201,
+      "fuel_model": 9,
+      "vegetation_dryness": 0.9,
+      "cascade_potential": 0.0,
+      "rank_windcone": 1116
+    },
+    {
+      "rank": 13,
+      "building_index": 4444,
+      "lon": -117.6589480571,
+      "lat": 34.4548252524,
+      "intensity_score": 0.2021974843,
+      "distance_to_ignition_m": 2476.9808085901,
+      "fuel_model": 9,
+      "vegetation_dryness": 0.9,
+      "cascade_potential": 0.07529773,
+      "rank_windcone": 779
+    },
+    {
+      "rank": 14,
+      "building_index": 3212,
+      "lon": -117.711151337,
+      "lat": 34.4562081678,
+      "intensity_score": 0.2021669646,
+      "distance_to_ignition_m": 2305.0562248585,
+      "fuel_model": 121,
+      "vegetation_dryness": 0.9,
+      "cascade_potential": 0.0,
+      "rank_windcone": 1125
+    },
+    {
+      "rank": 15,
+      "building_index": 5319,
+      "lon": -117.661278987,
+      "lat": 34.4491931851,
+      "intensity_score": 0.2011067084,
+      "distance_to_ignition_m": 2353.393105612,
+      "fuel_model": 9,
+      "vegetation_dryness": 0.9,
+      "cascade_potential": 0.0,
+      "rank_windcone": 28
+    },
+    {
+      "rank": 16,
+      "building_index": 2582,
+      "lon": -117.7087495,
+      "lat": 34.465969,
+      "intensity_score": 0.1998409808,
+      "distance_to_ignition_m": 2411.5905350511,
+      "fuel_model": 122,
+      "vegetation_dryness": 0.9,
+      "cascade_potential": 0.0,
+      "rank_windcone": 1169
+    },
+    {
+      "rank": 17,
+      "building_index": 5042,
+      "lon": -117.6593178057,
+      "lat": 34.4541043697,
+      "intensity_score": 0.1991180644,
+      "distance_to_ignition_m": 2445.0692093833,
+      "fuel_model": 9,
+      "vegetation_dryness": 0.9,
+      "cascade_potential": 0.0,
+      "rank_windcone": 672
+    },
+    {
+      "rank": 18,
+      "building_index": 3213,
+      "lon": -117.7116679722,
+      "lat": 34.4488102111,
+      "intensity_score": 0.1990828831,
+      "distance_to_ignition_m": 2446.7052465861,
+      "fuel_model": 122,
+      "vegetation_dryness": 0.9,
+      "cascade_potential": 0.0,
+      "rank_windcone": 1182
+    },
+    {
+      "rank": 19,
+      "building_index": 205,
+      "lon": -117.6592560614,
+      "lat": 34.4536285395,
+      "intensity_score": 0.1989384331,
+      "distance_to_ignition_m": 2453.4162524053,
+      "fuel_model": 9,
+      "vegetation_dryness": 0.9,
+      "cascade_potential": 0.0,
+      "rank_windcone": 552
+    },
+    {
+      "rank": 20,
+      "building_index": 2117,
+      "lon": -117.6609978173,
+      "lat": 34.4466884851,
+      "intensity_score": 0.1986251186,
+      "distance_to_ignition_m": 2468.0025560867,
+      "fuel_model": 121,
+      "vegetation_dryness": 0.9,
+      "cascade_potential": 0.0,
+      "rank_windcone": 1
+    }
+  ]
+}

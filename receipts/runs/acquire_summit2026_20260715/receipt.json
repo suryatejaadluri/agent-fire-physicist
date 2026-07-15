@@ -1,0 +1,359 @@
+{
+  "command": "experiments/summit2026-live-forecast/acquire.py --footprints-zip /tmp/ca_stable.zip --lock",
+  "complete": true,
+  "environment": {
+    "cwd": "/Users/suryatejaadluri/repos/agent-fire-physicist",
+    "executable": "/Users/suryatejaadluri/repos/agent-fire-physicist/.venv/bin/python",
+    "platform": "macOS-15.6-arm64-arm-64bit",
+    "python": "3.11.14 (main, Oct  9 2025, 16:16:55) [Clang 17.0.0 (clang-1700.6.3.2)]"
+  },
+  "event": "summit2026",
+  "event_window": [
+    "2026-07-10T00:00:00+00:00",
+    "2026-07-22T23:59:59+00:00"
+  ],
+  "files": {
+    "data/events/summit2026/footprints/california_footprints_v2.geojson.zip": "e4dfe518311a1aaa0e0d5ece98f1b09feca3ba3e6461d2ca76abc3bc52aa0f86",
+    "data/events/summit2026/footprints/summit_footprints_prefire.geojson": "bd593bb71b4395edc29edcff563096b144b963543ac11afde36c097d1aff8d64",
+    "data/events/summit2026/perimeter/summit_wfigs_perimeter.geojson": "c81535656996e80811195bb966b18ea77137758fc80d9d51cb80894dea2a8592",
+    "data/events/summit2026/rasters/summit_fbfm40_lf2024.tif": "5b99ff14bdb17938efc7f7501792500cb9d941e7c3cee9e5e2478e72dbe66dfe",
+    "data/events/summit2026/rasters/summit_ndvi_pre.tif": "0ccf2ee00795a48525a67b230753deec7d664a9b66d70b26da176250801082d7"
+  },
+  "generated_at": "2026-07-15T09:12:14.024930+00:00",
+  "git_commit": "5af5a98e4e2bf1095f52512e7653b38de78212a0",
+  "kind": "acquisition_pack",
+  "pack_manifest": "data/events/summit2026/MANIFEST.sha256",
+  "pack_manifest_sha256": "def2e2d6789787a1d28ef7ab05d6de503465e528fa35a7f626bd31c7b7338503",
+  "plan_path": "/Users/suryatejaadluri/repos/agent-fire-physicist/data/events/summit2026/PLAN.yaml",
+  "plan_sha256": "fcf050c15c7e64834793d86a82a877c63f79d15af02d3f5cd0f5bdd30c26a734",
+  "records": [
+    {
+      "checks": [
+        {
+          "detail": "no verification lane for suffix '.zip'; bytes hashed only",
+          "name": "file_kind:california_footprints_v2.geojson.zip",
+          "status": "SKIP"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/summit2026/footprints/california_footprints_v2.geojson.zip": "e4dfe518311a1aaa0e0d5ece98f1b09feca3ba3e6461d2ca76abc3bc52aa0f86"
+      },
+      "outputs": [
+        "footprints/california_footprints_v2.geojson.zip"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -117.75,
+          34.35,
+          -117.6,
+          34.48
+        ],
+        "params": {
+          "endpoint_params": {
+            "state": "California"
+          },
+          "fetch": {}
+        },
+        "resolution_m": null,
+        "source_id": "microsoft_us_building_footprints_v2",
+        "time_window_utc": [
+          "2019-01-01T00:00:00+00:00",
+          "2021-03-27T23:59:59+00:00"
+        ],
+        "variable": "building_footprints"
+      },
+      "request_id": "summit_footprints",
+      "status": "resumed",
+      "temporal_class": "forecast_clean",
+      "upstream": {
+        "extra": {
+          "bytes": 466385561,
+          "http_status": 206,
+          "transport": "parallel HTTP range requests from the same registered endpoint (drill acquire.py); the registered URL throttles a single stream below the executor timeout. Bytes are byte-identical to a plain GET; only the transport differs."
+        },
+        "license": "Open Data Commons Open Database License (ODbL) v1.0, per microsoft/USBuildingFootprints. Attribution required.",
+        "retrieved_at": "2026-07-15T09:08:58+00:00",
+        "source_id": "microsoft_us_building_footprints_v2",
+        "upstream_version": null,
+        "urls": [
+          "https://minedbuildings.z5.web.core.windows.net/legacy/usbuildings-v2/California.geojson.zip"
+        ]
+      }
+    },
+    {
+      "checks": [
+        {
+          "detail": "1",
+          "name": "feature_count:summit_wfigs_perimeter.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "1 valid",
+          "name": "geometry_validity:summit_wfigs_perimeter.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "coordinate envelope (-117.70864, 34.40086, -117.67214, 34.45198)",
+          "name": "crs:summit_wfigs_perimeter.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "envelope (-117.70864, 34.40086, -117.67214, 34.45198) vs request (-117.75, 34.35, -117.6, 34.48)",
+          "name": "bbox_intersects:summit_wfigs_perimeter.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "found ['Polygon'], allowed ['MultiPolygon', 'Polygon']",
+          "name": "geometry_type:summit_wfigs_perimeter.geojson",
+          "status": "PASS"
+        },
+        {
+          "detail": "variable pins no required fields",
+          "name": "schema:summit_wfigs_perimeter.geojson",
+          "status": "SKIP"
+        },
+        {
+          "detail": "5 fields clean",
+          "name": "post_fire_tokens:summit_wfigs_perimeter.geojson",
+          "status": "PASS"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/summit2026/perimeter/summit_wfigs_perimeter.geojson": "c81535656996e80811195bb966b18ea77137758fc80d9d51cb80894dea2a8592"
+      },
+      "outputs": [
+        "perimeter/summit_wfigs_perimeter.geojson"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -117.75,
+          34.35,
+          -117.6,
+          34.48
+        ],
+        "params": {
+          "endpoint_params": {
+            "service": "WFIGS_Interagency_Perimeters"
+          },
+          "fetch": {
+            "out_fields": "poly_IncidentName,poly_GISAcres,poly_DateCurrent,attr_IrwinID,attr_FireDiscoveryDateTime",
+            "where": "attr_IrwinID = '{5A2DB248-4450-48D2-925C-0B1404F927A8}'"
+          }
+        },
+        "resolution_m": null,
+        "source_id": "nifc_perimeter_history",
+        "time_window_utc": [
+          "2026-07-10T00:00:00+00:00",
+          "2026-07-22T23:59:59+00:00"
+        ],
+        "variable": "perimeter"
+      },
+      "request_id": "summit_perimeter",
+      "status": "resumed",
+      "temporal_class": "post_event_evaluation_only",
+      "upstream": {
+        "extra": {
+          "downloaded_count": 1,
+          "reported_count": 1,
+          "where": "attr_IrwinID = '{5A2DB248-4450-48D2-925C-0B1404F927A8}'"
+        },
+        "license": "Federal fire data requires source attribution and may have service-specific terms (docs/DATA_STANDARD.md license notes).",
+        "retrieved_at": "2026-07-15T09:01:46+00:00",
+        "source_id": "nifc_perimeter_history",
+        "upstream_version": null,
+        "urls": [
+          "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Interagency_Perimeters/FeatureServer/0"
+        ]
+      }
+    },
+    {
+      "checks": [
+        {
+          "detail": "declared=actual=EPSG:5070",
+          "name": "crs:summit_fbfm40_lf2024.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "int16",
+          "name": "dtype:summit_fbfm40_lf2024.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "0.0000 <= 0.5",
+          "name": "nodata_fraction:summit_fbfm40_lf2024.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "raster bounds (-1968099.99841, 1477199.54219, -1951486.7919, 1494472.47892) vs request envelope (-1968099.99841, 1477209.62371, -1951486.7919, 1494462.3974) in EPSG:5070",
+          "name": "bbox_coverage:summit_fbfm40_lf2024.tif",
+          "status": "PASS"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/summit2026/rasters/summit_fbfm40_lf2024.tif": "5b99ff14bdb17938efc7f7501792500cb9d941e7c3cee9e5e2478e72dbe66dfe"
+      },
+      "outputs": [
+        "rasters/summit_fbfm40_lf2024.tif"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -117.75,
+          34.35,
+          -117.6,
+          34.48
+        ],
+        "params": {
+          "endpoint_params": {},
+          "fetch": {
+            "cell_size_m": 30,
+            "pixel_type": "S16"
+          }
+        },
+        "resolution_m": null,
+        "source_id": "landfire_fbfm40",
+        "time_window_utc": [
+          "2025-01-01T00:00:00+00:00",
+          "2026-07-09T23:59:59+00:00"
+        ],
+        "variable": "fuel_model"
+      },
+      "request_id": "summit_fbfm40_lf2024",
+      "status": "resumed",
+      "temporal_class": "forecast_clean",
+      "upstream": {
+        "extra": {
+          "bbox_service_crs": "-1968099.9984085262,1477209.6237114533,-1951486.791904487,1494462.3974044372",
+          "bbox_wgs84": [
+            -117.75,
+            34.35,
+            -117.6,
+            34.48
+          ],
+          "nodata_note": "Preserve service nodata; do not recode missing coverage to zero.",
+          "service_name": "Landfire_LF2024/LF2024_FBFM40_CONUS",
+          "service_wkid": 5070,
+          "size": "554,576",
+          "source_url": "https://lfps.usgs.gov/arcgis/rest/services/Landfire_LF2024/LF2024_FBFM40_CONUS/ImageServer"
+        },
+        "license": "USGS/LANDFIRE public data generally allow broad use with attribution (docs/DATA_STANDARD.md license notes).",
+        "retrieved_at": "2026-07-15T09:01:49+00:00",
+        "source_id": "landfire_fbfm40",
+        "upstream_version": null,
+        "urls": [
+          "https://lfps.usgs.gov/arcgis/rest/services/Landfire_LF2024/LF2024_FBFM40_CONUS/ImageServer/exportImage"
+        ]
+      }
+    },
+    {
+      "checks": [
+        {
+          "detail": "declared=actual=EPSG:4326",
+          "name": "crs:summit_ndvi_pre.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "float32",
+          "name": "dtype:summit_ndvi_pre.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "0.0133 <= 0.5",
+          "name": "nodata_fraction:summit_ndvi_pre.tif",
+          "status": "PASS"
+        },
+        {
+          "detail": "raster bounds (-117.75116, 34.3491, -117.59911, 34.48083) vs request envelope (-117.75, 34.35, -117.6, 34.48) in EPSG:4326",
+          "name": "bbox_coverage:summit_ndvi_pre.tif",
+          "status": "PASS"
+        }
+      ],
+      "error": null,
+      "files": {
+        "derived/staging/summit2026/rasters/summit_ndvi_pre.tif": "0ccf2ee00795a48525a67b230753deec7d664a9b66d70b26da176250801082d7"
+      },
+      "outputs": [
+        "rasters/summit_ndvi_pre.tif"
+      ],
+      "request": {
+        "bbox_wgs84": [
+          -117.75,
+          34.35,
+          -117.6,
+          34.48
+        ],
+        "params": {
+          "endpoint_params": {},
+          "fetch": {
+            "cloud_cover_lt": 20,
+            "collection": "sentinel-2-l2a",
+            "datetime": "2026-05-15T00:00:00Z/2026-07-09T23:59:59Z"
+          }
+        },
+        "resolution_m": null,
+        "source_id": "planetary_computer_sentinel2_l2a",
+        "time_window_utc": [
+          "2026-05-15T00:00:00+00:00",
+          "2026-07-09T23:59:59+00:00"
+        ],
+        "variable": "ndvi_pre"
+      },
+      "request_id": "summit_ndvi_pre",
+      "status": "resumed",
+      "temporal_class": "forecast_clean",
+      "upstream": {
+        "extra": {
+          "cloud_cover_lt": 20.0,
+          "cloud_cover_selected": [
+            0.022923
+          ],
+          "collection": "sentinel-2-l2a",
+          "datetime": "2026-05-15T00:00:00Z/2026-07-09T23:59:59Z",
+          "items_found": 14,
+          "items_selected": [
+            "S2A_MSIL2A_20260519T183831_R027_T11SMU_20260520T024816"
+          ],
+          "mgrs_tiles": [
+            "11SMU"
+          ],
+          "service_wkid": 4326,
+          "version_published": "2026-05-20T02:48:16+00:00"
+        },
+        "license": "Sentinel data free under the Copernicus/ESA open licence (attribution: contains modified Copernicus Sentinel data); Planetary Computer mirror terms permit open use.",
+        "retrieved_at": "2026-07-15T09:02:35+00:00",
+        "source_id": "planetary_computer_sentinel2_l2a",
+        "upstream_version": "S2A_MSIL2A_20260519T183831_R027_T11SMU_20260520T024816",
+        "urls": [
+          "https://planetarycomputer.microsoft.com/api/stac/v1"
+        ]
+      }
+    }
+  ],
+  "schema": "acquisition_report_v1",
+  "staging": "/Users/suryatejaadluri/repos/agent-fire-physicist/derived/staging/summit2026",
+  "transforms": [
+    {
+      "error": null,
+      "from": "summit_footprints",
+      "input_sha256": "e4dfe518311a1aaa0e0d5ece98f1b09feca3ba3e6461d2ca76abc3bc52aa0f86",
+      "kind": "geojson_zip_clip",
+      "output": "footprints/summit_footprints_prefire.geojson",
+      "report": {
+        "bbox_wgs84": [
+          -117.75,
+          34.35,
+          -117.6,
+          34.48
+        ],
+        "input_features": 11542912,
+        "kept_features": 5322,
+        "member": "California.geojson"
+      },
+      "sha256": "bd593bb71b4395edc29edcff563096b144b963543ac11afde36c097d1aff8d64",
+      "status": "derived",
+      "transform_id": "summit_footprints_clip"
+    }
+  ]
+}
