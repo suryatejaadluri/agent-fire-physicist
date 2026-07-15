@@ -1,25 +1,58 @@
-# Summit Fire 2026 — a live, pre-outcome building-exposure forecast
+# Summit Fire 2026 — a pre-outcome-publication building-exposure forecast
 
 ## What this is, in plain words
 
 The Summit Fire started on 10 July 2026 in the mountains of northern Los Angeles
-County, California. While it was still burning — and **before anyone had
-published which buildings burned and which survived** — we used public data and
-a physics model to rank the buildings near the fire by how exposed each one is.
-This folder is the frozen record of that forecast.
+County, California. On 15 July 2026 we used public data and a physics model to
+rank the buildings near the fire by how exposed each one is, and we froze that
+ranking here.
 
-The whole point is *timing*. Anyone can "predict" a fire after the fact. The
-value here is proof that this ranking existed **before the outcomes were known**.
-That proof is two things anyone can check:
+**Be precise about what this proves.** This is *not* a "before the fire"
+forecast. By the time we drew the study area the fire was already about **64%
+contained**, which means much of the physical damage that will happen has likely
+already happened. What we can honestly claim is narrower and still valuable:
 
-1. the **date on the git commit** that added this folder, and
-2. the **data fingerprints** in `MANIFEST.sha256` — a fingerprint is a short
-   code computed from a file's exact contents, so it proves precisely which
-   bytes went into the forecast and that they have not changed since.
+> This forecast was **committed before any building-damage outcomes were
+> published, and without accessing any outcome information.**
+
+The value is that abstention, and it is checkable by anyone:
+
+1. the **date on the git commit** that added this folder shows *when* the ranking
+   was fixed; and
+2. the **`MANIFEST.sha256`** in this folder lists *every* file that went into it —
+   and there is no damage report, no post-ignition imagery of the structures, and
+   no news-derived building outcome anywhere in it. A fingerprint is a short code
+   computed from a file's exact contents, so the manifest proves precisely which
+   bytes were used and that they have not changed since.
 
 No machine-learning model was trained here, and no language model was asked
 anything. This is a deterministic physics calculation: the same inputs always
 give the same ranking.
+
+## What we deliberately did NOT fetch (the abstention)
+
+The forecast's integrity rests on what is *absent*. This pack was built without,
+and contains none of, the following — and that is verifiable from
+`MANIFEST.sha256`, which lists only pre-fire footprints, LANDFIRE fuel, pre-fire
+NDVI, and the perimeter used solely to slice the study area:
+
+- CAL FIRE / DINS structure **damage inspections** for this fire;
+- any **post-ignition satellite or aerial imagery** of the structures;
+- **news-derived or crowd-sourced** building damage or loss reports;
+- **current (post-ignition) OpenStreetMap** building edits;
+- even the fire's **containment/damage attributes** on the perimeter record — we
+  restricted the perimeter fetch to geometry and identification fields only.
+
+## What this artifact is — two separate things
+
+1. **A pre-outcome-publication forecast** that becomes *gradeable* once Los
+   Angeles County / CAL FIRE damage inspections are published. Comparing the
+   ranking to what actually burned is a strictly-later, separate step that must
+   not peek at outcomes now.
+2. **A live proof of operational speed** — that this pipeline can produce a
+   temporal-admission-verified forecast for an *active* incident within hours of
+   acquiring public data. That operational claim stands regardless of how the
+   eventual grading turns out.
 
 ## The fire (from official live feeds, 15 July 2026)
 
@@ -28,11 +61,13 @@ give the same ranking.
 - **Started:** 2026-07-10 19:48 UTC (NIFC WFIGS "fire discovery" time).
 - **Ignition location:** longitude -117.68601, latitude 34.45499 (eastern San
   Gabriel Mountains, north of the community of Wrightwood).
-- **Size / containment when we drew the study area:** 2,690 acres; the public
-  feed reported it growing toward containment over the days after the brief we
-  were given (which cited 8% contained on 15 July). The important fact for this
-  forecast is that **building damage outcomes were not published** at commit
-  time — that is what makes this a real pre-outcome forecast.
+- **Size and containment (both figures, stated so nothing is hidden):** 2,690
+  acres. The brief we were given cited **8% contained** as of 15 July; the NIFC
+  WFIGS live feed at the time we drew the study area (also 15 July) reported
+  **~64% contained**. So the fire was already mature when we forecast — this is
+  why the honest claim is "before outcomes were *published*," not "before the
+  fire." What holds regardless: **building damage outcomes were not published**
+  at commit time, and we accessed none.
 - **Perimeter used to define the study area:** NIFC WFIGS Interagency
   Perimeters (current), perimeter timestamp 2026-07-15 03:06 UTC. Its bounding
   box is roughly [-117.70864, 34.40086, -117.67214, 34.45198]. The perimeter is

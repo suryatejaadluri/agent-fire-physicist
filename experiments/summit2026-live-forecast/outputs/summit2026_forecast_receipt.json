@@ -1,8 +1,34 @@
 {
   "kind": "summit2026_live_forecast",
-  "what_this_is": "A pre-outcome, perimeter-blind building-exposure forecast for the Summit Fire (Los Angeles County, CA), produced 2026-07-15 while the fire is still active and before any building damage outcomes are published. The commit timestamp and the pack fingerprints are the proof that this forecast predates the outcomes.",
-  "generated_at_utc": "2026-07-15T09:15:39.103898+00:00",
-  "git_commit": "5af5a98e4e2bf1095f52512e7653b38de78212a0",
+  "what_this_is": "A perimeter-blind building-exposure forecast for the Summit Fire (Los Angeles County, CA), produced 2026-07-15. The precise, honest claim: this forecast was committed BEFORE any building-damage outcomes were PUBLISHED, and WITHOUT accessing any outcome information. It is NOT a before-the-fire forecast -- by the scope time the fire was ~64% contained, so much of the physical damage that will occur has likely already occurred. What the commit timestamp and pack fingerprints prove is the abstention: the ranking was fixed with no access to damage reports, post-ignition structure imagery, or news-derived building outcomes (verifiable from the pack MANIFEST -- see self_restriction below).",
+  "claim_precise": "Committed before any damage outcomes were published, and without accessing any outcome information.",
+  "containment_context": {
+    "at_brief_time": {
+      "percent_contained": 8,
+      "as_of": "2026-07-15 (brief)"
+    },
+    "at_scope_time": {
+      "percent_contained": 64,
+      "as_of": "2026-07-15 (NIFC WFIGS live feed at scope time)"
+    },
+    "note": "Both figures stated so the fire's maturity is not hidden. At 64% containment this is a pre-outcome-PUBLICATION forecast, not a pre-fire one."
+  },
+  "self_restriction": {
+    "statement": "This pack deliberately contains NO outcome information. Its integrity rests on that abstention being verifiable from the pack MANIFEST.sha256 (the only files are pre-fire footprints, LANDFIRE fuel, pre-fire NDVI, and the perimeter used solely to slice the study area).",
+    "deliberately_not_fetched": [
+      "CAL FIRE / DINS structure damage inspections for this fire",
+      "any post-ignition satellite or aerial imagery of the structures",
+      "news-derived or crowd-sourced building damage/loss reports",
+      "current (post-ignition) OpenStreetMap building edits",
+      "the fire's containment/damage attributes on the perimeter record (out_fields restricted to geometry + identification)"
+    ]
+  },
+  "artifact_is_two_things": {
+    "a_pre_publication_forecast": "A ranked exposure forecast that becomes GRADEABLE once Los Angeles County / CAL FIRE damage inspections publish; grading is a strictly-later, separate step that must not peek now.",
+    "b_operational_speed_proof": "A live demonstration that the pipeline can produce a temporal-admission-verified forecast for an active incident within hours of acquiring public data -- this operational claim stands regardless of how the eventual grading turns out."
+  },
+  "generated_at_utc": "2026-07-15T09:19:57.300750+00:00",
+  "git_commit": "4aa90b444cd52181c9a624b99b553c094a233ef7",
   "pack": "data/events/summit2026",
   "pack_manifest_sha256": "def2e2d6789787a1d28ef7ab05d6de503465e528fa35a7f626bd31c7b7338503",
   "plan_sha256": "fcf050c15c7e64834793d86a82a877c63f79d15af02d3f5cd0f5bdd30c26a734",
