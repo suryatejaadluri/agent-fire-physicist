@@ -58,7 +58,7 @@ def catalog():
 
 def test_catalog_loads_from_the_committed_files(catalog) -> None:
     assert CATALOG_DIR.name == "catalog"
-    assert len(catalog.sources) == 22
+    assert len(catalog.sources) == 23  # +copernicus_dem_glo30 (summit2026 drill)
     assert len(catalog.variables) == 13
 
 
@@ -100,6 +100,7 @@ def test_every_harvested_from_script_exists_on_disk(catalog) -> None:
         "boulder_county_marshall_damage",
         "microsoft_us_building_footprints_v2",
         "usfs_rds_wrc_v1",
+        "copernicus_dem_glo30",  # summit2026 drill: dated static DEM for slope physics
     }
     for spec in catalog.sources.values():
         if spec.source_id not in drill_sources:
@@ -143,7 +144,7 @@ def test_sources_for_queries_by_variable(catalog) -> None:
         "nifc_geomac_historic",
     }
     dem_ids = {spec.source_id for spec in catalog.sources_for("dem")}
-    assert dem_ids == {"usgs_3dep_imageserver", "usgs_3dep_s3_tiles"}
+    assert dem_ids == {"usgs_3dep_imageserver", "usgs_3dep_s3_tiles", "copernicus_dem_glo30"}
     with pytest.raises(CatalogError, match="unknown variable"):
         catalog.sources_for("not_a_variable")
     with pytest.raises(CatalogError, match="unknown source"):

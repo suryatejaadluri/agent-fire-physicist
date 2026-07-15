@@ -86,10 +86,72 @@ landfire_fbfm40:
     (docs/DATA_STANDARD.md license notes).
   temporal:
     model: revisioned
-    version_published: null  # LF2024 release date not recorded by the harvested script
+    # Pinned by the summit2026 live-forecast drill (2026-07-15). The LANDFIRE
+    # 2024 Update (capability year 2024, disturbances through FY2024) rolled
+    # out across CONUS through 2025 (CONUS-SW GeoArea, which covers southern
+    # California, released May 2025 per landfire.gov/data/lf2024); a ver. 2.0
+    # revision published March 2026 (USGS ScienceBase item 676eeb9e). Both
+    # revisions predate any 2026-summer ignition, so LF2024 is forecast_clean
+    # for a July 2026 event. Pinned to the LATER bound (2026-03-01) so
+    # availability is never over-claimed: whichever LF2024 revision the
+    # ImageServer serves, it became available on or before this date, which is
+    # still strictly before the Summit Fire ignition (2026-07-10). la2025
+    # (a Jan-2025 event) also reads this source; LF2024 is likewise pre-fire
+    # there, so this pin only makes both packs' fuel honestly forecast_clean.
+    version_published: "2026-03-01T00:00:00+00:00"
   negative_control: TODO
   replayable: false
   harvested_from: [scripts/acquire/la_fires.py]
+
+copernicus_dem_glo30:
+  name: Copernicus DEM GLO-30 (ESA global 30 m DSM, per-degree COG tiles on AWS Open Data)
+  connector: http_tile
+  protocol: http_get
+  endpoint: "https://copernicus-dem-30m.s3.amazonaws.com/{tile}/{tile}.tif"
+  endpoint_params:
+    tile:
+      pattern: "^Copernicus_DSM_COG_10_[NS]\\d{2}_00_[EW]\\d{3}_00_DEM$"
+  variables: [dem]
+  license: >-
+    Copernicus DEM is free and open (ESA / European Commission). Attribution:
+    Produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus
+    Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European
+    Union and ESA. Mirrored on the AWS Registry of Open Data (bucket
+    copernicus-dem-30m).
+  temporal:
+    model: revisioned
+    # Static, dated edition — the whole reason it can be used where the live
+    # 3DEP service cannot. The GLO-30 2021 public edition was released in 2021;
+    # the underlying elevation is TanDEM-X terrain acquired ~2010-2015. Pinned
+    # to the LATE bound of the 2021 edition so availability is never
+    # over-claimed; either way it predates any 2026 ignition by ~4.5 years, so
+    # the exact release day is not load-bearing for the temporal law.
+    version_published: "2021-12-31T00:00:00+00:00"
+  negative_control:
+    kind: http_absent_tile
+    description: >-
+      Copernicus GLO-30 tiles exist only where there is land, on a 1-degree
+      grid. An all-ocean 1-degree cell has no product, so its tile URL must
+      return 404 — proving the existence/availability probe cannot match
+      trivially. The positive control is the land tile this drill actually uses
+      (San Gabriel Mountains, N34 W118), which returns 200.
+    absent_tile: Copernicus_DSM_COG_10_N00_00_W150_00_DEM  # equatorial Pacific, all ocean
+    expect_status: 404
+    positive_controls:
+      - tile: Copernicus_DSM_COG_10_N34_00_W118_00_DEM
+        min_status: 200
+  replayable: true
+  notes: >-
+    Added by the summit2026 live-forecast drill (2026-07-15; ADR-002 decision
+    10: a plan needing an unregistered source adds the SourceSpec in the same
+    PR). The Summit Fire is in the San Gabriel Mountains, where slope is a
+    first-order driver of fire behaviour; the registered 3DEP sources are live
+    services the temporal law cannot prove predate the fire, whereas this dated
+    static edition passes admission on its own terms. Native EPSG:4326, float32,
+    1-degree COG tiles at ~30 m (1 arcsec). The engine's slope/aspect uses a
+    fixed 30 m cell size, so a geographic-CRS 30 m DEM is a close approximation
+    (minor east-west foreshortening by cos(latitude)); documented in the pack
+    README.
 
 usgs_3dep_imageserver:
   name: USGS 3DEP Elevation (ImageServer)

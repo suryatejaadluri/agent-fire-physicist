@@ -1,0 +1,148 @@
+# Acquisition plan for the summit2026 event pack — a LIVE-FIRE forecast drill
+# on the Summit Fire (northern Los Angeles County, California), drafted and
+# executed 2026-07-15 while the fire is still burning and BEFORE any building
+# damage outcomes are published.
+#
+# What this is, in plain words: this file lists exactly what public data we
+# pulled from the internet to forecast which buildings near the Summit Fire are
+# most exposed. The point of the drill is that the git commit timestamp plus
+# the data fingerprints prove this forecast existed before anyone knew which
+# buildings actually burned. Executing the plan IS the reproduction command for
+# the pack:
+#
+#   .venv/bin/python experiments/summit2026-live-forecast/acquire.py
+#
+# (The Microsoft statewide footprint archive is 466 MB and the registered
+# endpoint throttles a single stream to well under the executor's per-request
+# timeout, so the drill's acquire.py fetches THAT ONE file from the SAME
+# registered URL using parallel HTTP range requests, then hands the bytes to
+# the spine's own hashing/receipt/verify path. Every other layer is fetched by
+# the standard deterministic executor. See the pack README for the full note.)
+#
+# Event: Summit Fire, Los Angeles County CA. NIFC WFIGS discovery time
+# 2026-07-10T19:48:05Z (attr_FireDiscoveryDateTime); IRWIN id
+# {5A2DB248-4450-48D2-925C-0B1404F927A8}. The event window opens at 00:00Z on
+# the ignition day so the forecast_clean cut is strictly earlier than any
+# plausible ignition clock. The fire is still active on 2026-07-15; the window
+# end (2026-07-22) is a nominal forecast horizon and matters only to the
+# temporal law's event-vs-post-event boundary (every forecast input here is
+# already forecast_clean by its publication date, independent of that end).
+#
+# bbox [-117.75, 34.35, -117.60, 34.48] is a generous threat area around and
+# downwind of the perimeter (perimeter bbox [-117.70864, 34.40086, -117.67214,
+# 34.45198], poly_DateCurrent 2026-07-15T03:06:07Z). It extends south-east
+# toward the Wrightwood community and the high-desert edge, the near-term
+# downwind sectors under the NWS forecast (see README).
+#
+# Temporal-honesty notes (why each layer is or is not here):
+#   * Footprints: Microsoft US Building Footprints v2, published 2021-03-27
+#     (imagery 2019-2020) — strictly pre-fire in both content and availability;
+#     the evaluation universe. Damage OUTCOMES are deliberately NOT fetched:
+#     they are what the forecast is predicting and are not published yet.
+#   * Fuel: LANDFIRE LF2024 FBFM40 (capability year 2024). Its catalog
+#     version_published is pinned to 2026-03-01 (the later of the LF2024
+#     rollout dates), strictly before ignition — forecast_clean. It is the most
+#     current pre-fire fuel edition an operational forecaster would have used.
+#   * Pre-fire vegetation greenness (NDVI): Sentinel-2 L2A, restricted to a
+#     window that ENDS before ignition; the connector selects the lowest-cloud
+#     pre-fire scene and its product date classifies the fetch forecast_clean.
+#   * Elevation / terrain: Copernicus DEM GLO-30, a dated STATIC edition (2021
+#     public release; TanDEM-X terrain acquired ~2010-2015) — pinned pre-fire,
+#     so forecast_clean. This restores slope/aspect physics, which matters a lot
+#     in the San Gabriel Mountains. (The live 3DEP services could not be used
+#     because the temporal law cannot prove a live service predates the fire.)
+#   * Perimeter: fetched from the registered NIFC service ONLY to define/slice
+#     the study area. It is a live-service product, so the temporal law
+#     classifies it post_event_evaluation_only and it can never enter a
+#     forecast run — exactly as intended.
+#   * DELIBERATELY ABSENT: tree canopy (the registered NLCD TCC service is
+#     multitemporal 1985-2024 and the deterministic connector cannot select a
+#     single pre-fire edition to pin honestly). The engine runs a neutral canopy
+#     default rather than admit an unprovable layer — a smaller honest forecast.
+#   * Weather: the wind used by the engine is the NWS LOX gridpoint FORECAST
+#     (issued 2026-07-15, forward-looking), supplied to the engine as scalar
+#     parameters, not fetched here. A weather forecast carries no
+#     building-damage-outcome information, so it is not leakage.
+schema: acquisition_plan_v1
+event: summit2026
+event_window:
+  start: "2026-07-10T00:00:00+00:00"
+  end: "2026-07-22T23:59:59+00:00"
+
+requests:
+  # --- evaluation universe: pre-fire building footprints -------------------
+  - id: summit_footprints
+    variable: building_footprints
+    source: microsoft_us_building_footprints_v2
+    endpoint_params: {state: California}
+    bbox: [-117.75, 34.35, -117.60, 34.48]
+    time_window:
+      start: "2019-01-01T00:00:00+00:00"
+      end: "2021-03-27T23:59:59+00:00"
+    fetch: {}
+    outputs: [footprints/california_footprints_v2.geojson.zip]
+
+  # --- final/current perimeter (study-area slicing only, never an input) ---
+  - id: summit_perimeter
+    variable: perimeter
+    source: nifc_perimeter_history
+    endpoint_params: {service: WFIGS_Interagency_Perimeters}
+    bbox: [-117.75, 34.35, -117.60, 34.48]
+    time_window:
+      start: "2026-07-10T00:00:00+00:00"
+      end: "2026-07-22T23:59:59+00:00"
+    # out_fields restricted to geometry + identification: the WFIGS schema
+    # carries containment fields (attr_ContainmentDateTime,
+    # attr_PercentContained, ...) that trip the post-fire token scan for this
+    # non-eval variable — and rightly so; the pack needs only geometry + id.
+    fetch:
+      where: "attr_IrwinID = '{5A2DB248-4450-48D2-925C-0B1404F927A8}'"
+      out_fields: "poly_IncidentName,poly_GISAcres,poly_DateCurrent,attr_IrwinID,attr_FireDiscoveryDateTime"
+    outputs: [perimeter/summit_wfigs_perimeter.geojson]
+
+  # --- physics-feature substrate rasters -----------------------------------
+  # Elevation: the single Copernicus GLO-30 tile that covers the whole study
+  # bbox (latitude 34-35, longitude -118..-117). http_get fetches the COG tile
+  # as-is; the connector needs no bbox windowing because one 1-degree tile
+  # already contains the study area.
+  - id: summit_dem_glo30
+    variable: dem
+    source: copernicus_dem_glo30
+    endpoint_params: {tile: Copernicus_DSM_COG_10_N34_00_W118_00_DEM}
+    bbox: [-117.75, 34.35, -117.60, 34.48]
+    time_window:
+      start: "2021-01-01T00:00:00+00:00"
+      end: "2026-07-09T23:59:59+00:00"
+    fetch: {}
+    outputs: [rasters/summit_dem_glo30.tif]
+
+  - id: summit_fbfm40_lf2024
+    variable: fuel_model
+    source: landfire_fbfm40
+    bbox: [-117.75, 34.35, -117.60, 34.48]
+    time_window:
+      start: "2025-01-01T00:00:00+00:00"
+      end: "2026-07-09T23:59:59+00:00"
+    fetch: {cell_size_m: 30, pixel_type: S16}
+    outputs: [rasters/summit_fbfm40_lf2024.tif]
+
+  - id: summit_ndvi_pre
+    variable: ndvi_pre
+    source: planetary_computer_sentinel2_l2a
+    bbox: [-117.75, 34.35, -117.60, 34.48]
+    time_window:
+      start: "2026-05-15T00:00:00+00:00"
+      end: "2026-07-09T23:59:59+00:00"
+    fetch:
+      collection: sentinel-2-l2a
+      datetime: "2026-05-15T00:00:00Z/2026-07-09T23:59:59Z"
+      cloud_cover_lt: 20
+    outputs: [rasters/summit_ndvi_pre.tif]
+
+transforms:
+  - id: summit_footprints_clip
+    kind: geojson_zip_clip
+    from: summit_footprints
+    output: footprints/summit_footprints_prefire.geojson
+    params:
+      member: California.geojson
